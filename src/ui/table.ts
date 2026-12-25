@@ -1,12 +1,14 @@
 import type { Method } from '../engine/index.ts';
-import { nakshatraAt, nakshatraEnd, nakshatraName, tithiAt, tithiEnd, tithiName } from '../engine/index.ts';
+import type { GrahaId } from '../engine/index.ts';
+import { GRAHAS, nakshatraAt, nakshatraEnd, nakshatraName, tithiAt, tithiEnd, tithiName } from '../engine/index.ts';
 import type { LocationState } from '../location/session.ts';
 import type { SunTimes } from '../modern/sunrise.ts';
 import type { Sky } from '../sky/frame.ts';
 import { direction } from '../sky/frame.ts';
+import { grahaName } from './names.ts';
 import { clock, clockNear, coordinates, degrees, fullDate, whereabouts, zone } from './format.ts';
 
-function table(caption: string, head: readonly string[], rows: readonly (readonly string[])[]): HTMLTableElement {
+function table(caption: string, head: readonly string[], rows: readonly (readonly (string | Node)[])[]): HTMLTableElement {
   const element = document.createElement('table');
   element.createCaption().textContent = caption;
   const header = head.length > 0 ? element.createTHead().insertRow() : undefined;
@@ -21,9 +23,9 @@ function table(caption: string, head: readonly string[], rows: readonly (readonl
     const row = body.insertRow();
     const name = document.createElement('th');
     name.scope = 'row';
-    name.textContent = first;
+    name.append(first);
     row.append(name);
-    for (const text of rest) row.insertCell().textContent = text;
+    for (const text of rest) row.insertCell().append(text);
   }
   return element;
 }
@@ -35,17 +37,26 @@ export function positions(
   method: Method,
   { place }: LocationState,
   sun: SunTimes | undefined,
+  find?: (id: GrahaId) => void,
 ): HTMLElement[] {
   const inNakshatra = (longitude: number) => nakshatraName(Math.floor(longitude / (360 / 27)) + 1);
   const tithi = tithiAt(instant, method);
   const where = `${place.name}, ${coordinates(place.latitude, place.longitude)}`;
+  const name = (id: GrahaId) => {
+    if (!find) return grahaName(id);
+    const button = Object.assign(document.createElement('button'), { type: 'button', textContent: grahaName(id) });
+    button.addEventListener('click', () => { find(id); });
+    return button;
+  };
   return [
     table(
       `${fullDate(instant)}, ${clock(instant)} ${zone(instant)}, from ${where}`,
-      ['', 'Sidereal longitude', 'Nakshatra', 'In the sky'],
+      ['', 'In the sky', 'Nakshatra', 'Sidereal'],
       [
-        ['Sun', degrees(sky.sun), inNakshatra(sky.sun), whereabouts(direction(sky.sunVector))],
-        ['Moon', degrees(sky.moon), nakshatraName(nakshatraAt(instant, method).number), whereabouts(direction(sky.moonVector))],
+        ...GRAHAS.map((id) => {
+          const { longitude, vector } = sky.bodies[id];
+          return [name(id), whereabouts(direction(vector)), inNakshatra(longitude), degrees(longitude)];
+        }),
       ],
     ),
     table('Day', [], [

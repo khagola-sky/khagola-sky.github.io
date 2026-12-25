@@ -6,8 +6,8 @@
  * uses the modern sidereal time and obliquity, so that the horizon, the stars
  * and the turning of the sky are the real ones.
  */
-import { ahargana, ayanamsha, longitudes } from '../engine/index.ts';
-import type { Method } from '../engine/index.ts';
+import { ahargana, ayanamsha, GRAHAS, grahas } from '../engine/index.ts';
+import type { GrahaId, Method, Place } from '../engine/index.ts';
 
 const RAD = Math.PI / 180;
 const turn = (degrees: number) => ((degrees % 360) + 360) % 360;
@@ -25,18 +25,23 @@ export interface Direction {
   readonly azimuth: number;
 }
 
-export interface Sky {
+/** How the stars stand at a time and place, by modern astronomy. */
+export interface Frame {
   readonly equatorialToWorld: Rotation;
   /** Modern obliquity of the ecliptic, degrees. */
   readonly obliquity: number;
   /** Degrees the equinox has moved since the star catalogue's epoch, J2000. */
   readonly precession: number;
+}
+
+export interface Body extends Place {
+  readonly vector: Vector;
+}
+
+export interface Sky extends Frame {
   readonly ayanamsha: number;
-  /** Sidereal longitudes, degrees. */
-  readonly sun: number;
-  readonly moon: number;
-  readonly sunVector: Vector;
-  readonly moonVector: Vector;
+  /** The nine grahas by the Surya Siddhanta. */
+  readonly bodies: Readonly<Record<GrahaId, Body>>;
 }
 
 function centuriesSinceJ2000(instant: number): number {
@@ -83,23 +88,60 @@ export function toVector({ altitude, azimuth }: Direction): Vector {
   return [c * Math.sin(azimuth * RAD), Math.sin(altitude * RAD), -c * Math.cos(azimuth * RAD)];
 }
 
+export function frameAt(instant: number, latitude: number, longitude: number): Frame {
+  const t = centuriesSinceJ2000(instant);
+  return {
+    equatorialToWorld: horizonRotation(siderealTime(instant) + longitude, latitude),
+    obliquity: 23.43929 - 0.01300417 * t,
+    precession: 1.396971 * t,
+  };
+}
+
+/** Direction of a star given by its J2000 right ascension and declination, in degrees. */
+export function starVector(ra: number, dec: number, { equatorialToWorld, obliquity, precession }: Frame): Vector {
+  // With the obliquity reversed, this turns equatorial coordinates into ecliptic ones.
+  const [x, y, z] = eclipticToEquatorial(ra, dec, -obliquity);
+  const longitude = Math.atan2(y, x) / RAD + precession;
+  const latitude = Math.asin(Math.max(-1, Math.min(1, z))) / RAD;
+  return apply(equatorialToWorld, eclipticToEquatorial(longitude, latitude, obliquity));
+}
+
 export function skyAt(instant: number, latitude: number, longitude: number, method: Method): Sky {
   const days = ahargana(instant);
-  const { sun, moon } = longitudes(days, method);
+  const places = grahas(days, method);
   const shift = ayanamsha(days);
-  const t = centuriesSinceJ2000(instant);
-  const obliquity = 23.43929 - 0.01300417 * t;
-  const equatorialToWorld = horizonRotation(siderealTime(instant) + longitude, latitude);
-  const place = (sidereal: number) =>
-    apply(equatorialToWorld, eclipticToEquatorial(sidereal + shift, 0, obliquity));
+  const frame = frameAt(instant, latitude, longitude);
+  const body = (id: GrahaId): Body => ({
+    ...places[id],
+    vector: apply(
+      frame.equatorialToWorld,
+      eclipticToEquatorial(places[id].longitude + shift, places[id].latitude, frame.obliquity),
+    ),
+  });
   return {
-    equatorialToWorld,
-    obliquity,
-    precession: 1.396971 * t,
+    ...frame,
     ayanamsha: shift,
-    sun,
-    moon,
-    sunVector: place(sun),
-    moonVector: place(moon),
+    bodies: Object.fromEntries(GRAHAS.map((id) => [id, body(id)])) as Record<GrahaId, Body>,
   };
+}
+
+/** The first moment in the next 24 hours when a height crosses a level, and whether it is then rising. */
+export function nextCrossing(
+  heightAt: (instant: number) => number,
+  from: number,
+  level = 0,
+): { readonly instant: number; readonly rising: boolean } | undefined {
+  const STEP = 15 * 60_000;
+  const above = heightAt(from) > level;
+  for (let t = from + STEP; t <= from + 86_400_000; t += STEP) {
+    if (heightAt(t) > level === above) continue;
+    let [before, after] = [t - STEP, t];
+    while (after - before > 1000) {
+      const middle = (before + after) / 2;
+      if (heightAt(middle) > level === above) before = middle;
+      else after = middle;
+    }
+    return { instant: after, rising: !above };
+  }
+  return undefined;
 }

@@ -6,6 +6,8 @@ export { nakshatraAt, nakshatraEnd, tithiAt, tithiEnd } from './divisions.ts';
 export type { Division } from './divisions.ts';
 export { longitudes } from './longitudes.ts';
 export type { Longitudes } from './longitudes.ts';
+export { GRAHAS, grahas } from './grahas.ts';
+export type { GrahaId, Place } from './grahas.ts';
 export { DEFAULT_METHOD } from './method.ts';
 export type { Method } from './method.ts';
 export { nakshatraName, tithiName } from './names.ts';

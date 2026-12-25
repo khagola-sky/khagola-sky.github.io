@@ -6,6 +6,8 @@ import {
   Color,
   DoubleSide,
   Group,
+  LineSegments,
+  Line3,
   LinearFilter,
   Mesh,
   PerspectiveCamera,
@@ -19,9 +21,12 @@ import {
   WebGLRenderer,
 } from 'three';
 import milkyWayUrl from '../assets/milky-way.webp';
+import { CONSTELLATIONS } from '../data/constellations.ts';
 import { NAMED_STARS, STARS_BASE64 } from '../data/stars.ts';
-import { nakshatraName } from '../engine/index.ts';
-import type { Sky } from './frame.ts';
+import { GRAHAS, nakshatraName } from '../engine/index.ts';
+import type { GrahaId } from '../engine/index.ts';
+import { grahaName } from '../ui/names.ts';
+import type { Sky, Vector } from './frame.ts';
 import { toVector } from './frame.ts';
 import * as shaders from './shaders.ts';
 
@@ -34,6 +39,16 @@ const NAMES_FROM = 0.085;
 /** They are never drawn smaller than this, so they are larger than life until you zoom in. */
 const MIN_RADIUS_PX = 15;
 const IVORY = new Color().setRGB(0.96, 0.89, 0.74);
+/** The planets and nodes. Sizes are pixels at a field of view of 60°. */
+const PLANETS: readonly (readonly [id: GrahaId, size: number, tint: readonly [number, number, number], bands: number, ring: number, empty: number])[] = [
+  ['mercury', 5, [0.78, 0.74, 0.68], 0, 0, 0],
+  ['venus', 7, [1, 0.96, 0.82], 0, 0, 0],
+  ['mars', 6, [0.98, 0.48, 0.28], 0, 0, 0],
+  ['jupiter', 8, [0.96, 0.84, 0.66], 1, 0, 0],
+  ['saturn', 6.5, [0.94, 0.82, 0.54], 0.4, 1, 0],
+  ['rahu', 8, [0.80, 0.52, 0.78], 0, 0, 1],
+  ['ketu', 8, [0.52, 0.70, 0.78], 0, 0, 1],
+];
 const VERMILION = new Color().setRGB(0.93, 0.36, 0.22);
 
 /** Unit vector on the sphere: longitude and latitude in degrees, z to the pole. */
@@ -82,6 +97,19 @@ function starGeometry(): BufferGeometry {
   return geometry;
 }
 
+/** Anything in the sky that can be chosen. Stars and constellations are places in their lists. */
+export type Target =
+  | { readonly kind: 'graha'; readonly id: GrahaId }
+  | { readonly kind: 'star' | 'constellation' | 'nakshatra'; readonly index: number };
+
+/** The constellation figures as pairs of points on the unit sphere, with the number of the figure of each. */
+const FIGURES = CONSTELLATIONS.flatMap(([, , , lines], figure) =>
+  lines.flatMap((line) => {
+    const points = Array.from({ length: line.length / 2 }, (_, i) => onSphere(line[2 * i] ?? 0, line[2 * i + 1] ?? 0));
+    return points.slice(1).map((end, i) => ({ figure, start: points[i] ?? end, end }));
+  }),
+);
+
 interface Label {
   readonly element: HTMLElement;
   /** Where it belongs in the world, updated with the sky. */
@@ -119,10 +147,17 @@ export class SkyScene {
     sunLow: { value: 0 },
     moonLight: { value: new Vector3() },
     night: { value: 1 },
+    figures: { value: 1 },
+    figure: { value: -1 },
+    seen: { value: 1 },
   };
+  private readonly planets: { id: GrahaId; size: number; mesh: Mesh<PlaneGeometry, ShaderMaterial> }[];
+  private readonly marker: Label;
+  private chosen: Target | undefined;
+  private daylight = false;
   private readonly labels: {
-    sun: Label;
-    moon: Label;
+    bodies: Record<GrahaId, Label>;
+    constellations: Label[];
     compass: Label[];
     nakshatras: Label[];
     stars: Label[];
@@ -130,7 +165,9 @@ export class SkyScene {
   private width = 1;
   private height = 1;
   private covered = 0;
+  private coveredLeft = 0;
   private starLimit = 0;
+  private readonly sunlight = new Vector3();
 
   /** Throws if WebGL is not available. */
   constructor(canvas: HTMLCanvasElement, labelLayer: HTMLElement, onReady: () => void) {
@@ -178,6 +215,16 @@ export class SkyScene {
     points.frustumCulled = false;
     this.j2000.add(points);
 
+    const figures = new BufferGeometry().setFromPoints(FIGURES.flatMap(({ start, end }) => [start, end]).map((v) => v.clone().multiplyScalar(80)));
+    figures.setAttribute('aFigure', new BufferAttribute(new Float32Array(FIGURES.flatMap(({ figure }) => [figure, figure])), 1));
+    const lines = new LineSegments(figures, new ShaderMaterial({
+      ...flat, transparent: true, uniforms: { uStrength: uniforms.figures, uChosen: uniforms.figure },
+      vertexShader: shaders.FIGURE_VERTEX, fragmentShader: shaders.FIGURE_FRAGMENT,
+    }));
+    lines.renderOrder = 2;
+    lines.frustumCulled = false;
+    this.j2000.add(lines);
+
     const nakshatras = new ShaderMaterial({
       ...flat, side: DoubleSide, transparent: true,
       uniforms: { uCurrent: uniforms.nakshatra, uInk: { value: IVORY } },
@@ -190,7 +237,7 @@ export class SkyScene {
       uniforms: { uElongation: uniforms.elongation, uDone: { value: IVORY }, uNow: { value: VERMILION } },
       vertexShader: shaders.RIBBON_VERTEX, fragmentShader: shaders.TITHI_FRAGMENT,
     });
-    add(this.tithi, ribbon(-3.3, -2.7, 70), arc, 4);
+    add(this.tithi, ribbon(-3.2, -2.85, 70), arc, 4);
 
     const disc = (fragmentShader: string, uniforms: ShaderMaterial['uniforms'], order: number) => {
       const mesh = new Mesh(
@@ -204,6 +251,14 @@ export class SkyScene {
     };
     this.sun = disc(shaders.SUN_FRAGMENT, { uLow: uniforms.sunLow }, 5);
     this.moon = disc(shaders.MOON_FRAGMENT, { uLight: uniforms.moonLight, uNight: uniforms.night }, 6);
+
+    this.planets = PLANETS.map(([id, size, tint, bands, ring, empty]) => ({
+      id, size,
+      mesh: disc(shaders.PLANET_FRAGMENT, {
+        uTint: { value: new Vector3(...tint) }, uBands: { value: bands }, uRing: { value: ring },
+        uEmpty: { value: empty }, uSeen: uniforms.seen,
+      }, empty ? 5 : 6),
+    }));
 
     // The ground is see-through, so what has set can still be found below the horizon.
     add(this.scene, new SphereGeometry(10, 64, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new ShaderMaterial({
@@ -219,9 +274,13 @@ export class SkyScene {
       labelLayer.append(element);
       return { element, at: new Vector3(), offsetY, shown: false };
     };
+    this.marker = label('', 'marker');
     this.labels = {
-      sun: label('Sun', 'body', 30),
-      moon: label('Moon', 'body', 30),
+      bodies: Object.fromEntries(GRAHAS.map((id) => {
+        const big = id === 'sun' || id === 'moon';
+        return [id, label(grahaName(id), big ? 'body' : 'body planet', big ? 30 : 21)];
+      })) as Record<GrahaId, Label>,
+      constellations: CONSTELLATIONS.map(([name]) => label(name, 'constellation')),
       compass: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].map((name, i) => {
         const point = label(name, i % 2 ? 'compass minor' : 'compass');
         point.at.set(...toVector({ altitude: -1.6, azimuth: i * 45 }));
@@ -232,18 +291,69 @@ export class SkyScene {
     };
   }
 
-  get sunInView(): boolean {
-    return this.labels.sun.shown;
+  /** With daylight off, the sky is dark even while the Sun is up. */
+  setDaylight(on: boolean): void {
+    this.daylight = on;
   }
 
-  get moonInView(): boolean {
-    return this.labels.moon.shown;
+  /** Marks one thing in the sky. */
+  choose(target: Target | undefined): void {
+    this.chosen = target;
+    this.uniforms.figure.value = target?.kind === 'constellation' ? target.index : -1;
   }
 
-  resize(width: number, height: number, coveredBelow: number): void {
+  private labelOf(target: Target): Label | undefined {
+    if (target.kind === 'graha') return this.labels.bodies[target.id];
+    const { stars, constellations, nakshatras } = this.labels;
+    return { star: stars, constellation: constellations, nakshatra: nakshatras }[target.kind][target.index];
+  }
+
+  /** Where something is now, as a direction from the visitor. */
+  vectorOf(target: Target): Vector {
+    const at = this.labelOf(target)?.at ?? new Vector3(0, 0, -1);
+    return [at.x, at.y, at.z];
+  }
+
+  /** What is at a point on the screen, if anything. */
+  pick(x: number, y: number): Target | undefined {
+    const near = (l: Label | undefined, reach: number) => {
+      const p = l && this.project(l.at);
+      const distance = p ? Math.hypot(p.x - x, p.y - y) : Infinity;
+      return distance < reach ? distance : Infinity;
+    };
+    const closest = (found: { target: Target; distance: number }[]) =>
+      found.filter((f) => f.distance < Infinity).sort((a, b) => a.distance - b.distance)[0]?.target;
+
+    const body = closest(GRAHAS.map((id) => ({ target: { kind: 'graha', id }, distance: near(this.labels.bodies[id], 30) })));
+    if (body) return body;
+    const starsOut = this.starLimit > 2;
+    const star = starsOut && closest(NAMED_STARS.map((_, index) => ({ target: { kind: 'star', index }, distance: near(this.labels.stars[index], 20) })));
+    if (star) return star;
+
+    const ray = new Vector3((x / this.width) * 2 - 1, 1 - (y / this.height) * 2, 0.5).unproject(this.camera).normalize();
+    const onBand = this.sidereal.worldToLocal(ray.clone());
+    if (Math.abs(Math.asin(onBand.z) / RAD) < 2.4) {
+      const longitude = (Math.atan2(onBand.y, onBand.x) / RAD + 360) % 360;
+      return { kind: 'nakshatra', index: Math.min(26, Math.floor(longitude / NAKSHATRA_ARC)) };
+    }
+    if (!starsOut) return undefined;
+    const among = this.j2000.worldToLocal(ray.clone());
+    const [line, nearest] = [new Line3(), new Vector3()];
+    return closest(FIGURES.map(({ figure, start, end }) => {
+      const angle = line.set(start, end).closestPointToPoint(among, true, nearest).angleTo(among) / RAD;
+      return { target: { kind: 'constellation', index: figure }, distance: angle < 2.5 ? angle : Infinity };
+    }));
+  }
+
+  /** Pixels at the bottom and left that are hidden. The view is centred on the rest. */
+  cover(below: number, left: number): void {
+    this.covered = below;
+    this.coveredLeft = left;
+  }
+
+  resize(width: number, height: number): void {
     this.width = width;
     this.height = height;
-    this.covered = coveredBelow;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(width, height, false);
   }
@@ -253,33 +363,43 @@ export class SkyScene {
     this.equatorial.matrix.set(...e, 0, ...u, 0, ...s, 0, 0, 0, 0, 1);
     this.ecliptic.rotation.x = sky.obliquity * RAD;
     this.sidereal.rotation.z = sky.ayanamsha * RAD;
-    this.tithi.rotation.z = (sky.sun + sky.ayanamsha) * RAD;
+    const { sun, moon } = sky.bodies;
+    this.tithi.rotation.z = (sun.longitude + sky.ayanamsha) * RAD;
     this.precession.rotation.z = sky.precession * RAD;
     this.j2000.rotation.x = -sky.obliquity * RAD;
     this.scene.updateMatrixWorld(true);
 
-    const elongation = (((sky.moon - sky.sun) % 360) + 360) % 360;
+    const elongation = (((moon.longitude - sun.longitude) % 360) + 360) % 360;
     const illuminated = (1 - Math.cos(elongation * RAD)) / 2;
-    const sunUp = sky.sunVector[1];
+    // Height of the Sun as far as the light goes.
+    const sunUp = this.daylight ? sun.vector[1] : -1;
     const dark = Math.max(0, Math.min(1, (-sunUp - 0.02) / 0.28));
-    const moonlight = illuminated * Math.max(0, Math.min(1, sky.moonVector[1] * 3)) * dark;
+    const moonlight = illuminated * Math.max(0, Math.min(1, moon.vector[1] * 3)) * dark * (this.daylight ? 1 : 0.4);
 
-    this.shared.uSun.value.set(...sky.sunVector);
+    if (this.daylight) this.shared.uSun.value.set(...sun.vector);
+    else this.shared.uSun.value.set(0, -1, 0);
     this.shared.uMoonlight.value = moonlight;
     this.uniforms.nakshatra.value = nakshatra - 1;
     this.uniforms.elongation.value = elongation;
-    this.sun.position.set(...sky.sunVector).multiplyScalar(60);
-    this.moon.position.set(...sky.moonVector).multiplyScalar(60);
-    this.uniforms.sunLow.value = Math.max(0, 1 - Math.abs(sunUp) / 0.25);
+    this.sunlight.set(...sun.vector);
+    this.sun.position.set(...sun.vector).multiplyScalar(60);
+    this.moon.position.set(...moon.vector).multiplyScalar(60);
+    for (const { id, mesh } of this.planets) mesh.position.set(...sky.bodies[id].vector).multiplyScalar(60);
+    this.uniforms.seen.value = 0.25 + 0.75 * dark;
+    this.uniforms.figures.value = dark ** 2;
+    this.uniforms.sunLow.value = Math.max(0, 1 - Math.abs(sun.vector[1]) / 0.25);
     this.uniforms.night.value = dark;
     // Faintest star seen: none by day, magnitude 6 once the Sun is 18° down, fewer in moonlight.
     this.starLimit = sunUp > -0.03 ? -3 : -3 + 9.5 * Math.sqrt(dark) - 1.2 * moonlight;
     this.uniforms.starLimit.value = this.starLimit;
-    this.uniforms.milkyWay.value = 0.42 * dark ** 3 * (1 - 0.8 * moonlight);
+    this.uniforms.milkyWay.value = 0.8 * dark ** 3 * (1 - 0.8 * moonlight);
 
     const { labels } = this;
-    labels.sun.at.set(...sky.sunVector);
-    labels.moon.at.set(...sky.moonVector);
+    for (const id of GRAHAS) labels.bodies[id].at.set(...sky.bodies[id].vector);
+    CONSTELLATIONS.forEach(([, ra, dec], i) => {
+      const l = labels.constellations[i];
+      if (l) this.j2000.localToWorld(l.at.copy(onSphere(ra, dec)));
+    });
     labels.nakshatras.forEach((l, i) => {
       this.sidereal.localToWorld(l.at.copy(onSphere((i + 0.5) * NAKSHATRA_ARC, 3.6)));
       l.element.classList.toggle('current', i === nakshatra - 1);
@@ -288,7 +408,7 @@ export class SkyScene {
       const l = labels.stars[i];
       if (l) this.j2000.localToWorld(l.at.copy(onSphere(ra, dec)));
     });
-    for (const l of [labels.sun, labels.moon, ...labels.nakshatras]) {
+    for (const l of [...Object.values(labels.bodies), ...labels.nakshatras]) {
       l.element.classList.toggle('below', l.at.y < 0);
     }
   }
@@ -298,7 +418,7 @@ export class SkyScene {
     camera.fov = view.fov;
     camera.aspect = width / height;
     // Centre the view on the part of the canvas that the panel leaves free.
-    camera.setViewOffset(width, height, 0, this.covered / 2, width, height);
+    camera.setViewOffset(width, height, -this.coveredLeft / 2, this.covered / 2, width, height);
     const [x, y, z] = toVector(view);
     camera.lookAt(x, y, z);
     camera.updateMatrixWorld();
@@ -310,39 +430,71 @@ export class SkyScene {
     // The Sun's disc is a quarter of its square, and the Moon's leaves a thin margin.
     this.sun.scale.setScalar(radius * 4);
     this.moon.scale.setScalar(radius * 1.1);
+    for (const { size, mesh } of this.planets) {
+      // The planets grow as you zoom in, though never to scale.
+      mesh.scale.setScalar(size * (60 / view.fov) ** 0.7 * perPixel * RAD * 60 * shaders.PLANET_REACH);
+      mesh.quaternion.copy(camera.quaternion);
+    }
     for (const body of [this.sun, this.moon]) body.quaternion.copy(camera.quaternion);
     // The Sun is so far off that its light falls on the Moon along the Sun's own direction.
-    this.uniforms.moonLight.value.copy(this.shared.uSun.value).transformDirection(camera.matrixWorldInverse);
+    this.uniforms.moonLight.value.copy(this.sunlight).transformDirection(camera.matrixWorldInverse);
 
     this.renderer.render(this.scene, camera);
     this.placeLabels(view);
   }
 
+  /** Where a direction falls on the screen, or undefined if it is behind the viewer. */
+  private project(at: Vector3): { x: number; y: number } | undefined {
+    const point = at.clone().applyMatrix4(this.camera.matrixWorldInverse);
+    if (point.z > -0.05) return undefined;
+    point.applyMatrix4(this.camera.projectionMatrix);
+    return { x: (point.x * 0.5 + 0.5) * this.width, y: (0.5 - point.y * 0.5) * this.height };
+  }
+
   private placeLabels(view: View): void {
-    const { labels, camera } = this;
-    const free = this.height - this.covered;
-    const point = new Vector3();
-    const place = (l: Label, wanted: boolean, margin = 60) => {
-      point.copy(l.at).applyMatrix4(camera.matrixWorldInverse);
-      let show = wanted && point.z < -0.05;
-      if (show) {
-        point.applyMatrix4(camera.projectionMatrix);
-        const x = (point.x * 0.5 + 0.5) * this.width;
-        const y = (0.5 - point.y * 0.5) * this.height + l.offsetY;
-        show = x > -60 && x < this.width + 60 && y > 0 && y < free - margin;
-        if (show) l.element.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
+    const { labels, height, covered } = this;
+    const free = height - covered;
+    const taken: { x: number; y: number }[] = [];
+    const place = (l: Label, wanted: boolean, offsetY = l.offsetY, margin = 8) => {
+      const p = wanted ? this.project(l.at) : undefined;
+      let show = false;
+      if (p) {
+        const y = p.y + offsetY;
+        show = p.x > -60 && p.x < this.width + 60 && y > 0 && y < free - margin;
+        if (show) l.element.style.transform = `translate(${p.x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
       }
       if (show !== l.shown) {
         l.shown = show;
         l.element.hidden = !show;
       }
+      return p;
     };
-    // The rest keep clear of the buttons above the panel.
-    place(labels.sun, true, 10);
-    place(labels.moon, true, 10);
-    const close = view.fov / this.height < NAMES_FROM;
+    for (const id of GRAHAS) {
+      const l = labels.bodies[id];
+      // Where two are close together, the second name goes above its body.
+      const p = this.project(l.at);
+      const crowded = p && taken.some((t) => Math.abs(t.x - p.x) < 62 && Math.abs(t.y - p.y - l.offsetY) < 18);
+      const offset = crowded ? -l.offsetY : l.offsetY;
+      place(l, true, offset);
+      if (p) taken.push({ x: p.x, y: p.y + offset });
+    }
+    const close = view.fov / height < NAMES_FROM;
+    const { chosen } = this;
+    const isChosen = (kind: Target['kind'], i: number) => chosen?.kind === kind && 'index' in chosen && chosen.index === i;
+    const starsOut = this.starLimit > 3;
     labels.compass.forEach((l, i) => { place(l, close || i % 2 === 0); });
-    labels.nakshatras.forEach((l, i) => { place(l, close || i === this.uniforms.nakshatra.value); });
-    for (const l of labels.stars) place(l, close && this.starLimit > 3 && l.at.y > 0);
+    labels.nakshatras.forEach((l, i) => {
+      place(l, close || i === this.uniforms.nakshatra.value || isChosen('nakshatra', i));
+    });
+    labels.stars.forEach((l, i) => {
+      const bright = (NAMED_STARS[i]?.[3] ?? 9) < (view.fov < 40 ? 9 : 1.5);
+      place(l, (close && bright && starsOut && l.at.y > 0) || isChosen('star', i));
+    });
+    labels.constellations.forEach((l, i) => {
+      place(l, (close && starsOut && l.at.y > 0) || isChosen('constellation', i));
+    });
+    const marked = chosen && chosen.kind !== 'constellation' && chosen.kind !== 'nakshatra' ? this.labelOf(chosen) : undefined;
+    if (marked) this.marker.at.copy(marked.at);
+    place(this.marker, marked !== undefined);
   }
 }

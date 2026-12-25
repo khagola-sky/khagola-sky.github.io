@@ -150,6 +150,8 @@ Apsides and nodes: i. 41-44, p. 170, and the table on p. 171. Greatest latitudes
 | Venus | 535 | 903 | 2° |
 | Saturn | 39 | 662 | 2° |
 
+Used in `src/engine/grahas.ts`. The Moon's node is Rahu, and the point opposite is Ketu. Bhujantara (ii. 46) is applied to the five planets as to the Sun and Moon, and not to the nodes, where it is worth under 1′.
+
 | Rule | Where in Burgess | Status |
 |---|---|---|
 | Sighra correction, with the variable hypotenuse | ii. 40-42, p. 211 | Verified |
@@ -171,7 +173,7 @@ What the site draws by modern astronomy, not by the Surya Siddhanta:
 |---|---|
 | Sidereal time, obliquity (23.44°) and precession of the stars | Standard formulas from the J2000 epoch, in `src/sky/frame.ts`. Sidereal time and the horizon are checked against `astronomy-engine` |
 | Sunrise and sunset | `astronomy-engine` |
-| 5,044 stars to magnitude 6, with names of the brightest | [d3-celestial](https://github.com/ofrohn/d3-celestial) 0.7.35, BSD licence, from the XHIP catalogue (VizieR V/137D) |
+| 5,044 stars to magnitude 6, with names of the brightest, and the lines and names of the constellations | [d3-celestial](https://github.com/ofrohn/d3-celestial) 0.7.35, BSD licence, from the XHIP catalogue (VizieR V/137D) |
 | Milky Way | Outlines in d3-celestial, blurred |
 | City coordinates | [GeoNames](https://www.geonames.org), CC BY 4.0, rounded to 2 decimals |
 

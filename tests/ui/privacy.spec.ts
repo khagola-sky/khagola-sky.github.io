@@ -192,7 +192,10 @@ test('rule 11: asks no other site for anything, and breaks none of its own polic
   page.on('pageerror', (e) => problems.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
   await page.goto('/');
+  await page.locator('#strip-button').click();
   await page.locator('#play').click();
+  await page.locator('#tour').click();
+  await expect(page.locator('#card')).toBeVisible();
   await page.locator('#about-button').click();
   await expect(page.locator('#about-dialog')).toContainText('GitHub can see visitors’ IP addresses');
   expect([...hosts]).toEqual(['http://localhost:4173']);

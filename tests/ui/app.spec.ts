@@ -12,6 +12,12 @@ async function open(page: Page, time = '2026-12-25T21:30:00+05:30'): Promise<voi
   await page.clock.runFor(11_000);
 }
 
+async function openStrip(page: Page): Promise<void> {
+  await page.locator('#strip-button').click();
+  await expect(page.locator('#tape')).toBeVisible();
+  await page.clock.runFor(1500);
+}
+
 async function dragBy(page: Page, selector: string, dx: number): Promise<void> {
   const box = await page.locator(selector).boundingBox();
   if (!box) throw new Error(`${selector} is not on screen`);
@@ -29,15 +35,21 @@ test('shows the computed tithi and nakshatra, the notice and the numbers in use'
   await open(page);
   // The same times as the command line gives.
   await expect(page.locator('#tithi')).toHaveText('Krishna Dvitiya');
-  await expect(page.locator('#tithi-end')).toContainText('ends 03:04, 26 Dec');
+  await expect(page.locator('#tithi-end')).toHaveText('until 03:04');
   await expect(page.locator('#nakshatra')).toHaveText('Punarvasu');
-  await expect(page.locator('#nakshatra-end')).toContainText('ends 02:44, 26 Dec');
+  await expect(page.locator('#nakshatra-end')).toHaveText('until 02:44');
   await expect(page.locator('#notice').getByText(NOTICE)).toBeVisible();
-  // Clearing the controls keeps the notice, and a second tap brings them back.
-  const time = page.locator('#time-button');
+});
+
+test('tapping an empty part of the sky clears all but the notice, and brings it back', async ({ page }) => {
+  // By daylight no star or figure is there to be tapped.
+  await open(page, '2026-12-25T12:00:00+05:30');
+  await page.locator('#daylight').click();
+  await page.clock.runFor(100);
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
   for (const cleared of [true, false]) {
-    await page.locator('#view').click({ position: { x: 40, y: 120 } });
-    await expect(time).toBeVisible({ visible: !cleared });
+    await page.locator('#view').click({ position: { x: width * 0.2, y: height * 0.6 } });
+    await expect(page.locator('#time')).toBeVisible({ visible: !cleared });
     await expect(page.locator('#notice').getByText(NOTICE)).toBeVisible();
   }
 });
@@ -59,41 +71,43 @@ test('fits the screen, with targets of at least 44 px', async ({ page }) => {
   };
   await check();
   for (const [name, opener] of [['place', 'place-button'], ['table', 'table-button'], ['about', 'about-button']]) {
-    if (opener === 'table-button' && !(await page.locator('#table-button').isVisible())) {
-      await page.locator('#about-button').click();
-      await page.locator('#about-table').click();
-    } else await page.locator(`#${opener}`).click();
+    await page.locator(`#${opener}`).click();
     await check();
     await page.locator(`#${name}-dialog .close`).click();
   }
-  // Nothing in the panel may be cut off or overlap the top bar.
-  const top = await page.locator('#top').boundingBox();
-  const finders = await page.locator('#finders').boundingBox();
-  expect((top?.y ?? 0) + (top?.height ?? 0)).toBeLessThanOrEqual(finders?.y ?? 0);
+  for (const opener of ['strip-button', 'tour']) {
+    await page.locator(`#${opener}`).click();
+    await page.clock.runFor(1500);
+    await check();
+    // What opens above the bar stays clear of the top row.
+    const top = await page.locator('#top').boundingBox();
+    const opened = await page.locator(opener === 'tour' ? '#card' : '#strip').boundingBox();
+    expect((top?.y ?? 0) + (top?.height ?? 0)).toBeLessThanOrEqual(opened?.y ?? 0);
+  }
+  await expect(page.locator('#tour-next')).toBeInViewport({ ratio: 1 });
 });
 
 test('the tape, buttons and keys move time', async ({ page }) => {
   await open(page);
+  await openStrip(page);
   await dragBy(page, '#tape', -90);
-  await expect(page.locator('#time')).toContainText('Sat 26 Dec, 03:30');
+  await expect(page.locator('#time')).toContainText('03:30Sat 26 Dec');
   await expect(page.locator('#tithi')).toHaveText('Krishna Tritiya');
-  // Phones have no day buttons. The tape and the date picker do that.
-  await page.locator('#tape').focus();
-  if (await page.locator('#day-forward').isVisible()) await page.locator('#day-forward').click();
-  else await page.keyboard.press('PageUp');
+  await page.locator('#day-forward').click();
   await page.clock.runFor(100);
-  await expect(page.locator('#time')).toContainText('Sun 27 Dec, 03:30');
+  await expect(page.locator('#time')).toContainText('03:30Sun 27 Dec');
   await page.locator('#tape').focus();
   await page.keyboard.press('ArrowLeft');
   await page.clock.runFor(100);
-  await expect(page.locator('#time')).toContainText('Sun 27 Dec, 03:20');
+  await expect(page.locator('#time')).toContainText('03:20Sun 27 Dec');
   await page.locator('#now').click();
   await page.clock.runFor(100);
-  await expect(page.locator('#time')).toContainText('Fri 25 Dec, 21:30');
+  await expect(page.locator('#time')).toContainText('21:30Fri 25 Dec');
 });
 
 test('counts every move of a drag, even several between two frames', async ({ page }) => {
   await open(page);
+  await openStrip(page);
   await page.locator('#tape').evaluate((tape) => {
     const fire = (type: string, clientX: number) => tape.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX }));
     tape.setPointerCapture = () => undefined;
@@ -102,11 +116,12 @@ test('counts every move of a drag, even several between two frames', async ({ pa
     fire('pointercancel', 110);
   });
   await page.clock.runFor(100);
-  await expect(page.locator('#time')).toContainText('Sat 26 Dec, 03:30');
+  await expect(page.locator('#time')).toContainText('03:30Sat 26 Dec');
 });
 
 test('tapping the strip explains a tithi or nakshatra, without moving the time', async ({ page }) => {
   await open(page);
+  await openStrip(page);
   const box = await page.locator('#tape').boundingBox();
   if (!box) throw new Error('No tape');
   const lanes = [
@@ -123,11 +138,12 @@ test('tapping the strip explains a tithi or nakshatra, without moving the time',
     await expect(dialog).toContainText(NOTICE);
     await dialog.getByRole('button', { name: 'Close' }).click();
   }
-  await expect(page.locator('#time')).toContainText('Fri 25 Dec, 21:30');
+  await expect(page.locator('#time')).toContainText('21:30Fri 25 Dec');
 });
 
 test('play runs time forward, and pausing stops it', async ({ page }) => {
   await open(page);
+  await openStrip(page);
   const shown = () => page.locator('#tape').getAttribute('aria-valuenow').then(Number);
   const start = await shown();
   await page.locator('#play').click();
@@ -141,7 +157,7 @@ test('play runs time forward, and pausing stops it', async ({ page }) => {
   expect(await shown()).toBe(stopped);
 });
 
-test('dragging the sky turns it, and the Moon button brings the Moon back', async ({ page }) => {
+test('dragging the sky turns it, and Find brings the Moon back', async ({ page }) => {
   await open(page);
   const moon = page.locator('.label.body', { hasText: 'Moon' });
   await expect(moon).toBeVisible();
@@ -149,14 +165,58 @@ test('dragging the sky turns it, and the Moon button brings the Moon back', asyn
   await dragBy(page, '#view', 60);
   const after = await moon.boundingBox();
   expect((after?.x ?? 0) - (before?.x ?? 0)).toBeGreaterThan(40);
-  // Turn far enough for the Moon to leave the view, where its button always shows.
-  for (let i = 0; i < 6; i++) await dragBy(page, '#view', (page.viewportSize()?.width ?? 0) * 0.45);
-  await expect(moon).toBeHidden();
-  await page.locator('#find-moon').click();
-  await page.clock.runFor(1500);
-  const found = await moon.boundingBox();
   const width = page.viewportSize()?.width ?? 0;
-  expect(Math.abs((found?.x ?? 0) + (found?.width ?? 0) / 2 - width / 2)).toBeLessThan(6);
+  for (let i = 0; i < (width < 500 ? 6 : 3); i++) await dragBy(page, '#view', width * 0.45);
+  await expect(moon).toBeHidden();
+  await page.locator('#table-button').click();
+  await page.clock.runFor(100);
+  await page.locator('#table').getByRole('button', { name: 'Moon' }).click();
+  await page.clock.runFor(1300);
+  await expect(moon).toBeVisible();
+  await expect(page.locator('#card-title')).toHaveText('Moon');
+  await expect(page.locator('#card-kind')).toHaveText('Chandra');
+  await expect(page.locator('#card-text')).toContainText('in the tithi Krishna Dvitiya');
+});
+
+test('tapping a body in the sky opens its card, and closing it puts it away', async ({ page }) => {
+  await open(page);
+  const moon = await page.locator('.label.body', { hasText: 'Moon' }).boundingBox();
+  if (!moon) throw new Error('No Moon');
+  // The name stands 30 px below the middle of the disc.
+  await page.mouse.click(moon.x + moon.width / 2, moon.y + moon.height / 2 - 30);
+  await page.clock.runFor(100);
+  await expect(page.locator('#card-title')).toHaveText('Moon');
+  await expect(page.locator('#card-text')).toContainText(/Modern astronomy puts it \d\.\d° away/);
+  await expect(page.locator('#card-tour')).toBeHidden();
+  await page.locator('#card-close').click();
+  await expect(page.locator('#card')).toBeHidden();
+});
+
+test('the tour shows what is up after dark, one thing at a time', async ({ page }) => {
+  // Without the glides, which take long to draw on a machine with no graphics card.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // By day it goes on to the evening, and Back to now returns.
+  await open(page, '2026-12-25T13:00:00+05:30');
+  await expect(page.locator('#day-note')).toBeVisible();
+  await page.locator('#tour').click();
+  await page.clock.runFor(100);
+  await expect(page.locator('#time')).toContainText(/^18:\d\dFri 25 Dec$/);
+  const count = Number((await page.locator('#card-count').textContent())?.split(' of ')[1]);
+  expect(count).toBeGreaterThanOrEqual(4);
+  const seen = new Set<string>();
+  for (let i = 0; i < count; i++) {
+    seen.add((await page.locator('#card-title').textContent()) ?? '');
+    await expect(page.locator('#card-text')).toContainText(/up in the|Almost overhead/);
+    await expect(page.locator('.label.marker')).toBeVisible();
+    await page.locator('#tour-next').click();
+    await page.clock.runFor(100);
+  }
+  expect(seen.size).toBe(count);
+  expect(seen).toContain('Saturn');
+  await expect(page.locator('#card')).toBeHidden();
+  await page.locator('#now').click();
+  await page.clock.runFor(100);
+  await expect(page.locator('#time')).toContainText('13:00Fri 25 Dec');
 });
 
 test('the numbers in use can be switched', async ({ page }) => {
@@ -165,8 +225,10 @@ test('the numbers in use can be switched', async ({ page }) => {
   await page.getByLabel('Plain Surya Siddhanta (no bija)').check();
   await page.locator('#about-dialog .close').click();
   await page.clock.runFor(100);
-  await expect(page.locator('#tithi-end')).toContainText('ends 03:20, 26 Dec');
-  await expect(page.locator('#method-line')).toHaveText('Sun and Moon: Plain Surya Siddhanta (no bija)');
+  await expect(page.locator('#tithi-end')).toHaveText('until 03:20');
+  await page.locator('#table-button').click();
+  await page.clock.runFor(100);
+  await expect(page.locator('#table')).toContainText('Plain Surya Siddhanta (no bija)');
 });
 
 test('without WebGL there is a table instead', async ({ page }) => {
@@ -207,7 +269,9 @@ test('draws only when something changes, and not at all while hidden', async ({ 
 test('respects reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
-  await page.locator('#find-sun').click();
+  await page.locator('#table-button').click();
+  await page.clock.runFor(100);
+  await page.locator('#table').getByRole('button', { name: 'Sun' }).click();
   await page.clock.runFor(50);
   await expect(page.locator('.label.body', { hasText: 'Sun' })).toBeVisible();
 });

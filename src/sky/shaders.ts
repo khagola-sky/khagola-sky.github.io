@@ -1,4 +1,4 @@
-/** Everything the shaders draw is driven by the computed directions of the Sun and Moon. */
+/** Everything the shaders draw is driven by computed directions. */
 
 export const DOME_VERTEX = /* glsl */ `
 varying vec3 vDirection;
@@ -64,8 +64,8 @@ varying vec3 vColor;
 void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   float seen = clamp((uLimit - aMagnitude) / 1.5, 0.0, 1.0);
-  gl_PointSize = uScale * (1.9 + 0.95 * max(0.0, 5.0 - aMagnitude));
-  vAlpha = seen * clamp(1.15 - aMagnitude * 0.11, 0.35, 1.0);
+  gl_PointSize = uScale * (2.6 + 1.7 * max(0.0, 5.0 - aMagnitude));
+  vAlpha = seen * clamp(1.2 - aMagnitude * 0.11, 0.45, 1.0);
   // Colour index: about -0.3 is blue-white, 0.6 is white, 1.6 is orange.
   vColor = mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.96, 0.90), clamp((aColor + 0.2) / 0.8, 0.0, 1.0));
   vColor = mix(vColor, vec3(1.0, 0.74, 0.50), clamp((aColor - 0.6) / 1.1, 0.0, 1.0));
@@ -77,8 +77,9 @@ varying float vAlpha;
 varying vec3 vColor;
 void main() {
   float r = length(gl_PointCoord - 0.5) * 2.0;
-  float a = smoothstep(1.0, 0.15, r);
-  gl_FragColor = vec4(vColor, a * a * vAlpha);
+  // A small bright core in a faint halo.
+  float a = smoothstep(0.62, 0.12, r) + 0.30 * pow(max(0.0, 1.0 - r), 2.0);
+  gl_FragColor = vec4(vColor, min(1.0, a) * vAlpha);
 }`;
 
 export const MILKY_WAY_FRAGMENT = /* glsl */ `
@@ -130,7 +131,24 @@ void main() {
   float step12 = mod(vPlace.x, 12.0);
   float gap = smoothstep(0.35, 0.35 + w, step12) * (1.0 - smoothstep(11.65 - w, 11.65, step12));
   bool now = vPlace.x >= floor(uElongation / 12.0) * 12.0;
-  gl_FragColor = vec4(now ? uNow : uDone, inside * gap * (now ? 1.0 : 0.62));
+  gl_FragColor = vec4(now ? uNow : uDone, inside * gap * (now ? 0.95 : 0.40));
+}`;
+
+/** Constellation figures. The chosen one is brighter. */
+export const FIGURE_VERTEX = /* glsl */ `
+attribute float aFigure;
+uniform float uChosen;
+varying float vChosen;
+void main() {
+  vChosen = abs(aFigure - uChosen) < 0.5 ? 1.0 : 0.0;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+export const FIGURE_FRAGMENT = /* glsl */ `
+uniform float uStrength;
+varying float vChosen;
+void main() {
+  gl_FragColor = vec4(vec3(0.60, 0.72, 1.0), uStrength * mix(0.26, 0.85, vChosen));
 }`;
 
 export const DISC_VERTEX = /* glsl */ `
@@ -167,4 +185,37 @@ void main() {
   float lit = smoothstep(-0.03, 0.10, dot(normal, uLight));
   vec3 color = mix(vec3(0.055, 0.062, 0.095), vec3(0.95, 0.93, 0.87) * (0.86 + 0.14 * normal.z), lit);
   gl_FragColor = vec4(color, disc * mix(max(lit, 0.10), 1.0, uNight));
+}`;
+
+/** How far the square of a planet reaches, in radii of its disc. */
+export const PLANET_REACH = 3;
+
+/** Planets as small discs in their familiar colours, and the two nodes as empty rings. */
+export const PLANET_FRAGMENT = /* glsl */ `
+uniform vec3 uTint;
+uniform float uBands;
+uniform float uRing;
+uniform float uEmpty;
+uniform float uSeen;
+varying vec2 vUv;
+void main() {
+  vec2 p = vUv * ${PLANET_REACH.toFixed(1)};
+  float r = length(p);
+  float w = fwidth(r);
+  float disc = 1.0 - smoothstep(1.0 - w, 1.0 + w, r);
+  float shade = 0.62 + 0.38 * sqrt(max(0.0, 1.0 - r * r));
+  vec3 color = uTint * shade * (1.0 - uBands * (0.5 + 0.5 * sin(p.y * 11.0 + 0.6)) * 0.34);
+  float glow = pow(max(0.0, 1.0 - r / ${PLANET_REACH.toFixed(1)}), 3.0) * 0.55;
+
+  // A tilted ring, passing behind the disc above and in front of it below.
+  vec2 q = mat2(0.94, 0.34, -0.34, 0.94) * p;
+  float e = length(vec2(q.x, q.y * 3.2));
+  float ring = smoothstep(1.35 - w, 1.35 + w, e) * (1.0 - smoothstep(2.2 - w, 2.2 + w, e)) * uRing;
+  ring *= q.y > 0.0 ? 1.0 - disc : 1.0;
+  float solid = max(disc, glow);
+  color = mix(color, uTint * 0.86, ring);
+  solid = max(solid, ring * 0.9);
+
+  float rim = smoothstep(0.80 - w, 0.80 + w, r) * disc;
+  gl_FragColor = uEmpty > 0.5 ? vec4(mix(vec3(0.01), uTint, rim), disc * mix(0.72, 1.0, rim)) : vec4(color, solid * uSeen);
 }`;

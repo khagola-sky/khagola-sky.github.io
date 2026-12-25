@@ -24,13 +24,14 @@ export interface Longitudes {
 }
 
 /** Degrees moved since the Kali epoch by a body with these revolutions in a mahayuga. */
-function motion(revolutions: number, days: number): number {
+export function motion(revolutions: number, days: number): number {
   return ((days * revolutions) / MAHAYUGA_CIVIL_DAYS) * 360;
 }
 
-function sunApogee(days: number): number {
+/** Place of a slow point, such as an apsis, with these revolutions in a kalpa. */
+export function slowPoint(revolutions: number, days: number): number {
   const years = YEARS_FROM_CREATION_TO_KALI + (days * MAHAYUGA_YEARS) / MAHAYUGA_CIVIL_DAYS;
-  return normalize(((years * SUN_APOGEE_KALPA_REVOLUTIONS) / KALPA_YEARS) * 360);
+  return normalize(((years * revolutions) / KALPA_YEARS) * 360);
 }
 
 /** Longitudes after the manda correction, before bhujantara. */
@@ -38,7 +39,7 @@ function corrected(days: number, set: RevolutionSet): Longitudes {
   // The Sun and Moon start from 0° at the Kali epoch.
   const meanSun = normalize(motion(set.sun, days));
   const meanMoon = normalize(motion(set.moon, days));
-  const apogeeOfSun = sunApogee(days);
+  const apogeeOfSun = slowPoint(SUN_APOGEE_KALPA_REVOLUTIONS, days);
   const apogeeOfMoon = normalize(MOON_APOGEE_AT_KALI + motion(set.moonApogee, days));
   return {
     meanSun,

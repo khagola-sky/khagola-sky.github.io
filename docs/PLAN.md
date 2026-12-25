@@ -8,7 +8,7 @@ Last updated 2026-12-25.
 | M1. Engine for Sun and Moon | Done | M0 |
 | M2. Check against published tithi end times | Done, with differences of up to 3.4 minutes unexplained | M1 |
 | M3. 3D sky, time scrubber and location | Done, not yet tried on a real phone | M1. May go ahead before M2 only with the "not verified" notice on screen |
-| M4. Five planets, Rahu and Ketu | Not started | M1 and M3 |
+| M4. Five planets, Rahu and Ketu, as a planetarium | Done | M1 and M3 |
 | M5. Modern astronomy overlay | Not started | M3. M4 too, for the planets |
 
 Each milestone is built on a sub-branch, checked there, merged to `main` and pushed. There are no pull requests. Pushing to `main` publishes the site.
@@ -79,20 +79,15 @@ A mobile-first sky with the Sun, Moon, horizon and time scrubber, plus the full 
 - Done 2026-12-25: the time strip shows the Moon's nakshatras as well as the tithis, each with its start and end. Tapping one says what it measures.
 - Not started: the traditional meaning of each nakshatra and tithi, such as its presiding deity and symbol. **First find and cite a source for each,** since nothing on the site may be written from memory. For the nakshatras, start with Burgess's chapter 8 and its notes, on page images.
 
-## M4. Five planets, Rahu and Ketu
+## M4. Five planets, Rahu and Ketu, as a planetarium
 
-Adds the sighra correction and the Moon's node.
-
-**Files:** `src/engine/` (sighra correction, planets, node), `src/sky/`, `tests/engine/`, `docs/SOURCES.md`.
-
-**Done when**
-- The planets' epicycles, apsides and nodes are sourced in SOURCES.md (done 2026-12-25).
-- The order of the manda and sighra steps is sourced to its verses (done 2026-12-25).
-- The five planets are compared with an independent calculation, because M2 tests only the Sun and Moon.
+**Status: done 2026-12-25.** The owner asked for the site to be a planetarium, so M4 was built as one: see the M4 record.
 
 ## M5. Modern astronomy overlay
 
 Shows the differences in degrees and in tithi end times.
+
+The distance between the two is already shown for one body at a time, on its card.
 
 **Files:** `src/modern/` (a wrapper around `astronomy-engine`), `src/sky/`, `src/ui/`, `tests/modern/`.
 
@@ -119,8 +114,7 @@ Each has a default. Unless the owner says otherwise, the default is used when it
 
 | # | Question | Default | Needed by |
 |---|---|---|---|
-| 1 | How is the Moon's distance from the ecliptic handled? | Add it in M4, together with the node (ii. 56-57) | M4 |
-| 2 | In whose time zone are times shown? | The device's own. A laptop names it beside the time, and a phone names it in the table of positions | Any time |
+| 2 | In whose time zone are times shown? | The device's own. The Find table names it | Any time |
 | 3 | What licence does this public repository carry? It has none now. | Leave it without one until the owner chooses | Any time |
 
 ## Settled questions
@@ -200,14 +194,30 @@ The full comparison is in [VERIFICATION.md](VERIFICATION.md).
 - A real phone. Emulation does not show the frame rate, how pinching feels, or how the phone's own location prompt behaves.
 - Agreement with the visible sky. By calculation, in 2026 and 2027 the longitudes differ from modern ones by up to 2.0° for the Sun and 4.9° for the Moon. The Moon is also drawn on the ecliptic, which can add up to 5°.
 
+## M4 record
+
+The screen is now the sky, with one row of controls. Tap a body, star, constellation or nakshatra to read about it. **Tonight** goes round what is up after dark. The time strip opens from the time. Stars show by day unless daylight is switched on.
+
+**Verified**
+- Mean places of the five planets and the node on 1 January 1860, against Burgess's printed ones, within 2″, plain and with bija.
+- True places against `astronomy-engine`. With the plain numbers around the year 1000, the largest differences over ten years are under 1° for the Sun, 1.5° for Jupiter, 2.5° for Saturn, 4° for the Moon and Venus, 7.5° for Mars and 12° for Mercury. A slip in the order of the steps would show there.
+- With bija in 2021-2030, the largest are 2° for the Sun, 1.1° Jupiter, 5° Moon and Saturn, 6° Mercury, 7° Mars and 13° Venus. The site says so.
+- Stars, with precession, within 0.05° of `astronomy-engine`.
+- Layout, the tour, the cards and the location rules, in an emulated browser at 360x800, 800x360 and 1440x900.
+
+**Not verified**
+- Burgess's own worked true places of the planets. They were not read, because the page could not be reached.
+- The planets against any panjika.
+- A real phone.
+
 ### Checklist for a real phone
 
 Open https://khagola-sky.github.io/ in Chrome on the phone.
 
 1. The first line reads "Ujjain: your location is not in use", and the phone does not ask for location.
 2. Drag the sky and pinch to zoom. Is it smooth?
-3. Flick the tape at the bottom, and tap Play. Is it smooth?
-4. Tap the sky once. The controls should clear, and come back with another tap.
+3. Tap **Tonight** and go through it to the end.
+4. Tap the time. Flick the strip and tap Play. Is it smooth? Then tap a planet, and an empty part of the sky.
 5. Turn the phone on its side and back. Nothing should be cut off.
 6. Tap the place, then "Use my location", then Continue. The phone should ask only now. Check the coordinates and "Read once at".
 7. Reload. It should be back at Ujjain.

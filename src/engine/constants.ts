@@ -42,7 +42,10 @@ export const SINE_TABLE: readonly number[] = [
   2585, 2728, 2859, 2978, 3084, 3177, 3256, 3321, 3372, 3409, 3431, 3438,
 ];
 
-/** Circumference of a manda epicycle, in degrees of the body's orbit. */
+/** Longitude of the Moon's ascending node at the Kali epoch, in degrees. */
+export const MOON_NODE_AT_KALI = 180;
+
+/** Circumference of an epicycle, in degrees of the body's orbit. */
 export interface Epicycle {
   /** At the end of the even quadrants (anomaly 0° and 180°). */
   readonly even: number;
@@ -52,3 +55,29 @@ export interface Epicycle {
 
 export const SUN_MANDA_EPICYCLE: Epicycle = { even: 14, odd: 13 + 40 / 60 };
 export const MOON_MANDA_EPICYCLE: Epicycle = { even: 32, odd: 31 + 40 / 60 };
+
+/** Greatest distance of the Moon from the ecliptic, in degrees (i. 68). */
+export const MOON_LATITUDE = 4.5;
+
+export type PlanetId = 'mercury' | 'venus' | 'mars' | 'jupiter' | 'saturn';
+
+export interface PlanetConstants {
+  readonly manda: Epicycle;
+  readonly sighra: Epicycle;
+  /** Revolutions of the apsis in a kalpa. */
+  readonly apsis: number;
+  /** Revolutions of the node in a kalpa, backwards. */
+  readonly node: number;
+  /** Greatest latitude, in degrees. */
+  readonly latitude: number;
+  /** Mercury and Venus: the mean place is the Sun's, and the sighra has its own motion. */
+  readonly inner: boolean;
+}
+
+export const PLANETS: Readonly<Record<PlanetId, PlanetConstants>> = {
+  mercury: { manda: { even: 30, odd: 28 }, sighra: { even: 133, odd: 132 }, apsis: 368, node: 488, latitude: 2, inner: true },
+  venus: { manda: { even: 12, odd: 11 }, sighra: { even: 262, odd: 260 }, apsis: 535, node: 903, latitude: 2, inner: true },
+  mars: { manda: { even: 75, odd: 72 }, sighra: { even: 235, odd: 232 }, apsis: 204, node: 214, latitude: 1.5, inner: false },
+  jupiter: { manda: { even: 33, odd: 32 }, sighra: { even: 70, odd: 72 }, apsis: 900, node: 174, latitude: 1, inner: false },
+  saturn: { manda: { even: 49, odd: 48 }, sighra: { even: 39, odd: 40 }, apsis: 39, node: 662, latitude: 2, inner: false },
+};

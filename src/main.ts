@@ -1,5 +1,5 @@
 import './style.css';
-import type { Method } from './engine/index.ts';
+import type { GrahaId, Method } from './engine/index.ts';
 import {
   DEFAULT_METHOD,
   nakshatraAt,
@@ -13,12 +13,15 @@ import {
 import { LocationSession } from './location/session.ts';
 import type { SunTimes } from './modern/sunrise.ts';
 import { sunTimes } from './modern/sunrise.ts';
-import type { Direction, Sky } from './sky/frame.ts';
+import type { Sky, Vector } from './sky/frame.ts';
 import { direction, skyAt } from './sky/frame.ts';
 import { Look } from './sky/look.ts';
+import type { Target } from './sky/scene.ts';
 import { SkyScene } from './sky/scene.ts';
+import { darkTime, stops } from './sky/tonight.ts';
+import { describe } from './ui/card.ts';
 import { byId } from './ui/dom.ts';
-import { clock, clockNear, fullDate, shortDate, toInput, whereabouts, zone } from './ui/format.ts';
+import { clock, fullDate, shortDate, toInput, untilClock, zone } from './ui/format.ts';
 import { meaning } from './ui/meaning.ts';
 import { placeLabel, setUpPlaceDialog } from './ui/place-dialog.ts';
 import { positions } from './ui/table.ts';
@@ -44,6 +47,14 @@ let sky: Sky;
 let stale = true;
 let scheduled = false;
 let scene: SkyScene | undefined;
+/** What the card is about, and the tour it belongs to, if any. */
+let chosen: Target | undefined;
+let tour: { readonly targets: readonly Target[]; at: number } | undefined;
+let daylight = false;
+/** Pixels of the sky hidden at the bottom and at the left. They follow the panel smoothly. */
+let covered: readonly [below: number, left: number] = [0, 0];
+let coverTo = covered;
+let coveredAt = 0;
 let sunCache: { key: string; times: SunTimes | undefined; until: number } | undefined;
 
 const view = byId('view', HTMLCanvasElement);
@@ -111,24 +122,26 @@ function update(): void {
 
   const time = `${fullDate(instant)}, ${clock(instant)} ${zone(instant)}`;
   text('tithi', tithiName(tithi.number));
-  text('tithi-end', `Tithi, ends ${clockNear(tithiEnd(instant, method), instant)}`);
+  text('tithi-end', `until ${untilClock(tithiEnd(instant, method), instant)}`);
   text('nakshatra', nakshatraName(nakshatra.number));
-  text('nakshatra-end', `Nakshatra, ends ${clockNear(nakshatraEnd(instant, method), instant)}`);
+  text('nakshatra-end', `until ${untilClock(nakshatraEnd(instant, method), instant)}`);
   text('date', shortDate(instant));
   text('clock', clock(instant));
-  text('zone', ` ${zone(instant)}`);
-  text('sun-where', whereabouts(direction(sky.sunVector)));
-  text('moon-where', whereabouts(direction(sky.moonVector)));
+  byId('day-note').hidden = !scene || daylight || sky.bodies.sun.vector[1] < -0.1;
   const sun = currentSunTimes();
-  text('day-tithi', sun ? `Sunrise ${clock(sun.sunrise)}, in ${tithiName(tithiAt(sun.sunrise, method).number)}` : 'No sunrise near this time');
-  text('method-line', `Sun and Moon: ${method.revolutions.name}`);
   byId('now').classList.toggle('live', live);
   tapeCanvas.setAttribute('aria-valuemin', String(EARLIEST / 60_000));
   tapeCanvas.setAttribute('aria-valuemax', String(LATEST / 60_000));
   tapeCanvas.setAttribute('aria-valuenow', String(Math.round(instant / 60_000)));
   tapeCanvas.setAttribute('aria-valuetext', `${time}, tithi ${tithiName(tithi.number)}, nakshatra ${nakshatraName(nakshatra.number)}`);
+  // Rising and setting take some working out, so not on every frame while time runs.
+  if (chosen && (!playing || performance.now() - cardAt > 250)) drawCard(chosen);
   if (tableDialog.open || !scene) {
-    byId(scene ? 'table' : 'fallback-table').replaceChildren(...positions(instant, sky, method, session.state, sun));
+    const table = byId(scene ? 'table' : 'fallback-table');
+    // Redrawing must not take the keyboard focus away from a name in the table.
+    const focused = table.contains(document.activeElement) ? document.activeElement?.textContent : undefined;
+    table.replaceChildren(...positions(instant, sky, method, session.state, sun, scene && find));
+    if (focused) [...table.querySelectorAll('button')].find((b) => b.textContent === focused)?.focus();
   }
 }
 
@@ -151,22 +164,105 @@ function frame(now: number): void {
     stale = false;
     update();
   }
-  scene?.render(look);
-  if (scene) {
-    // On a phone, a body's button is there only while that body is out of view.
-    byId('find-sun').classList.toggle('in-view', scene.sunInView);
-    byId('find-moon').classList.toggle('in-view', scene.moonInView);
+  if (covered !== coverTo) {
+    const rest = calm() ? 0 : Math.exp(-Math.max(0, now - coveredAt) / 110);
+    const [below, left] = [(coverTo[0] - covered[0]) * rest, (coverTo[1] - covered[1]) * rest];
+    covered = Math.hypot(below, left) < 1 ? coverTo : [coverTo[0] - below, coverTo[1] - left];
+    scene?.cover(...covered);
+    more = true;
   }
+  coveredAt = now;
+  scene?.render(look);
   if (more) schedule();
 }
 
-/** Full sky leaves only the tape and the notice on screen. */
-function setFullSky(on: boolean): void {
-  document.body.classList.toggle('full-sky', on);
-  byId('full-sky').setAttribute('aria-pressed', String(on));
+let cardAt = 0;
+function drawCard(target: Target): void {
+  cardAt = performance.now();
+  const { latitude, longitude } = session.state.place;
+  const { title, kind, lines } = describe(target, { instant, sky, method, latitude, longitude });
+  text('card-title', title);
+  text('card-kind', kind);
+  if (byId('card-text').innerText !== lines.join('\n')) {
+    byId('card-text').replaceChildren(...lines.map((line) => Object.assign(document.createElement('p'), { textContent: line })));
+  }
+  byId('card-tour').hidden = !tour;
+  if (tour) {
+    text('card-count', `${String(tour.at + 1)} of ${String(tour.targets.length)}`);
+    byId('tour-back').hidden = tour.at === 0;
+    text('tour-next', tour.at === tour.targets.length - 1 ? 'Done' : 'Next');
+  }
 }
 
-const look = new Look(view, calm, schedule, () => { setFullSky(!document.body.classList.contains('full-sky')); });
+/** Shows the card for something in the sky, or puts the card away. */
+function choose(target: Target | undefined): void {
+  chosen = target;
+  cardAt = -Infinity;
+  scene?.choose(target);
+  byId('card').hidden = !target;
+  if (target) {
+    document.body.classList.remove('clear');
+    openStrip(false);
+  } else tour = undefined;
+  refresh();
+}
+
+function faceTarget(target: Target, fov?: number): void {
+  if (scene) look.goTo(direction(scene.vectorOf(target)), fov);
+}
+
+function find(id: GrahaId): void {
+  tableDialog.close();
+  tour = undefined;
+  const target: Target = { kind: 'graha', id };
+  choose(target);
+  faceTarget(target, Math.min(look.fov, 60));
+}
+
+function openStrip(on: boolean): void {
+  byId('strip').hidden = !on;
+  byId('strip-button').setAttribute('aria-expanded', String(on));
+  if (on) refresh();
+}
+
+function visit(at: number): void {
+  const target = tour?.targets[at];
+  if (!tour || !target) {
+    choose(undefined);
+    look.goTo({ azimuth: look.azimuth, altitude: 28 }, wideView());
+    return;
+  }
+  tour.at = at;
+  choose(target);
+  faceTarget(target, 50);
+}
+
+function startTour(): void {
+  const { latitude, longitude } = session.state.place;
+  const from = live ? Date.now() : instant;
+  const dark = darkTime(from, latitude, longitude, method);
+  tape.stop();
+  if (playing) setPlaying(false);
+  if (dark !== from) setTime(dark);
+  // The sky at that time is needed to choose what to visit.
+  stale = false;
+  update();
+  tour = { targets: stops(sky), at: 0 };
+  visit(0);
+}
+
+const look = new Look(view, calm, schedule, (x, y) => {
+  const target = scene?.pick(x, y);
+  if (target) {
+    tour = undefined;
+    choose(target);
+  } else if (chosen) choose(undefined);
+  else {
+    // An empty part of the sky clears everything but the notice, and brings it back.
+    document.body.classList.toggle('clear');
+    openStrip(false);
+  }
+});
 const tape = new Tape(tapeCanvas, calm, {
   time: (to) => {
     if (playing) setPlaying(false);
@@ -186,26 +282,27 @@ const tape = new Tape(tapeCanvas, calm, {
 function resize(): void {
   const panel = byId('panel');
   const { clientWidth, clientHeight } = byId('sky');
-  scene?.resize(clientWidth, clientHeight, panel.offsetHeight);
+  scene?.resize(clientWidth, clientHeight);
+  // On a phone turned sideways the card stands at the left, outside the panel's own height.
+  const card = byId('card');
+  const beside = !card.hidden && getComputedStyle(card).position === 'absolute';
+  coverTo = [panel.offsetHeight, beside ? card.offsetLeft + card.offsetWidth : 0];
   refresh();
 }
 
-/** Where to look to see a body, keeping the horizon in view too if there is room for both. */
-function facing(body: Direction): Direction {
-  const span = (look.fov * (view.clientHeight - byId('panel').offsetHeight)) / view.clientHeight;
-  if (body.altitude < 0) return body;
-  return { azimuth: body.azimuth, altitude: Math.max(span / 2 - 9, body.altitude - span / 2 + 12) };
-}
+const wideView = () => (view.clientWidth < view.clientHeight ? 88 : 64);
 
-/** Start facing the Moon at night and the Sun by day. */
+/** It starts facing the Moon, or else the highest planet, or else the Sun. */
 function firstLook(): void {
-  const [sun, moon] = [direction(sky.sunVector), direction(sky.moonVector)];
-  const target: Direction = sun.altitude > -4 || moon.altitude < 0 ? sun : moon;
-  look.fov = view.clientWidth < view.clientHeight ? 88 : 64;
-  const to = facing(target.altitude < 0 ? { ...target, altitude: 0 } : target);
-  look.azimuth = to.azimuth - 24;
-  look.altitude = to.altitude;
-  look.goTo(to);
+  const up = (['moon', 'jupiter', 'venus', 'saturn', 'mars', 'mercury'] as const).find((id) => sky.bodies[id].vector[1] > 0.12);
+  const vector: Vector = sky.bodies[up ?? 'sun'].vector;
+  const { azimuth, altitude } = direction(vector);
+  look.fov = wideView() * 1.15;
+  look.azimuth = azimuth - 24;
+  // Keep some ground in view, so that it is clear which way is down.
+  const height = Math.max(20, Math.min(altitude, 32));
+  look.altitude = height;
+  look.goTo({ azimuth, altitude: height }, wideView());
 }
 
 try {
@@ -214,20 +311,30 @@ try {
 } catch {
   view.hidden = true;
   byId('fallback').hidden = false;
-  byId('finders').hidden = true;
-  byId('table-button').hidden = true;
+  for (const id of ['daylight', 'table-button', 'tour']) byId(id).hidden = true;
 }
 
 byId('place-label').textContent = placeLabel(session);
-for (const [id, vector] of [['find-sun', 'sunVector'], ['find-moon', 'moonVector']] as const) {
-  byId(id).addEventListener('click', () => { look.goTo(facing(direction(sky[vector]))); });
-}
 const jump = (to: number | undefined) => {
   tape.stop();
   if (playing) setPlaying(false);
   setTime(to);
 };
-byId('full-sky').addEventListener('click', () => { setFullSky(byId('full-sky').getAttribute('aria-pressed') !== 'true'); });
+byId('daylight').addEventListener('click', () => {
+  daylight = !daylight;
+  byId('daylight').setAttribute('aria-pressed', String(daylight));
+  scene?.setDaylight(daylight);
+  refresh();
+});
+byId('strip-button').addEventListener('click', () => {
+  const on = Boolean(byId('strip').hidden);
+  if (on && chosen) choose(undefined);
+  openStrip(on);
+});
+byId('tour').addEventListener('click', startTour);
+byId('tour-next').addEventListener('click', () => { visit((tour?.at ?? 0) + 1); });
+byId('tour-back').addEventListener('click', () => { visit((tour?.at ?? 1) - 1); });
+byId('card-close').addEventListener('click', () => { choose(undefined); });
 byId('day-back').addEventListener('click', () => { jump(instant - DAY); });
 byId('day-forward').addEventListener('click', () => { jump(instant + DAY); });
 byId('now').addEventListener('click', () => { jump(undefined); });
@@ -293,9 +400,12 @@ document.addEventListener('visibilitychange', () => {
 const observer = new ResizeObserver(resize);
 observer.observe(byId('sky'));
 observer.observe(byId('panel'));
+observer.observe(byId('card'));
 // The tape is drawn on a canvas, which does not redraw itself when its fonts arrive.
 void Promise.all(['18px "Tiro Devanagari Sanskrit"', '12px Mukta', '600 12px Mukta'].map((f) => document.fonts.load(f))).then(refresh);
 
 update();
-firstLook();
 resize();
+covered = coverTo;
+scene?.cover(...covered);
+firstLook();

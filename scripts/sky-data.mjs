@@ -1,5 +1,5 @@
 /**
- * Makes src/data/stars.ts and src/assets/milky-way.webp.
+ * Makes src/data/stars.ts, src/data/constellations.ts and src/assets/milky-way.webp.
  *
  * They are committed, so this is needed only to change them. It uses two
  * packages that are not dependencies of the site:
@@ -29,8 +29,11 @@ stars.forEach(({ id, properties, geometry }, i) => {
   bytes.writeInt16LE(Math.round((dec / 90) * 32767), i * 6 + 2);
   bytes.writeUInt8(Math.round((mag + 2) * 30), i * 6 + 4);
   bytes.writeUInt8(Math.max(0, Math.min(255, Math.round((bv + 0.5) * 80))), i * 6 + 5);
-  // Toliman is the companion of Rigil Kentaurus and falls on the same spot.
-  if (mag < 1.5 && names[id]?.name && names[id].name !== 'Toliman') named.push([names[id].name, +ra.toFixed(4), dec]);
+  // Toliman is the companion of Rigil Kentaurus and falls on the same spot. Navi and Regor are
+  // recent jokes, and the fainter of the two stars called Alnair would be confusing.
+  const name = names[id]?.name;
+  const skip = ['Toliman', 'Navi', 'Regor'].includes(name) || (name === 'Alnair' && mag > 2);
+  if (mag < 2.6 && name && !skip) named.push([name, +ra.toFixed(4), dec, mag]);
 });
 writeFileSync(
   'src/data/stars.ts',
@@ -40,9 +43,29 @@ writeFileSync(
 export const STARS_BASE64 =
   '${bytes.toString('base64')}';
 
-/** Name, right ascension and declination (J2000, degrees) of the brightest stars. */
-export const NAMED_STARS: readonly (readonly [name: string, ra: number, dec: number])[] = [
-${named.map(([n, ra, dec]) => `  ['${n}', ${ra}, ${dec}],`).join('\n')}
+/** Name, right ascension and declination (J2000, degrees) and magnitude of the brightest stars. */
+export const NAMED_STARS: readonly (readonly [name: string, ra: number, dec: number, magnitude: number])[] = [
+${named.map(([n, ra, dec, mag]) => `  ['${n}', ${ra}, ${dec}, ${mag}],`).join('\n')}
+];
+`,
+);
+
+// Constellation figures: lines through points given as right ascension and declination.
+const round = (x) => +x.toFixed(2);
+const place = ([lon, dec]) => [round((lon + 360) % 360), round(dec)];
+const about = new Map(JSON.parse(read('data/constellations.json')).features.map((f) => [f.id, f]));
+const figures = JSON.parse(read('data/constellations.lines.json')).features.map(({ id, geometry }) => {
+  const lines = geometry.coordinates.map((line) => `[${line.flatMap(place).join(', ')}]`);
+  const { properties, geometry: centre } = about.get(id);
+  return `  [${JSON.stringify(properties.name)}, ${place(centre.coordinates).join(', ')}, [${lines.join(', ')}]],`;
+});
+writeFileSync(
+  'src/data/constellations.ts',
+  `// Made by scripts/sky-data.mjs. Do not edit. Source and licence: docs/SOURCES.md.
+
+/** Name, place of the name, and lines as right ascension and declination in turn (J2000, degrees). */
+export const CONSTELLATIONS: readonly (readonly [name: string, ra: number, dec: number, lines: readonly (readonly number[])[]])[] = [
+${figures.join('\n')}
 ];
 `,
 );
@@ -63,7 +86,7 @@ const url = await page.evaluate((features) => {
   l.fillStyle = 'rgba(255,255,255,0.2)';
   for (const f of features) { l.beginPath(); path(f); l.fill(); }
   // Draw three copies so that the blur meets itself at the edges.
-  c.filter = 'blur(5px)';
+  c.filter = 'blur(11px)';
   for (const x of [-1024, 0, 1024]) c.drawImage(layer, x, 0);
   return canvas.toDataURL('image/webp', 0.7);
 }, JSON.parse(read('data/mw.json')).features);

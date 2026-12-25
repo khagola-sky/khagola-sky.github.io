@@ -16,13 +16,13 @@ export class Look {
   private velocity = { x: 0, y: 0 };
   private lastMove = 0;
   private lastStep = 0;
-  private glide: { from: Direction; to: Direction; start: number } | undefined;
+  private glide: { from: Direction & { fov: number }; to: Direction & { fov: number }; start: number } | undefined;
 
   constructor(
     private readonly element: HTMLElement,
     private readonly calm: () => boolean,
     private readonly changed: () => void,
-    private readonly tapped: () => void,
+    private readonly tapped: (x: number, y: number) => void,
   ) {
     let tap: { x: number; y: number; time: number } | undefined;
     element.addEventListener('pointerdown', (e) => {
@@ -38,7 +38,10 @@ export class Look {
         this.release(e, type === 'pointerup');
         const still = tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 8 && e.timeStamp - tap.time < 350;
         tap = undefined;
-        if (still && type === 'pointerup') this.tapped();
+        if (still && type === 'pointerup') {
+          const box = element.getBoundingClientRect();
+          this.tapped(e.clientX - box.left, e.clientY - box.top);
+        }
       });
     }
     element.addEventListener('wheel', (e) => {
@@ -111,13 +114,14 @@ export class Look {
     this.changed();
   }
 
-  goTo(target: Direction): void {
+  /** Turns to a direction, and zooms if given a field of view. */
+  goTo(target: Direction, fov = this.fov): void {
     this.velocity = { x: 0, y: 0 };
-    const to = { azimuth: target.azimuth, altitude: clamp(target.altitude, -80, 80) };
+    const to = { azimuth: target.azimuth, altitude: clamp(target.altitude, -80, 80), fov: clamp(fov, MIN_FOV, MAX_FOV) };
     if (this.calm()) {
       Object.assign(this, to);
     } else {
-      this.glide = { from: { azimuth: this.azimuth, altitude: this.altitude }, to, start: performance.now() };
+      this.glide = { from: { azimuth: this.azimuth, altitude: this.altitude, fov: this.fov }, to, start: performance.now() };
     }
     this.changed();
   }
@@ -131,6 +135,7 @@ export class Look {
       const swing = ((to.azimuth - from.azimuth + 540) % 360) - 180;
       this.azimuth = (from.azimuth + swing * eased + 360) % 360;
       this.altitude = from.altitude + (to.altitude - from.altitude) * eased;
+      this.fov = from.fov * (to.fov / from.fov) ** eased;
       if (t === 1) this.glide = undefined;
       return t < 1;
     }

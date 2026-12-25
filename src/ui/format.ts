@@ -28,6 +28,11 @@ export function clockNear(instant: number, beside: number): string {
   return day(t) === day(beside) ? clock(t) : `${clock(t)}, ${day(t)}`;
 }
 
+/** A time to come, with its date only when it is a day or more away. */
+export function untilClock(instant: number, from: number): string {
+  return instant - from < 86_400_000 ? clock(toMinute(instant)) : clockNear(instant, from);
+}
+
 export function degrees(value: number): string {
   const minutes = Math.round(value * 60) % 21_600;
   return `${String(Math.floor(minutes / 60))}°${String(minutes % 60).padStart(2, '0')}′`;
