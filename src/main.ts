@@ -400,7 +400,7 @@ function shareRoom(screen: number): void {
   // The opening drops what does not fit, the least needed first.
   const parts = [...opening.children].filter((e): e is HTMLElement => e instanceof HTMLElement);
   for (const part of parts) part.hidden = false;
-  for (const name of ['.how', '.name', 'blockquote', '.kali']) {
+  for (const name of ['.how', '.name', 'blockquote', '.kali', '.big']) {
     const [from, to] = [parts[0]?.getBoundingClientRect().top ?? 0, Math.max(...parts.map((e) => e.getBoundingClientRect().bottom))];
     if (to - from <= screen - top - low) break;
     const part = opening.querySelector<HTMLElement>(name);
