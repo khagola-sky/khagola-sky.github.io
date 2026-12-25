@@ -366,6 +366,25 @@ A website's daily panjika marks the same parts on all seven weekdays: see [VERIF
 
 Sunrise and sunset are modern, from `astronomy-engine`, as elsewhere on the site.
 
+## Bengali dates
+
+Read on page images on 2026-12-25.
+
+| What | Rule | Where |
+|---|---|---|
+| Start of a month | The Sun enters a rashi between sunrise and midnight: the month begins on the next day. After midnight: on the third day | Sewell and Dikshit, *The Indian Calendar*, 1896, art. 28, p. 12 |
+| Within 24 minutes of midnight | If the tithi at sunrise lasts until the entry, the next day, or else the third. Karkata always the next day, Makara always the third | *Report of the Calendar Reform Committee*, 1955, p. 244 |
+| Year | The Bengali San begins with Mesha, whose month is Baisakh. San 1300 is Saka 1816 current, 1893-94 | Sewell and Dikshit, art. 71, p. 43 |
+| Shakabda | San + 515, the expired year, as in the worked example on p. 88: Saka 1776 expired is 1854-55 | Same |
+
+The first book is archive.org item `indiancalendarwi00sewerich`, images `n27` and `n58`. The second is `HistoryOfCalendarPanchangaCommittee`, PDF page 103.
+
+Our choices: the Sun is the Surya Siddhanta's, with bhujantara. Midnight is that of Kolkata (88.36° E) everywhere, so that a date does not depend on the place. For the tithi test, sunrise is taken at 6. A day runs from sunrise at the visitor's place. `src/panjika/risen.ts` finds that sunrise with a short modern formula, within two minutes of the one the panjika shows.
+
+Bangladesh's calendar and India's national (Saka) calendar use other rules and are not shown.
+
+The names that Bengali times carry, such as রাত and সকাল, start at the hours given in the Unicode CLDR data.
+
 ## Towns for a birth
 
 `src/data/towns.ts` holds 7,634 towns from GeoNames (`cities15000`, CC BY 4.0), each with its time zone. `scripts/towns.py` makes it. The browser's own time zone data gives the clock offset on the date of birth. Before 1948 some Indian cities kept their own time, such as Calcutta time, which that data does not record town by town. The site warns of this and does not correct for it.

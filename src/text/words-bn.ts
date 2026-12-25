@@ -95,14 +95,25 @@ export const WORDS: Readonly<Record<string, string>> = {
     '১৯৪৮ সালের আগে এ দেশের কিছু জায়গায় নিজস্ব সময় চলত, যেমন কলকাতার সময়। এই পাতা প্রমাণ সময় ধরে, তাই তখনকার সময়ে প্রায় এক ঘণ্টা পর্যন্ত তফাত হতে পারে।',
   'Show this sky': 'এই আকাশ দেখান', Clear: 'মুছুন',
   'No town found. Try a larger town nearby, or type its latitude and longitude below.': 'কোনও শহর পাওয়া গেল না। কাছের বড় শহর লিখে দেখুন, অথবা নীচে অক্ষাংশ ও দ্রাঘিমাংশ লিখুন।',
-  'Type the day of the month, from 1 to 31.': 'মাসের তারিখ লিখুন, ১ থেকে ৩১।', 'Pick the month.': 'মাস বাছুন।', 'Type the year in full, from 1601 to 2399.': 'পুরো বছর লিখুন, ১৬০১ থেকে ২৩৯৯।',
-  'That month has no such day.': 'ওই মাসে এমন তারিখ নেই।', 'Type the time, or tick “I don’t know the time”.': 'সময় লিখুন, অথবা “সময় জানি না” ঘরে টিক দিন।',
+  'Type the day of the month.': 'মাসের তারিখ লিখুন।', 'Pick the month.': 'মাস বাছুন।', 'Type the year in full, from {0} to {1}.': 'পুরো বছর লিখুন, {0} থেকে {1}।',
+  'That month has no such day.': 'ওই মাসে এমন তারিখ নেই।', 'Pick the time, or tick “I don’t know the time”.': 'সময় বাছুন, অথবা “সময় জানি না” ঘরে টিক দিন।',
   'Type the town, then tap it in the list.': 'শহরের নাম লিখে তালিকা থেকে বাছুন।',
   'This browser does not know the time zone of that town. Open the part below and pick a zone.': 'এই ব্রাউজার ওই শহরের সময় অঞ্চল চেনে না। নীচের অংশ খুলে একটি অঞ্চল বাছুন।',
   'Moon’s rashi': 'চন্দ্ররাশি', '{0}, time not known ({1})': '{0}, সময় জানা নেই ({1})',
-  'The weekday is the panjika’s, which begins at sunrise. Tap anything in the sky to see where it stood.': 'বারটি পঞ্জিকার, যা সূর্যোদয়ে শুরু হয়। আকাশে কোনও কিছু ছুঁলে দেখবেন তখন সেটি কোথায় ছিল।',
+  'The Bengali date and the weekday are the panjika’s, which begin at sunrise. Tap anything in the sky to see where it stood.': 'বাংলা তারিখ ও বার পঞ্জিকার, যা সূর্যোদয়ে শুরু হয়। আকাশে কোনও কিছু ছুঁলে দেখবেন তখন সেটি কোথায় ছিল।',
   'The sky is shown as at noon. What changed during that day is listed with the time of the change.': 'আকাশ দুপুর ১২টার। সেই দিনে যা বদলেছিল, তা বদলের সময়সহ দেওয়া হল।',
   'Reckoned by the Surya Siddhanta. Another panjika may differ, most of all when the birth is close to a change.': 'সূর্যসিদ্ধান্ত অনুসারে গণিত। অন্য পঞ্জিকায় আলাদা হতে পারে, বিশেষ করে জন্ম যদি বদলের কাছাকাছি সময়ে হয়।',
+
+  // Dates and times
+  'Bengali date': 'বাংলা তারিখ', 'English date': 'ইংরেজি তারিখ', 'Shakabda {0}': '{0} শকাব্দ', Calendar: 'কোন তারিখ', 'Pick a date': 'তারিখ বাছুন',
+  'English months': 'ইংরেজি মাস', 'Bengali months': 'বাংলা মাস', 'The month before': 'আগের মাস', 'The month after': 'পরের মাস',
+  'Small figures: {0} and {1}': 'ছোট অক্ষরে: {0} ও {1}', 'The same as {0}.': 'অর্থাৎ {0}।',
+  Clock: 'ঘড়ি', '12-hour clock': '১২ ঘণ্টার ঘড়ি', '24-hour clock': '২৪ ঘণ্টার ঘড়ি', Hour: 'ঘণ্টা', Minute: 'মিনিট', 'am or pm': 'AM বা PM', am: 'AM', pm: 'PM',
+  'month: Baisakh': 'বৈশাখ', 'month: Jyaistha': 'জ্যৈষ্ঠ', 'month: Asharh': 'আষাঢ়', 'month: Shraban': 'শ্রাবণ', 'month: Bhadra': 'ভাদ্র', 'month: Ashwin': 'আশ্বিন', 'month: Kartik': 'কার্তিক', 'month: Agrahayan': 'অগ্রহায়ণ', 'month: Poush': 'পৌষ', 'month: Magh': 'মাঘ', 'month: Phalgun': 'ফাল্গুন', 'month: Chaitra': 'চৈত্র',
+  'How Bengali dates are counted': 'বাংলা তারিখ কীভাবে গোনা হয়',
+  'A Bengali month begins on the morning after the Sun of the Surya Siddhanta enters a new rashi, or a morning later if that happens after midnight. The rule is from Sewell and Dikshit, The Indian Calendar (1896), p. 12. The day runs from sunrise to sunrise, so before sunrise the Bengali date is still that of the day before.':
+    'সূর্যসিদ্ধান্তের সূর্য নতুন রাশিতে গেলে তার পরের সকালে বাংলা মাস শুরু হয়; মধ্যরাত্রির পরে গেলে আরও এক দিন পরে। নিয়মটি সিউয়েল ও দীক্ষিতের The Indian Calendar (১৮৯৬), পৃ. ১২ থেকে। দিন চলে সূর্যোদয় থেকে সূর্যোদয়, তাই সূর্যোদয়ের আগে বাংলা তারিখ আগের দিনেরই থাকে।',
+  'Bangladesh’s calendar and India’s national calendar count their days in other ways, and can differ from this one.': 'বাংলাদেশের পঞ্জি ও ভারতের জাতীয় পঞ্জি অন্যভাবে দিন গোনে, তাই এর সঙ্গে মিল না-ও হতে পারে।',
 
   // Cards
   'Surya Siddhanta {0}, tr. Burgess': 'সূর্যসিদ্ধান্ত {0}, বার্জেসের ইংরেজি থেকে বাংলায়',

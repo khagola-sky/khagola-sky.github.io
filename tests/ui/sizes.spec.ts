@@ -24,7 +24,9 @@ const faults = (page: Page) => page.evaluate(() => {
     if (!shown(e) || (!dialog && e.closest('dialog'))) continue;
     const name = e.id || e.textContent.trim();
     const box = e.getBoundingClientRect();
-    if (box.width < 43.5 || box.height < 43.5) found.push(`${name} is small`);
+    // Seven days of 44 px do not fit side by side below 308 px.
+    const least = e.closest('#calendar-grid') ? Math.min(43.5, (innerWidth - 12) / 7 - 0.5) : 43.5;
+    if (box.width < least || box.height < 43.5) found.push(`${name} is small`);
     if (box.left < -1 || box.right > innerWidth + 1) found.push(`${name} is off the side`);
     if (!dialog && !e.closest('#card') && (box.top < -1 || box.bottom > innerHeight + 1)) found.push(`${name} is off the screen`);
   }
@@ -55,12 +57,16 @@ for (const [path, width, height] of PAGES) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.clock.install({ time: new Date('2026-12-25T21:30:00+05:30') });
     await page.goto(path);
-    await expect(page.locator('#clock')).toHaveText(path === '/' ? '21:30' : '২১:৩০');
+    await expect(page.locator('#clock')).toHaveText(path === '/' ? '9:30 pm' : 'রাত ৯:৩০');
     const check = async (state: string) => { await expect.poll(() => faults(page), { message: state }).toEqual([]); };
     await check('opening');
     await page.locator('#strip-button').click();
     await page.clock.runFor(1500);
     await check('time strip');
+    await page.locator('#time-button').click();
+    await expect(page.locator('#calendar-grid button').first()).toBeVisible();
+    await check('calendar');
+    await page.locator('#calendar-dialog .close').click();
     await page.locator('#strip-button').click();
     await page.locator('#tour').click();
     await page.clock.runFor(1500);

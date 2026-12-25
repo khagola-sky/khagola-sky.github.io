@@ -1,3 +1,4 @@
+import { bengaliDate } from '../panjika/bengali-date.ts';
 import type { Direction } from '../sky/frame.ts';
 import { bengali, digits, named, t } from './text.ts';
 
@@ -53,9 +54,46 @@ export function knowsZone(zone: string): boolean {
 /** Dates are written in English, then put into Bengali word by word, so that they do not depend on the languages a device has. */
 const local = (text: string) => (bengali ? digits(text.replace(/[A-Z][a-z]+/g, (word) => named('date', word))) : text);
 
-export const clock = (instant: number) => local(formats().clock.format(instant));
+/** Whether clocks run to 12 or to 24. It is a choice on the page, kept only while the page is open. */
+let twelve = true;
+export const twelveHours = () => twelve;
+export function showTwelveHours(on: boolean): void {
+  twelve = on;
+}
+
+/** The parts of the day that Bengali names instead of saying am and pm, as in the Unicode CLDR data, from their first hour. */
+const PARTS = [[20, 'রাত'], [18, 'সন্ধ্যা'], [16, 'বিকাল'], [12, 'দুপুর'], [6, 'সকাল'], [4, 'ভোর'], [0, 'রাত']] as const;
+
+/** Writes an hour and what follows it, such as ":30", on the clock chosen. */
+export function hourText(hour: number, minutes: string): string {
+  if (!twelve) return digits(`${String(hour).padStart(2, '0')}${minutes || ':00'}`);
+  const text = digits(`${String(hour % 12 || 12)}${minutes}`);
+  return bengali ? `${PARTS.find(([from]) => hour >= from)?.[1] ?? ''}\u00a0${text}${minutes ? '' : 'টা'}` : `${text}\u00a0${hour < 12 ? 'am' : 'pm'}`;
+}
+
+export function clock(instant: number): string {
+  const [hour = '', minute = ''] = formats().clock.format(instant).split(':');
+  return hourText(Number(hour), `:${minute}`);
+}
 export const day = (instant: number) => local(formats().day.format(instant));
 export const fullDate = (instant: number) => local(formats().full.format(instant));
+
+const DAY = 86_400_000;
+/** The day a clock's date names, counted from 1 January 1970, and a moment at a time on it. */
+export const civilDay = (instant: number) => Math.floor(onClock(instant) / DAY);
+export const onDay = (day: number, minutes: number) => fromInput(new Date(day * DAY + minutes * 60_000).toISOString().slice(0, 16));
+export const minutesOf = (instant: number) => Math.floor((onClock(instant) % DAY + DAY) % DAY / 60_000);
+
+export const BENGALI_MONTHS = ['Baisakh', 'Jyaistha', 'Asharh', 'Shraban', 'Bhadra', 'Ashwin', 'Kartik', 'Agrahayan', 'Poush', 'Magh', 'Phalgun', 'Chaitra']
+  .map((name) => named('month', name));
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const ENGLISH_MONTHS = MONTHS.map((name) => t(name));
+
+/** A date in Bengal's calendar, such as 9 Poush 1433. */
+export function bengaliDateText(day: number): string {
+  const { year, month, day: number } = bengaliDate(day);
+  return `${digits(String(number))} ${BENGALI_MONTHS[month - 1] ?? ''} ${digits(String(year))}`;
+}
 
 /** The date and time on a clock in the zone, as if it were UTC. */
 function onClock(instant: number, zone = shown): number {

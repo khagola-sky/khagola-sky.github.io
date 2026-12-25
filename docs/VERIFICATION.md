@@ -141,3 +141,9 @@ Compared on 2026-12-25 with the daily "Surya Siddhanta" panjika for Kolkata on m
 So the parts of the day agree. The yoga and karana times are of the right name and order, but differ by up to 14 minutes for reasons not traced.
 
 Burgess's worked yoga for 1 January 1860, Parigha, also comes out, with its end within 15 minutes of his.
+
+## Bengali dates
+
+- **Published calendar:** all 24 month beginnings from January 2026 to December 2027 fall on the days that prokerala.com gives for West Bengal, read on 2026-12-25. It is a website, not a printed panjika.
+- **Worked example:** 20 Phalguna, Saka 1776 expired, comes out as Saturday 3 March 1855, as in *The Indian Calendar*, p. 88.
+- **Not compared:** other years. A month whose sankranti falls close to midnight could begin a day apart from a given panjika.

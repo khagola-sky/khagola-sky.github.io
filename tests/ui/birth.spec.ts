@@ -10,6 +10,14 @@ async function open(page: Page, path = '/'): Promise<void> {
   await page.clock.runFor(11_000);
 }
 
+/** Picks a time such as 15:20 from the lists of the 12-hour clock. */
+async function pickTime(page: Page, time: string): Promise<void> {
+  const [hour = 0, minute = 0] = time.split(':').map(Number);
+  await page.locator('#birth-time-hour').selectOption(String(hour % 12));
+  await page.locator('#birth-time-minute').selectOption(String(minute));
+  await page.locator('#birth-time-half').selectOption(hour < 12 ? '0' : '12');
+}
+
 /** Lets what is fetched in real time reach a page whose clock stands still. */
 const settle = (page: Page, check: () => Promise<void>) => expect(async () => {
   await page.clock.runFor(300);
@@ -22,7 +30,7 @@ async function fill(page: Page, [day, month, year]: readonly [string, string, st
   await page.locator('#birth-month').selectOption(month);
   await page.locator('#birth-year').fill(year);
   if (time === undefined) await page.locator('#birth-time-unknown').check();
-  else await page.locator('#birth-time').fill(time);
+  else await pickTime(page, time);
   await page.locator('#birth-place').fill(typed);
   await page.locator('#birth-places').getByRole('button', { name: town }).first().click();
   await page.locator('#birth-show').click();
@@ -35,17 +43,27 @@ test('the panjika lists the day from sunrise to sunrise, with the parts that the
   await open(page);
   await page.locator('#panjika-button').click();
   await settle(page, () => expect(page.locator('#panjika-day')).toHaveText('Friday, 25 Dec 2026', { timeout: 200 }));
-  await expect(row(page, 'Tithi')).toContainText('Krishna Dvitiya until 03:04, 26 Dec');
-  await expect(row(page, 'Yoga')).toContainText('Brahma until 11:52');
-  await expect(row(page, 'Karana')).toContainText('Taitila until 16:14');
+  await expect(row(page, 'Tithi')).toContainText('Krishna Dvitiya until 3:04 am, 26 Dec');
+  await expect(row(page, 'Yoga')).toContainText('Brahma until 11:52 am');
+  await expect(row(page, 'Karana')).toContainText('Taitila until 4:14 pm');
   // The third and fourth of eight parts of a Friday.
-  await expect(row(page, 'Barbela')).toContainText('08:55 to 10:16');
-  await expect(row(page, 'Kalbela')).toContainText('10:16 to 11:36');
+  await expect(row(page, 'Barbela')).toContainText('8:55 am to 10:16 am');
+  await expect(row(page, 'Kalbela')).toContainText('10:16 am to 11:36 am');
   await expect(page.locator('#panjika-dialog')).toContainText('Not verified against a printed panjika. Do not use for vrata or parana.');
   await page.locator('#panjika-forward').click();
   await settle(page, () => expect(page.locator('#panjika-day')).toHaveText('Saturday, 26 Dec 2026', { timeout: 200 }));
   await expect(row(page, 'Kalbela').locator('div')).toHaveCount(2);
-  await page.locator('#panjika-date').fill('2027-04-15');
+  await expect(row(page, 'Bengali date')).toContainText('10 Poush 1433');
+  await expect(row(page, 'Bengali date')).toContainText('Shakabda 1948');
+  // A day is picked from the same calendar, by its month in either reckoning.
+  await page.locator('#panjika-date').click();
+  await page.locator('#calendar-lead').getByRole('button', { name: 'Bengali months' }).click();
+  await expect(page.locator('#calendar-month')).toHaveValue('9');
+  await page.locator('#calendar-year').fill('1434');
+  await page.locator('#calendar-month').selectOption('1');
+  await expect(page.locator('#calendar-span')).toHaveText('Small figures: April 2027 and May 2027');
+  await page.locator('#calendar-grid').getByRole('button', { name: /15 Apr 2027, 1 Baisakh 1434$/ }).click();
+  await expect(page.locator('#calendar-dialog')).toBeHidden();
   await settle(page, () => expect(page.locator('#panjika-day')).toHaveText('Thursday, 15 Apr 2027', { timeout: 200 }));
 });
 
@@ -54,10 +72,10 @@ test.describe('far from the place chosen', () => {
 
   test('the panjika goes by the clocks of the place, not of the device', async ({ page }) => {
     await open(page);
-    await expect(page.locator('#clock')).toHaveText('11:00');
+    await expect(page.locator('#clock')).toHaveText('11:00 am');
     await page.locator('#panjika-button').click();
     await settle(page, () => expect(page.locator('#panjika-day')).toHaveText('Friday, 25 Dec 2026', { timeout: 200 }));
-    await expect(row(page, 'Barbela')).toContainText('08:55 to 10:16');
+    await expect(row(page, 'Barbela')).toContainText('8:55 am to 10:16 am');
     await expect(page.locator('#panjika')).toContainText('GMT+5:30');
   });
 });
@@ -67,14 +85,14 @@ test('shows the sky at a birth by the clocks of that place, and goes back to now
   // Summer time was in force: 9:00 in New York was 13:00 UTC and 18:30 in India.
   await fill(page, ['4', '7', '1990'], '09:00', 'new york', /^New York/);
   await expect(page.locator('#card-title')).toHaveText('The sky at this birth');
-  await expect(page.locator('#card-text')).toContainText(/Wed,? 4 Jul 1990, 09:00 \(GMT-4\)/);
-  await expect(page.locator('#clock')).toHaveText('09:00');
+  await expect(page.locator('#card-text')).toContainText(/Wed,? 4 Jul 1990, 9:00\sam \(GMT-4\)/);
+  await expect(page.locator('#clock')).toHaveText('9:00 am');
   await expect(page.locator('#place-name')).toHaveText(/^New York/);
   await settle(page, () => expect(page.locator('#card-facts')).toContainText('WeekdayWednesday', { timeout: 200 }));
   await expect(page.locator('#card-facts')).toContainText(/TithiShukla \w+Nakshatra\w+Moon’s rashi\w+/);
   await page.locator('#now').click();
   await page.clock.runFor(300);
-  await expect(page.locator('#clock')).toHaveText('21:30');
+  await expect(page.locator('#clock')).toHaveText('9:30 pm');
   await expect(page.locator('#place-name')).toHaveText('Kanchrapara');
   await expect(page.locator('#card')).toBeHidden();
 });
@@ -88,14 +106,51 @@ test('a birth before sunrise keeps the weekday of the day before, and choosing a
   await page.clock.runFor(300);
   await expect(page.locator('#card')).toBeHidden();
   await expect(page.locator('#place-name')).toHaveText('London');
-  await expect(page.locator('#clock')).toHaveText('03:20');
+  await expect(page.locator('#clock')).toHaveText('3:20 am');
+});
+
+test('takes a birth by either calendar, and says it in the other', async ({ page }) => {
+  await open(page);
+  await page.locator('#birth-button').click();
+  await page.locator('#birth-day').fill('14');
+  await page.locator('#birth-month').selectOption('8');
+  await page.locator('#birth-year').fill('1996');
+  await expect(page.locator('#birth-same')).toHaveText('The same as 29 Shraban 1403.');
+  await pickTime(page, '03:20');
+  await expect(page.locator('#birth-same')).toHaveText('The same as 28 Shraban 1403.');
+  await page.locator('#birth-calendar').getByRole('button', { name: 'Bengali date' }).click();
+  await page.locator('#birth-day').fill('28');
+  await expect(page.locator('#birth-month')).toHaveValue('4');
+  await expect(page.locator('#birth-same')).toHaveText(/The same as Wed,? 14 Aug 1996\./);
+});
+
+test('one calendar picks a day by English or Bengali months, and a time on a clock of 12 or 24 hours', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('#time')).toContainText('9:30 pmFri 25 Dec9 Poush 1433');
+  await page.locator('#strip-button').click();
+  await page.locator('#time-button').click();
+  const grid = page.locator('#calendar-grid');
+  await expect(page.locator('#calendar-chosen')).toContainText('9 Poush 1433');
+  await expect(grid.locator('[aria-pressed="true"]')).toHaveText('259');
+  await grid.getByRole('button', { name: /17 Dec 2026, 1 Poush 1433/ }).click();
+  await page.locator('#calendar-time-hour').selectOption('3');
+  await page.locator('#calendar-time-half').selectOption('0');
+  // At 3:30 in the morning the Bengali day before still runs.
+  await expect(page.locator('#calendar-chosen')).toContainText('29 Agrahayan 1433');
+  await page.locator('#calendar-clock').getByRole('button', { name: '24-hour' }).click();
+  await expect(page.locator('#calendar-time-half')).toBeHidden();
+  await page.locator('#calendar-time-hour').selectOption('15');
+  await page.locator('#calendar-show').click();
+  await page.clock.runFor(300);
+  await expect(page.locator('#time')).toContainText('15:30Thu 17 Dec1 Poush 1433');
+  await expect(page.locator('#tithi-end')).not.toContainText(/am|pm/);
 });
 
 test('without a time, tells what changed during the day', async ({ page }) => {
   await open(page);
   await fill(page, ['২৫', '12', '২০২৬'], undefined, 'কলকাতা', /^Kolkata/);
   await expect(page.locator('#card-text')).toContainText('time not known');
-  await expect(page.locator('#card-facts')).toContainText('Krishna Pratipada until 05:25, Krishna Dvitiya');
+  await expect(page.locator('#card-facts')).toContainText('Krishna Pratipada until 5:25 am, Krishna Dvitiya');
   await expect(page.locator('#card-facts')).not.toContainText('Weekday');
 });
 
@@ -116,8 +171,8 @@ test('says what is missing, and takes coordinates with a zone', async ({ page })
   await expect(problem).toContainText('no such day');
   await page.locator('#birth-day').fill('3');
   await show();
-  await expect(problem).toContainText('Type the time');
-  await page.locator('#birth-time').fill('10:00');
+  await expect(problem).toContainText('Pick the time');
+  await pickTime(page, '10:00');
   await show();
   await expect(problem).toContainText('Type the town');
   await page.locator('#birth-typed summary').click();
@@ -127,7 +182,7 @@ test('says what is missing, and takes coordinates with a zone', async ({ page })
   await page.locator('#birth-longitude').fill('88.25');
   await show();
   await expect(page.locator('#place-name')).toHaveText('Typed coordinates');
-  await expect(page.locator('#clock')).toHaveText('10:00');
+  await expect(page.locator('#clock')).toHaveText('10:00 am');
 });
 
 test('keeps nothing of a birth, sends nothing, and drops it on leaving', async ({ page }) => {
@@ -145,7 +200,7 @@ test('keeps nothing of a birth, sends nothing, and drops it on leaving', async (
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
   await page.clock.runFor(300);
   await expect(page.locator('#card')).toBeHidden();
-  await expect(page.locator('#clock')).toHaveText('21:30');
+  await expect(page.locator('#clock')).toHaveText('9:30 pm');
   await expect(page.locator('#place-name')).toHaveText('Kanchrapara');
   await expect(page.locator('#birth-year')).toHaveValue('');
   await expect(page.locator('#birth-place')).toHaveValue('');
@@ -161,12 +216,12 @@ test('the Bengali page is in Bengali throughout', async ({ page }) => {
   await page.clock.runFor(11_000);
   await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
   await expect(page.locator('#tithi')).toHaveText('কৃষ্ণা দ্বিতীয়া');
-  await expect(page.locator('#tithi-end')).toHaveText('০৩:০৪ পর্যন্ত');
+  await expect(page.locator('#tithi-end')).toHaveText('রাত ৩:০৪ পর্যন্ত');
   await expect(page.locator('#notice')).toContainText('ছাপা পঞ্জিকার সঙ্গে মেলানো হয়নি');
   /** Words left in Latin letters, apart from names that have no other form. */
   const latin = async (selector: string) => {
     const text = await page.locator(selector).innerText();
-    return (text.match(/[A-Za-z]{2,}/g) ?? []).filter((w) => !['GMT', 'English', 'GitHub', 'IP', 'Allow', 'this', 'time'].includes(w));
+    return (text.match(/[A-Za-z]{2,}/g) ?? []).filter((w) => !['AM', 'PM', 'GMT', 'English', 'GitHub', 'IP', 'Allow', 'this', 'time'].includes(w));
   };
   expect(await latin('body')).toEqual([]);
   for (const name of ['place', 'table', 'about', 'panjika', 'birth']) {
@@ -178,6 +233,13 @@ test('the Bengali page is in Bengali throughout', async ({ page }) => {
     expect(await latin(`#${name}-dialog`), name).toEqual([]);
     await page.locator(`#${name}-dialog .close`).click();
   }
+  await page.locator('#strip-button').click();
+  await page.locator('#time-button').click();
+  await expect(page.locator('#calendar-chosen')).toContainText('৯ পৌষ ১৪৩৩');
+  await page.locator('#calendar-dialog summary').click();
+  expect((await latin('#calendar-dialog')).filter((w) => !['The', 'Indian', 'Calendar'].includes(w))).toEqual([]);
+  await page.locator('#calendar-dialog .close').click();
+  await page.locator('#strip-button').click();
   await page.locator('#tour').click();
   for (let i = 0; i < 8 && await page.locator('#card').isVisible(); i++) {
     await page.clock.runFor(200);
@@ -185,10 +247,13 @@ test('the Bengali page is in Bengali throughout', async ({ page }) => {
     await page.locator('#tour-next').click();
     await page.clock.runFor(200);
   }
-  await fill(page, ['১৪', '8', '১৯৯৬'], '03:20', 'কলকাতা', /^কলকাতা/);
+  await fill(page, ['২৮', '4', '১৪০৩'], '03:20', 'কলকাতা', /^কলকাতা/);
   await page.clock.runFor(300);
   expect(await latin('#card')).toEqual([]);
   await expect(page.locator('#card-title')).toHaveText('এই জন্মের আকাশ');
+  // In the small hours of 14 August the Bengali day was still that of the 13th.
+  await expect(page.locator('#card-text')).toContainText('১৪ আগস্ট ১৯৯৬, রাত ৩:২০');
+  await expect(page.locator('#card-facts')).toContainText('২৮ শ্রাবণ ১৪০৩');
   await page.locator('#card-close').click();
   await page.locator('#language').click();
   await expect(page).toHaveURL(/4173\/$/);

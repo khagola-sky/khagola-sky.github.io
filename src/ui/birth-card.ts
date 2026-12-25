@@ -2,11 +2,12 @@ import type { Method } from '../engine/index.ts';
 import { karanaAt, moonRashiAt, nakshatraAt, tithiAt, yogaAt } from '../engine/index.ts';
 import type { SunTimes } from '../modern/sunrise.ts';
 import { weekdayOf } from '../panjika/parts.ts';
+import { dayBySunrise } from '../panjika/risen.ts';
 import type { LimbKind } from '../panjika/spans.ts';
 import { spans } from '../panjika/spans.ts';
 import type { Birth } from './birth-dialog.ts';
 import type { Card } from './card.ts';
-import { clock, fromInput, fullDate, toInput, toMinute, zone } from './format.ts';
+import { bengaliDateText, civilDay, clock, fromInput, fullDate, toInput, toMinute, zone } from './format.ts';
 import { karanaName, nakshatraName, rashiName, tithiName, weekdayName, yogaName } from './names.ts';
 import { t } from './text.ts';
 
@@ -16,6 +17,7 @@ export function birthCard({ instant, timeKnown, place }: Birth, method: Method, 
   const lines: string[] = [];
   if (timeKnown) {
     const born = sun && weekdayName(weekdayOf(sun.sunrise, place.longitude));
+    facts.push([t('Bengali date'), bengaliDateText(dayBySunrise(instant, place.latitude, place.longitude))]);
     if (born) facts.push([t('Weekday'), born]);
     facts.push(
       [t('Tithi'), tithiName(tithiAt(instant, method).number)],
@@ -25,14 +27,14 @@ export function birthCard({ instant, timeKnown, place }: Birth, method: Method, 
       [t('Karana'), karanaName(karanaAt(instant, method).number)],
     );
     lines.push(t('{0}, {1} ({2})', fullDate(instant), clock(instant), zone(instant)));
-    lines.push(t('The weekday is the panjika’s, which begins at sunrise. Tap anything in the sky to see where it stood.'));
+    lines.push(t('The Bengali date and the weekday are the panjika’s, which begin at sunrise. Tap anything in the sky to see where it stood.'));
   } else {
     const date = toInput(instant).slice(0, 10);
     const from = fromInput(`${date}T00:00`);
     const to = fromInput(`${toInput(from + 36 * 3_600_000).slice(0, 10)}T00:00`);
     const through = (kind: LimbKind, name: (number: number) => string) =>
       spans(kind, from, to, method).map(({ number, end }) => (end < to ? t('{0} until {1}', name(number), clock(toMinute(end))) : name(number))).join(', ');
-    facts.push([t('Tithi'), through('tithi', tithiName)], [t('Nakshatra'), through('nakshatra', nakshatraName)], [t('Moon’s rashi'), through('rashi', rashiName)]);
+    facts.push([t('Bengali date'), bengaliDateText(civilDay(instant))], [t('Tithi'), through('tithi', tithiName)], [t('Nakshatra'), through('nakshatra', nakshatraName)], [t('Moon’s rashi'), through('rashi', rashiName)]);
     lines.push(t('{0}, time not known ({1})', fullDate(instant), zone(instant)));
     lines.push(t('The sky is shown as at noon. What changed during that day is listed with the time of the change.'));
   }

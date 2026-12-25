@@ -1,8 +1,8 @@
 import type { Method } from '../engine/index.ts';
 import { nakshatraAt, nakshatraEnd, tithiAt, tithiEnd } from '../engine/index.ts';
-import { clock, day, offsetAt, toMinute } from './format.ts';
+import { clock, day, hourText, offsetAt, toMinute } from './format.ts';
 import { nakshatraName, tithiName } from './names.ts';
-import { digits, t as text } from './text.ts';
+import { t as text } from './text.ts';
 
 const HOUR = 3_600_000;
 const PX_PER_HOUR = 15;
@@ -227,7 +227,7 @@ export class Tape {
       c.fillRect(Math.round(x(t)), RULE - (major ? 6 : 4), 1, major ? 6 : 4);
       if (!major) continue;
       c.font = `${hour === 0 ? '600 ' : ''}${SMALL}`;
-      c.fillText(hour === 0 ? day(t) : digits(`${String(hour).padStart(2, '0')}:00`), x(t), 10);
+      c.fillText(hour === 0 ? day(t) : hourText(hour, ''), x(t), 10);
     }
 
     c.fillStyle = colors.mark;
