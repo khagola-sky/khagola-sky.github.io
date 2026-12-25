@@ -109,6 +109,6 @@ test('still tells its story without WebGL', async ({ page }) => {
 test('is in Bengali on the Bengali page', async ({ page }) => {
   await open(page, '/bn/');
   await expect(page.locator('#cosmos-what')).toContainText('শ্রীমদ্ভাগবত');
-  await expect(page.locator('#cosmos-count')).toHaveText('১১টির মধ্যে ১');
+  await expect(page.locator('#cosmos-count')).toHaveText('১১টির মধ্যে ১ নম্বর');
   await expect(page.locator('#cosmos-verse')).toHaveText('শ্রীমদ্ভাগবত ৫.১৬.৮-৯, ৫.১৭.১১');
 });
