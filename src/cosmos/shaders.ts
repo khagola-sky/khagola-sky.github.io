@@ -1,0 +1,344 @@
+/**
+ * The world of Canto 5, worked out for each point of the screen along its line
+ * of sight. Its shapes are all rounds, cones and planes, so no model is needed,
+ * and it stays sharp from a mountain in Bharata out to the shell of the egg.
+ * Every length comes from measures.ts. The colours are ours, save the gold.
+ */
+import type { Colour, Ring } from './measures.ts';
+import { ANANTA_DEPTH, BRAHMA_CITY, GOLD, JAMBUDVIPA, LOKALOKA, LOWER, LOWER_STEP, MANASOTTARA, MERU, RANGES, RINGS, SHELL } from './measures.ts';
+
+const n = (value: number) => value.toFixed(4);
+const vec = (c: Colour) => `vec3(${c.map(n).join(', ')})`;
+
+export const COLOURS: Readonly<Record<Ring['id'], Colour>> = {
+  jambu: [0.20, 0.37, 0.20], salt: [0.045, 0.17, 0.29],
+  plaksha: [0.52, 0.42, 0.15], sugarcane: [0.36, 0.42, 0.16],
+  shalmali: [0.63, 0.24, 0.14], wine: [0.36, 0.035, 0.09],
+  kusha: [0.42, 0.52, 0.19], ghee: [0.86, 0.60, 0.14],
+  krauncha: [0.32, 0.27, 0.42], milk: [0.89, 0.87, 0.79],
+  shaka: [0.09, 0.36, 0.33], whey: [0.70, 0.70, 0.52],
+  pushkara: [0.52, 0.22, 0.25], sweet: [0.10, 0.42, 0.55],
+};
+
+/** Chooses the round that a place belongs to. */
+const rings = RINGS.map(({ id, sea, inner, outer }) =>
+  `if (r < ${n(outer)}) { tint = ${vec(COLOURS[id])}; inner = ${n(inner)}; outer = ${n(outer)}; sea = ${sea ? '1.0' : '0.0'}; }`).join('\n  else ');
+
+/** The walls between the lands of Jambudvipa: which way each runs, how far it is from Meru, and its colour, after its name where that tells one. */
+const WALLS: readonly (readonly [axis: 'x' | 'y', at: number, colour: Colour])[] = [
+  ['y', -RANGES.far, [0.86, 0.89, 0.92]], ['y', -RANGES.middle, [0.80, 0.58, 0.22]], ['y', -RANGES.near, [0.58, 0.32, 0.22]],
+  ['y', RANGES.near, [0.16, 0.30, 0.56]], ['y', RANGES.middle, [0.84, 0.84, 0.80]], ['y', RANGES.far, [0.46, 0.36, 0.30]],
+  ['x', -RANGES.near, [0.52, 0.44, 0.24]], ['x', RANGES.near, [0.54, 0.38, 0.30]],
+];
+const walls = WALLS.map(([axis, at, colour]) => `wall(o.${axis}, d.${axis}, ${n(at)}, ${axis === 'x' ? 'true' : 'false'}, ${vec(colour)}, o, d, best, colour);`).join('\n    ');
+
+export const VERTEX = /* glsl */ `
+varying vec2 vAt;
+void main() { vAt = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+
+export const FRAGMENT = /* glsl */ `
+varying vec2 vAt;
+uniform vec3 uEye;
+uniform vec3 uRight;
+uniform vec3 uUp;
+uniform vec3 uBack;
+/** Half the width and height seen at a distance of 1, and how far the middle is moved up. */
+uniform vec3 uLens;
+uniform vec3 uSun;
+/** The size of a pixel at a distance of 1. */
+uniform float uPixel;
+uniform float uFar;
+uniform float uAside;
+
+const float FARTHEST = 1.0e9;
+
+float hash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = p - i;
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y);
+}
+/** The same, but going round: the first part is in turns, and comes back to where it began after "count" steps. */
+float noiseRound(float turn, float count, float y) {
+  vec2 p = vec2(fract(turn) * count, y);
+  vec2 i = floor(p);
+  vec2 f = p - i;
+  f = f * f * (3.0 - 2.0 * f);
+  float next = mod(i.x + 1.0, count);
+  return mix(mix(hash(i), hash(vec2(next, i.y)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(vec2(next, i.y + 1.0)), f.x), f.y);
+}
+float roughRound(float turn, float count, float y) {
+  return noiseRound(turn, count, y) * 0.55 + noiseRound(turn, count * 2.0, y * 2.1 + 7.3) * 0.3 + noiseRound(turn, count * 4.0, y * 4.3 + 2.9) * 0.15;
+}
+float rough(vec2 p) { return noise(p) * 0.55 + noise(p * 2.1 + 7.3) * 0.3 + noise(p * 4.3 + 2.9) * 0.15; }
+
+/** A drawn line of at least about a pixel, at 0. */
+float line(float away, float half_, float pixel) { return 1.0 - smoothstep(half_, half_ + pixel * 1.3, abs(away)); }
+
+/** Day on the side of Meru where the Sun is, night on the other (5.21.8-9). Meru itself always has the Sun. */
+float dayAt(vec2 p) {
+  float r = length(p);
+  float side = dot(p, uSun.xy) / max(r, 1.0);
+  return mix(1.0, smoothstep(-0.35, 0.45, side), smoothstep(6.0, 26.0, r));
+}
+
+/** The peaks of a wall of mountains along its length. */
+float peaks(float along, float pixel) {
+  // The finer peaks give way when they would be smaller than the screen can show.
+  float fine = 1.0 - smoothstep(0.04, 0.2, pixel);
+  return 0.50 + 0.32 * abs(2.0 * noise(vec2(along * 0.33, 3.0)) - 1.0) + 0.18 * mix(0.45, abs(2.0 * noise(vec2(along * 1.3, 9.0)) - 1.0), fine);
+}
+
+void wall(float from, float by, float at, bool acrossX, vec3 tint, vec3 o, vec3 d, inout float best, inout vec3 colour) {
+  float side = from < at ? -1.0 : 1.0;
+  float t = (at + side * ${n(RANGES.half)} - from) / by;
+  if (t <= 0.0 || t >= best) return;
+  vec3 p = o + d * t;
+  float along = acrossX ? p.y : p.x;
+  float reach = acrossX ? ${n(RANGES.near - RANGES.half)} : sqrt(${n(JAMBUDVIPA * JAMBUDVIPA)} - at * at);
+  if (abs(along) > reach) return;
+  float top = ${n(RANGES.height)} * peaks(along + at * 3.0, t * uPixel) * smoothstep(0.0, 3.0, reach - abs(along));
+  if (p.z < 0.0 || p.z > top) return;
+  float up = p.z / ${n(RANGES.height)};
+  float folds = rough(vec2(along * 1.6 + p.z * 0.5, p.z * 0.35 + at));
+  vec3 stone = tint * (0.34 + 0.75 * folds) * (0.55 + 0.75 * up);
+  stone = mix(stone, tint * 1.12, smoothstep(0.55, 0.95, p.z / top + folds * 0.35) * 0.6);
+  best = t;
+  colour = stone * mix(0.62, 1.05, dayAt(p.xy));
+}
+
+/** Where a line meets a cone standing on the axis, whose half-width is a + b z. Gives both places. */
+bool cone(vec3 o, vec3 d, float a, float b, out vec2 at) {
+  float w = a + b * o.z;
+  float A = dot(d.xy, d.xy) - b * b * d.z * d.z;
+  float B = dot(o.xy, d.xy) - w * b * d.z;
+  float C = dot(o.xy, o.xy) - w * w;
+  float D = B * B - A * C;
+  if (D < 0.0 || abs(A) < 1.0e-9) return false;
+  float s = sqrt(D);
+  at = vec2(-B - s, -B + s) / A;
+  if (at.x > at.y) at = at.yx;
+  return true;
+}
+
+vec3 ground(vec2 p, float r, float pixel, vec3 d) {
+  vec3 tint = vec3(0.0);
+  float inner = 0.0;
+  float outer = 1.0;
+  float sea = 0.0;
+  float day = dayAt(p);
+  float angle = atan(p.x, p.y);
+  if (r < ${n(GOLD.inner)}) {
+  ${rings}
+    float width = outer - inner;
+    float w = (r - inner) / width;
+    float fine = pixel / width;
+    vec3 c;
+    if (sea > 0.5) {
+      // Rows of waves, as a painter draws water.
+      float row = w * 11.0 + 0.16 * sin(angle * 90.0 + floor(w * 11.0) * 2.4);
+      float crest = pow(1.0 - abs(fract(row) * 2.0 - 1.0), 5.0) * (1.0 - smoothstep(0.02, 0.09, fine));
+      c = tint * (0.80 + 0.28 * noise(p / width * 3.0)) + (tint * 0.5 + 0.10) * crest * 0.55;
+    } else {
+      float land = rough(p / width * (inner > 0.0 ? 6.0 : 9.0));
+      c = tint * (0.62 + 0.75 * land);
+      if (inner > 0.0) {
+        // Seven lands in each island, but two in Pushkara, parted by Manasottara.
+        float parts = ${n(7)};
+        float sector = (fract(angle / 6.2831853 * parts + 0.5) - 0.5) / parts * 6.2831853 * r;
+        float ridge = inner > ${n(RINGS[11]?.inner ?? 0)} ? line(r - ${n(MANASOTTARA)}, 5.0, pixel * 1.6) : line(sector, width * 0.006, pixel);
+        c = mix(c, inner > ${n(RINGS[11]?.inner ?? 0)} ? vec3(1.0, 0.86, 0.55) : tint * 1.22 + 0.05, ridge * 0.8);
+      } else {
+        c = mix(c, vec3(0.80, 0.62, 0.25), (1.0 - smoothstep(9.0, 17.0, r)) * 0.55);
+        // The four streams of the Ganga, from Meru to the salt sea (5.17.5-9).
+        float bend = 0.7 * sin(r * 0.55);
+        float river = min(abs(p.x + bend) + step(abs(p.y), 8.0) * 99.0, abs(p.y + bend) + step(abs(p.x), 8.0) * 99.0);
+        c = mix(c, vec3(0.62, 0.80, 0.86), line(river, 0.28, pixel) * 0.9);
+      }
+    }
+    // A shore, inked at each edge.
+    float edge = min(r - inner + (inner > 0.0 ? 0.0 : FARTHEST), outer - r);
+    c = mix(c, vec3(0.98, 0.90, 0.70), line(edge, width * 0.004, pixel) * 0.55);
+    return c * mix(0.40, 1.08, day);
+  }
+  if (r < ${n(GOLD.outer)}) {
+    // "Like the face of a mirror" (5.20.35): it gives back the Sun and the dark above.
+    vec3 back = reflect(d, vec3(0.0, 0.0, 1.0));
+    float shine = pow(max(0.0, 0.5 + 0.5 * dot(normalize(back.xy + 1.0e-5), normalize(uSun.xy * ${n(MANASOTTARA)} - p))), 4.0);
+    float grain = 0.93 + 0.07 * noise(vec2(angle * 160.0, r / 900.0));
+    vec3 gold = mix(vec3(0.42, 0.24, 0.05), vec3(1.0, 0.76, 0.34), 0.25 + 0.6 * day * (0.55 + 0.45 * shine));
+    gold = mix(gold, vec3(1.0, 0.90, 0.62), pow(1.0 - abs(back.z), 6.0) * 0.35 * day);
+    return gold * grain * mix(0.55, 1.0, day);
+  }
+  // Beyond Lokaloka no light has ever come (5.20.37, 42).
+  return vec3(0.020, 0.013, 0.012) * (0.7 + 0.6 * noise(p / 9000.0));
+}
+
+vec3 lokaloka(vec3 p, bool within) {
+  float turn = atan(p.x, p.y) / 6.2831853 + 0.5;
+  float up = clamp(p.z / ${n(LOKALOKA.height)}, 0.0, 1.0);
+  float folds = roughRound(turn, 160.0, up * 5.0);
+  float ribs = abs(2.0 * noiseRound(turn, 380.0, up * 2.2) - 1.0);
+  vec3 stone = mix(vec3(0.30, 0.17, 0.115), vec3(0.17, 0.12, 0.14), up) * (0.45 + 0.75 * folds) * (0.75 + 0.4 * ribs);
+  if (!within) return stone * 0.10;
+  // Lit from the lands within, less the higher it goes.
+  float lit = mix(0.55, 1.0, dayAt(p.xy)) * exp(-up * 2.1);
+  return stone * (0.20 + 1.9 * lit) + vec3(0.50, 0.27, 0.07) * exp(-up * 26.0) * 0.55;
+}
+
+/** The lower worlds, "heavens in the hollows" lit by the gems of serpents (5.24.8-12), seen only from below the earth. */
+void under(vec3 o, vec3 d, inout float best, inout vec3 colour) {
+  vec3 behind = vec3(0.0);
+  float clear_ = 1.0;
+  for (int k = 1; k <= ${String(LOWER.length)}; k++) {
+    // The nearest first, whichever way the eye looks.
+    float at = d.z > 0.0 ? float(${String(LOWER.length + 1)} - k) : float(k);
+    float t = (-at * ${n(LOWER_STEP)} - o.z) / d.z;
+    if (t <= 0.0 || t >= best) continue;
+    vec2 p = (o + d * t).xy;
+    float r = length(p);
+    if (r > ${n(JAMBUDVIPA)}) continue;
+    float pixel = t * uPixel / max(0.08, abs(d.z));
+    vec2 cell = floor(p / 3.2);
+    vec2 inCell = fract(p / 3.2) - 0.5;
+    float gem = hash(cell + at * 17.0);
+    float glow = step(0.62, gem) * exp(-dot(inCell, inCell) * 26.0);
+    vec3 hue = 0.55 + 0.45 * cos(6.28 * (gem * 3.0 + vec3(0.0, 0.33, 0.62)));
+    vec3 floor_ = mix(vec3(0.20, 0.10, 0.09), vec3(0.10, 0.13, 0.20), at / 7.0) * (0.6 + 0.6 * rough(p * 0.16 + at));
+    float rim = line(${n(JAMBUDVIPA)} - r, 0.5, pixel);
+    vec3 c = floor_ + hue * glow * 1.1 + vec3(0.95, 0.66, 0.30) * rim * 0.8;
+    float cover = 0.62 + 0.38 * rim;
+    behind += c * cover * clear_;
+    clear_ *= 1.0 - cover;
+  }
+  colour = behind + colour * clear_;
+}
+
+void main() {
+  vec3 d = normalize(uRight * (vAt.x - uAside) * uLens.x + uUp * (vAt.y - uLens.z) * uLens.y - uBack);
+  vec3 o = uEye;
+  float best = FARTHEST;
+  // Worked out before any choice, so that neighbouring points agree on it.
+  float tGround = -o.z / d.z;
+  vec3 colour = mix(vec3(0.030, 0.022, 0.034), vec3(0.075, 0.045, 0.040), exp(-abs(d.z) * 5.0));
+
+  // The shell of the egg: its far wall behind everything, and a thin rim in front when seen from outside.
+  float b = dot(o, d) / uFar;
+  float c = (dot(o / uFar, o / uFar) - ${n(SHELL)} * ${n(SHELL)} / uFar / uFar);
+  float h = b * b - c;
+  float rim = 0.0;
+  if (uFar > 30000.0) {
+    if (h > 0.0) {
+      float chord = sqrt(h) * uFar / ${n(SHELL)};
+      vec3 wallAt = (o + d * (sqrt(h) - b) * uFar) / ${n(SHELL)};
+      float bands = rough(vec2(atan(wallAt.x, wallAt.y) * 5.0, wallAt.z * 9.0));
+      float seen = smoothstep(30000.0, 120000.0, uFar);
+      colour = mix(colour, vec3(0.20, 0.115, 0.055) * (0.45 + 0.8 * bands), seen);
+      if (c > 0.0) rim = pow(1.0 - clamp(chord, 0.0, 1.0), 2.5);
+    } else colour = mix(colour, vec3(0.012, 0.009, 0.012), smoothstep(120000.0, 400000.0, uFar));
+  }
+
+  bool below = o.z < 0.0;
+  if (tGround > 0.0) {
+    vec2 p = (o + d * tGround).xy;
+    float r = length(p);
+    float pixel = tGround * uPixel * mix(1.0, 1.0 / max(abs(d.z), 0.02), abs(dot(normalize(d.xy + 1.0e-6), p / max(r, 1.0e-3))));
+    if (r < ${n(SHELL)}) {
+      best = tGround;
+      if (below) colour = mix(colour, vec3(0.17, 0.10, 0.070) * (0.4 + 0.8 * rough(p * 0.10)), exp(-r / 210.0));
+      else colour = ground(p, r, pixel, d);
+    }
+  }
+
+  if (uFar < 6000.0) {
+    vec2 at;
+    // Meru, wider at its top than at its foot, like the heart of a lotus (5.16.7).
+    if (cone(o, d, ${n(MERU.foot)}, ${n((MERU.top - MERU.foot) / MERU.height)}, at)) {
+      for (int k = 0; k < 2; k++) {
+        float t = k == 0 ? at.x : at.y;
+        vec3 p = o + d * t;
+        if (t > 0.0 && t < best && p.z < ${n(MERU.height)} && (below ? p.z > ${n(-MERU.root)} : p.z > 0.0)) {
+          best = t;
+          float turn = atan(p.x, p.y) / 6.2831853 + 0.5;
+          float up = p.z / ${n(MERU.height)};
+          // Cliffs that run down it, broken by ledges.
+          float warp = noiseRound(turn, 18.0, p.z * 0.07) * 2.2;
+          float cliff = 1.0 - abs(2.0 * noiseRound(turn + warp * 0.026, 37.0, p.z * 0.028 + 4.0) - 1.0);
+          float flutes = cliff * 0.75 + 0.25 * (1.0 - abs(2.0 * noiseRound(turn + warp * 0.018, 107.0, p.z * 0.09) - 1.0));
+          float ledge = fract(p.z / 12.0 + 0.35 * warp);
+          flutes *= 0.82 + 0.30 * smoothstep(0.0, 0.8, ledge) - 0.25 * smoothstep(0.92, 1.0, ledge);
+          float folds = roughRound(turn, 69.0, p.z * 0.22);
+          vec3 out_ = vec3(p.xy / length(p.xy), 0.0);
+          float facing = clamp(0.62 + 0.38 * dot(out_, uBack), 0.0, 1.0);
+          float sunny = 0.72 + 0.42 * max(0.0, dot(out_, uSun));
+          colour = mix(vec3(0.52, 0.27, 0.06), vec3(1.0, 0.78, 0.36), 0.25 + 0.45 * folds + 0.3 * up) * (0.42 + 0.72 * flutes) * facing * sunny;
+          colour += vec3(1.0, 0.85, 0.5) * line(p.z - ${n(MERU.height)} + 0.8, 0.5, t * uPixel) * 0.4;
+          break;
+        }
+      }
+    }
+    float tTop = (${n(MERU.height)} - o.z) / d.z;
+    vec2 top = (o + d * tTop).xy;
+    if (tTop > 0.0 && tTop < best && length(top) < ${n(MERU.top)}) {
+      best = tTop;
+      float pixel = tTop * uPixel / max(0.1, abs(d.z));
+      vec2 q = abs(top);
+      float city = max(q.x, q.y);
+      // The eight cities stand toward the eight quarters.
+      vec2 near = q.x > q.y * 2.41 ? vec2(11.5, 0.0) : q.y > q.x * 2.41 ? vec2(0.0, 11.5) : vec2(8.2);
+      vec2 off = abs(q - near);
+      float small = max(off.x, off.y);
+      colour = vec3(0.80, 0.58, 0.24) * (0.7 + 0.4 * rough(top * 0.7));
+      colour = mix(colour, vec3(1.0, 0.88, 0.58), smoothstep(pixel, -pixel, city - ${n(BRAHMA_CITY)}));
+      colour = mix(colour, vec3(0.93, 0.72, 0.38), smoothstep(pixel, -pixel, small - ${n(BRAHMA_CITY / 4)}));
+      float streets = min(abs(fract(top.x + 0.5) - 0.5), abs(fract(top.y + 0.5) - 0.5));
+      colour *= 1.0 - 0.35 * step(city, ${n(BRAHMA_CITY)}) * line(streets, 0.03, pixel) * (1.0 - smoothstep(0.05, 0.3, pixel));
+      colour = mix(colour, vec3(0.45, 0.22, 0.06), max(line(city - ${n(BRAHMA_CITY)}, 0.12, pixel), line(small - ${n(BRAHMA_CITY / 4)}, 0.08, pixel)) * 0.8);
+      colour = mix(colour, vec3(1.0, 0.86, 0.52), line(length(top) - ${n(MERU.top)}, 0.3, pixel));
+    }
+    if (!below) {
+    ${walls}
+    } else {
+      under(o, d, best, colour);
+      // The coils of Ananta, under them all.
+      float t = (${n(-ANANTA_DEPTH)} - o.z) / d.z;
+      vec2 p = (o + d * t).xy;
+      float r = length(p);
+      if (t > 0.0 && t < best && r < 34.0) {
+        float turn = r / 5.6 - atan(p.x, p.y) / 6.2831853;
+        float across = abs(fract(turn) - 0.5) * 2.0;
+        float scales = 0.8 + 0.2 * sin(atan(p.x, p.y) * floor(r) * 2.0) * sin(r * 6.0);
+        float body = sqrt(max(0.0, 1.0 - across * across));
+        colour = mix(vec3(0.05, 0.03, 0.04), vec3(0.93, 0.90, 0.84) * scales, body) * (1.0 - smoothstep(32.0, 34.0, r)) + colour * smoothstep(32.0, 34.0, r);
+      }
+    }
+  }
+
+  if (uFar > 9000.0) {
+    vec2 at;
+    const float K = ${n((LOKALOKA.outer - LOKALOKA.inner) / 2 / LOKALOKA.height)};
+    float crest = ${n(LOKALOKA.height)};
+    if (cone(o, d, ${n(LOKALOKA.inner)}, K, at)) {
+      for (int k = 0; k < 2; k++) {
+        float t = k == 0 ? at.x : at.y;
+        vec3 p = o + d * t;
+        if (t > 0.0 && t < best && p.z > 0.0 && p.z < crest) { best = t; colour = lokaloka(p, true); break; }
+      }
+    }
+    if (cone(o, d, ${n(LOKALOKA.outer)}, -K, at)) {
+      for (int k = 0; k < 2; k++) {
+        float t = k == 0 ? at.x : at.y;
+        vec3 p = o + d * t;
+        if (t > 0.0 && t < best && p.z > 0.0 && p.z < crest) { best = t; colour = lokaloka(p, false); break; }
+      }
+    }
+  }
+  colour = mix(colour, vec3(0.86, 0.60, 0.30), rim * 0.75);
+  // A little noise, so that dark slopes do not show bands.
+  gl_FragColor = vec4(colour + (hash(gl_FragCoord.xy) - 0.5) / 160.0, 1.0);
+}`;

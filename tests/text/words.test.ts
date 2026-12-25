@@ -12,7 +12,7 @@ const missing = (keys: readonly string[]) => [...new Set(keys)].filter((key) => 
 
 describe('the Bengali word list', () => {
   it('has everything the code says', () => {
-    const said = globSync('src/{ui,data,sky}/*.ts').concat('src/main.ts').flatMap((file) =>
+    const said = globSync('src/{ui,data,sky,cosmos}/*.ts').concat('src/main.ts').flatMap((file) =>
       [...readFileSync(file, 'utf8').matchAll(/(?<![\w.])t\('((?:[^'\\]|\\.)*)'/g)].map((m) => (m[1] ?? '').replace(/\\'/g, "'")));
     expect(said.length).toBeGreaterThan(100);
     expect(missing(said)).toEqual([]);
@@ -37,6 +37,10 @@ describe('the Bengali word list', () => {
       ...upTo(60).map(karanaName), ...upTo(12).map(rashiName), ...STAR_NAMES, ...REVOLUTION_SETS.map((s) => s.name), ...CITIES.map(([name]) => name),
     ])).toEqual([]);
     expect(GRAHAS).toHaveLength(9);
+  });
+
+  it('has the names of the nine lands of Jambudvipa', () => {
+    expect(missing(['Kimpurusha', 'Hari', 'Ilavrita', 'Ramyaka', 'Hiranmaya', 'Kuru', 'Ketumala', 'Bhadrashva'])).toEqual([]);
   });
 
   it('has everything the old books say', () => {

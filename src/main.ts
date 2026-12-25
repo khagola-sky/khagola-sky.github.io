@@ -1,4 +1,5 @@
 import './style.css';
+import type { Cosmos } from './cosmos/cosmos.ts';
 import type { GrahaId, Method } from './engine/index.ts';
 import {
   ahargana,
@@ -88,8 +89,11 @@ const session = new LocationSession('geolocation' in navigator ? navigator.geolo
 });
 const drawPlace = setUpPlaceDialog(session);
 
+/** Whether the visitor has left the sky for the world of the Bhagavatam. Nothing is drawn here meanwhile. */
+let away = false;
+
 function schedule(): void {
-  if (scheduled || document.hidden) return;
+  if (scheduled || away || document.hidden) return;
   scheduled = true;
   requestAnimationFrame(frame);
 }
@@ -518,6 +522,42 @@ panjikaDate.addEventListener('change', () => {
   const noon = inZone(session.state.place.zone, () => fromInput(`${panjikaDate.value}T12:00`));
   if (Number.isFinite(noon)) jump(noon);
 });
+
+/** The world of the Bhagavatam is a view of its own, fetched when it is first opened. */
+let cosmos: Cosmos | undefined;
+let cosmosAsked = false;
+function openCosmos(): void {
+  if (cosmosAsked) return;
+  cosmosAsked = true;
+  byId('cosmos-button').setAttribute('aria-busy', 'true');
+  tape.stop();
+  if (playing) setPlaying(false);
+  void import('./cosmos/cosmos.ts').then(({ Cosmos }) => {
+    cosmos ??= new Cosmos({
+      longitude: () => session.state.place.longitude,
+      instant: () => instant,
+      calm,
+      closed: () => {
+        away = false;
+        byId('app').removeAttribute('inert');
+        document.body.classList.remove('far');
+        byId('cosmos-button').focus({ preventScroll: true });
+        refresh();
+      },
+    });
+    away = true;
+    byId('app').setAttribute('inert', '');
+    document.body.classList.add('far');
+    cosmos.enter();
+  }).catch(() => {
+    // Without a connection it cannot be fetched. The button stays, to try again.
+  }).then(() => {
+    cosmosAsked = false;
+    byId('cosmos-button').removeAttribute('aria-busy');
+  });
+}
+byId('cosmos-button').addEventListener('click', openCosmos);
+look.onward = openCosmos;
 
 const aboutDialog = byId('about-dialog');
 const meaningDialog = byId('meaning-dialog');

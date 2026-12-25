@@ -38,6 +38,9 @@ const faults = (page: Page) => page.evaluate(() => {
   };
   for (const top of ['#place-button', '#about-button']) for (const low of ['#card', '#strip', '#bar', '#opening .big']) apart(top, low);
   for (const [a, b] of [['#card', '#bar'], ['#readings', '#menu'], ['#opening .kali', '#bar'], ['#opening .how', '#bar']] as const) apart(a, b);
+  for (const [a, b] of [['#cosmos-back', '#cosmos-measures'], ['#cosmos-back', '#cosmos-card'], ['#cosmos-what', '#cosmos-card'], ['#cosmos-what', '#cosmos-day'], ['#cosmos-back', '#cosmos-day'], ['#cosmos-words', '#cosmos-steps']] as const) apart(a, b);
+  const words = one('#cosmos-words');
+  if (words && words.height < 40) found.push('no room for the words of the cosmos');
   const [card, next, notice] = [one('#card'), one('#tour-next'), one('#notice')];
   if (card && next && next.bottom > card.bottom + 1) found.push('Next is out of reach');
   if (!notice || notice.bottom > innerHeight + 1) found.push('the notice is cut off');
@@ -68,6 +71,16 @@ for (const [path, width, height] of PAGES) {
       await check(name);
       await page.locator(`#${name}-dialog .close`).click();
     }
+    await page.locator('#cosmos-button').click();
+    await expect(page.locator('#cosmos')).toBeVisible();
+    // The third stop has the longest title, and the seventh the longest words and one more button.
+    for (let stop = 1; stop < 7; stop++) {
+      if (stop === 3) await check('cosmos');
+      await page.locator('#cosmos-further').click();
+    }
+    await check('cosmos, with the Sun');
+    await page.locator('#cosmos-measures').click();
+    await check('cosmos measures');
   });
 }
 

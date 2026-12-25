@@ -11,7 +11,7 @@ Last updated 2026-12-25.
 | M4. Five planets, Rahu and Ketu, as a planetarium | Done | M1 and M3 |
 | M5. Traditional meanings of nakshatras and tithis | Done | M4 |
 | M6. Sky at a birth, the day's panjika, and Bengali | Done, Bengali not yet read by a fluent reader | M5 |
-| M7. The cosmos of Bhagavatam Canto 5 | Next. The owner has given the go-ahead | M6 |
+| M7. The cosmos of Bhagavatam Canto 5 | Done, not yet tried on a real phone | M6 |
 | M8. Point the phone at the sky | Last | M7 |
 
 Each milestone is built on a sub-branch, checked there, merged to `main` and pushed. There are no pull requests. Pushing to `main` publishes the site.
@@ -124,6 +124,24 @@ Later the same day, gaps were filled from other books: Svati's deity, the word P
 - A real phone.
 
 **Left out:** Amritayoga and Mahendrayoga, because no source for their rule was found.
+
+## M7. The cosmos of Bhagavatam Canto 5
+
+**Status: done 2026-12-25.** The owner asked for it: a zoom out from the sky into the world of Srimad Bhagavatam, Canto 5.
+
+It is a view of its own, opened by **Cosmos** or by zooming out past the widest sky. Its name and "not the sky of the Surya Siddhanta" stay on screen. The journey has eleven stops, from Bharata out to the shell of the egg, each with its verse. Everything is drawn to the text's own measures, so each step out shows an island twice as wide as the last. **Measures** lists them all.
+
+**Files:** `src/cosmos/`, fetched only when opened; `tests/cosmos/`, `tests/ui/cosmos.spec.ts`.
+
+**Verified**
+- The measures, in the Sanskrit and on page images of Burnouf's 1844 edition, except the few marked in [SOURCES.md](SOURCES.md#the-cosmos-of-bhagavatam-canto-5-m7). Tests hold their sums to those in Vishvanatha's commentary.
+- By tests on the built site: the way in and out, all eleven stops, the passing day, the table of measures, Bengali, no WebGL, no request to other sites, and the layout on every screen size already covered.
+
+**Not verified**
+- The retelling, which is ours from the Sanskrit, by a scholar. The Bengali, by a fluent reader.
+- How smooth it is on a real phone.
+
+**Open:** which reading of Lokaloka to show. SOURCES.md gives both.
 
 ## Risks
 
@@ -273,4 +291,5 @@ Open https://khagola-sky.github.io/ in Chrome on the phone.
 7. Reload. It should be back at Kanchrapara.
 8. Tap **Panjika** and move a day with the arrows.
 9. Tap **Birth sky**, fill it in with the phone's keyboard open, and look at the sky. Then tap "Back to now".
-10. Tap **বাংলা**. Do the letters join properly, and does it read naturally?
+10. Tap **Cosmos** and go out with **Zoom out** to the last stop. Is it smooth? Drag and pinch at a few stops, then tap "Back to the sky".
+11. Tap **বাংলা**. Do the letters join properly, and does it read naturally?

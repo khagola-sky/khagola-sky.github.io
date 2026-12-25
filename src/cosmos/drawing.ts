@@ -1,0 +1,257 @@
+/** The lines, lights and names drawn over the lands and seas. */
+import type { Vector } from '../sky/frame.ts';
+import { t } from '../ui/text.ts';
+import type { CardId } from './cards.ts';
+import type { Eye } from './eye.ts';
+import { LIGHT_NAMES, LOWER_NAMES, RING_NAMES } from './names.ts';
+import { ANANTA_DEPTH, GOLD, heightOf, LIGHTS, LOKALOKA, LOWER, LOWER_STEP, MANASOTTARA, MERU, RINGS, SECOND_AXLE, SHELL } from './measures.ts';
+
+const RAD = Math.PI / 180;
+/** A place on a round, by its bearing clockwise from the north. */
+export const around = (bearing: number, r: number, z = 0): Vector => [Math.sin(bearing * RAD) * r, Math.cos(bearing * RAD) * r, z];
+
+interface Name { readonly id: CardId; readonly text: string; readonly at: Vector; /** Shown while the eye is between these distances. */ readonly from: number; readonly to: number; readonly lead?: boolean; /** Pixels from a light to its name, to the right, or to the left if less than 0. */ readonly beside?: number }
+export interface Shown { readonly id: CardId; readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
+
+const FIXED: readonly Name[] = [
+  { id: 'meru', text: t('Meru'), at: [0, 0, MERU.height * 0.62], from: 90, to: 1500, lead: true },
+  { id: 'meru', text: t('Meru'), at: [0, 0, 0], from: 1500, to: 60_000, lead: true },
+  { id: 'bharata', text: t('Bharata'), at: [0, -45, 0], from: 0, to: 700, lead: true },
+  ...([['Kimpurusha', 0, -34.5], ['Hari', 0, -23.5], ['Ilavrita', 11.5, -10], ['Ramyaka', 0, 23.5], ['Hiranmaya', 0, 34.5], ['Kuru', 0, 45], ['Ketumala', -33, 0], ['Bhadrashva', 33, 0]] as const)
+    .map(([name, x, y]) => ({ id: 'lands' as const, text: t(name), at: [x, y, 0] as const, from: 90, to: 520 })),
+  { id: 'bharata', text: t('Himalaya'), at: [13, -40, 11], from: 0, to: 330 },
+  { id: 'manasottara', text: t('Manasottara'), at: around(222, MANASOTTARA), from: 24_000, to: 110_000 },
+  { id: 'gold', text: t('The golden land'), at: around(150, (GOLD.inner + GOLD.outer) / 2), from: 50_000, to: 330_000, lead: true },
+  { id: 'dark', text: t('The land without light'), at: around(180, (LOKALOKA.outer + SHELL) / 2), from: 420_000, to: 2_000_000 },
+];
+/** The cities of the four guardians on Manasottara (5.21.7). */
+const CITIES: readonly (readonly [string, number])[] = [[t('Indra’s city'), 90], [t('Yama’s city'), 180], [t('Varuna’s city'), 270], [t('Soma’s city'), 0]];
+
+const LIGHT_COLOURS = {
+  sun: '#ffd27a', moon: '#f4f1e2', stars: '#ffe9b8', venus: '#fffbe9', mercury: '#a9d8a0', mars: '#f07a5e', jupiter: '#f6c65b', saturn: '#9db2e6', sages: '#ffe9b8', dhruva: '#ffffff',
+} as const;
+const between = (x: number, low: number, high: number) => Math.max(0, Math.min(1, (x - low) / (high - low)));
+
+export class Drawing {
+  /** What was named on the screen last time, for tapping. */
+  shown: Shown[] = [];
+  private readonly pen: CanvasRenderingContext2D;
+
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly eye: Eye, private readonly fonts: { readonly display: string; readonly text: string }) {
+    const pen = canvas.getContext('2d');
+    if (!pen) throw new Error('No drawing');
+    this.pen = pen;
+  }
+
+  resize(ratio: number): void {
+    this.canvas.width = Math.round(this.eye.screen.width * ratio);
+    this.canvas.height = Math.round(this.eye.screen.height * ratio);
+    this.pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+
+  draw(sunBearing: number, chosen: CardId | undefined): void {
+    const { pen, eye } = this;
+    const { width, height } = eye.screen;
+    pen.clearRect(0, 0, width, height);
+    this.shown = [];
+    const { far } = eye;
+    const names: Name[] = [];
+    const wide = between(far, 2600, 3900) * (1 - between(far, 150_000, 320_000));
+    if (wide > 0) this.rounds(sunBearing, wide, names);
+    if (far > 1500 && far < 200_000) this.spark([0, 0, 0], 3, '#ffd98a', 1);
+    if (eye.place[2] < 0) this.below(names);
+    else {
+      names.push(...FIXED);
+      // Beyond the islands' own front, a name stands where its ring is nearest the eye. Seas stand behind.
+      for (const ring of [...RINGS].reverse()) {
+        const size = ((ring.outer - ring.inner) / far / eye.lens[1]) * height * 0.5 * Math.max(0.3, Math.sin(eye.high * RAD));
+        if (ring.id === 'jambu' ? far < 700 || far > 4000 : size < 15 || ring.outer > far * 1.6) continue;
+        const at = ring.id === 'jambu' ? around(eye.round + 100, 50) : around(eye.round + (far < 700 ? 75 : ring.sea ? 180 : 0), (ring.inner + ring.outer) / 2);
+        names.push({ id: ring.id, text: RING_NAMES[ring.id], at, from: 0, to: 120_000 });
+      }
+      if (far > 90_000 && far < 700_000) names.push({ id: 'lokaloka', text: t('Lokaloka'), at: around(eye.round + 180, (LOKALOKA.inner + LOKALOKA.outer) / 2, LOKALOKA.height * 0.94), from: 0, to: 700_000, lead: true });
+      if (far > 420_000) names.push({ id: 'shell', text: t('The shell of the egg'), at: [0, 0, SHELL * 0.98], from: 0, to: 9e9 });
+    }
+    this.names(names.filter((name) => far >= name.from && far < name.to), chosen);
+  }
+
+  /** Whether Meru stands between the eye and a place. */
+  private hidden(at: Vector): boolean {
+    const [x, y, z] = this.eye.place;
+    const [dx, dy] = [at[0] - x, at[1] - y];
+    const t = -(x * dx + y * dy) / (dx * dx + dy * dy || 1);
+    const height = z + (at[2] - z) * t;
+    return this.eye.far < 700 && t > 0 && t < 0.97 && Math.hypot(x + dx * t, y + dy * t) < 8 + height * 0.1 && height > 0 && height < MERU.height;
+  }
+
+  /** A line through places in the world, broken where the eye cannot see it. */
+  private path(points: readonly Vector[], colour: string, width: number, alpha: number): void {
+    const { pen, eye } = this;
+    pen.beginPath();
+    let on = false;
+    for (const point of points) {
+      const seen = eye.project(point);
+      if (!seen || Math.abs(seen.x) > 9000 || Math.abs(seen.y) > 9000) on = false;
+      else if (on) pen.lineTo(seen.x, seen.y);
+      else {
+        pen.moveTo(seen.x, seen.y);
+        on = true;
+      }
+    }
+    pen.globalAlpha = alpha;
+    pen.strokeStyle = colour;
+    pen.lineWidth = width;
+    pen.stroke();
+    pen.globalAlpha = 1;
+  }
+
+  private spark(at: Vector, size: number, colour: string, alpha: number, halo = 4): void {
+    const seen = this.eye.project(at);
+    if (!seen) return;
+    const { pen } = this;
+    const glow = pen.createRadialGradient(seen.x, seen.y, 0, seen.x, seen.y, size * halo);
+    glow.addColorStop(0, colour);
+    glow.addColorStop(0.22, `${colour}88`);
+    glow.addColorStop(1, `${colour}00`);
+    pen.globalCompositeOperation = 'lighter';
+    pen.globalAlpha = alpha;
+    pen.fillStyle = glow;
+    pen.fillRect(seen.x - size * halo, seen.y - size * halo, size * halo * 2, size * halo * 2);
+    pen.globalCompositeOperation = 'source-over';
+    pen.fillStyle = colour;
+    pen.beginPath();
+    pen.arc(seen.x, seen.y, size, 0, 7);
+    pen.fill();
+    pen.globalAlpha = 1;
+  }
+
+  /** The Sun's road and chariot, and the lights stacked above it up to Dhruva. */
+  private rounds(sun: number, alpha: number, names: Name[]): void {
+    const { eye } = this;
+    const round = (r: number, z: number) => Array.from({ length: 121 }, (_, i) => around(i * 3, r, z));
+    this.path(round(MANASOTTARA, 10), '#ffdf9a', 1.6, 0.85 * alpha);
+    /** How far apart two lights a lakh apart look. The ladder opens when there is room for it. */
+    const step = (100 / eye.far / eye.lens[1]) * eye.screen.height * 0.5;
+    const open = between(step, 2.5, 6) * alpha;
+    if (open > 0) for (const { id, height } of LIGHTS) if (id !== 'dhruva' && id !== 'sages') this.path(round(MANASOTTARA, height), LIGHT_COLOURS[id], 1, 0.3 * open);
+
+    // The two axles (5.21.13-14).
+    const height = heightOf('sun');
+    const hub = around(sun, SECOND_AXLE, height);
+    const dhruva: Vector = [0, 0, heightOf('dhruva')];
+    this.path([[0, 0, MERU.height], hub, around(sun, MANASOTTARA, height)], '#f3c777', 1.6, 0.9 * alpha);
+    this.path([hub, dhruva], '#f3c777', 1.2, 0.7 * alpha);
+    this.spark(dhruva, 3.2, LIGHT_COLOURS.dhruva, alpha, 6);
+    names.push({ id: 'dhruva', text: LIGHT_NAMES.dhruva, at: dhruva, from: 0, to: 90_000, beside: 9 });
+
+    if (open > 0) {
+      this.path([around(sun, MANASOTTARA, height), around(sun, MANASOTTARA, heightOf('sages'))], '#fff1cf', 1, 0.4 * open);
+      for (let i = 0; i < 28; i++) this.spark(around((i * 360) / 28 + 6, MANASOTTARA, heightOf('stars')), 1.2, LIGHT_COLOURS.stars, 0.8 * open, 3);
+      for (const { id, height: z } of LIGHTS) {
+        if (id === 'sun' || id === 'dhruva') continue;
+        if (id === 'sages') for (let i = -3; i <= 3; i++) this.spark(around(sun + i * 0.45, MANASOTTARA, z + 30 * Math.cos(i * 1.7)), 1.7, LIGHT_COLOURS.sages, open);
+        else this.spark(around(sun, MANASOTTARA, z), id === 'moon' ? 4.4 : 2.8, LIGHT_COLOURS[id], open);
+        if (open > 0.6) names.push({ id, text: LIGHT_NAMES[id], at: around(sun, MANASOTTARA, z), from: 0, to: 40_000, beside: id === 'sages' ? 30 : 11 });
+      }
+    }
+    this.spark(around(sun, MANASOTTARA, height), 7, LIGHT_COLOURS.sun, alpha, 9);
+    names.push({ id: 'sun', text: LIGHT_NAMES.sun, at: around(sun, MANASOTTARA, height), from: 0, to: 120_000, lead: true, beside: open > 0.6 ? -14 : 14 });
+    for (const [text, bearing] of CITIES) names.push({ id: 'manasottara', text, at: around(bearing, MANASOTTARA, 10), from: 18_000, to: 85_000 });
+  }
+
+  /** The names of the lower worlds, and the hoods of Ananta. */
+  private below(names: Name[]): void {
+    const { pen, eye } = this;
+    // On a narrow screen the names stand inside the edge of each world.
+    const side = eye.round - 90;
+    LOWER.forEach((id, i) => { names.push({ id, text: LOWER_NAMES[id], at: around(side, 25, -(i + 1) * LOWER_STEP), from: 0, to: 700, lead: true }); });
+    names.push({ id: 'ananta', text: t('Ananta'), at: around(side, 25, -ANANTA_DEPTH + 9), from: 0, to: 700, lead: true });
+    names.push({ id: 'jambu', text: t('Jambudvipa'), at: around(side, 25, 0), from: 0, to: 700, lead: true });
+    const seat = eye.project([0, 0, -ANANTA_DEPTH]);
+    if (!seat) return;
+    const unit = (1 / seat.far / eye.lens[1]) * eye.screen.height * 0.5;
+    // Hoods in three rows, the farthest first, each with its gem.
+    for (const [count, reach, size] of [[15, 25, 4.6], [11, 19, 4.8], [7, 13, 5.2]] as const) {
+      const heads = Array.from({ length: count }, (_, i) => {
+        const lean = ((i / (count - 1)) * 2 - 1) * 78 * RAD;
+        return { lean, x: seat.x + Math.sin(lean) * reach * unit * 1.2, y: seat.y - (Math.cos(lean) * reach * 0.95 + 1) * unit };
+      });
+      for (const { lean, x, y } of heads) {
+        const foot = seat.x + Math.sin(lean) * 7 * unit;
+        const neck = pen.createLinearGradient(0, seat.y, 0, y);
+        neck.addColorStop(0, '#15121f');
+        neck.addColorStop(1, '#4a4a66');
+        pen.strokeStyle = neck;
+        pen.lineWidth = 1.5 * unit;
+        pen.beginPath();
+        pen.moveTo(foot, seat.y + unit);
+        pen.quadraticCurveTo(foot + (x - foot) * 0.75, seat.y - reach * 0.2 * unit, x, y + 2 * unit);
+        pen.stroke();
+      }
+      for (const { lean, x, y } of heads) this.hood(x, y, lean * 0.5, size * unit);
+    }
+  }
+
+  /** A cobra's hood, narrow at the neck, with a mark on it and a gem above. */
+  private hood(x: number, y: number, lean: number, s: number): void {
+    const { pen } = this;
+    pen.save();
+    pen.translate(x, y);
+    pen.rotate(lean);
+    pen.beginPath();
+    pen.moveTo(0, -s * 0.72);
+    pen.bezierCurveTo(s * 0.3, -s * 0.74, s * 0.78, -s * 0.35, s * 0.5, s * 0.16);
+    pen.quadraticCurveTo(s * 0.18, s * 0.55, s * 0.15, s);
+    pen.lineTo(-s * 0.15, s);
+    pen.quadraticCurveTo(-s * 0.18, s * 0.55, -s * 0.5, s * 0.16);
+    pen.bezierCurveTo(-s * 0.78, -s * 0.35, -s * 0.3, -s * 0.74, 0, -s * 0.72);
+    const skin = pen.createLinearGradient(0, -s * 0.8, 0, s);
+    skin.addColorStop(0, '#d9cfae');
+    skin.addColorStop(0.45, '#8c8399');
+    skin.addColorStop(1, '#33304a');
+    pen.fillStyle = skin;
+    pen.fill();
+    pen.strokeStyle = '#17121f';
+    pen.lineWidth = Math.max(0.5, s * 0.05);
+    pen.stroke();
+    pen.strokeStyle = '#4b2f3a';
+    pen.lineWidth = s * 0.07;
+    pen.beginPath();
+    pen.moveTo(-s * 0.26, -s * 0.12);
+    pen.quadraticCurveTo(0, s * 0.42, s * 0.26, -s * 0.12);
+    pen.stroke();
+    const gem = pen.createRadialGradient(0, -s * 0.62, 0, 0, -s * 0.62, s * 0.55);
+    gem.addColorStop(0, '#fff3cf');
+    gem.addColorStop(0.2, '#ffb060');
+    gem.addColorStop(0.35, '#ff7a3a66');
+    gem.addColorStop(1, '#ff6a3a00');
+    pen.fillStyle = gem;
+    pen.fillRect(-s * 0.55, -s * 1.17, s * 1.1, s * 1.1);
+    pen.restore();
+  }
+
+  private names(names: readonly Name[], chosen: CardId | undefined): void {
+    const { pen, eye, fonts } = this;
+    const { width, height, top, low, left: hidden } = eye.screen;
+    pen.textBaseline = 'middle';
+    pen.lineJoin = 'round';
+    for (const { id, text, at, lead, beside } of [...names].sort((a, b) => Number(b.lead ?? false) - Number(a.lead ?? false))) {
+      const seen = this.hidden(at) ? undefined : eye.project(at);
+      if (!seen) continue;
+      pen.font = lead ? `17px ${fonts.display}` : `14px ${fonts.text}`;
+      const w = pen.measureText(text).width;
+      let left = beside ? seen.x + beside - (beside < 0 ? w : 0) : seen.x - w / 2;
+      // A name beside a light changes side rather than run off the screen.
+      if (beside && beside > 0 && left + w > width - 6) left = seen.x - beside - w;
+      const box = { id, left: left - 5, right: left + w + 5, top: seen.y - (lead ? 11 : 9), bottom: seen.y + (lead ? 11 : 9) };
+      if (box.left < hidden + 2 || box.right > width - 2 || box.top < top || box.bottom > height - low) continue;
+      if (this.shown.some((s) => s.left < box.right && s.right > box.left && s.top < box.bottom - 2 && s.bottom - 2 > box.top)) continue;
+      this.shown.push(box);
+      pen.strokeStyle = 'rgb(14 8 5 / .78)';
+      pen.lineWidth = 4;
+      pen.strokeText(text, left, seen.y);
+      pen.fillStyle = id === chosen ? '#ffb08a' : lead ? '#ffe9bf' : '#f7ecd6';
+      pen.fillText(text, left, seen.y);
+    }
+  }
+}

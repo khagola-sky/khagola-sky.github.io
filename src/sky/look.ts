@@ -16,6 +16,10 @@ export class Look {
   private velocity = { x: 0, y: 0 };
   private lastMove = 0;
   private lastStep = 0;
+  /** Called when the sky is as wide as it goes and the visitor, in a new pinch, still pulls outwards. */
+  onward: (() => void) | undefined;
+  /** How much further this pinch has pulled, or undefined when it did not start at the widest. */
+  private pull: number | undefined;
   private glide: { from: Direction & { fov: number }; to: Direction & { fov: number }; start: number } | undefined;
 
   constructor(
@@ -29,6 +33,7 @@ export class Look {
       tap = this.pointers.size === 0 ? { x: e.clientX, y: e.clientY, time: e.timeStamp } : undefined;
       element.setPointerCapture(e.pointerId);
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      this.pull = this.pointers.size === 2 && this.fov >= MAX_FOV - 0.5 ? 1 : undefined;
       this.velocity = { x: 0, y: 0 };
       this.glide = undefined;
     });
@@ -76,7 +81,16 @@ export class Look {
     if (other) {
       const distance = (p: { x: number; y: number }) => Math.max(20, Math.hypot(p.x - other.x, p.y - other.y));
       this.turn(dx / 2, dy / 2);
-      this.zoom(distance(before) / distance(after));
+      const wider = distance(before) / distance(after);
+      this.zoom(wider);
+      if (this.pull !== undefined) {
+        this.pull *= wider;
+        if (this.pull > 1.7) {
+          this.pull = undefined;
+          this.pointers.clear();
+          this.onward?.();
+        }
+      }
       return;
     }
     this.turn(dx, dy);

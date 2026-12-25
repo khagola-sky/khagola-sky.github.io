@@ -259,4 +259,114 @@ export const WORDS: Readonly<Record<string, string>> = {
   Kanchrapara: 'কাঁচরাপাড়া', Bengaluru: 'বেঙ্গালুরু', Bhubaneswar: 'ভুবনেশ্বর', Chennai: 'চেন্নাই', Delhi: 'দিল্লি', Dhaka: 'ঢাকা', Dubai: 'দুবাই', Guwahati: 'গুয়াহাটি', Hyderabad: 'হায়দ্রাবাদ', Kathmandu: 'কাঠমান্ডু', Kolkata: 'কলকাতা',
   London: 'লন্ডন', Mumbai: 'মুম্বই', Nabadwip: 'নবদ্বীপ', 'New York': 'নিউ ইয়র্ক', Puri: 'পুরী', Singapore: 'সিঙ্গাপুর', Sydney: 'সিডনি', Toronto: 'টরন্টো', Ujjain: 'উজ্জয়িনী', Varanasi: 'বারাণসী', Vrindavan: 'বৃন্দাবন',
   'West Bengal': 'পশ্চিমবঙ্গ', Tripura: 'ত্রিপুরা', Assam: 'আসাম', Jharkhand: 'ঝাড়খণ্ড', Bihar: 'বিহার', Odisha: 'ওড়িশা',
+
+  // The cosmos of the Bhagavatam
+  'The colours of the lands are ours. The text does not give them.': 'দ্বীপের রং আমাদের দেওয়া। গ্রন্থে রঙের কথা নেই।',
+  'The text gives heights, not places round the circle, so all are drawn above the Sun.': 'গ্রন্থে উচ্চতা আছে, বৃত্তের কোন জায়গায় তা নেই। তাই সবগুলি সূর্যের উপরে আঁকা হয়েছে।',
+  'Bharata, where we stand': 'ভারতবর্ষ, যেখানে আমরা',
+  'The southernmost of the nine lands of Jambudvipa. The text calls it the field of action: what is done here bears fruit elsewhere. The white wall to the north is Himalaya, and the gold beyond it is Meru.':
+    'জম্বুদ্বীপের নয় বর্ষের মধ্যে সবচেয়ে দক্ষিণের। গ্রন্থে একে কর্মক্ষেত্র বলা হয়েছে: এখানে করা কর্মের ফল অন্যত্র মেলে। উত্তরের সাদা প্রাচীর হিমালয়, তার ওপারে সোনার মেরু।',
+  'The walls are 10 thousand yojanas high and 2 thousand thick. The shapes of their peaks are ours.': 'পর্বতগুলি দশ হাজার যোজন উঁচু আর দুই হাজার যোজন চওড়া। চূড়ার আকার আমাদের কল্পনা।',
+  'Meru, the golden mountain': 'মেরু, সোনার পর্বত',
+  'It stands at the middle of the world like the heart of a lotus, wider at the top than at the foot: 32 thousand yojanas above, 16 thousand below. On top is Brahma’s golden city, with the cities of the eight guardians round it. There the Ganga comes down and parts into four streams.':
+    'পৃথিবীর মাঝখানে পদ্মের বীজকোষের মতো দাঁড়িয়ে। নীচের চেয়ে উপরে চওড়া: উপরে বত্রিশ হাজার যোজন, নীচে ষোলো হাজার। চূড়ায় ব্রহ্মার সোনার পুরী, তাকে ঘিরে আট লোকপালের পুরী। সেখানে গঙ্গা নেমে চার ধারায় ভাগ হয়েছেন।',
+  'The verse gives its height as one lakh, as much as the island is wide. We take 16 thousand of that to be the root under the ground, as the Vishnu Purana does.':
+    'শ্লোকে উচ্চতা এক লক্ষ যোজন, দ্বীপের বিস্তারের সমান। তার ষোলো হাজার মাটির নীচে ধরা হয়েছে, বিষ্ণুপুরাণে যেমন আছে।',
+  'Jambudvipa, round as a lotus leaf': 'জম্বুদ্বীপ, পদ্মপাতার মতো গোল',
+  'One lakh yojanas across. Eight mountain walls part it into nine lands, each 9 thousand yojanas wide, with Ilavrita round Meru in the middle. The four streams of the Ganga run through it to the salt sea.':
+    'এপার থেকে ওপার এক লক্ষ যোজন। আটটি পর্বত একে নয় বর্ষে ভাগ করেছে, প্রতিটি নয় হাজার যোজন চওড়া। মাঝখানে মেরুকে ঘিরে ইলাবৃত। গঙ্গার চার ধারা এর উপর দিয়ে লবণসমুদ্রে গেছে।',
+  'One lakh is 100 thousand. A yojana is not measured here in kilometres, because old books differ on its length.': 'যোজনকে এখানে কিলোমিটারে মাপা হয়নি, কারণ এর দৈর্ঘ্য নিয়ে পুরোনো বইগুলি একমত নয়।',
+  'The nine lands': 'নয় বর্ষ',
+  'Bharata, Kimpurusha and Hari lie to the south, Ramyaka, Hiranmaya and Kuru to the north, Bhadrashva to the east, Ketumala to the west, and Ilavrita in the middle. In all but Bharata, people live as if in the Treta age, enjoying the rest of their merit.':
+    'দক্ষিণে ভারত, কিম্পুরুষ ও হরি, উত্তরে রম্যক, হিরণ্ময় ও কুরু, পূর্বে ভদ্রাশ্ব, পশ্চিমে কেতুমাল, মাঝখানে ইলাবৃত। ভারত ছাড়া সব বর্ষে মানুষ যেন ত্রেতাযুগে বাস করে, বাকি পুণ্যের ফল ভোগ করে।',
+  'Bhadrashva and Ketumala come out wider than 9 thousand yojanas if the island is round, as drawn.': 'দ্বীপটি গোল আঁকলে ভদ্রাশ্ব ও কেতুমাল নয় হাজার যোজনের চেয়ে চওড়া হয়ে যায়।',
+  'Beneath the earth': 'পৃথিবীর নীচে',
+  'Seven worlds lie one under another, 10 thousand yojanas apart. The text calls them heavens in the hollows, finer than heaven itself. No sun reaches them. The gems on the serpents’ hoods give light. Below them all is Ananta, who holds up the earth on one of his thousand heads, where it looks like a mustard seed.':
+    'একের নীচে এক সাতটি লোক, দশ হাজার যোজন অন্তর। গ্রন্থে এদের বলা হয়েছে বিলস্বর্গ, স্বর্গের চেয়েও সুন্দর। সূর্যের আলো সেখানে পৌঁছয় না। সাপের ফণার মণি আলো দেয়। সবার নীচে অনন্ত, তাঁর হাজার মাথার একটিতে পৃথিবী ধরা, সর্ষেদানার মতো দেখায়।',
+  'How wide they are is read in different ways. They are drawn as wide as Jambudvipa.': 'এগুলি কত চওড়া, তা নিয়ে নানা মত আছে। এখানে জম্বুদ্বীপের সমান আঁকা হয়েছে।',
+  Atala: 'অতল', 'The first world below. Bala, son of Maya, lives here, the maker of ninety-six kinds of magic.': 'নীচের প্রথম লোক। এখানে থাকেন ময়ের পুত্র বল, ছিয়ানব্বই রকম মায়ার স্রষ্টা।',
+  Vitala: 'বিতল', 'The second world below. Shiva is here as Hatakeshvara, with Bhavani and his companions. The river Hataki flows from them, and its gold is worn here.': 'নীচের দ্বিতীয় লোক। এখানে শিব হাটকেশ্বর রূপে আছেন, সঙ্গে ভবানী ও পার্ষদেরা। তাঁদের থেকে হাটকী নদী বয়, তার সোনা এখানে সবাই পরে।',
+  Sutala: 'সুতল', 'The third world below, the home of King Bali, who gave the three worlds to Vamana. Narayana himself stands at his door, mace in hand.': 'নীচের তৃতীয় লোক। এখানে থাকেন রাজা বলি, যিনি বামনকে তিন লোক দান করেছিলেন। গদা হাতে স্বয়ং নারায়ণ তাঁর দ্বারে দাঁড়িয়ে।',
+  Talatala: 'তলাতল', 'The fourth world below. Maya the Danava, teacher of all magicians, lives here under Shiva’s protection.': 'নীচের চতুর্থ লোক। এখানে মায়াবীদের আচার্য ময়দানব শিবের আশ্রয়ে থাকেন।',
+  Mahatala: 'মহাতল', 'The fifth world below, of the many-headed serpents born of Kadru: Kuhaka, Takshaka, Kaliya, Sushena and others.': 'নীচের পঞ্চম লোক। এখানে থাকে কদ্রুর সন্তান বহু-ফণা সাপেরা: কুহক, তক্ষক, কালিয়, সুষেণ ও আরও অনেকে।',
+  Rasatala: 'রসাতল', 'The sixth world below, of the Daityas and Danavas called Panis, enemies of the gods.': 'নীচের ষষ্ঠ লোক। এখানে থাকে পণি নামের দৈত্য ও দানবেরা, দেবতাদের শত্রু।',
+  Patala: 'পাতাল', 'The seventh and lowest world, of the lords of the Nagas, with Vasuki first. Some have a thousand heads, and the gems on their hoods drive off the dark.': 'সপ্তম ও সবচেয়ে নীচের লোক। এখানে থাকেন নাগলোকের অধিপতিরা, বাসুকি যাঁদের প্রধান। কারও হাজার মাথা, আর তাঁদের ফণার মণি অন্ধকার দূর করে।',
+  Ananta: 'অনন্ত', 'Also called Sankarshana. He lies 30 thousand yojanas below Patala. The whole round of the earth, held on one of his thousand heads, looks like a mustard seed.': 'এঁর আর এক নাম সঙ্কর্ষণ। পাতালের ত্রিশ হাজার যোজন নীচে আছেন। তাঁর হাজার মাথার একটিতে ধরা গোটা ভূমণ্ডল সর্ষেদানার মতো দেখায়।',
+  'Only some of the thousand heads are drawn, and not to scale with the earth he holds.': 'হাজার মাথার মাত্র কয়েকটি আঁকা হয়েছে। যে পৃথিবী তিনি ধরে আছেন, তার তুলনায় সেগুলি ঠিক মাপে নেই।',
+  'A sea, then an island, then a sea': 'সমুদ্র, তারপর দ্বীপ, আবার সমুদ্র',
+  'Round Jambudvipa lies the salt sea, one lakh yojanas wide, like a moat. Round that lies the island of Plaksha, two lakh wide, and then a sea just as wide. So it goes on: every island is twice the one before.':
+    'জম্বুদ্বীপকে পরিখার মতো ঘিরে আছে লবণসমুদ্র, এক লক্ষ যোজন চওড়া। তাকে ঘিরে প্লক্ষদ্বীপ, দুই লক্ষ যোজন, তারপর ততটাই চওড়া সমুদ্র। এভাবেই চলে: প্রতিটি দ্বীপ আগেরটির দ্বিগুণ।',
+  'Seven islands, seven seas': 'সাত দ্বীপ, সাত সমুদ্র',
+  'Jambu, Plaksha, Shalmali, Kusha, Krauncha, Shaka and Pushkara. The seas between are of salt water, sugarcane juice, wine, ghee, milk, whey and sweet water. From Meru to the last shore is 253 and a half lakh yojanas.':
+    'জম্বু, প্লক্ষ, শাল্মলী, কুশ, ক্রৌঞ্চ, শাক ও পুষ্কর। মাঝের সমুদ্রগুলি লবণজল, আখের রস, সুরা, ঘি, দুধ, দধিমণ্ড আর মিষ্টি জলের। মেরু থেকে শেষ তীর পর্যন্ত আড়াই কোটি সাড়ে তিন লক্ষ যোজন।',
+  'The salt sea': 'লবণসমুদ্র', 'One lakh yojanas wide, as wide as Jambudvipa. It lies round the island like a moat.': 'এক লক্ষ যোজন চওড়া, জম্বুদ্বীপের সমান। দ্বীপটিকে পরিখার মতো ঘিরে আছে।',
+  Plaksha: 'প্লক্ষ', 'Two lakh yojanas wide. A golden plaksha tree gives it its name, and Agni of the seven tongues is there. Its people worship the Sun.': 'দুই লক্ষ যোজন চওড়া। একটি সোনার প্লক্ষ গাছ থেকে এর নাম, সেখানে সপ্তজিহ্ব অগ্নি আছেন। এখানকার মানুষ সূর্যের উপাসনা করে।',
+  'The sea of sugarcane juice': 'আখের রসের সমুদ্র', 'Two lakh yojanas wide, as wide as Plaksha.': 'দুই লক্ষ যোজন চওড়া, প্লক্ষদ্বীপের সমান।',
+  Shalmali: 'শাল্মলী', 'Four lakh yojanas wide. It is named for its shalmali tree, said to be the home of the king of birds. Its people worship the Moon.': 'চার লক্ষ যোজন চওড়া। শাল্মলী (শিমুল) গাছ থেকে এর নাম, বলা হয় সেখানে পক্ষীরাজের বাসা। এখানকার মানুষ চন্দ্রের উপাসনা করে।',
+  'The sea of wine': 'সুরার সমুদ্র', 'Four lakh yojanas wide, as wide as Shalmali.': 'চার লক্ষ যোজন চওড়া, শাল্মলীদ্বীপের সমান।',
+  Kusha: 'কুশ', 'Eight lakh yojanas wide. A clump of kusha grass, made by the gods, lights up its quarters like another fire. Its people worship Agni.': 'আট লক্ষ যোজন চওড়া। দেবতাদের তৈরি এক কুশের ঝাড় আর এক আগুনের মতো চারদিক আলো করে। এখানকার মানুষ অগ্নির উপাসনা করে।',
+  'The sea of ghee': 'ঘিয়ের সমুদ্র', 'Eight lakh yojanas wide, as wide as Kusha.': 'আট লক্ষ যোজন চওড়া, কুশদ্বীপের সমান।',
+  Krauncha: 'ক্রৌঞ্চ', 'Sixteen lakh yojanas wide. It is named for Mount Krauncha, which Guha’s weapon once broke, and which Varuna guards. Its people worship the waters.': 'ষোলো লক্ষ যোজন চওড়া। ক্রৌঞ্চ পর্বত থেকে এর নাম। গুহের (কার্তিকেয়) অস্ত্রে সেটি একবার ভেঙেছিল, বরুণ তাকে রক্ষা করেন। এখানকার মানুষ জলের উপাসনা করে।',
+  'The sea of milk': 'দুধের সমুদ্র', 'Sixteen lakh yojanas wide, as wide as Krauncha.': 'ষোলো লক্ষ যোজন চওড়া, ক্রৌঞ্চদ্বীপের সমান।',
+  Shaka: 'শাক', 'Thirty-two lakh yojanas wide. The scent of its great shaka tree fills the whole island. Its people worship the wind.': 'বত্রিশ লক্ষ যোজন চওড়া। এক বিশাল শাক গাছের গন্ধে গোটা দ্বীপ ভরে থাকে। এখানকার মানুষ বায়ুর উপাসনা করে।',
+  'The sea of whey': 'দধিমণ্ডের সমুদ্র', 'Thirty-two lakh yojanas wide, as wide as Shaka. The word is dadhi-manda, the thin part of curds.': 'বত্রিশ লক্ষ যোজন চওড়া, শাকদ্বীপের সমান। দধিমণ্ড মানে দইয়ের পাতলা জলীয় অংশ।',
+  Pushkara: 'পুষ্কর', 'Sixty-four lakh yojanas wide, the last of the islands. Its great lotus of golden petals is the seat of Brahma. The mountain Manasottara parts it into two lands.': 'চৌষট্টি লক্ষ যোজন চওড়া, শেষ দ্বীপ। সোনার পাপড়ির এক বিশাল পদ্ম এখানে ব্রহ্মার আসন। মানসোত্তর পর্বত একে দুই বর্ষে ভাগ করেছে।',
+  'The sea of sweet water': 'মিষ্টি জলের সমুদ্র', 'Sixty-four lakh yojanas wide, as wide as Pushkara. It is the last of the seas.': 'চৌষট্টি লক্ষ যোজন চওড়া, পুষ্করদ্বীপের সমান। এটিই শেষ সমুদ্র।',
+  Manasottara: 'মানসোত্তর',
+  'A single round mountain, 10 thousand yojanas high and as wide. On it stand four cities: Indra’s to the east, Yama’s to the south, Varuna’s to the west and Soma’s to the north. The wheel of the Sun runs along it.':
+    'একটিই গোল পর্বত, দশ হাজার যোজন উঁচু আর ততটাই চওড়া। তার উপর চার পুরী: পূর্বে ইন্দ্রের, দক্ষিণে যমের, পশ্চিমে বরুণের, উত্তরে সোমের। সূর্যের রথের চাকা এর উপর দিয়ে চলে।',
+  'At this scale it is far thinner than a hair. It is drawn thicker.': 'এই মাপে এটি চুলের চেয়েও সরু হত। দেখা যাওয়ার জন্য মোটা করে আঁকা হয়েছে।',
+  'The round of the Sun': 'সূর্যের পরিক্রমা',
+  'The Sun’s chariot has one wheel, which is the year, with twelve spokes for the months. Its axle rests on Meru, and the wheel runs round on Manasottara, 157 and a half lakh yojanas away. The Sun goes from Indra’s city to Yama’s, Varuna’s and Soma’s. Where it stands overhead it is noon, and on the far side it is midnight.':
+    'সূর্যের রথের একটিই চাকা, সেটি বছর, তার বারোটি অর বারো মাস। অক্ষের এক প্রান্ত মেরুর উপর, আর চাকা ঘোরে দেড় কোটি সাড়ে সাত লক্ষ যোজন দূরে মানসোত্তরের উপর। সূর্য ইন্দ্রের পুরী থেকে যমের, বরুণের, তারপর সোমের পুরীতে যান। যেখানে মাথার উপরে, সেখানে দুপুর, আর ঠিক উল্টো দিকে মাঝরাত।',
+  'Canto 5 does not say how high the Sun is. One lakh yojanas is from the Vishnu Purana. The verses give the length of the round as 9 crore 51 lakh, a little less than a true circle of this width.':
+    'সূর্য কত উঁচুতে, পঞ্চম স্কন্ধে তা নেই। এক লক্ষ যোজন বিষ্ণুপুরাণ থেকে নেওয়া। শ্লোকে পরিক্রমার দৈর্ঘ্য নয় কোটি একান্ন লক্ষ যোজন, এই ব্যাসের ঠিক বৃত্তের চেয়ে সামান্য কম।',
+  'The ladder of lights': 'জ্যোতিষ্কের সোপান',
+  'Above the Sun stand the Moon, the nakshatras, Venus, Mercury, Mars, Jupiter, Saturn and the seven sages, each in its place. Highest is Dhruva, 37 lakh yojanas above the Sun. All of them go round him, like oxen round the post of a threshing floor.':
+    'সূর্যের উপরে একে একে চন্দ্র, নক্ষত্রমণ্ডল, শুক্র, বুধ, মঙ্গল, বৃহস্পতি, শনি ও সপ্তর্ষি। সবার উপরে ধ্রুব, সূর্যের সাঁইত্রিশ লক্ষ যোজন উপরে। ধান মাড়াইয়ের খুঁটি ঘিরে বলদের মতো সবাই তাঁকে ঘিরে ঘোরে।',
+  'One lakh yojanas above the rays of the Sun. It covers in a month what the Sun covers in a year. As it fills it makes the day of the gods, and as it wanes the day of the fathers.': 'সূর্যের কিরণের এক লক্ষ যোজন উপরে। সূর্য এক বছরে যতটা যান, চন্দ্র এক মাসে ততটা। বাড়তে থাকলে দেবতাদের দিন, কমতে থাকলে পিতৃগণের দিন।',
+  'The nakshatras': 'নক্ষত্রমণ্ডল', 'Two lakh yojanas above the Moon. There are twenty-eight, counting Abhijit, fixed on the wheel of time.': 'চন্দ্রের দুই লক্ষ যোজন উপরে। অভিজিৎ ধরে আটাশটি, কালচক্রে বসানো।',
+  'Burnouf’s edition of 1844 has three lakh here. Others have two.': 'ব্যুর্নুফের ১৮৪৪ সালের সংস্করণে এখানে তিন লক্ষ আছে। অন্যগুলিতে দুই লক্ষ।',
+  'Two lakh yojanas above the nakshatras. It goes before the Sun, behind it or with it. It is nearly always kind, and brings rain.': 'নক্ষত্রমণ্ডলের দুই লক্ষ যোজন উপরে। কখনও সূর্যের আগে, কখনও পিছনে, কখনও সঙ্গে চলেন। প্রায় সব সময় অনুকূল, বৃষ্টি আনেন।',
+  'Two lakh yojanas above Venus. The son of the Moon, it mostly does good. When it leaves the Sun it warns of storms, clouds or drought.': 'শুক্রের দুই লক্ষ যোজন উপরে। চন্দ্রের পুত্র, প্রায়ই শুভ। সূর্যকে ছেড়ে গেলে ঝড়, মেঘ বা খরার ভয় জানান।',
+  'Two lakh yojanas above Mercury. It crosses each rashi in three fortnights, unless it turns back.': 'বুধের দুই লক্ষ যোজন উপরে। বক্রী না হলে তিন পক্ষে এক এক রাশি পার হন।',
+  'Two lakh yojanas above Mars. It stays a year in each rashi, unless it turns back.': 'মঙ্গলের দুই লক্ষ যোজন উপরে। বক্রী না হলে এক এক রাশিতে এক বছর থাকেন।',
+  'Two lakh yojanas above Jupiter. The slow one stays thirty months in each rashi, and takes thirty years to go through them all.': 'বৃহস্পতির দুই লক্ষ যোজন উপরে। ধীরগতি শনি এক এক রাশিতে ত্রিশ মাস থাকেন, সব রাশি ঘুরতে লাগে ত্রিশ বছর।',
+  'The seven sages': 'সপ্তর্ষি', 'Eleven lakh yojanas above Saturn. They go round the place of Vishnu, wishing the worlds well.': 'শনির এগারো লক্ষ যোজন উপরে। সব লোকের মঙ্গল চেয়ে বিষ্ণুর পরম পদ প্রদক্ষিণ করেন।',
+  'Thirteen lakh yojanas above the seven sages, in the highest place of Vishnu. He is the still post round which every light turns, driven by time and held up by the wind. Some see all the lights together as Shishumara, a creature of the water, with Dhruva at the tip of its tail.':
+    'সপ্তর্ষির তেরো লক্ষ যোজন উপরে, বিষ্ণুর পরম পদে। তিনি সেই স্থির খুঁটি যাকে ঘিরে সব জ্যোতিষ্ক ঘোরে, কাল তাদের চালায়, বায়ু ধরে রাখে। কেউ কেউ সব জ্যোতিষ্ককে একসঙ্গে শিশুমার নামের জলচর প্রাণীর রূপে দেখেন, যার লেজের ডগায় ধ্রুব।',
+  'He is drawn above Meru, because the text has the lights go round both. The second axle of the Sun’s chariot, a quarter as long as the first, is fastened to him.': 'তাঁকে মেরুর উপরে আঁকা হয়েছে, কারণ গ্রন্থে জ্যোতিষ্কেরা দুইকে ঘিরেই ঘোরে। সূর্যের রথের দ্বিতীয় অক্ষ প্রথমটির চার ভাগের এক ভাগ লম্বা, আর তাঁর সঙ্গে বাঁধা।',
+  'The golden land': 'সোনার ভূমি',
+  'Past the last sea the ground is gold, smooth as the face of a mirror. Whatever is set down on it is never found again, so every creature has left it. It is as wide as from Meru to Manasottara.':
+    'শেষ সমুদ্রের পরে মাটি সোনার, আয়নার মতো মসৃণ। সেখানে কিছু রাখলে আর কখনও ফিরে পাওয়া যায় না, তাই সব প্রাণী একে ছেড়ে গেছে। মেরু থেকে মানসোত্তর যতটা, এটি ততটাই চওড়া।',
+  'Lokaloka, the edge of light': 'লোকালোক, আলোর সীমা',
+  'The mountain between the lit worlds and the unlit. It is so high and so wide that no light, from the Sun up to Dhruva, ever gets past it. Four great elephants stand on it, and Vishnu himself, for the good of all the worlds.':
+    'আলোর লোক আর অন্ধকারের মাঝখানের পর্বত। এত উঁচু আর এত চওড়া যে সূর্য থেকে ধ্রুব পর্যন্ত কারও আলো একে পার হতে পারে না। এর উপরে চার দিগ্‌গজ আছে, আর সব লোকের মঙ্গলের জন্য আছেন স্বয়ং বিষ্ণু।',
+  'Verse 38 calls it a fourth part of the 50 crore of the sphere. We follow Vishvanatha’s commentary, which makes that its width and height, 12 and a half crore. Others take it as the distance from Meru. Its shape is ours.':
+    'আটত্রিশ নম্বর শ্লোকে একে পঞ্চাশ কোটির ভূগোলের চার ভাগের এক ভাগ বলা হয়েছে। আমরা বিশ্বনাথের টীকা মেনেছি, সেখানে এটি পর্বতের বিস্তার ও উচ্চতা, সাড়ে বারো কোটি। অন্যেরা একে মেরু থেকে দূরত্ব ধরেন। পর্বতের আকার আমাদের কল্পনা।',
+  'The land without light': 'আলোহীন ভূমি', 'Beyond Lokaloka no sun has ever shone. Past it, they say, is the pure way of the masters of yoga.': 'লোকালোকের ওপারে কখনও সূর্যের আলো পড়েনি। তারও পরে, বলা হয়, যোগেশ্বরদের বিশুদ্ধ গতি।',
+  'The egg of the world': 'ব্রহ্মাণ্ড',
+  'The whole of it lies inside an egg, 50 crore yojanas across. All the islands, the seas and the Sun’s road are the small bright eye in the middle, ringed by Lokaloka and the dark.':
+    'সবকিছু একটি অণ্ডের ভিতরে, এপার থেকে ওপার পঞ্চাশ কোটি যোজন। সব দ্বীপ, সমুদ্র আর সূর্যের পথ মাঝখানের ওই ছোট উজ্জ্বল চোখটুকু, তাকে ঘিরে লোকালোক আর অন্ধকার।',
+  'One crore is 100 lakh. The round shape follows from the verse, which puts the shell 25 crore yojanas from the Sun, in the middle.': 'শ্লোকে সূর্য অণ্ডের মাঝখানে, সেখান থেকে খোলস পঁচিশ কোটি যোজন। গোল আকার সেই থেকেই।',
+  'The world of Srimad Bhagavatam. Drag, or use the arrow keys, to look around. Tap a name to learn about it. Pinch, scroll, or press plus and minus to zoom.':
+    'শ্রীমদ্ভাগবতের বিশ্ব। চারদিক দেখতে টানুন বা তীর-চাবি ব্যবহার করুন। কোনও নাম সম্বন্ধে জানতে তাতে ছুঁয়ে দেখুন। বড় বা ছোট করতে দুই আঙুল ব্যবহার করুন, স্ক্রোল করুন, বা যোগ ও বিয়োগ চাবি টিপুন।',
+  'Back to the sky': 'আকাশে ফিরুন', 'Zoom in': 'কাছে', 'Zoom out': 'আরও দূরে', 'Srimad Bhagavatam, Canto 5': 'শ্রীমদ্ভাগবত, পঞ্চম স্কন্ধ',
+  'Another picture of the world, not the sky of the Surya Siddhanta': 'বিশ্বের আর এক চিত্র, সূর্যসিদ্ধান্তের আকাশ নয়',
+  Measures: 'মাপ', 'The world of Srimad Bhagavatam, Canto 5': 'শ্রীমদ্ভাগবতের বিশ্ব, পঞ্চম স্কন্ধ', 'The measures of the world': 'বিশ্বের মাপ',
+  'Srimad Bhagavatam 5.{0}': 'শ্রীমদ্ভাগবত ৫.{0}', 'Stop the Sun': 'সূর্য থামান', 'Let a day pass': 'একটা দিন কাটুক',
+  Meru: 'মেরু', Bharata: 'ভারত', Himalaya: 'হিমালয়', Kimpurusha: 'কিম্পুরুষ', Ilavrita: 'ইলাবৃত', Ramyaka: 'রম্যক', Hiranmaya: 'হিরণ্ময়', Kuru: 'কুরু', Ketumala: 'কেতুমাল', Bhadrashva: 'ভদ্রাশ্ব',
+  'Indra’s city': 'ইন্দ্রের পুরী', 'Yama’s city': 'যমের পুরী', 'Varuna’s city': 'বরুণের পুরী', 'Soma’s city': 'সোমের পুরী', Lokaloka: 'লোকালোক', 'The shell of the egg': 'অণ্ডের খোলস',
+  Jambudvipa: 'জম্বুদ্বীপ', 'Salt sea': 'লবণসমুদ্র', 'Sugarcane juice': 'আখের রস', Wine: 'সুরা', Ghee: 'ঘি', Milk: 'দুধ', Whey: 'দধিমণ্ড', 'Sweet water': 'মিষ্টি জল', Nakshatras: 'নক্ষত্রমণ্ডল', 'Seven sages': 'সপ্তর্ষি',
+  '{0} crore': '{0} কোটি', '{0} lakh': '{0} লক্ষ', '{0} thousand': '{0} হাজার',
+  'All in yojanas. The drawing keeps to these measures, each to scale with the rest. Lines, lights and the names are drawn larger, so that they can be seen.': 'সব মাপ যোজনে। ছবিতে এই মাপগুলি একে অন্যের অনুপাতে রাখা হয়েছে। রেখা, জ্যোতিষ্ক ও নাম বড় করে আঁকা, যাতে দেখা যায়।',
+  'From Meru outwards': 'মেরু থেকে বাইরের দিকে', Width: 'বিস্তার', 'Ends at': 'শেষ', 'Above the earth': 'পৃথিবীর উপরে', Height: 'উচ্চতা', Depth: 'গভীরতা',
+  'The heights start from one lakh for the Sun, which is from the Vishnu Purana. Canto 5 gives only the steps above it.': 'সূর্যের উচ্চতা এক লক্ষ ধরে শুরু, যা বিষ্ণুপুরাণের। পঞ্চম স্কন্ধে আছে শুধু তার উপরের ধাপগুলি।',
+  'Where this comes from': 'এসব কোথা থেকে',
+  'The Sanskrit text of Srimad Bhagavatam, Canto 5, chapters 16 to 25, checked against Eugène Burnouf’s edition and translation of 1844. It is retold here, not quoted. The verse is on every card, and so is what the text leaves open.':
+    'শ্রীমদ্ভাগবতের পঞ্চম স্কন্ধের মূল সংস্কৃত, অধ্যায় ১৬ থেকে ২৫, ইউজেন ব্যুর্নুফের ১৮৪৪ সালের সংস্করণ ও অনুবাদের সঙ্গে মিলিয়ে দেখা। এখানে নিজের ভাষায় বলা হয়েছে, উদ্ধৃতি নয়। প্রতি পাতায় শ্লোকের সংখ্যা আছে, আর গ্রন্থ যা খোলা রেখেছে তা-ও।',
+  'This is a different picture of the world from the Surya Siddhanta’s, and from modern astronomy’s. The site does not mix them or choose between them.': 'এটি সূর্যসিদ্ধান্তের থেকে আলাদা, আধুনিক জ্যোতির্বিজ্ঞানের থেকেও আলাদা এক বিশ্বচিত্র। এই সাইট এগুলি মেশায় না, কোনটি ঠিক তা-ও বলে না।',
+  Cosmos: 'ব্রহ্মাণ্ড', 'The cosmos': 'ব্রহ্মাণ্ড',
+  ', or zooming out with two fingers when the sky is already as wide as it goes, leaves the sky for another picture of the world: that of Srimad Bhagavatam, Canto 5, with Meru, the seven islands and seas, and Lokaloka. It is not the Surya Siddhanta’s, and the two are never mixed. Each card names its verse.':
+    ' বোতাম আকাশ ছেড়ে বিশ্বের আর এক চিত্রে নিয়ে যায়: শ্রীমদ্ভাগবতের পঞ্চম স্কন্ধের বিশ্ব, যেখানে আছে মেরু, সাত দ্বীপ, সাত সমুদ্র আর লোকালোক। আকাশ যখন সবচেয়ে ছড়ানো, তখন দুই আঙুলে আরও ছোট করলেও সেখানে যাওয়া যায়। এটি সূর্যসিদ্ধান্তের বিশ্ব নয়, দুটি কখনও মেশানো হয় না। প্রতি পাতায় শ্লোকের সংখ্যা আছে।',
 };

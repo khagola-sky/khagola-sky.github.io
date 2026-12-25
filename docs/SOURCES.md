@@ -370,6 +370,62 @@ Sunrise and sunset are modern, from `astronomy-engine`, as elsewhere on the site
 
 `src/data/towns.ts` holds 7,634 towns from GeoNames (`cities15000`, CC BY 4.0), each with its time zone. `scripts/towns.py` makes it. The browser's own time zone data gives the clock offset on the date of birth. Before 1948 some Indian cities kept their own time, such as Calcutta time, which that data does not record town by town. The site warns of this and does not correct for it.
 
+## The cosmos of Bhagavatam Canto 5 (M7)
+
+This is a model of its own. It shares no number with the Surya Siddhanta or with modern astronomy, and the site never draws the two together. All of it is in `src/cosmos/measures.ts` and `src/cosmos/cards.ts`.
+
+**Sources**
+- The Sanskrit, chapters 16 to 25, in the [GRETIL e-text](https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/plaintext/sa_bhAgavatapurANa.txt). Verse numbers below are its own.
+- **Burnouf**: Eugène Burnouf, *Le Bhâgavata Purâna*, vol. 2, Paris, 1844, public domain. [Scan](https://archive.org/details/bub_gb_lWeu_shaptMC). The French of the verses in the table was read on page images on 2026-12-25; his verse numbers run up to one ahead of GRETIL's in places. "Verified" below means that his page has the same value as the Sanskrit.
+- **Vishvanatha**: the commentary of Vishvanatha Chakravarti on 5.20.38, as printed in Sanskrit in the purport at [vedabase.net](https://vedabase.net/sb/5/20/38.htm). Not read on a page image.
+- **Vishnu Purana**: M. N. Dutt's translation (1896), [Project Gutenberg 66208](https://gutenberg.org/ebooks/66208), read as text.
+
+No translation is quoted on the site. The cards retell the Sanskrit in our own words. The current English translation by A. C. Bhaktivedanta Swami Prabhupada is in copyright, so it is neither quoted nor paraphrased; where its reading differs, the table says so.
+
+| What | Value in yojanas | Verse | Burnouf page | Status |
+|---|---|---|---|---|
+| Jambudvipa, round as a lotus leaf | 1 lakh wide | 5.16.5 | 233 | Verified |
+| Its nine lands | 9 thousand wide each | 5.16.6 | 233 | Verified |
+| Meru: height, top, foot, depth in the ground | the island's width, 32, 16 and 16 thousand | 5.16.7 | 233-234 | Verified. Burnouf adds "of circumference" for the top, in brackets |
+| Mountains between the lands | 10 thousand high, 2 thousand thick | 5.16.8-10 | 234 | Verified |
+| City of Brahma, and the eight cities, a quarter of it | 10 thousand, square | 5.16.28-29 | not read | Unverified. See below |
+| Four streams of the Ganga | to the sea in the four directions | 5.17.5-9 | not read | Unverified |
+| Salt sea | 1 lakh | 5.20.2 | not read | Unverified, but the later widths follow from it |
+| Each island | twice the sea before it | 5.20.2, 7, 13, 18, 24, 29 | 253-256 | Verified |
+| Each sea | as wide as its island | the same | 253-256 | Verified |
+| Shaka, stated outright | 32 lakh | 5.20.24 | 255 | Verified in the Sanskrit. Burnouf prints "trente-deux mille Lakchas", a slip |
+| Manasottara, in the middle of Pushkara | 10 thousand high and wide | 5.20.30 | 256 | Verified |
+| Golden land | as wide as from Meru to Manasottara | 5.20.35 | 256 | Verified |
+| Lokaloka | a fourth part of the 50 crore | 5.20.38 | 257 | Verified. Two readings, see below |
+| From the Sun to the shell of the egg | 25 crore | 5.20.43 | 257 | Verified |
+| Four cities on Manasottara; noon, dusk, midnight and dawn | east, south, west, north | 5.21.7-11 | 259-260 | Verified |
+| The Sun's round | 9 crore 51 lakh | 5.21.7, 19 | 259, 261 | Verified |
+| Second axle, fastened to Dhruva | a quarter of the first | 5.21.14 | 260 | Verified |
+| Moon above the Sun | 1 lakh | 5.22.8 | 263 | Verified |
+| Nakshatras above the Moon | 2 lakh | 5.22.11 | 263 | **Differs**: Burnouf has 3 lakh. GRETIL and vedabase.net have 2 |
+| Venus, Mercury, Mars, Jupiter, Saturn | 2 lakh each above the last | 5.22.12-16 | 263-264 | Verified |
+| Seven sages above Saturn | 11 lakh | 5.22.17 | 264 | Verified |
+| Dhruva above the sages | 13 lakh | 5.23.1 | 265 | Verified |
+| Seven lower worlds | 10 thousand apart | 5.24.7 | 268 | Verified |
+| Ananta below Patala | 30 thousand | 5.25.1 | 273 | Verified |
+
+**Calculated:** Meru to Manasottara is 157.5 lakh, to the last shore 253.5 lakh, to Lokaloka 411 lakh. Vishvanatha gives the same sums. The Sun's place on its round is the hour by its mean motion at the longitude in use: noon in Bharata when it stands in the south.
+
+### Where the text leaves something open
+
+- **Lokaloka (5.20.38).** *sa tu pañcāśat-koṭi-gaṇitasya bhū-golasya turīya-bhāgo 'yaṃ lokālokācalaḥ*. Vishvanatha takes the fourth part, 12.5 crore, as the mountain's own width and height. Burnouf and Sanyal also take it as its size. Prabhupada's translation takes it as the distance from Meru. We follow the first, because it agrees with 5.20.35 and 42, and leaves room inside the shell. The site says that others differ. The owner has been asked which to show.
+- **The Sun's height.** Canto 5 gives none. One lakh is from Vishnu Purana ii. 7.
+- **Meru's height.** 5.16.7 makes it equal to the island's width. Vishnu Purana ii. 2 has 84 thousand above the ground and 16 below, which add up to the same.
+- **The city of Brahma.** *ayuta-yojana-sāhasrīm* can be read as ten thousand, or as ten thousand times a thousand. The second is wider than the mountain, so the first is drawn.
+- **The Sun's round.** A circle through the middle of Pushkara measures about 9 crore 90 lakh, not 9 crore 51 lakh. With 3 for pi it is 9 crore 45 lakh.
+- **The width of the lower worlds (5.24.7).** Read as the earth's, or as 10 thousand yojanas. They are drawn as wide as Jambudvipa.
+- **Bhadrashva and Ketumala.** With Jambudvipa round and the walls set 9 thousand from Meru, they are wider than 9 thousand yojanas.
+- **Atala (5.24.16).** The Sanskrit has ninety-six kinds of magic; Burnouf has ninety-nine.
+
+### What is ours in the drawing
+
+The colours of the lands and most seas, the shapes of peaks, the cross-section of Lokaloka, the straight course of the seven walls in each island, the places of the lights round their circle (all are above the Sun), the even spacing of the nakshatras, and the number of Ananta's heads. Lines, lights, names and Ananta are larger than scale. The four mountains that prop up Meru, with their trees and lakes (5.16.11-25), are not drawn.
+
 ## Bengali text
 
 The Bengali is our own translation, in `src/text/words-bn.ts`. Verses are translated from Burgess's English, not from the Sanskrit, and the site says so. Names of tithis, nakshatras, yogas and karanas are the Sanskrit names in Bengali letters.
