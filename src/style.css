@@ -204,6 +204,23 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 /* The card needs the room, and its own buttons come first. */
 #card:not([hidden]) ~ #bar #menu { display: none; }
 
+/* Over the sky, within reach of a thumb. It takes no room from the panel. */
+#panel > #motion {
+  position: absolute; bottom: calc(100% + 2px); left: 0; right: 0; width: auto; margin: 0; pointer-events: none;
+  padding: 0 calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));
+  display: flex; align-items: flex-end; justify-content: flex-end; gap: 8px;
+}
+#motion > * { pointer-events: auto; }
+#motion :is(button, #motion-note) { background: rgb(26 17 11 / .8); border-color: rgb(245 234 210 / .3); }
+#motion-button { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 14px 0 11px; border-radius: 22px; font-size: 14px; }
+#motion-button svg { color: #e9c983; }
+#motion-button[aria-pressed="true"] { border-color: #e9c983; }
+#motion-note { min-width: 0; max-height: var(--room); overflow: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-right: auto; padding: 8px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.35; }
+#motion-text { flex: 1 1 0; min-width: 7em; }
+#motion-arrow { display: flex; color: #e9c983; }
+#motion-place { font-size: 13.5px; padding: 0 12px; }
+.opening #motion, .tight #motion, .cramped #motion { visibility: hidden; }
+
 #strip { display: grid; gap: 8px; }
 #kali-day { text-align: center; font-size: 13px; color: #dcc391; text-shadow: 0 1px 3px rgb(0 0 0 / .8); }
 #tape { display: block; width: 100%; height: 88px; touch-action: none; cursor: ew-resize; }
@@ -220,7 +237,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 
 /* No room for both: what the visitor opened comes first. */
 .tight #top { visibility: hidden; }
-.clear :is(#top, #now, #bar, #labels .nakshatra:not(.current)) { display: none; }
+.clear :is(#top, #now, #motion, #bar, #labels .nakshatra:not(.current)) { display: none; }
 .clear #panel { background: none; }
 
 #fallback { position: absolute; inset: 0; overflow: auto; padding: calc(68px + env(safe-area-inset-top)) 16px 60vh; }
@@ -342,6 +359,7 @@ a { color: var(--leaf); }
     position: absolute; bottom: calc(100% + 4px); left: calc(12px + env(safe-area-inset-left)); width: min(56vw, 450px); padding-bottom: 0; background-attachment: local;
     max-height: calc(100vh - var(--top) - var(--low) - 4px); max-height: calc(100dvh - var(--top) - var(--low) - 4px);
   }
+  #panel > #card:not([hidden]) ~ #motion { left: calc(12px + env(safe-area-inset-left) + min(56vw, 450px)); }
   #card > header > div { display: flex; align-items: baseline; gap: 10px; }
   #card-tour { bottom: 0; margin: 0; }
 }

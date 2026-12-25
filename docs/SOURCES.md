@@ -452,3 +452,5 @@ The Bengali is our own translation, in `src/text/words-bn.ts`. Verses are transl
 ## Modern astronomy
 
 [`astronomy-engine`](https://www.npmjs.com/package/astronomy-engine) on npm, MIT licence. Version 2.1.19 reproduced the prototype's modern column to the minute.
+
+The difference between magnetic and true north is from the World Magnetic Model 2025 of the US National Centers for Environmental Information and the British Geological Survey, valid from 2025 to 2030. Its coefficients in `src/modern/wmm-2025.ts` were copied by a script from the published file `WMM2025.COF`, and its [published test values](https://www.ncei.noaa.gov/sites/default/files/2025-02/WMM2025_TEST_VALUES.txt) are in `tests/modern/declination.test.ts`.

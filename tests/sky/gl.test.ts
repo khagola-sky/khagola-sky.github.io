@@ -29,6 +29,14 @@ describe('camera', () => {
     expect(camera.project([-0.4, -0.3, 0.7])).toBeUndefined();
   });
 
+  it('tips clockwise, so that what was up leans to the left', () => {
+    const camera = new Camera();
+    camera.aim([0, 0, -1], 60, 400, 400, 0, 0, 90);
+    const p = camera.project(unit([0, 0.2, -1]));
+    expect(p?.x).toBeLessThan(-0.1);
+    expect(p?.y).toBeCloseTo(0, 12);
+  });
+
   it('finds the direction behind a place on the screen', () => {
     const camera = new Camera();
     camera.aim([0.4, 0.3, -0.7], 75, 400, 800, -30, 90);

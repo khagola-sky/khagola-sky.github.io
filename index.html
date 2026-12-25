@@ -65,6 +65,10 @@
           <blockquote id="card-verse"><p id="verse-text"></p><cite id="verse-source"></cite></blockquote>
           <footer id="card-tour"><span id="card-count"></span><button id="tour-back" type="button">Back</button><button id="tour-next" class="main" type="button">Next</button></footer>
         </article>
+        <div id="motion">
+          <div id="motion-note" role="status" hidden><span id="motion-arrow" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 20V4.5M5.5 11L12 4.5l6.5 6.5" /></svg></span><span id="motion-text"></span><button id="motion-place" type="button" hidden>Use my location</button></div>
+          <button id="motion-button" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4.5" width="8" height="15" rx="1.6" /><path d="M4.8 8.5a7 7 0 0 0 0 7M19.2 8.5a7 7 0 0 1 0 7" /></svg><span id="motion-label">Lock to motion</span></button>
+        </div>
         <div id="strip" hidden>
           <p id="kali-day"></p>
           <canvas id="tape" tabindex="0" role="slider" aria-label="Time. Press Enter to learn about the tithi." aria-valuemin="0" aria-valuemax="1"></canvas>
@@ -274,6 +278,7 @@
         <h3>What you are seeing</h3>
         <ul>
           <li>Drag to look around, pinch to zoom, and tap anything to learn what it is. Tap an empty part of the sky to clear the screen, and again to bring the controls back.</li>
+          <li><b>Lock to motion</b>, on a phone, turns the sky as you turn the phone, so you see what is up where you point it. The compass finds north, corrected from magnetic to true north for your place. Phone compasses are often some degrees off, more so near metal, so slide sideways to set it right. <b>Unlock</b> goes back to dragging. For the sky over your head, set your place as well.</li>
           <li><b>The stars with names are those the Surya Siddhanta places itself</b>, in its eighth chapter: the junction star of each nakshatra, Abhijit, and seven more such as Agastya. A thread joins each to its place on the Sun’s path. Dhruva stands at the pole. They stay, translucent, by day.</li>
           <li>The faint stars and the Milky Way behind them are only a background. They come from a modern catalogue, have no names here, and show at night.</li>
           <li><b>Panjika</b> lists the day’s tithi, nakshatra, yoga and karana, with Barbela, Kalbela and the like. <b>Birth sky</b> turns the sky to any date, time and town.</li>
@@ -296,7 +301,7 @@
           <li>The verses are from Burgess’s translation. The days of the Kali Yuga are counted from midnight at Ujjain.</li>
         </ul>
         <h3>Privacy</h3>
-        <p>This site uses no analytics, trackers or accounts, and sends nothing you enter anywhere. A birth date, time and place stay in this tab and go when you leave the page. Your location is read only when you ask, is kept only in this tab, and is dropped when you leave the page. GitHub hosts the site, so GitHub can see visitors’ IP addresses.</p>
+        <p>This site uses no analytics, trackers or accounts, and sends nothing you enter anywhere. A birth date, time and place stay in this tab and go when you leave the page. Your location is read only when you ask, is kept only in this tab, and is dropped when you leave the page. The motion sensors and compass are read only while the sky is locked to motion, and nothing of them is kept or sent. GitHub hosts the site, so GitHub can see visitors’ IP addresses.</p>
         <h3>Sources</h3>
         <p>Every number and its verse is listed in the <a href="https://github.com/khagola-sky/khagola-sky.github.io/blob/main/docs/SOURCES.md" rel="noreferrer">sources</a>. The <a href="https://github.com/khagola-sky/khagola-sky.github.io/blob/main/docs/VERIFICATION.md" rel="noreferrer">comparison with published tithi times</a> shows how close the results come. Stars, fonts, city coordinates and software are credited in the <a href="/licences.txt">licences</a>.</p>
       </div>

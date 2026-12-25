@@ -1,0 +1,145 @@
+import type { Look } from '../sky/look.ts';
+import type { MotionProblem } from '../sky/motion.ts';
+import { Motion } from '../sky/motion.ts';
+import type { Place } from '../location/session.ts';
+import { byId } from './dom.ts';
+import { t } from './text.ts';
+
+/** Long enough to read the hint. After that the sky has the screen to itself. */
+const HINT_MS = 9000;
+
+const PROBLEMS: Record<MotionProblem, string> = {
+  silent: t('This device does not tell the browser how it moves. Drag to look around.'),
+  refused: t('Your browser did not allow the motion sensors. Drag to look around.'),
+};
+
+/** How Safari and newer Chrome ask. The compass is asked for by name, which Safari ignores. */
+type Asking = typeof DeviceOrientationEvent & { requestPermission?: (compass: boolean) => Promise<string> };
+
+interface Host {
+  readonly look: Look;
+  readonly place: () => Place;
+  /** What the visitor wants to see, and which way to turn for it, if it is out of sight. */
+  readonly sought: () => { readonly name: string; readonly turn: number } | undefined;
+  readonly changed: () => void;
+}
+
+export interface MotionLock {
+  /** Brings the words up to date after the sky is drawn. */
+  readonly draw: () => void;
+  readonly unlock: () => void;
+}
+
+/** Connects the button that locks the sky to the phone's motion, and unlocks it. */
+export function setUpMotion({ look, place, sought, changed }: Host): MotionLock {
+  const button = byId('motion-button');
+  const note = byId('motion-note');
+  const words = byId('motion-text');
+  const arrow = byId('motion-arrow');
+  const near = byId('motion-place');
+  const asking = 'DeviceOrientationEvent' in window ? (DeviceOrientationEvent as Asking) : undefined;
+  // Only things held in the hand are pointed at the sky.
+  button.hidden = !asking || navigator.maxTouchPoints === 0;
+
+  let hint = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let awake: { release: () => Promise<void> } | undefined;
+
+  const showHint = () => {
+    clearTimeout(timer);
+    hint = true;
+    timer = setTimeout(() => {
+      hint = false;
+      draw();
+    }, HINT_MS);
+  };
+
+  /** Nobody touches the screen while pointing it, so it would go dark. */
+  const keepAwake = () => {
+    if (!('wakeLock' in navigator)) return;
+    navigator.wakeLock.request('screen').then((lock) => {
+      if (motion.on && !awake) awake = lock;
+      else void lock.release();
+    }).catch(() => undefined);
+  };
+  const letSleep = () => {
+    void awake?.release();
+    awake = undefined;
+  };
+
+  const motion = new Motion({
+    events: window,
+    request: asking?.requestPermission && (async () => {
+      const answer = await asking.requestPermission?.(true);
+      // A phone may allow its motion and not its compass.
+      return answer === 'granted' ? answer : (await asking.requestPermission?.(false)) ?? 'denied';
+    }),
+    // Older Safari has only the second.
+    screen: () => (screen.orientation as ScreenOrientation | undefined)?.angle ?? Number((window as { orientation?: number }).orientation ?? 0),
+    azimuth: () => look.azimuth,
+    moved: (facing) => { look.follow(facing); },
+    changed: () => {
+      look.nudged = motion.on ? (degrees) => { motion.nudge(degrees); } : undefined;
+      if (!motion.on) letSleep();
+      showHint();
+      draw();
+      changed();
+    },
+  });
+
+  /** The compass points to magnetic north, which the place sets apart from the true one. */
+  const correct = () => {
+    const { latitude, longitude } = place();
+    void import('../modern/declination.ts').then(({ declination }) => {
+      motion.declination = declination(Date.now(), latitude, longitude);
+    }).catch(() => undefined);
+  };
+
+  let corrected: Place | undefined;
+  function draw(): void {
+    const { on, state, problem } = motion;
+    button.setAttribute('aria-pressed', String(on));
+    byId('motion-label').textContent = on ? t('Unlock') : t('Lock to motion');
+    const here = place();
+    if (on && corrected !== here) {
+      corrected = here;
+      correct();
+    }
+    const goal = on && state !== 'waiting' ? sought() : undefined;
+    arrow.hidden = !goal;
+    if (goal) arrow.style.transform = `rotate(${goal.turn.toFixed(0)}deg)`;
+    let text = '';
+    if (goal) text = goal.name;
+    else if (hint && problem) text = PROBLEMS[problem];
+    else if (hint && state === 'waiting') text = t('Looking for the phone’s motion sensors.');
+    else if (hint && state === 'north') text = t('Point your phone at the sky. If north is off, slide sideways to set it right.');
+    else if (hint && state === 'loose') text = t('This phone gives no compass. Slide sideways until the sky lines up.');
+    if (words.textContent !== text) words.textContent = text;
+    near.hidden = Boolean(goal) || !hint || !on || here.source !== 'default';
+    note.hidden = !text;
+  }
+
+  button.addEventListener('click', () => {
+    if (motion.on) {
+      motion.stop();
+      hint = false;
+      draw();
+    } else {
+      motion.start();
+      keepAwake();
+    }
+  });
+  near.addEventListener('click', () => {
+    byId('place-button').click();
+    byId('use-location').click();
+  });
+  document.addEventListener('visibilitychange', () => {
+    motion.pause(document.hidden);
+    // The browser itself lets go of the screen when the page is hidden.
+    awake = undefined;
+    if (motion.on && !document.hidden) keepAwake();
+  });
+  window.addEventListener('pagehide', () => { motion.stop(); });
+
+  return { draw, unlock: () => { motion.stop(); } };
+}

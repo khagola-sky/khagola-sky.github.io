@@ -140,6 +140,8 @@ export interface View {
   readonly altitude: number;
   /** Vertical field of view, degrees. */
   readonly fov: number;
+  /** How far it is tipped clockwise, degrees. */
+  readonly roll: number;
 }
 
 /** Height of the row of buttons at the top, in CSS pixels. Names would be unreadable behind it. */
@@ -410,7 +412,7 @@ export class SkyScene {
   render(view: View): void {
     const { camera, width, height } = this;
     // Centre the view on the part of the canvas that the panel leaves free.
-    camera.aim(toVector(view), view.fov, width, height, -this.coveredLeft / 2, this.covered / 2);
+    camera.aim(toVector(view), view.fov, width, height, -this.coveredLeft / 2, this.covered / 2, view.roll);
 
     const perPixel = view.fov / height;
     this.uniforms.starScale.value =
@@ -434,6 +436,15 @@ export class SkyScene {
   private project(at: Vector): { x: number; y: number } | undefined {
     const p = this.camera.project(at);
     return p && { x: (p.x * 0.5 + 0.5) * this.width, y: (0.5 - p.y * 0.5) * this.height };
+  }
+
+  /** Which way to turn to see a target, in degrees clockwise from the top of the screen, or undefined while it is in sight. */
+  bearingTo(target: Target): number | undefined {
+    const at = this.vectorOf(target);
+    const p = this.project(at);
+    if (p && p.x > this.coveredLeft && p.x < this.width && p.y > TOP_ROW && p.y < this.height - this.covered) return undefined;
+    const [x, y] = apply(this.camera.turn, at);
+    return Math.atan2(x, y) / RAD;
   }
 
   private placeLabels(view: View): void {

@@ -12,6 +12,11 @@ export class Look {
   azimuth = 180;
   altitude = 25;
   fov = 70;
+  /** How far the view is tipped clockwise. Only the phone's own motion tips it. */
+  roll = 0;
+  /** Set while the phone's motion turns the view. It is told of sideways sliding, in degrees. */
+  nudged: ((degrees: number) => void) | undefined;
+  private levelled = 0;
   private readonly pointers = new Map<number, { x: number; y: number }>();
   private velocity = { x: 0, y: 0 };
   private lastMove = 0;
@@ -62,7 +67,12 @@ export class Look {
   }
 
   private turn(dx: number, dy: number): void {
-    this.azimuth = (this.azimuth - (dx * this.scale) / Math.max(0.25, Math.cos(this.altitude * RAD)) + 720) % 360;
+    const sideways = (-dx * this.scale) / Math.max(0.25, Math.cos(this.altitude * RAD));
+    this.azimuth = (this.azimuth + sideways + 720) % 360;
+    if (this.nudged) {
+      this.nudged(sideways);
+      return;
+    }
     this.altitude = clamp(this.altitude + dy * this.scale, -89, 89);
   }
 
@@ -96,7 +106,7 @@ export class Look {
     this.turn(dx, dy);
     const elapsed = Math.max(1, e.timeStamp - this.lastMove);
     this.lastMove = e.timeStamp;
-    this.velocity = { x: dx / elapsed, y: dy / elapsed };
+    this.velocity = this.nudged ? { x: 0, y: 0 } : { x: dx / elapsed, y: dy / elapsed };
     this.changed();
   }
 
@@ -128,8 +138,17 @@ export class Look {
     this.changed();
   }
 
-  /** Turns to a direction, and zooms if given a field of view. */
+  /** Faces where the phone points. */
+  follow({ azimuth, altitude, roll }: Direction & { readonly roll: number }): void {
+    this.glide = undefined;
+    // Straight up there is no telling left from right.
+    Object.assign(this, { azimuth, altitude: clamp(altitude, -89.9, 89.9), roll });
+    this.changed();
+  }
+
+  /** Turns to a direction, and zooms if given a field of view. The phone's motion comes first. */
   goTo(target: Direction, fov = this.fov): void {
+    if (this.nudged) return;
     this.velocity = { x: 0, y: 0 };
     const to = { azimuth: target.azimuth, altitude: clamp(target.altitude, -80, 80), fov: clamp(fov, MIN_FOV, MAX_FOV) };
     if (this.calm()) {
@@ -142,6 +161,21 @@ export class Look {
 
   /** Advances any movement. Returns true while there is more to come. */
   step(now: number): boolean {
+    const tipped = this.level(now);
+    return this.travel(now) || tipped;
+  }
+
+  /** Once the motion lets go, the view comes level again. */
+  private level(now: number): boolean {
+    const elapsed = clamp(now - this.levelled, 0, 50);
+    this.levelled = now;
+    if (this.nudged || this.roll === 0) return false;
+    this.roll *= this.calm() ? 0 : Math.exp(-elapsed / 160);
+    if (Math.abs(this.roll) < 0.05) this.roll = 0;
+    return this.roll !== 0;
+  }
+
+  private travel(now: number): boolean {
     if (this.glide) {
       const { from, to, start } = this.glide;
       const t = clamp((now - start) / GLIDE_MS, 0, 1);

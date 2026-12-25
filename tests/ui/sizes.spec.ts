@@ -39,7 +39,8 @@ const faults = (page: Page) => page.evaluate(() => {
     if (across > 1 && down > 1) found.push(`${a} covers ${b}`);
   };
   for (const top of ['#place-button', '#about-button']) for (const low of ['#card', '#strip', '#bar', '#opening .big']) apart(top, low);
-  for (const [a, b] of [['#card', '#bar'], ['#readings', '#menu'], ['#opening .kali', '#bar'], ['#opening .how', '#bar']] as const) apart(a, b);
+  for (const top of ['#place-button', '#about-button', '#card', '#card-close']) for (const low of ['#motion-button', '#motion-note']) apart(top, low);
+  for (const [a, b] of [['#motion-note', '#motion-button'], ['#card', '#bar'], ['#readings', '#menu'], ['#opening .kali', '#bar'], ['#opening .how', '#bar']] as const) apart(a, b);
   for (const [a, b] of [['#cosmos-back', '#cosmos-measures'], ['#cosmos-back', '#cosmos-card'], ['#cosmos-what', '#cosmos-card'], ['#cosmos-what', '#cosmos-day'], ['#cosmos-back', '#cosmos-day'], ['#cosmos-words', '#cosmos-steps']] as const) apart(a, b);
   const words = one('#cosmos-words');
   if (words && words.height < 40) found.push('no room for the words of the cosmos');
@@ -51,9 +52,16 @@ const faults = (page: Page) => page.evaluate(() => {
 
 /** Every size in English, and the narrowest, the commonest and a sideways one in Bengali, whose words are longer. */
 const PAGES = [...SIZES.map((size) => ['/', ...size] as const), ...([[240, 320], [320, 568], [360, 640], [667, 375]] as const).map((size) => ['/bn/', ...size] as const)];
+/** Turns the phone, as far as the page can tell. */
+const hold = (page: Page, beta: number) => page.evaluate((b) => {
+  window.dispatchEvent(Object.assign(new Event('deviceorientationabsolute'), { alpha: 0, beta: b, gamma: 0 }));
+}, beta);
+
 for (const [path, width, height] of PAGES) {
   test(`fits a screen of ${String(width)}x${String(height)}${path === '/' ? '' : ' in Bengali'}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
+    // The test browsers on a computer have no sensors, and Safari's no such event.
+    await page.addInitScript(() => { Object.defineProperty(window, 'DeviceOrientationEvent', { value: class extends Event {} }); });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.clock.install({ time: new Date('2026-12-25T21:30:00+05:30') });
     await page.goto(path);
@@ -71,7 +79,21 @@ for (const [path, width, height] of PAGES) {
     await page.locator('#tour').click();
     await page.clock.runFor(1500);
     await check('card');
+    if (await page.locator('#motion-button').isVisible()) {
+      await page.locator('#motion-button').click();
+      await hold(page, 0);
+      await check('card, locked to motion');
+      await page.locator('#motion-button').click();
+    }
     await page.locator('#card-close').click();
+    // The very smallest screen has no room for it above the panel.
+    if (height > 320 || width > 240) {
+      await page.locator('#motion-button').click();
+      await hold(page, 90);
+      await expect(page.locator('#motion-place')).toBeVisible();
+      await check('locked to motion');
+      await page.locator('#motion-button').click();
+    }
     for (const [opener, name] of [['place-button', 'place'], ['table-button', 'table'], ['about-button', 'about'], ['panjika-button', 'panjika'], ['birth-button', 'birth']] as const) {
       await page.locator(`#${opener}`).click();
       await check(name);

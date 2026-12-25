@@ -40,10 +40,11 @@ export class Camera {
   private shiftX = 0;
   private shiftY = 0;
 
-  aim(ahead: Vector, fov: number, width: number, height: number, moveX: number, moveY: number): void {
+  aim(ahead: Vector, fov: number, width: number, height: number, moveX: number, moveY: number, roll = 0): void {
     const back = scale(unit(ahead), -1);
     const right = unit(cross([0, 1, 0], back));
-    this.turn = [right, cross(back, right), back];
+    const level: Turn = [right, cross(back, right), back];
+    this.turn = roll === 0 ? level : after(aboutZ(roll), level);
     this.y = 1 / Math.tan((fov * RAD) / 2);
     this.x = (this.y * height) / width;
     this.shiftX = (-2 * moveX) / width;

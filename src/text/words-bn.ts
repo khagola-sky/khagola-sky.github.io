@@ -181,6 +181,15 @@ export const WORDS: Readonly<Record<string, string>> = {
   'What you are seeing': 'কী কী দেখছেন',
   'Drag to look around, pinch to zoom, and tap anything to learn what it is. Tap an empty part of the sky to clear the screen, and again to bring the controls back.':
     'টেনে চারপাশ দেখুন, দু’আঙুলে কাছে আনুন বা দূরে সরান। কোনও কিছুর কথা জানতে হলে তার উপর আঙুল ছোঁয়ান। আকাশের ফাঁকা জায়গায় ছোঁয়ালে সব বোতাম সরে গিয়ে শুধু আকাশ থাকে। আর একবার ছোঁয়ালে বোতাম ফিরে আসে।',
+  'Lock to motion': 'ফোন ঘুরিয়ে দেখুন', Unlock: 'আনলক করুন',
+  'This device does not tell the browser how it moves. Drag to look around.': 'ফোন কোন দিকে ঘুরছে, ব্রাউজার তা জানতে পারছে না। আঙুল দিয়ে টেনে আকাশ দেখুন।',
+  'Your browser did not allow the motion sensors. Drag to look around.': 'মোশন সেন্সর ব্যবহারের অনুমতি পাওয়া যায়নি। আঙুল দিয়ে টেনে আকাশ দেখুন।',
+  'Looking for the phone’s motion sensors.': 'ফোনের মোশন সেন্সর খোঁজা হচ্ছে।',
+  'Point your phone at the sky. If north is off, slide sideways to set it right.': 'ফোনটা আকাশের দিকে ধরুন। উত্তর দিক না মিললে পাশে আঙুল টেনে মিলিয়ে নিন।',
+  'This phone gives no compass. Slide sideways until the sky lines up.': 'এই ফোনে কম্পাস পাওয়া গেল না। আসল আকাশের সঙ্গে না মেলা পর্যন্ত পাশে আঙুল টানুন।',
+  ', on a phone, turns the sky as you turn the phone, so you see what is up where you point it. The compass finds north, corrected from magnetic to true north for your place. Phone compasses are often some degrees off, more so near metal, so slide sideways to set it right.':
+    ' বোতামটি ফোনে থাকে। টিপলে ফোন যেদিকে ধরবেন, সেদিকের আকাশ দেখা যাবে। উত্তর দিক ঠিক হয় ফোনের কম্পাস দিয়ে। কম্পাস দেখায় চৌম্বক উত্তর, আপনার জায়গা অনুযায়ী সেটা শুধরে আসল উত্তর করা হয়। ফোনের কম্পাসে প্রায়ই কয়েক ডিগ্রি ভুল থাকে, কাছে লোহা থাকলে আরও বেশি। তখন পাশে আঙুল টেনে মিলিয়ে নিন।',
+  'goes back to dragging. For the sky over your head, set your place as well.': 'টিপলে আবার আঙুল দিয়ে টেনে দেখা যাবে। নিজের মাথার উপরের আকাশ দেখতে হলে জায়গাটাও ঠিক করে নিন।',
   'The stars with names are those the Surya Siddhanta places itself': 'যে তারাগুলোর নাম লেখা, সেগুলোর কথা সূর্যসিদ্ধান্তেই আছে',
   ', in its eighth chapter: the junction star of each nakshatra, Abhijit, and seven more such as Agastya. A thread joins each to its place on the Sun’s path. Dhruva stands at the pole. They stay, translucent, by day.':
     ' (অষ্টম অধ্যায়ে)। প্রতিটি নক্ষত্রের যোগতারা, অভিজিৎ, আর অগস্ত্যের মতো আরও সাতটি তারা। সূর্যের পথে যার যেখানে জায়গা, সেখান থেকে তারাটি পর্যন্ত একটা সরু রেখা টানা আছে। ধ্রুবতারা আছে মেরুতে। দিনের আলোতেও এদের আবছা দেখা যায়।',
@@ -205,8 +214,8 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Barbela, Kalbela and the like are from Raghunandana’s Jyotistattva. The Panjika panel names the page.': 'বারবেলা, কালবেলা ইত্যাদি রঘুনন্দনের জ্যোতিস্তত্ত্ব থেকে। কোন পৃষ্ঠা, তা পঞ্জিকার পাতায় লেখা আছে।',
   'The verses are from Burgess’s translation. The days of the Kali Yuga are counted from midnight at Ujjain.': 'শ্লোকগুলো বার্জেসের ইংরেজি অনুবাদ থেকে বাংলা করা, সরাসরি সংস্কৃত থেকে নয়। কলিযুগের দিন গোনা হয়েছে উজ্জয়িনীর মাঝরাত থেকে।',
   Privacy: 'গোপনীয়তা',
-  'This site uses no analytics, trackers or accounts, and sends nothing you enter anywhere. A birth date, time and place stay in this tab and go when you leave the page. Your location is read only when you ask, is kept only in this tab, and is dropped when you leave the page. GitHub hosts the site, so GitHub can see visitors’ IP addresses.':
-    'আপনি কী করছেন, এই সাইট তার কোনও হিসেব রাখে না। অ্যাকাউন্টও খুলতে হয় না। আপনি যা লেখেন, কোথাও পাঠানো হয় না। জন্মের তারিখ, সময় আর জায়গা শুধু এই ট্যাবেই থাকে, পাতা ছেড়ে গেলেই মুছে যায়। লোকেশন নেওয়া হয় শুধু আপনি বললে, আর সেটাও পাতা ছাড়লে মুছে যায়। তবে সাইটটা GitHub-এ রাখা, তাই কোন IP ঠিকানা থেকে কেউ দেখছেন, GitHub তা জানতে পারে।',
+  'This site uses no analytics, trackers or accounts, and sends nothing you enter anywhere. A birth date, time and place stay in this tab and go when you leave the page. Your location is read only when you ask, is kept only in this tab, and is dropped when you leave the page. The motion sensors and compass are read only while the sky is locked to motion, and nothing of them is kept or sent. GitHub hosts the site, so GitHub can see visitors’ IP addresses.':
+    'আপনি কী করছেন, এই সাইট তার কোনও হিসেব রাখে না। অ্যাকাউন্টও খুলতে হয় না। আপনি যা লেখেন, কোথাও পাঠানো হয় না। জন্মের তারিখ, সময় আর জায়গা শুধু এই ট্যাবেই থাকে, পাতা ছেড়ে গেলেই মুছে যায়। লোকেশন নেওয়া হয় শুধু আপনি বললে, আর সেটাও পাতা ছাড়লে মুছে যায়। মোশন সেন্সর আর কম্পাস কাজে লাগে শুধু ফোন ঘুরিয়ে দেখার সময়, তার কিছুই জমা থাকে না, কোথাও পাঠানোও হয় না। তবে সাইটটা GitHub-এ রাখা, তাই কোন IP ঠিকানা থেকে কেউ দেখছেন, GitHub তা জানতে পারে।',
   Sources: 'কোথা থেকে নেওয়া',
   'Every number and its verse is listed in the': 'কোন সংখ্যা কোন শ্লোক থেকে নেওয়া, তার পুরো তালিকা', sources: 'এখানে', '. The': '।',
   'comparison with published tithi times': 'প্রকাশিত তিথির সময়ের সঙ্গে তুলনা',

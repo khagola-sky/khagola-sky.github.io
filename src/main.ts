@@ -29,6 +29,7 @@ import { bengaliDateText, civilDay, clock, count, fullDate, inZone, minutesOf, o
 import { closeDialog, showDialog } from './ui/dialog.ts';
 import { showFacts } from './ui/facts.ts';
 import { meaning } from './ui/meaning.ts';
+import { setUpMotion } from './ui/motion.ts';
 import { nakshatraName, tithiName } from './ui/names.ts';
 import { panjikaDay } from './ui/panjika.ts';
 import { drawPlaceButton, setUpPlaceDialog } from './ui/place-dialog.ts';
@@ -218,6 +219,7 @@ function frame(now: number): void {
   }
   coveredAt = now;
   scene?.render(look);
+  motion?.draw();
   if (pace.frame(now, more, window.devicePixelRatio)) {
     scene?.setSharpness(pace.limit);
     more = true;
@@ -388,6 +390,11 @@ function shareRoom(screen: number): void {
   style.setProperty('--top', `${String(tight ? 0 : top)}px`);
   style.setProperty('--low', `${String(low + (beside ? 0 : heightOf('strip')))}px`);
 
+  // What floats above the panel must fit between the two.
+  const room = screen - byId('panel').offsetHeight - top;
+  document.body.classList.toggle('cramped', room < 48);
+  style.setProperty('--room', `${String(Math.max(0, room))}px`);
+
   const opening = byId('opening');
   if (opening.hidden) return;
   // The opening drops what does not fit, the least needed first.
@@ -453,6 +460,15 @@ try {
   for (const id of ['daylight', 'table-button', 'tour']) byId(id).hidden = true;
 }
 
+const motion = scene && setUpMotion({
+  look,
+  place: () => session.state.place,
+  sought: () => {
+    const turn = chosen && scene?.bearingTo(chosen);
+    return turn === undefined ? undefined : { name: byId('card-title').textContent, turn };
+  },
+  changed: refresh,
+});
 drawPlaceButton(session);
 const jump = (to: number | undefined) => {
   tape.stop();
@@ -553,6 +569,7 @@ function openCosmos(): void {
         refresh();
       },
     });
+    motion?.unlock();
     away = true;
     byId('app').setAttribute('inert', '');
     document.body.classList.add('far');

@@ -48,6 +48,16 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 11. No analytics, trackers, remote fonts or third-party requests at runtime. Add a Content-Security-Policy meta tag that enforces this. The privacy note must say that GitHub, as host, can see visitors' IP addresses.
 12. Automated tests must prove 1, 3, 6 and 7.
 
+## Motion
+
+The owner asked on 2026-12-25 for the sky to lock to the phone's compass and motion, and to unlock. No camera picture is part of that.
+
+1. Listen to the sensors only after a tap on "Lock to motion". Stop on "Unlock", when the page is hidden or left, and when the cosmos opens.
+2. Keep readings in memory only, and never send or store them. All listening is in `src/sky/motion.ts`.
+3. Locking never reads the location. It may offer "Use my location", which opens the usual panel.
+4. Phones without a compass, or that refuse, get a clear message, and dragging keeps working.
+5. `tests/ui/motion.spec.ts` proves these.
+
 ## Mobile (mandatory, equal to laptop)
 
 - Design at 360 px wide first, then scale up. Everything must work by touch: drag to look, pinch to zoom, a thumb-reachable time scrubber.
@@ -58,7 +68,6 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 - It must load fast. The first screen is in `index.html` and shows before any code. Keep the starting code small, and fetch what only one panel needs when that panel opens. A test holds the limit.
 - The palm-leaf look stays, but calm: a plain leaf, one fine red margin rule, no burnt edges or boxes around every item. It follows the device's theme: the light leaf is plain, and the dark one is red on brown with the leaf's fibres showing.
 - If WebGL is missing, show a readable table of positions. Respect prefers-reduced-motion.
-- Device-orientation "point your phone at the sky" is a later extra. Do not request sensor access in this phase.
 
 ## Astronomy
 

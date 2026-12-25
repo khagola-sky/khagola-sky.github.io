@@ -12,7 +12,7 @@ Last updated 2026-12-25.
 | M5. Traditional meanings of nakshatras and tithis | Done | M4 |
 | M6. Sky at a birth, the day's panjika, and Bengali | Done, Bengali not yet read by a fluent reader | M5 |
 | M7. The cosmos of Bhagavatam Canto 5 | Done, not yet tried on a real phone | M6 |
-| M8. Point the phone at the sky | Last | M7 |
+| M8. Point the phone at the sky | Lock to motion is done, not yet tried on a real phone. A camera picture behind the sky is not started | M7 |
 
 Each milestone is built on a sub-branch, checked there, merged to `main` and pushed. There are no pull requests. Pushing to `main` publishes the site.
 
@@ -288,7 +288,18 @@ Done 2026-12-25, at the owner's request. Three.js gave way to `src/sky/gl.ts`, t
 
 **Not verified:** the loading time on a real phone and network.
 
+### M8, 2026-12-25: lock the sky to the phone's motion
+
+A "Lock to motion" button stands over the sky on touch devices. Locked, the view follows the phone's compass, tilt and turning, and the screen stays awake. Pinching still zooms, and sliding sideways corrects north. An arrow leads to whatever was chosen. "Unlock" goes back to dragging. North is corrected from magnetic to true by the World Magnetic Model 2025, for the place in use.
+
+**Verified:** the direction, height and tip of the view for known phone positions, upright and on either side; that nothing listens before the tap, after unlocking, while hidden or once the page is left; the iPhone way of asking, a refusal, no sensors and no compass (all with made-up readings); the magnetic model against all six of its published test values at sea level, to 0.01 degrees. Chrome's own permission and event path was run on a simulated phone, which has no compass.
+
+**Not verified:** any real phone, so whether north is right, how steady it is and how smooth. How an iPhone's heading behaves when held up is not documented, so ours follows it only while the phone is held low. After 2029 the magnetic model needs its next edition. On a 240x320 screen there is no room for the button.
+
 ### Checklist for a real phone
+
+For the lock to motion, outdoors and away from metal: tap "Lock to motion" and turn round. The sky should turn with you and not against you, "N" should stand in the north, and tilting up should show what is overhead. If north is off, move the phone in a figure of eight, or slide sideways. Turn the phone on its side, then tap "Unlock".
+
 
 Open https://khagola-sky.github.io/ in Chrome on the phone.
 
