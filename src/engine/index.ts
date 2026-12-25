@@ -10,4 +10,6 @@ export { GRAHAS, grahas } from './grahas.ts';
 export type { GrahaId, Place } from './grahas.ts';
 export { DEFAULT_METHOD } from './method.ts';
 export type { Method } from './method.ts';
+export { TEXT_STARS, textStarPlace } from './stars.ts';
+export type { TextStar } from './stars.ts';
 export { nakshatraName, tithiName } from './names.ts';

@@ -7,7 +7,6 @@ import {
   DoubleSide,
   Group,
   LineSegments,
-  Line3,
   LinearFilter,
   Mesh,
   PerspectiveCamera,
@@ -21,13 +20,12 @@ import {
   WebGLRenderer,
 } from 'three';
 import milkyWayUrl from '../assets/milky-way.webp';
-import { CONSTELLATIONS } from '../data/constellations.ts';
-import { NAMED_STARS, STARS_BASE64 } from '../data/stars.ts';
-import { GRAHAS, nakshatraName } from '../engine/index.ts';
+import { STARS_BASE64 } from '../data/stars.ts';
+import { GRAHAS, nakshatraName, TEXT_STARS, textStarPlace } from '../engine/index.ts';
 import type { GrahaId } from '../engine/index.ts';
-import { grahaName } from '../ui/names.ts';
+import { grahaName, nakshatraDevanagari, STAR_DEVANAGARI } from '../ui/names.ts';
 import type { Sky, Vector } from './frame.ts';
-import { toVector } from './frame.ts';
+import { STAR_NAMES, starVector, toVector } from './frame.ts';
 import * as shaders from './shaders.ts';
 
 const RAD = Math.PI / 180;
@@ -98,6 +96,7 @@ function dome(side: 1 | -1, radius: number): BufferGeometry {
   return geometry;
 }
 
+/** The faint stars, a quiet background to those the text names. */
 function starGeometry(): BufferGeometry {
   const bytes = Uint8Array.from(atob(STARS_BASE64), (c) => c.charCodeAt(0));
   const data = new DataView(bytes.buffer);
@@ -119,18 +118,16 @@ function starGeometry(): BufferGeometry {
   return geometry;
 }
 
-/** Anything in the sky that can be chosen. Stars and constellations are places in their lists. */
+/** Anything in the sky that can be chosen. A star is a place in STAR_NAMES, and a nakshatra counts from 0. */
 export type Target =
   | { readonly kind: 'graha'; readonly id: GrahaId }
-  | { readonly kind: 'star' | 'constellation' | 'nakshatra'; readonly index: number };
+  | { readonly kind: 'star' | 'nakshatra'; readonly index: number };
 
-/** The constellation figures as pairs of points on the unit sphere, with the number of the figure of each. */
-const FIGURES = CONSTELLATIONS.flatMap(([, , , lines], figure) =>
-  lines.flatMap((line) => {
-    const points = Array.from({ length: line.length / 2 }, (_, i) => onSphere(line[2 * i] ?? 0, line[2 * i + 1] ?? 0));
-    return points.slice(1).map((end, i) => ({ figure, start: points[i] ?? end, end }));
-  }),
-);
+/** The text's stars, with where the circle that places each one meets the ecliptic. */
+const TEXT_PLACES = TEXT_STARS.map((star) => {
+  const { longitude, latitude } = textStarPlace(star);
+  return { at: onSphere(longitude, latitude), foot: onSphere(star.longitude, 0) };
+});
 
 interface Label {
   readonly element: HTMLElement;
@@ -169,8 +166,9 @@ export class SkyScene {
     sunLow: { value: 0 },
     moonLight: { value: new Vector3() },
     night: { value: 1 },
-    figures: { value: 1 },
-    figure: { value: -1 },
+    threads: { value: 1 },
+    star: { value: -1 },
+    moonStar: { value: -1 },
     seen: { value: 1 },
     fade: { value: 1 },
   };
@@ -180,7 +178,6 @@ export class SkyScene {
   private daylight = false;
   private readonly labels: {
     bodies: Record<GrahaId, Label>;
-    constellations: Label[];
     compass: Label[];
     nakshatras: Label[];
     stars: Label[];
@@ -238,15 +235,35 @@ export class SkyScene {
     points.frustumCulled = false;
     this.j2000.add(points);
 
-    const figures = new BufferGeometry().setFromPoints(FIGURES.flatMap(({ start, end }) => [start, end]).map((v) => v.clone().multiplyScalar(80)));
-    figures.setAttribute('aFigure', new BufferAttribute(new Float32Array(FIGURES.flatMap(({ figure }) => [figure, figure])), 1));
-    const lines = new LineSegments(figures, new ShaderMaterial({
-      ...flat, transparent: true, uniforms: { uStrength: uniforms.figures, uChosen: uniforms.figure },
-      vertexShader: shaders.FIGURE_VERTEX, fragmentShader: shaders.FIGURE_FRAGMENT,
+    // A thread from each star of the text to its place on the ecliptic.
+    const ends = TEXT_PLACES.flatMap(({ at, foot }) => {
+      const [start, middle, end] = [foot, foot.clone().add(at).normalize(), at];
+      return [start, middle, middle, end].map((v) => v.clone().multiplyScalar(69));
+    });
+    const threads = new BufferGeometry().setFromPoints(ends);
+    threads.setAttribute('aStar', new BufferAttribute(new Float32Array(TEXT_PLACES.flatMap((_, i) => [i, i, i, i])), 1));
+    const lines = new LineSegments(threads, new ShaderMaterial({
+      ...flat, transparent: true, uniforms: { uStrength: uniforms.threads, uChosen: uniforms.star, uCurrent: uniforms.moonStar },
+      vertexShader: shaders.THREAD_VERTEX, fragmentShader: shaders.THREAD_FRAGMENT,
     }));
-    lines.renderOrder = 2;
+    lines.renderOrder = 3;
     lines.frustumCulled = false;
-    this.j2000.add(lines);
+    this.sidereal.add(lines);
+
+    const starry = new ShaderMaterial({
+      ...flat, transparent: true, uniforms: { uScale: uniforms.starScale, uSeen: uniforms.seen, uCurrent: uniforms.moonStar },
+      vertexShader: shaders.TEXT_STAR_VERTEX, fragmentShader: shaders.TEXT_STAR_FRAGMENT,
+    });
+    const starsOf = (parent: Group, places: readonly Vector3[], first: number) => {
+      const geometry = new BufferGeometry().setFromPoints(places.map((v) => v.clone().multiplyScalar(69)));
+      geometry.setAttribute('aStar', new BufferAttribute(new Float32Array(places.map((_, i) => first + i)), 1));
+      const mesh = new Points(geometry, starry);
+      mesh.renderOrder = 4;
+      mesh.frustumCulled = false;
+      parent.add(mesh);
+    };
+    starsOf(this.sidereal, TEXT_PLACES.map(({ at }) => at), 0);
+    starsOf(this.equatorial, [new Vector3(0, 0, 1)], TEXT_PLACES.length);
 
     const nakshatras = new ShaderMaterial({
       ...flat, side: DoubleSide, transparent: true,
@@ -303,14 +320,16 @@ export class SkyScene {
         const big = id === 'sun' || id === 'moon';
         return [id, label(grahaName(id), big ? 'body' : 'body planet', big ? 30 : 21)];
       })) as Record<GrahaId, Label>,
-      constellations: CONSTELLATIONS.map(([name]) => label(name, 'constellation')),
       compass: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].map((name, i) => {
         const point = label(name, i % 2 ? 'compass minor' : 'compass');
         point.at.set(...toVector({ altitude: -1.6, azimuth: i * 45 }));
         return point;
       }),
       nakshatras: Array.from({ length: 27 }, (_, i) => label(nakshatraName(i + 1), 'nakshatra')),
-      stars: NAMED_STARS.map(([name]) => label(name, 'star', 13)),
+      stars: STAR_NAMES.map((name, i) => {
+        const number = TEXT_STARS[i]?.nakshatra;
+        return label(number ? nakshatraDevanagari(number) : STAR_DEVANAGARI[name] ?? name, 'star', 17);
+      }),
     };
   }
 
@@ -322,13 +341,12 @@ export class SkyScene {
   /** Marks one thing in the sky. */
   choose(target: Target | undefined): void {
     this.chosen = target;
-    this.uniforms.figure.value = target?.kind === 'constellation' ? target.index : -1;
+    this.uniforms.star.value = target?.kind === 'star' ? target.index : -1;
   }
 
   private labelOf(target: Target): Label | undefined {
     if (target.kind === 'graha') return this.labels.bodies[target.id];
-    const { stars, constellations, nakshatras } = this.labels;
-    return { star: stars, constellation: constellations, nakshatra: nakshatras }[target.kind][target.index];
+    return this.labels[target.kind === 'star' ? 'stars' : 'nakshatras'][target.index];
   }
 
   /** Where something is now, as a direction from the visitor. */
@@ -349,8 +367,7 @@ export class SkyScene {
 
     const body = closest(GRAHAS.map((id) => ({ target: { kind: 'graha', id }, distance: near(this.labels.bodies[id], 30) })));
     if (body) return body;
-    const starsOut = this.starLimit > 2;
-    const star = starsOut && closest(NAMED_STARS.map((_, index) => ({ target: { kind: 'star', index }, distance: near(this.labels.stars[index], 20) })));
+    const star = closest(STAR_NAMES.map((_, index) => ({ target: { kind: 'star', index }, distance: near(this.labels.stars[index], 24) })));
     if (star) return star;
 
     const ray = new Vector3((x / this.width) * 2 - 1, 1 - (y / this.height) * 2, 0.5).unproject(this.camera).normalize();
@@ -359,13 +376,7 @@ export class SkyScene {
       const longitude = (Math.atan2(onBand.y, onBand.x) / RAD + 360) % 360;
       return { kind: 'nakshatra', index: Math.min(26, Math.floor(longitude / NAKSHATRA_ARC)) };
     }
-    if (!starsOut) return undefined;
-    const among = this.j2000.worldToLocal(ray.clone());
-    const [line, nearest] = [new Line3(), new Vector3()];
-    return closest(FIGURES.map(({ figure, start, end }) => {
-      const angle = line.set(start, end).closestPointToPoint(among, true, nearest).angleTo(among) / RAD;
-      return { target: { kind: 'constellation', index: figure }, distance: angle < 2.5 ? angle : Infinity };
-    }));
+    return undefined;
   }
 
   /** Pixels at the bottom and left that are hidden. The view is centred on the rest. */
@@ -413,7 +424,8 @@ export class SkyScene {
     for (const { id, mesh } of this.planets) mesh.position.set(...sky.bodies[id].vector).multiplyScalar(60);
     this.uniforms.seen.value = dark;
     this.uniforms.fade.value = 0.55 + 0.45 * dark;
-    this.uniforms.figures.value = dark ** 2;
+    this.uniforms.threads.value = dark;
+    this.uniforms.moonStar.value = TEXT_STARS.findIndex((s) => s.nakshatra === nakshatra);
     this.uniforms.sunLow.value = Math.max(0, 1 - Math.abs(sun.vector[1]) / 0.25);
     this.uniforms.night.value = dark;
     // Faintest star seen: none by day, magnitude 6 once the Sun is 18° down, fewer in moonlight.
@@ -423,19 +435,15 @@ export class SkyScene {
 
     const { labels } = this;
     for (const id of GRAHAS) labels.bodies[id].at.set(...sky.bodies[id].vector);
-    CONSTELLATIONS.forEach(([, ra, dec], i) => {
-      const l = labels.constellations[i];
-      if (l) this.j2000.localToWorld(l.at.copy(onSphere(ra, dec)));
-    });
     labels.nakshatras.forEach((l, i) => {
       this.sidereal.localToWorld(l.at.copy(onSphere((i + 0.5) * NAKSHATRA_ARC, 3.6)));
       l.element.classList.toggle('current', i === nakshatra - 1);
     });
-    NAMED_STARS.forEach(([, ra, dec], i) => {
-      const l = labels.stars[i];
-      if (l) this.j2000.localToWorld(l.at.copy(onSphere(ra, dec)));
+    labels.stars.forEach((l, i) => {
+      l.at.set(...starVector(i, sky.ayanamsha, sky));
+      l.element.classList.toggle('current', i === this.uniforms.moonStar.value);
     });
-    for (const l of [...Object.values(labels.bodies), ...labels.nakshatras]) {
+    for (const l of [...Object.values(labels.bodies), ...labels.nakshatras, ...labels.stars]) {
       l.element.classList.toggle('below', l.at.y < 0);
     }
   }
@@ -503,24 +511,25 @@ export class SkyScene {
       const crowded = p && taken.some((t) => Math.abs(t.x - p.x) < 62 && Math.abs(t.y - p.y - l.offsetY) < 18);
       const offset = crowded ? -l.offsetY : l.offsetY;
       place(l, true, offset);
-      if (p) taken.push({ x: p.x, y: p.y + offset });
+      // Both the name and the disc itself.
+      if (p) taken.push({ x: p.x, y: p.y + offset }, { x: p.x, y: p.y });
     }
     const close = view.fov / height < NAMES_FROM;
     const { chosen } = this;
     const isChosen = (kind: Target['kind'], i: number) => chosen?.kind === kind && 'index' in chosen && chosen.index === i;
-    const starsOut = this.starLimit > 3;
     labels.compass.forEach((l, i) => { place(l, close || i % 2 === 0); });
     labels.nakshatras.forEach((l, i) => {
       place(l, close || i === this.uniforms.nakshatra.value || isChosen('nakshatra', i));
     });
     labels.stars.forEach((l, i) => {
-      const bright = (NAMED_STARS[i]?.[3] ?? 9) < (view.fov < 40 ? 9 : 1.5);
-      place(l, (close && bright && starsOut && l.at.y > 0) || isChosen('star', i));
+      // A star keeps its place when its name would run into another, and is named above or not at all.
+      const p = this.project(l.at);
+      const room = (offset: number) => !p || !taken.some((t) => Math.abs(t.x - p.x) < 58 && Math.abs(t.y - p.y - offset) < 17);
+      const offset = [l.offsetY, -l.offsetY].find(room);
+      place(l, isChosen('star', i) || (l.at.y > 0 && offset !== undefined), offset);
+      if (p && l.shown) taken.push({ x: p.x, y: p.y + (offset ?? l.offsetY) });
     });
-    labels.constellations.forEach((l, i) => {
-      place(l, (close && starsOut && l.at.y > 0) || isChosen('constellation', i));
-    });
-    const marked = chosen && chosen.kind !== 'constellation' && chosen.kind !== 'nakshatra' ? this.labelOf(chosen) : undefined;
+    const marked = chosen && chosen.kind !== 'nakshatra' ? this.labelOf(chosen) : undefined;
     if (marked) this.marker.at.copy(marked.at);
     place(this.marker, marked !== undefined);
   }

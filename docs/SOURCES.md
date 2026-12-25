@@ -173,10 +173,60 @@ What the site draws by modern astronomy, not by the Surya Siddhanta:
 |---|---|
 | Sidereal time, obliquity (23.44°) and precession of the stars | Standard formulas from the J2000 epoch, in `src/sky/frame.ts`. Sidereal time and the horizon are checked against `astronomy-engine` |
 | Sunrise and sunset | `astronomy-engine` |
-| 5,044 stars to magnitude 6, with names of the brightest, and the lines and names of the constellations | [d3-celestial](https://github.com/ofrohn/d3-celestial) 0.7.35, BSD licence, from the XHIP catalogue (VizieR V/137D) |
+| 4,717 faint stars, magnitude 3.6 to 6, unnamed, as a background at night | [d3-celestial](https://github.com/ofrohn/d3-celestial) 0.7.35, BSD licence, from the XHIP catalogue (VizieR V/137D) |
 | Daylight and dusk | Sunlight scattered once by gas, haze and ozone, in `src/sky/shaders.ts`, from the height of the Sun. The amounts are textbook-style values adjusted by eye, with a rough stand-in for light scattered more than once, so the colours are a likeness and not a measurement |
 | Milky Way | Outlines in d3-celestial, blurred |
 | City coordinates | [GeoNames](https://www.geonames.org), CC BY 4.0, rounded to 2 decimals |
+
+### The stars of the text
+
+These are the only stars the site names. All were read on page images on 2026-12-25. Longitude and latitude are polar: measured along the ecliptic to the circle through the pole and the star, then along that circle. `src/engine/stars.ts` converts them with the text's obliquity of 24°. The conversion and the ayanamsha are applied as for the grahas. The text does not say how these places change with time (Burgess, pp. 323 and 356), so moving them with the ayanamsha is this site's choice. The last column of stars is Burgess's identification and is not used to place anything.
+
+| Star | Polar longitude | Polar latitude | Burgess compares | Where |
+|---|---|---|---|---|
+| Açvinî | 8°00′ | 10°00′ N | β Arietis | viii. 2-9, p. 321; identified p. 355 |
+| Bharaṇî | 20°00′ | 12°00′ N | 35 Arietis, α Muscæ | viii. 2-9, p. 321; identified p. 355 |
+| Kṛttikâ | 37°30′ | 5°00′ N | η Tauri, Alcyone | viii. 2-9, p. 321; identified p. 355 |
+| Rohiṇî | 49°30′ | 5°00′ S | α Tauri, Aldebaran | viii. 2-9, p. 321; identified p. 355 |
+| Mṛgaçîrsha | 63°00′ | 10°00′ S | λ Orionis | viii. 2-9, p. 321; identified p. 355 |
+| Ârdrâ | 67°20′ | 9°00′ S | α Orionis | viii. 2-9, p. 321; identified p. 355 |
+| Punarvasu | 93°00′ | 6°00′ N | β Geminorum, Pollux | viii. 2-9, p. 321; identified p. 355 |
+| Pushya | 106°00′ | 0° | δ Cancri | viii. 2-9, p. 321; identified p. 355 |
+| Âçleshâ | 109°00′ | 7°00′ S | ε Hydræ | viii. 2-9, p. 321; identified p. 355 |
+| Maghâ | 129°00′ | 0° | α Leonis, Regulus | viii. 2-9, p. 321; identified p. 355 |
+| Pûrva-Phalgunî | 144°00′ | 12°00′ N | δ Leonis | viii. 2-9, p. 321; identified p. 355 |
+| Uttara-Phalgunî | 155°00′ | 13°00′ N | β Leonis | viii. 2-9, p. 321; identified p. 355 |
+| Hasta | 170°00′ | 11°00′ S | δ Corvi | viii. 2-9, p. 321; identified p. 355 |
+| Citrâ | 180°00′ | 2°00′ S | α Virginis, Spica | viii. 2-9, p. 321; identified p. 355 |
+| Svâtî | 199°00′ | 37°00′ N | α Bootis, Arcturus | viii. 2-9, p. 321; identified p. 355 |
+| Viçâkhâ | 213°00′ | 1°30′ S | ι Libræ | viii. 2-9, p. 321; identified p. 355 |
+| Anurâdhâ | 224°00′ | 3°00′ S | δ Scorpionis | viii. 2-9, p. 321; identified p. 355 |
+| Jyeshṭhâ | 229°00′ | 4°00′ S | α Scorpionis, Antares | viii. 2-9, p. 321; identified p. 355 |
+| Mûla | 241°00′ | 9°00′ S | λ Scorpionis | viii. 2-9, p. 321; identified p. 355 |
+| Pûrva-Ashâḍhâ | 254°00′ | 5°30′ S | δ Sagittarii | viii. 2-9, p. 321; identified p. 355 |
+| Uttara-Ashâḍhâ | 260°00′ | 5°00′ S | σ Sagittarii | viii. 2-9, p. 321; identified p. 355 |
+| Abhijit | 266°40′ | 60°00′ N | α Lyræ, Vega | viii. 2-9, p. 321; identified p. 355 |
+| Çravaṇa | 280°00′ | 30°00′ N | α Aquilæ, Atair | viii. 2-9, p. 321; identified p. 355 |
+| Çravishṭhâ | 290°00′ | 36°00′ N | β Delphini | viii. 2-9, p. 321; identified p. 355 |
+| Çatabhishaj | 320°00′ | 0°30′ S | λ Aquarii | viii. 2-9, p. 321; identified p. 355 |
+| Pûrva-Bhâdrapadâ | 326°00′ | 24°00′ N | α Pegasi | viii. 2-9, p. 321; identified p. 355 |
+| Uttara-Bhâdrapadâ | 337°00′ | 26°00′ N | γ Pegasi and α Andromedæ | viii. 2-9, p. 321; identified p. 355 |
+| Revatî | 359°50′ | 0° | ζ Piscium | viii. 2-9, p. 321; identified p. 355 |
+| Agastya | 90°00′ | 80°00′ S | α Argûs, Canopus | viii. 10, p. 356 |
+| Mṛgavyâdha | 80°00′ | 40°00′ S | α Canis Majoris, Sirius | viii. 10-11, p. 356 |
+| Agni (Hutabhuj) | 52°00′ | 8°00′ N | β Tauri | viii. 11-12, p. 356 |
+| Brahmahṛdaya | 52°00′ | 30°00′ N | α Aurigæ, Capella | viii. 11-12, p. 356 |
+| Prajâpati | 57°00′ | 38°00′ N | δ Aurigæ | viii. 20, p. 362 |
+| Apâmvatsa | 180°00′ | 3°00′ N | θ Virginis | viii. 21, p. 362 |
+| Âpas | 180°00′ | 9°00′ N | δ Virginis | viii. 21, p. 362 |
+
+- Burgess doubts his own identification of Ardra, Hasta, Vishakha and both Bhadrapadas (pp. 330-342, 362).
+- He questions whether viii. 20-21 (Prajapati, Apamvatsa, Apas) were in the original text (p. 363). Verse 20 also allows 60° for Prajapati; the site uses 57°, as he does.
+- Dhruva: "directly over Meru" are the two pole-stars, xii. 43, p. 390. The site draws the northern one exactly at the pole.
+
+### Verses shown on the site
+
+Quoted from Burgess, read on page images: i. 10 (p. 148), i. 25-26 (p. 156), i. 27 (p. 157), ii. 1-3 (p. 191), ii. 6-8 (p. 194), ii. 12-13 (p. 195) and xii. 43 (p. 390). The exact wording is in `src/ui/verses.ts`. Burgess notes on p. 194 that the text does not name Ketu, so its card says so.
 
 For mid-December 2026 the ayanamsha rule gives 22°54′54″. The Uttaradi Math panchanga prints 22°54′55″ for the same fortnight.
 

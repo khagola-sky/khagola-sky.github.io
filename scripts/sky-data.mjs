@@ -1,5 +1,5 @@
 /**
- * Makes src/data/stars.ts, src/data/constellations.ts and src/assets/milky-way.webp.
+ * Makes src/data/stars.ts and src/assets/milky-way.webp.
  *
  * They are committed, so this is needed only to change them. It uses two
  * packages that are not dependencies of the site:
@@ -16,11 +16,10 @@ if (!source) throw new Error('Give the path of the d3-celestial package.');
 const read = (name) => readFileSync(join(source, name), 'utf8');
 
 // Stars: right ascension, declination, magnitude and colour index, 6 bytes each.
-const stars = JSON.parse(read('data/stars.6.json')).features;
-const names = JSON.parse(read('data/starnames.json'));
+// Only faint ones: the bright stars of the sky are those the Surya Siddhanta names.
+const stars = JSON.parse(read('data/stars.6.json')).features.filter((s) => Number(s.properties.mag) > 3.6);
 const bytes = Buffer.alloc(stars.length * 6);
-const named = [];
-stars.forEach(({ id, properties, geometry }, i) => {
+stars.forEach(({ properties, geometry }, i) => {
   const [lon, dec] = geometry.coordinates;
   const ra = (lon + 360) % 360;
   const mag = Number(properties.mag);
@@ -29,44 +28,14 @@ stars.forEach(({ id, properties, geometry }, i) => {
   bytes.writeInt16LE(Math.round((dec / 90) * 32767), i * 6 + 2);
   bytes.writeUInt8(Math.round((mag + 2) * 30), i * 6 + 4);
   bytes.writeUInt8(Math.max(0, Math.min(255, Math.round((bv + 0.5) * 80))), i * 6 + 5);
-  // Toliman is the companion of Rigil Kentaurus and falls on the same spot. Navi and Regor are
-  // recent jokes, and the fainter of the two stars called Alnair would be confusing.
-  const name = names[id]?.name;
-  const skip = ['Toliman', 'Navi', 'Regor'].includes(name) || (name === 'Alnair' && mag > 2);
-  if (mag < 2.6 && name && !skip) named.push([name, +ra.toFixed(4), dec, mag]);
 });
 writeFileSync(
   'src/data/stars.ts',
   `// Made by scripts/sky-data.mjs. Do not edit. Source and licence: docs/SOURCES.md.
 
-/** ${stars.length} stars to magnitude 6, 6 bytes each: right ascension, declination (J2000), magnitude, colour. */
+/** ${stars.length} stars of magnitude 3.6 to 6, 6 bytes each: right ascension, declination (J2000), magnitude, colour. */
 export const STARS_BASE64 =
   '${bytes.toString('base64')}';
-
-/** Name, right ascension and declination (J2000, degrees) and magnitude of the brightest stars. */
-export const NAMED_STARS: readonly (readonly [name: string, ra: number, dec: number, magnitude: number])[] = [
-${named.map(([n, ra, dec, mag]) => `  ['${n}', ${ra}, ${dec}, ${mag}],`).join('\n')}
-];
-`,
-);
-
-// Constellation figures: lines through points given as right ascension and declination.
-const round = (x) => +x.toFixed(2);
-const place = ([lon, dec]) => [round((lon + 360) % 360), round(dec)];
-const about = new Map(JSON.parse(read('data/constellations.json')).features.map((f) => [f.id, f]));
-const figures = JSON.parse(read('data/constellations.lines.json')).features.map(({ id, geometry }) => {
-  const lines = geometry.coordinates.map((line) => `[${line.flatMap(place).join(', ')}]`);
-  const { properties, geometry: centre } = about.get(id);
-  return `  [${JSON.stringify(properties.name)}, ${place(centre.coordinates).join(', ')}, [${lines.join(', ')}]],`;
-});
-writeFileSync(
-  'src/data/constellations.ts',
-  `// Made by scripts/sky-data.mjs. Do not edit. Source and licence: docs/SOURCES.md.
-
-/** Name, place of the name, and lines as right ascension and declination in turn (J2000, degrees). */
-export const CONSTELLATIONS: readonly (readonly [name: string, ra: number, dec: number, lines: readonly (readonly number[])[]])[] = [
-${figures.join('\n')}
-];
 `,
 );
 

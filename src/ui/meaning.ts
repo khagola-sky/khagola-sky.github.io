@@ -1,9 +1,11 @@
 import { nakshatraName, tithiName } from '../engine/index.ts';
+import { nakshatraDevanagari, tithiDevanagari } from './names.ts';
 import { clock, degrees, shortDate, toMinute } from './format.ts';
 import type { Segment } from './tape.ts';
 
 export interface Meaning {
   readonly title: string;
+  readonly devanagari: string;
   readonly from: string;
   readonly to: string;
   readonly length: string;
@@ -33,6 +35,7 @@ export function meaning({ kind, number, start, end }: Segment): Meaning {
     return {
       ...times,
       title: tithiName(number),
+      devanagari: tithiDevanagari(number),
       text: [
         `Tithi ${String(number)} of the 30 in a lunar month. During it the Moon goes from ${String((number - 1) * 12)}° to ${String(number * 12)}° ahead of the Sun. ${half}`,
         'A tithi is the time the Moon takes to gain 12° on the Sun. The two do not move at a steady speed, so some tithis are longer than others, and one can begin at any hour.',
@@ -43,6 +46,7 @@ export function meaning({ kind, number, start, end }: Segment): Meaning {
   return {
     ...times,
     title: nakshatraName(number),
+    devanagari: nakshatraDevanagari(number),
     text: [
       `Nakshatra ${String(number)} of 27. During it the Moon goes from ${degrees((number - 1) * arc)} to ${number === 27 ? '360°00′' : degrees(number * arc)} along the sidereal zodiac.`,
       'The nakshatras are 27 equal parts of the Sun’s path, 13°20′ each. The strip shows which one the Moon is in. It crosses one in about a day.',

@@ -1,6 +1,7 @@
 import './style.css';
 import type { GrahaId, Method } from './engine/index.ts';
 import {
+  ahargana,
   DEFAULT_METHOD,
   nakshatraAt,
   nakshatraEnd,
@@ -26,6 +27,7 @@ import { meaning } from './ui/meaning.ts';
 import { placeLabel, setUpPlaceDialog } from './ui/place-dialog.ts';
 import { positions } from './ui/table.ts';
 import { Tape } from './ui/tape.ts';
+import { TIME } from './ui/verses.ts';
 
 const DAY = 86_400_000;
 const EARLIEST = Date.UTC(1600, 0, 2);
@@ -127,6 +129,7 @@ function update(): void {
   text('nakshatra-end', `until ${untilClock(nakshatraEnd(instant, method), instant)}`);
   text('date', shortDate(instant));
   text('clock', clock(instant));
+  text('kali-day', `${Math.floor(ahargana(instant)).toLocaleString('en-IN')} days since the Kali Yuga began`);
   byId('day-note').hidden = !scene || daylight || sky.bodies.sun.vector[1] < -0.1;
   const sun = currentSunTimes();
   byId('now').classList.toggle('live', live);
@@ -180,8 +183,12 @@ let cardAt = 0;
 function drawCard(target: Target): void {
   cardAt = performance.now();
   const { latitude, longitude } = session.state.place;
-  const { title, kind, lines } = describe(target, { instant, sky, method, latitude, longitude });
+  const { title, devanagari, kind, lines, verse } = describe(target, { instant, sky, method, latitude, longitude });
   text('card-title', title);
+  text('card-deva', devanagari);
+  byId('card-verse').hidden = !verse;
+  text('verse-text', verse?.text ?? '');
+  text('verse-source', verse ? `Surya Siddhanta ${verse.source}` : '');
   text('card-kind', kind);
   if (byId('card-text').innerText !== lines.join('\n')) {
     byId('card-text').replaceChildren(...lines.map((line) => Object.assign(document.createElement('p'), { textContent: line })));
@@ -269,8 +276,9 @@ const tape = new Tape(tapeCanvas, calm, {
     setTime(to);
   },
   chosen: (segment) => {
-    const { title, from, to, length, text: lines } = meaning(segment);
+    const { title, devanagari, from, to, length, text: lines } = meaning(segment);
     text('meaning-title', title);
+    text('meaning-deva', devanagari);
     text('meaning-from', from);
     text('meaning-to', to);
     text('meaning-length', length);
@@ -288,6 +296,22 @@ function resize(): void {
   const beside = !card.hidden && getComputedStyle(card).position === 'absolute';
   coverTo = [panel.offsetHeight, beside ? card.offsetLeft + card.offsetWidth : 0];
   refresh();
+}
+
+/** The opening words leave by themselves, or at the first touch of anything. */
+function setUpOpening(): void {
+  const opening = byId('opening');
+  text('opening-day', Math.floor(ahargana(instant)).toLocaleString('en-IN'));
+  text('opening-verse', TIME.text);
+  text('opening-source', TIME.source);
+  const leave = () => {
+    clearTimeout(timer);
+    for (const type of ['pointerdown', 'keydown', 'wheel'] as const) document.removeEventListener(type, leave);
+    document.body.classList.remove('opening');
+    setTimeout(() => { opening.hidden = true; }, calm() ? 0 : 900);
+  };
+  const timer = setTimeout(leave, 9000);
+  for (const type of ['pointerdown', 'keydown', 'wheel'] as const) document.addEventListener(type, leave, { passive: true });
 }
 
 const wideView = () => (view.clientWidth < view.clientHeight ? 88 : 64);
@@ -311,6 +335,8 @@ try {
 } catch {
   view.hidden = true;
   byId('fallback').hidden = false;
+  byId('opening').hidden = true;
+  document.body.classList.remove('opening');
   for (const id of ['daylight', 'table-button', 'tour']) byId(id).hidden = true;
 }
 
@@ -409,3 +435,4 @@ resize();
 covered = coverTo;
 scene?.cover(...covered);
 firstLook();
+if (scene) setUpOpening();

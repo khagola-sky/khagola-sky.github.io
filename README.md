@@ -1,6 +1,6 @@
 # Khagola
 
-**Status: live at https://khagola-sky.github.io/.** A planetarium with the Sun, Moon, five planets, Rahu and Ketu by the Surya Siddhanta, among the real stars. A side-by-side view of modern positions is not built yet.
+**Status: live at https://khagola-sky.github.io/.** A planetarium with the Sun, Moon, five planets, Rahu and Ketu by the Surya Siddhanta, among the stars that the text itself places.
 
 Khagola (खगोल) means the celestial sphere. It is a free website that opens on a 3D sky. It is meant to show where all the grahas are right now: the Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu.
 

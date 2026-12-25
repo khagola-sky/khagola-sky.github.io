@@ -1,9 +1,9 @@
-import { Body, DefineStar, Equator, Horizon, Observer, SiderealTime } from 'astronomy-engine';
+import { Body, Equator, Horizon, Observer, SiderealTime } from 'astronomy-engine';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_METHOD } from '../../src/engine/index.ts';
 import { darkTime, stops } from '../../src/sky/tonight.ts';
 import { sunTimes } from '../../src/modern/sunrise.ts';
-import { direction, eclipticToEquatorial, frameAt, horizonRotation, nextCrossing, siderealTime, skyAt, starVector, toVector } from '../../src/sky/frame.ts';
+import { direction, eclipticToEquatorial, horizonRotation, nextCrossing, siderealTime, skyAt, STAR_NAMES, starVector, toVector } from '../../src/sky/frame.ts';
 
 const RAD = Math.PI / 180;
 const TIMES = ['2026-12-25T10:00Z', '2026-06-21T02:30Z', '1950-03-01T18:00Z', '2100-09-09T00:00Z'].map((t) => new Date(t));
@@ -50,21 +50,30 @@ describe('sky frame, checked against astronomy-engine', () => {
   });
 });
 
-describe('stars', () => {
-  it('stand where astronomy-engine puts them, with precession', () => {
-    // Sirius and Vega, J2000. The star's own motion and aberration are left out here and there.
-    for (const [ra, dec] of [[101.287, -16.716], [279.234, 38.784]] as const) {
-      DefineStar(Body.Star1, ra / 15, dec, 1000);
-      for (const t of TIMES) {
-        for (const [latitude, longitude] of PLACES) {
-          const observer = new Observer(latitude, longitude, 0);
-          const now = Equator(Body.Star1, t, observer, true, false);
-          const modern = toVector(Horizon(t, observer, now.ra, now.dec));
-          const ours = starVector(ra, dec, frameAt(t.getTime(), latitude, longitude));
-          expect(Math.hypot(...ours.map((x, i) => x - (modern[i] ?? 0))) / RAD).toBeLessThan(0.05);
-        }
-      }
+describe('stars of the text', () => {
+  it('stand within 7 degrees of the stars Burgess takes them for', () => {
+    // J2000 right ascension and declination, in degrees.
+    const stars = [
+      ['Rohini', 68.98, 16.51], ['Magha', 152.09, 11.97], ['Chitra', 201.3, -11.16], ['Svati', 213.92, 19.18],
+      ['Jyeshtha', 247.35, -26.43], ['Abhijit', 279.23, 38.78], ['Shravana', 297.7, 8.87], ['Agastya', 95.99, -52.7],
+      ['Mrigavyadha', 101.29, -16.72], ['Brahmahridaya', 79.17, 46], ['Agni', 81.57, 28.61],
+    ] as const;
+    const t = Date.UTC(2000, 0, 1, 12);
+    const sky = skyAt(t, 23.18, 75.77, DEFAULT_METHOD);
+    for (const [name, ra, dec] of stars) {
+      const [a, b, c] = starVector(STAR_NAMES.indexOf(name), sky.ayanamsha, sky);
+      const rows = sky.equatorialToWorld;
+      const v = [Math.cos(dec * RAD) * Math.cos(ra * RAD), Math.cos(dec * RAD) * Math.sin(ra * RAD), Math.sin(dec * RAD)];
+      const [x = 0, y = 0, z = 0] = rows.map((row) => row.reduce((sum, k, i) => sum + k * (v[i] ?? 0), 0));
+      expect(Math.acos(a * x + b * y + c * z) / RAD, name).toBeLessThan(7);
     }
+  });
+
+  it('has the pole star at the pole, as high as the latitude', () => {
+    const sky = skyAt(Date.UTC(2026, 11, 25), 23.18, 75.77, DEFAULT_METHOD);
+    const { altitude, azimuth } = direction(starVector(STAR_NAMES.indexOf('Dhruva'), sky.ayanamsha, sky));
+    expect(altitude).toBeCloseTo(23.18, 6);
+    expect(Math.cos(azimuth * RAD)).toBeCloseTo(1, 9);
   });
 });
 

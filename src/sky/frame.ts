@@ -6,7 +6,7 @@
  * uses the modern sidereal time and obliquity, so that the horizon, the stars
  * and the turning of the sky are the real ones.
  */
-import { ahargana, ayanamsha, GRAHAS, grahas } from '../engine/index.ts';
+import { ahargana, ayanamsha, GRAHAS, grahas, TEXT_STARS, textStarPlace } from '../engine/index.ts';
 import type { GrahaId, Method, Place } from '../engine/index.ts';
 
 const RAD = Math.PI / 180;
@@ -97,15 +97,6 @@ export function frameAt(instant: number, latitude: number, longitude: number): F
   };
 }
 
-/** Direction of a star given by its J2000 right ascension and declination, in degrees. */
-export function starVector(ra: number, dec: number, { equatorialToWorld, obliquity, precession }: Frame): Vector {
-  // With the obliquity reversed, this turns equatorial coordinates into ecliptic ones.
-  const [x, y, z] = eclipticToEquatorial(ra, dec, -obliquity);
-  const longitude = Math.atan2(y, x) / RAD + precession;
-  const latitude = Math.asin(Math.max(-1, Math.min(1, z))) / RAD;
-  return apply(equatorialToWorld, eclipticToEquatorial(longitude, latitude, obliquity));
-}
-
 export function skyAt(instant: number, latitude: number, longitude: number, method: Method): Sky {
   const days = ahargana(instant);
   const places = grahas(days, method);
@@ -123,6 +114,18 @@ export function skyAt(instant: number, latitude: number, longitude: number, meth
     ayanamsha: shift,
     bodies: Object.fromEntries(GRAHAS.map((id) => [id, body(id)])) as Record<GrahaId, Body>,
   };
+}
+
+const STAR_PLACES = TEXT_STARS.map(textStarPlace);
+
+/** The stars of the text, and after them the pole star, Dhruva (xii. 43). */
+export const STAR_NAMES: readonly string[] = [...TEXT_STARS.map(({ name }) => name), 'Dhruva'];
+
+/** Direction of a star, by its place in STAR_NAMES. */
+export function starVector(index: number, shift: number, { equatorialToWorld, obliquity }: Frame): Vector {
+  const place = STAR_PLACES[index];
+  if (!place) return apply(equatorialToWorld, [0, 0, 1]);
+  return apply(equatorialToWorld, eclipticToEquatorial(place.longitude + shift, place.latitude, obliquity));
 }
 
 /** The first moment in the next 24 hours when a height crosses a level, and whether it is then rising. */

@@ -221,21 +221,48 @@ void main() {
   gl_FragColor = vec4(now ? uNow : uDone, inside * gap * (now ? 0.95 : 0.40 * uFade));
 }`;
 
-/** Constellation figures. The chosen one is brighter. */
-export const FIGURE_VERTEX = /* glsl */ `
-attribute float aFigure;
+/** Threads from the text's stars to the ecliptic. The chosen one and that of the Moon's nakshatra are brighter. */
+export const THREAD_VERTEX = /* glsl */ `
+attribute float aStar;
 uniform float uChosen;
-varying float vChosen;
+uniform float uCurrent;
+uniform float uStrength;
+varying float vAlpha;
 void main() {
-  vChosen = abs(aFigure - uChosen) < 0.5 ? 1.0 : 0.0;
+  vAlpha = 0.13 * uStrength;
+  if (abs(aStar - uCurrent) < 0.5) vAlpha = 0.20 + 0.25 * uStrength;
+  if (abs(aStar - uChosen) < 0.5) vAlpha = 0.85;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
-export const FIGURE_FRAGMENT = /* glsl */ `
-uniform float uStrength;
-varying float vChosen;
+export const THREAD_FRAGMENT = /* glsl */ `
+varying float vAlpha;
+void main() { gl_FragColor = vec4(0.93, 0.80, 0.56, vAlpha); }`;
+
+/** The stars whose places the text gives. By day they stay, translucent. */
+export const TEXT_STAR_VERTEX = /* glsl */ `
+attribute float aStar;
+uniform float uScale;
+uniform float uCurrent;
+varying float vCurrent;
 void main() {
-  gl_FragColor = vec4(vec3(0.60, 0.72, 1.0), uStrength * mix(0.26, 0.85, vChosen));
+  vCurrent = abs(aStar - uCurrent) < 0.5 ? 1.0 : 0.0;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = uScale * (17.0 + 5.0 * vCurrent);
+}`;
+
+export const TEXT_STAR_FRAGMENT = /* glsl */ `
+uniform float uSeen;
+varying float vCurrent;
+void main() {
+  vec2 p = (gl_PointCoord - 0.5) * 2.0;
+  float r = length(p);
+  float core = smoothstep(0.34, 0.16, r);
+  float halo = 0.42 * pow(max(0.0, 1.0 - r), 2.0);
+  // Four short rays, as a star is drawn by hand.
+  float rays = 0.55 * max(0.0, 1.0 - r) * smoothstep(0.07, 0.0, min(abs(p.x), abs(p.y)));
+  vec3 color = mix(vec3(1.0, 0.95, 0.82), vec3(1.0, 0.72, 0.42), vCurrent);
+  gl_FragColor = vec4(mix(vec3(1.0), color, uSeen), min(1.0, core + halo + rays) * mix(0.55, 1.0, uSeen));
 }`;
 
 export const DISC_VERTEX = /* glsl */ `

@@ -1,6 +1,6 @@
-import { NAMED_STARS } from '../data/stars.ts';
 import type { GrahaId, Method } from '../engine/index.ts';
-import { direction, nextCrossing, skyAt, starVector } from './frame.ts';
+import { TEXT_STARS } from '../engine/index.ts';
+import { direction, nextCrossing, skyAt, STAR_NAMES, starVector } from './frame.ts';
 import type { Sky, Vector } from './frame.ts';
 import type { Target } from './scene.ts';
 
@@ -18,23 +18,21 @@ export function darkTime(instant: number, latitude: number, longitude: number, m
   return nextCrossing(height, instant, level)?.instant ?? instant;
 }
 
-/** What to show on a tour: the Moon and planets that are up, from west to east, then three bright stars. */
+/** Stars to prefer on a tour, after that of the Moon's nakshatra. */
+const PREFERRED = ['Agastya', 'Mrigavyadha', 'Brahmahridaya', 'Dhruva', 'Abhijit', 'Svati', 'Chitra', 'Rohini', 'Krittika', 'Magha', 'Jyeshtha', 'Shravana'];
+
+/** What to show on a tour: the Moon and planets that are up, from west to east, then three stars of the text. */
 export function stops(sky: Sky): Target[] {
-  const height = (v: Vector) => direction(v).altitude;
-  const bodies = VISIBLE.filter((id) => height(sky.bodies[id].vector) > 5)
+  const isUp = (v: Vector) => direction(v).altitude > 8;
+  const bodies = VISIBLE.filter((id) => isUp(sky.bodies[id].vector))
     .sort((a, b) => sky.bodies[a].vector[0] - sky.bodies[b].vector[0])
     .map((id): Target => ({ kind: 'graha', id }));
-
-  const chosen: Vector[] = [];
-  const stars = NAMED_STARS.map(([, ra, dec, magnitude], index) => ({ index, magnitude, vector: starVector(ra, dec, sky) }))
-    .filter(({ vector }) => height(vector) > 20)
-    .sort((a, b) => a.magnitude - b.magnitude)
-    .filter(({ vector: [x, y, z] }) => {
-      // Not all from one corner of the sky.
-      if (chosen.length === 3 || chosen.some((c) => c[0] * x + c[1] * y + c[2] * z > Math.cos(20 * RAD))) return false;
-      chosen.push([x, y, z]);
-      return true;
-    })
-    .map(({ index }): Target => ({ kind: 'star', index }));
+  const nakshatra = Math.floor(sky.bodies.moon.longitude / (360 / 27)) + 1;
+  const ofMoon = TEXT_STARS.find((s) => s.nakshatra === nakshatra)?.name ?? '';
+  const stars = [...new Set([ofMoon, ...PREFERRED])]
+    .map((name) => STAR_NAMES.indexOf(name))
+    .filter((index) => index >= 0 && isUp(starVector(index, sky.ayanamsha, sky)))
+    .slice(0, 3)
+    .map((index): Target => ({ kind: 'star', index }));
   return [...bodies, ...stars];
 }

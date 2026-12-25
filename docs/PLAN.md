@@ -87,7 +87,7 @@ A mobile-first sky with the Sun, Moon, horizon and time scrubber, plus the full 
 
 Shows the differences in degrees and in tithi end times.
 
-The distance between the two is already shown for one body at a time, on its card.
+On 2026-12-25 the owner asked for the Surya Siddhanta's own sky and "not modern stuff", so the modern difference was taken off the cards. **Ask whether this milestone is still wanted before starting it.**
 
 **Files:** `src/modern/` (a wrapper around `astronomy-engine`), `src/sky/`, `src/ui/`, `tests/modern/`.
 
@@ -196,19 +196,23 @@ The full comparison is in [VERIFICATION.md](VERIFICATION.md).
 
 ## M4 record
 
-The screen is now the sky, with one row of controls. Tap a body, star, constellation or nakshatra to read about it. **Tonight** goes round what is up after dark. The time strip opens from the time. Stars show by day unless daylight is switched on. The owner found the first daylight view tacky, so it was rebuilt the same day with colours calculated from scattering.
+The screen is now the sky, with one row of controls. Tap a body, star or nakshatra to read about it. **Tonight** goes round what is up after dark. The time strip opens from the time. Stars show by day unless daylight is switched on. The owner found the first daylight view tacky, so it was rebuilt the same day with colours calculated from scattering.
 
 **Verified**
 - Mean places of the five planets and the node on 1 January 1860, against Burgess's printed ones, within 2″, plain and with bija.
 - True places against `astronomy-engine`. With the plain numbers around the year 1000, the largest differences over ten years are under 1° for the Sun, 1.5° for Jupiter, 2.5° for Saturn, 4° for the Moon and Venus, 7.5° for Mars and 12° for Mercury. A slip in the order of the steps would show there.
 - With bija in 2021-2030, the largest are 2° for the Sun, 1.1° Jupiter, 5° Moon and Saturn, 6° Mercury, 7° Mars and 13° Venus. The site says so.
-- Stars, with precession, within 0.05° of `astronomy-engine`.
+- The text's 35 stars: a test holds eleven bright ones within 7° of the stars Burgess takes them for.
 - Layout, the tour, the cards and the location rules, in an emulated browser at 360x800, 800x360 and 1440x900.
 
 **Not verified**
 - Burgess's own worked true places of the planets. They were not read, because the page could not be reached.
 - The planets against any panjika.
 - A real phone.
+
+### Added after M4: the text's own sky
+
+Done 2026-12-25, at the owner's request. Constellations and modern star names are gone. The named stars are the 35 the text places in chapter viii, plus Dhruva, each joined by a thread to its place on the Sun's path. They stay, translucent, in daylight. Panels look like palm leaves. The site opens with verse i. 10 and the count of days since the Kali epoch, which leave at a touch or after nine seconds. Cards quote the text where it speaks of that body.
 
 ### Checklist for a real phone
 

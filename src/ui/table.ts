@@ -5,7 +5,7 @@ import type { LocationState } from '../location/session.ts';
 import type { SunTimes } from '../modern/sunrise.ts';
 import type { Sky } from '../sky/frame.ts';
 import { direction } from '../sky/frame.ts';
-import { grahaName } from './names.ts';
+import { englishName, grahaDevanagari, grahaName } from './names.ts';
 import { clock, clockNear, coordinates, degrees, fullDate, whereabouts, zone } from './format.ts';
 
 function table(caption: string, head: readonly string[], rows: readonly (readonly (string | Node)[])[]): HTMLTableElement {
@@ -43,8 +43,11 @@ export function positions(
   const tithi = tithiAt(instant, method);
   const where = `${place.name}, ${coordinates(place.latitude, place.longitude)}`;
   const name = (id: GrahaId) => {
-    if (!find) return grahaName(id);
-    const button = Object.assign(document.createElement('button'), { type: 'button', textContent: grahaName(id) });
+    if (!find) return `${grahaName(id)} (${englishName(id)})`;
+    const button = Object.assign(document.createElement('button'), { type: 'button' });
+    const own = Object.assign(document.createElement('span'), { lang: 'sa', className: 'deva', textContent: grahaDevanagari(id) });
+    const english = Object.assign(document.createElement('small'), { textContent: englishName(id) });
+    button.append(own, ' ', grahaName(id), ...(englishName(id) === grahaName(id) ? [] : [' ', english]));
     button.addEventListener('click', () => { find(id); });
     return button;
   };
