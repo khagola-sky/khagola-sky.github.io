@@ -21,7 +21,7 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 - Stop after each milestone. Start the next one only when the owner gives their OK for it (decided 2026-12-25).
 - If something is unclear, ask, and give a recommended default with each question.
 - When a milestone is merged, update its status in `docs/PLAN.md`. There and in the report to the owner, list separately what was verified (and how) and what was not.
-- Every text the visitor sees goes through `t()` and needs its Bengali in `src/text/words-bn.ts`. A test fails without it.
+- Every text the visitor sees goes through `t()` and needs its Bengali in `src/text/words-bn.ts`. A test fails without it. Write it as people in West Bengal speak, not word for word from the English (owner, 2026-12-25).
 - No hype in the UI, README or commit text. No invented verses, values or sources.
 
 ## Stack

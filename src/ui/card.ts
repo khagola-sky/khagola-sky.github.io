@@ -8,7 +8,7 @@ import type { Facts } from './facts.ts';
 import { nakshatraFacts } from './facts.ts';
 import { clockNear, degrees } from './format.ts';
 import { englishName, grahaDevanagari, grahaName, nakshatraDevanagari, nakshatraName, starDevanagari, tithiName } from './names.ts';
-import { t, verseNumber } from './text.ts';
+import { bengali, t, verseNumber } from './text.ts';
 import type { Verse } from './verses.ts';
 import { EIGHT_MOTIONS, FORMS, POLE_STARS, RAHU, REVATI, REVOLUTIONS, SLOW, SWIFT, WIND } from './verses.ts';
 
@@ -84,7 +84,7 @@ function graha(id: GrahaId, m: Moment): Card {
     lines.push(t('{0}% lit, in the tithi {1}. It crosses one nakshatra in about a day.', lit, tithiName(tithiAt(instant, method).number)));
   } else lines.push(ABOUT[id]);
   const node = id === 'rahu' || id === 'ketu';
-  return { title: grahaName(id), devanagari: grahaDevanagari(id), kind: node ? t('Node of the Moon') : englishName(id), lines, ...(verse && { verse }) };
+  return { title: grahaName(id), devanagari: grahaDevanagari(id), kind: node ? t('Node of the Moon') : bengali ? '' : englishName(id), lines, ...(verse && { verse }) };
 }
 
 const degreesOf = (value: number) => degrees(Math.abs(value)).replace(/°(00|০০)′/, '°');

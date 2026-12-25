@@ -217,7 +217,7 @@ test('the Bengali page is in Bengali throughout', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
   await expect(page.locator('#tithi')).toHaveText('কৃষ্ণা দ্বিতীয়া');
   await expect(page.locator('#tithi-end')).toHaveText('রাত ৩:০৪ পর্যন্ত');
-  await expect(page.locator('#notice')).toContainText('ছাপা পঞ্জিকার সঙ্গে মেলানো হয়নি');
+  await expect(page.locator('#notice')).toContainText('ছাপা পঞ্জিকার সঙ্গে মিলিয়ে দেখা হয়নি');
   /** Words left in Latin letters, apart from names that have no other form. */
   const latin = async (selector: string) => {
     const text = await page.locator(selector).innerText();
@@ -227,7 +227,8 @@ test('the Bengali page is in Bengali throughout', async ({ page }) => {
   for (const name of ['place', 'table', 'about', 'panjika', 'birth']) {
     await page.locator(`#${name}-button`).click();
     if (name === 'panjika') {
-      await settle(page, () => expect(page.locator('#panjika-day')).toHaveText('শুক্রবার, ২৫ ডিসে ২০২৬', { timeout: 200 }));
+      await settle(page, () => expect(page.locator('#panjika-day')).toHaveText('শুক্রবার, ২৫ ডিসেম্বর ২০২৬', { timeout: 200 }));
+      await expect(row(page, 'তিথি')).toContainText('কৃষ্ণা দ্বিতীয়া ২৬ ডিসেম্বর রাত ৩:০৪ পর্যন্ত');
       await page.locator('#panjika-dialog summary').click();
     } else await page.clock.runFor(500);
     expect(await latin(`#${name}-dialog`), name).toEqual([]);
@@ -250,7 +251,7 @@ test('the Bengali page is in Bengali throughout', async ({ page }) => {
   await fill(page, ['২৮', '4', '১৪০৩'], '03:20', 'কলকাতা', /^কলকাতা/);
   await page.clock.runFor(300);
   expect(await latin('#card')).toEqual([]);
-  await expect(page.locator('#card-title')).toHaveText('এই জন্মের আকাশ');
+  await expect(page.locator('#card-title')).toHaveText('জন্মক্ষণের আকাশ');
   // In the small hours of 14 August the Bengali day was still that of the 13th.
   await expect(page.locator('#card-text')).toContainText('১৪ আগস্ট ১৯৯৬, রাত ৩:২০');
   await expect(page.locator('#card-facts')).toContainText('২৮ শ্রাবণ ১৪০৩');
