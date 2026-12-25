@@ -18,6 +18,8 @@ export default defineConfig({
   testDir: 'tests/ui',
   testMatch: '*.spec.ts',
   fullyParallel: true,
+  // The sky is drawn in software there, and GitHub's machines differ in speed by half or more.
+  timeout: 90_000,
   forbidOnly: !!process.env['CI'],
   reporter: 'list',
   use: {
