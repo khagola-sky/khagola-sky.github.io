@@ -6,7 +6,7 @@ Read this first, then `docs/PLAN.md` for status and open questions, and `docs/SO
 
 A free public website. It opens on a 3D sky. The visitor sees where the Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu are now, computed by the bija-corrected Surya Siddhanta (SS). They can scrub time, watch tithi and nakshatra change, and read what each one means. The owner dropped the modern astronomy overlay on 2026-12-25. The substance is the point: every effect must come from a computed value.
 
-**Cosmos** (built 2026-12-25) is a zoom out into the world of Srimad-Bhagavatam Canto 5, in `src/cosmos`. It is a different model from the SS, so it stays a clearly labelled change of view, never blended into one map. Its measures come from Canto 5, and above Dhruva from the Vishnu Purana. Other cantos describe Kailasa, Svarga, the other eggs, Vishnu and Vaikuntha. Each has its verse in docs/SOURCES.md, and its cards say what the text leaves open.
+**Cosmos** (built 2026-12-25) is a zoom out into the world of Srimad-Bhagavatam Canto 5, in `src/cosmos`. It is a different model from the SS, so it stays a clearly labelled change of view, never blended into one map. Its measures come from Canto 5, and above Dhruva from the Vishnu Purana. Other cantos describe Kailasa, Svarga, the other eggs, Vishnu, Vaikuntha and Shivaloka. Each has its verse in docs/SOURCES.md, and its cards say what the text leaves open.
 
 Not now, and not to be built or scaffolded without the owner's go-ahead:
 

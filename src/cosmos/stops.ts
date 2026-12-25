@@ -1,4 +1,4 @@
-/** The journey outwards, from Bharata to the shell of the egg the eggs beyond it, and Vishnu beyond them all. */
+/** The journey outwards, from Bharata to the shell of the egg the eggs beyond it, and Vishnu and Shiva beyond them all. */
 import type { Vector } from '../sky/frame.ts';
 import type { CardId } from './cards.ts';
 import { around } from './drawing.ts';
@@ -39,4 +39,6 @@ export const STOPS: readonly Stop[] = [
   flat('eggs', 1_300_000, 205, 22),
   flat('vishnu', 3_600_000, 205, 22),
   flat('vaikuntha', 3_600_000, 205, 22),
+  // As far out as Vaikuntha: neither is higher.
+  flat('shivaloka', 3_600_000, 205, 22),
 ];

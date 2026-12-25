@@ -14,7 +14,7 @@ export const around = (bearing: number, r: number, z = 0): Vector => [Math.sin(b
 
 interface Name { readonly id: CardId; readonly text: string; readonly at: Vector; /** Shown while the eye is between these distances. */ readonly from: number; readonly to: number; readonly lead?: boolean; /** Pixels from a light to its name, to the right, or to the left if less than 0. */ readonly beside?: number }
 /** How far each of these has come into view, from 0 to 1. */
-export interface Scenes { readonly above: number; readonly kailasa: number; readonly vishnu: number; readonly vaikuntha: number }
+export interface Scenes { readonly above: number; readonly kailasa: number; readonly vishnu: number; readonly vaikuntha: number; readonly shivaloka: number }
 export interface Shown { readonly id: CardId; readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
 
 const FIXED: readonly Name[] = [
@@ -56,7 +56,7 @@ export class Drawing {
     this.pen.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
 
-  draw(sunBearing: number, chosen: CardId | undefined, { above, kailasa, vishnu, vaikuntha }: Scenes): void {
+  draw(sunBearing: number, chosen: CardId | undefined, { above, kailasa, vishnu, vaikuntha, shivaloka }: Scenes): void {
     const { pen, eye } = this;
     const { width, height } = eye.screen;
     pen.clearRect(0, 0, width, height);
@@ -66,8 +66,9 @@ export class Drawing {
     const wide = between(far, 2600, 3900) * (1 - between(far, 150_000, 320_000));
     if (wide > 0) this.rounds(sunBearing, wide, names);
     if (far > 1500 && far < 200_000) this.spark([0, 0, 0], 3, '#ffd98a', 1);
-    if (vishnu > 0 || vaikuntha > 0) {
-      this.past(vishnu, vaikuntha);
+    if (vishnu > 0 || vaikuntha > 0 || shivaloka > 0) {
+      // One gives way to the other without the dark showing between them.
+      this.past(vishnu, shivaloka > 0 ? 1 : vaikuntha, shivaloka);
       return;
     }
     // Asked for one stop early, so that it is there when the eye arrives.
@@ -187,8 +188,8 @@ export class Drawing {
     this.pen.globalAlpha = 1;
   }
 
-  /** Vishnu, past all the eggs, and then the golden light of his own place. */
-  private past(vishnu: number, vaikuntha: number): void {
+  /** Vishnu, past all the eggs, then the golden light of his own place, and then Shiva’s beside it. */
+  private past(vishnu: number, vaikuntha: number, shivaloka: number): void {
     const { pen, eye } = this;
     const { width, height, top, low, left } = eye.screen;
     const [x, y] = [(width + left) / 2, (top + height - low) / 2];
@@ -237,7 +238,8 @@ export class Drawing {
     pen.fillStyle = gold;
     pen.fillRect(0, 0, width, height);
     pen.globalAlpha = 1;
-    hang('vaikuntha', 1.12, vaikuntha);
+    if (shivaloka < 1) hang('vaikuntha', 1.12, vaikuntha);
+    if (shivaloka > 0) this.together(shivaloka, gold, nearness);
     // The names at the top are light, so the gold is darker there.
     const shade = pen.createLinearGradient(0, 0, 0, top + 30);
     shade.addColorStop(0, 'rgb(52 24 6 / .85)');
@@ -247,6 +249,46 @@ export class Drawing {
     pen.fillStyle = shade;
     pen.fillRect(0, 0, width, top + 30);
     pen.globalAlpha = 1;
+  }
+
+  /** The two highest places on one level: Shiva’s in moonlight and Vishnu’s in gold. */
+  private together(alpha: number, gold: CanvasGradient, nearness: number): void {
+    const { pen, eye } = this;
+    const { width, height, top, low, left } = eye.screen;
+    const [room, tall] = [width - left, height - top - low];
+    const [x, y] = [(width + left) / 2, (top + height - low) / 2 - 8];
+    pen.save();
+    pen.globalAlpha = alpha;
+    pen.fillStyle = gold;
+    pen.fillRect(0, 0, width, height);
+    const moonlight = pen.createLinearGradient(x - room * 0.5, 0, x + room * 0.16, 0);
+    moonlight.addColorStop(0, '#6d8296');
+    moonlight.addColorStop(0.45, '#8c9ba4');
+    moonlight.addColorStop(1, 'rgb(190 170 130 / 0)');
+    pen.fillStyle = moonlight;
+    pen.fillRect(0, 0, width, height);
+    const size = Math.min(tall * 0.92, room * 0.56) * nearness;
+    const [shiva, vishnu] = [this.gallery.get('shiva'), this.gallery.get('vaikuntha')];
+    // The pairs themselves, not the pictures, are of one size and stand at one height.
+    const place = (picture: HTMLImageElement | undefined, high: number, at: number, middle: readonly [number, number]) => {
+      if (!picture) return;
+      const wide = (high * picture.naturalWidth) / picture.naturalHeight;
+      pen.drawImage(picture, at - wide * middle[0], y - high * middle[1], wide, high);
+    };
+    place(vishnu, size * 1.12, x + size * 0.47, [0.5, 0.46]);
+    place(shiva, size, x - size * 0.44, [0.5, 0.52]);
+    pen.font = `17px ${this.fonts.display}`;
+    pen.textAlign = 'center';
+    pen.lineJoin = 'round';
+    pen.lineWidth = 4;
+    pen.strokeStyle = 'rgb(38 16 6 / .8)';
+    pen.fillStyle = '#ffedc4';
+    const foot = Math.min(y + size * 0.6, height - low - 14);
+    for (const [text, at] of [[t('Shivaloka'), x - size * 0.46], [t('Vaikuntha'), x + size * 0.46]] as const) {
+      pen.strokeText(text, at, foot);
+      pen.fillText(text, at, foot);
+    }
+    pen.restore();
   }
 
   /** The golden cities on top of Meru, Brahma's in the middle (5.16.28-29). Farther ones are drawn first. */

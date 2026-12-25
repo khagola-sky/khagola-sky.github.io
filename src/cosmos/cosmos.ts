@@ -27,7 +27,7 @@ export interface Host {
 }
 
 const DAY = 86_400_000;
-const SCENES = ['above', 'kailasa', 'vishnu', 'vaikuntha'] as const;
+const SCENES = ['above', 'kailasa', 'vishnu', 'vaikuntha', 'shivaloka'] as const;
 /** While a day passes, one second shows two hours. */
 const PLAY_SPEED = 7200;
 
@@ -91,7 +91,7 @@ export class Cosmos {
   /** Frames in a row that came quickly enough to spare. */
   private quick = 0;
   private last = 0;
-  private readonly scenes: { -readonly [K in keyof Scenes]: number } = { above: 0, kailasa: 0, vishnu: 0, vaikuntha: 0 };
+  private readonly scenes: { -readonly [K in keyof Scenes]: number } = { above: 0, kailasa: 0, vishnu: 0, vaikuntha: 0, shivaloka: 0 };
   /** How far the passing day has gone ahead of the clock, in milliseconds, and when it last moved. */
   private ahead = 0;
   private passing: number | undefined;
@@ -330,7 +330,7 @@ export class Cosmos {
       u.uPixel.value = eye.pixel;
       u.uFar.value = eye.far;
       u.uAbove.value = this.scenes.above;
-      u.uPast.value = Math.max(this.scenes.vishnu, this.scenes.vaikuntha);
+      u.uPast.value = Math.max(this.scenes.vishnu, this.scenes.vaikuntha, this.scenes.shivaloka);
       u.uSun.value = [Math.sin((sun * Math.PI) / 180), Math.cos((sun * Math.PI) / 180), 0];
       this.painter.paint([{ shape: this.shape, vertex: VERTEX, fragment: FRAGMENT, uniforms: u, place: () => ({ middle: [0, 0, 0], size: 1 }) }], this.camera);
       this.drawing.draw(sun, this.card, this.scenes);

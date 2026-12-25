@@ -27,18 +27,18 @@ test('travels out to Vishnu and Vaikuntha, past all the eggs, with a verse at ev
   await open(page);
   await expect(page.locator('#cosmos-nearer')).toBeDisabled();
   const titles = new Set<string>();
-  for (let i = 1; i <= 17; i++) {
-    await expect(page.locator('#cosmos-count')).toHaveText(`${String(i)} of 17`);
+  for (let i = 1; i <= 18; i++) {
+    await expect(page.locator('#cosmos-count')).toHaveText(`${String(i)} of 18`);
     await expect(page.locator('#cosmos-verse')).toHaveText(/^Srimad Bhagavatam \d\.\d+\.\d+/);
     titles.add(await page.locator('#cosmos-title').innerText());
-    if (i < 17) await page.locator('#cosmos-further').click();
+    if (i < 18) await page.locator('#cosmos-further').click();
   }
-  expect(titles.size).toBe(17);
-  await expect(page.locator('#cosmos-title')).toHaveText('Vaikuntha, his own place');
+  expect(titles.size).toBe(18);
+  await expect(page.locator('#cosmos-title')).toHaveText('Shivaloka, beside Vaikuntha');
   await expect(page.locator('#cosmos-further')).toBeDisabled();
   await page.locator('#cosmos-nearer').click();
-  await expect(page.locator('#cosmos-title')).toHaveText('Vishnu, past all the eggs');
-  for (let i = 0; i < 3; i++) await page.locator('#cosmos-nearer').click();
+  await expect(page.locator('#cosmos-title')).toHaveText('Vaikuntha, his own place');
+  for (let i = 0; i < 4; i++) await page.locator('#cosmos-nearer').click();
   await expect(page.locator('#cosmos-title')).toHaveText('The worlds above');
   await expect(page.locator('#cosmos-verse')).toHaveText('Srimad Bhagavatam 2.5.36-39; Vishnu Purana 2.7');
 });
@@ -135,6 +135,6 @@ test('fetches the old paintings only on the way to them', async ({ page }) => {
 test('is in Bengali on the Bengali page', async ({ page }) => {
   await open(page, '/bn/');
   await expect(page.locator('#cosmos-what')).toContainText('শ্রীমদ্ভাগবত');
-  await expect(page.locator('#cosmos-count')).toHaveText('১৭টির মধ্যে ১ নম্বর');
+  await expect(page.locator('#cosmos-count')).toHaveText('১৮টির মধ্যে ১ নম্বর');
   await expect(page.locator('#cosmos-verse')).toHaveText('শ্রীমদ্ভাগবত ৫.১৬.৮-৯, ৫.১৭.১১');
 });

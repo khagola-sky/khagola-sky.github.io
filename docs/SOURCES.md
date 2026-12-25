@@ -464,6 +464,8 @@ Canto 5 stops at Dhruva and the shell, so these come from other cantos and from 
 | Every Brahma lives for one breath of his | Brahma Samhita 5.48, which is outside the Bhagavatam |
 | Vishnu to Daksha: he, Brahma and Shiva are one, and who sees no difference among them finds peace | Bhagavatam 4.7.50-54 |
 | Krishna called the Lord himself | Bhagavatam 1.3.28 |
+| Shiva's highest light, past the reach of Brahma, Vishnu and Indra, without the gunas, undivided Brahman | Bhagavatam 8.7.31 (GRETIL's 32) |
+| Places of Devi, Mahesha and Hari, named together below Goloka | Brahma Samhita 5.43 |
 | Vaikuntha, and Brahma being shown it | Bhagavatam 2.9.8-16 |
 
 **Paintings.** All are from the Cleveland Museum of Art, which gives them under CC0. They were cropped, cut out and given soft edges. They are kept in `src/cosmos/art`.
@@ -477,6 +479,7 @@ Canto 5 stops at Dhruva and the shell, so these come from other cantos and from 
 ### Where the text leaves something open
 
 - **One Kailasa or two.** 5.16.27 gives only the mountain's place and size. That it is Shiva's Kailasa of 4.6 is our reading.
+- **Shiva's place and Vishnu's.** The owner asked on 2026-12-25 that they stand on one level, because the two are the same. We rest it on 4.7.50-54. No verse we read says it of the places themselves, and schools differ on which is higher. The card says so.
 - **Indra's city.** 8.15 does not say where it stands. We take it as the eastern of the eight on Meru.
 - **How far the eight mountains stand from Meru.** Not told. They are set evenly in the 9 thousand yojanas of Ilavrita.
 - **Vishnu's forms.** Vaishnava teachers tell Maha-Vishnu, whose pores hold the eggs, from the Vishnu inside each egg, from whose navel Brahma is born. The site says so on the card, and that the painting shows the second.

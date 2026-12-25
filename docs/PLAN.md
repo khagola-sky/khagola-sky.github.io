@@ -139,13 +139,13 @@ Done 2026-12-25, at the owner's request. The Bengali date stands beside the Engl
 
 **Status: done 2026-12-25.** The owner asked for it: a zoom out from the sky into the world of Srimad Bhagavatam, Canto 5.
 
-It is a view of its own, opened by **Cosmos** or by zooming out past the widest sky. Its name and "not the sky of the Surya Siddhanta" stay on screen. The journey has seventeen stops, from Bharata, Kailasa and Svarga on Meru out to the upper worlds, the other eggs, Vishnu past them all, and Vaikuntha, each with its verse. Four old paintings from a museum stand in it. The owner asked for the worlds above on 2026-12-25; then for "all lokas", Kailasa, the multiverse, and "him at the end outside" it, read as Vishnu and Vaikuntha. Everything is drawn to the text's own measures, so each step out shows an island twice as wide as the last. **Measures** lists them all.
+It is a view of its own, opened by **Cosmos** or by zooming out past the widest sky. Its name and "not the sky of the Surya Siddhanta" stay on screen. The journey has eighteen stops, from Bharata, Kailasa and Svarga on Meru out to the upper worlds, the other eggs, Vishnu past them all, Vaikuntha, and Shivaloka on the same level, each with its verse. Four old paintings from a museum stand in it. The owner asked for the worlds above on 2026-12-25; then for "all lokas", Kailasa, the multiverse, and "him at the end outside" it, read as Vishnu and Vaikuntha. Everything is drawn to the text's own measures, so each step out shows an island twice as wide as the last. **Measures** lists them all.
 
 **Files:** `src/cosmos/`, fetched only when opened; `tests/cosmos/`, `tests/ui/cosmos.spec.ts`.
 
 **Verified**
 - The measures, in the Sanskrit and on page images of Burnouf's 1844 edition, except the few marked in [SOURCES.md](SOURCES.md#the-cosmos-of-bhagavatam-canto-5-m7). Tests hold their sums to those in Vishvanatha's commentary.
-- By tests on the built site: the way in and out, all seventeen stops, the passing day, the table of measures, Bengali, no WebGL, no request to other sites, and the layout on every screen size already covered.
+- By tests on the built site: the way in and out, all eighteen stops, the passing day, the table of measures, Bengali, no WebGL, no request to other sites, and the layout on every screen size already covered.
 
 **Not verified**
 - The retelling, which is ours from the Sanskrit, by a scholar. The verses outside Canto 5 were read in Sanskrit e-texts, not on page images. The Bengali, by a fluent reader.

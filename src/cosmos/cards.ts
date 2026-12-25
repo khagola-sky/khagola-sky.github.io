@@ -8,7 +8,7 @@ import type { LightId, LOWER, Ring, UPPER } from './measures.ts';
 
 export type CardId =
   | Ring['id'] | Exclude<LightId, 'sun'> | (typeof LOWER)[number] | (typeof UPPER)[number]['id']
-  | 'bharata' | 'lands' | 'meru' | 'under' | 'doubling' | 'islands' | 'sun' | 'ladder' | 'gold' | 'lokaloka' | 'shell' | 'manasottara' | 'ananta' | 'dark' | 'above' | 'eggs' | 'kailasa' | 'svarga' | 'vishnu' | 'vaikuntha';
+  | 'bharata' | 'lands' | 'meru' | 'under' | 'doubling' | 'islands' | 'sun' | 'ladder' | 'gold' | 'lokaloka' | 'shell' | 'manasottara' | 'ananta' | 'dark' | 'above' | 'eggs' | 'kailasa' | 'svarga' | 'vishnu' | 'vaikuntha' | 'shivaloka';
 
 export interface Card {
   readonly title: string;
@@ -184,9 +184,16 @@ export const CARDS: Readonly<Record<CardId, Card>> = {
   },
   vaikuntha: {
     title: t('Vaikuntha, his own place'),
-    text: t('Nothing lies past this. Time has no power here, nor has maya, and there is no sorrow, confusion or fear. The Lord has four arms, a crown and yellow robes, and he is smiling. Lakshmi serves him, and all who live here shine like lightning among clouds. He showed it to Brahma, who had looked for him with long penance. The Bhagavatam also calls Krishna the Lord himself. And in Vishnu’s own words, whoever sees no difference between him, Brahma and Shiva finds peace.'),
-    note: t('The text gives this place no distance and no size, so it is not to any scale. The golden light is the painter’s. Schools differ on how Vishnu, Krishna and Shiva are one.'),
-    source: t('Srimad Bhagavatam {0}', '1.3.28, 2.9.8-16, 4.7.50-54'),
+    text: t('No place is higher than this. Time has no power here, nor has maya, and there is no sorrow, confusion or fear. The Lord has four arms, a crown and yellow robes, and he is smiling. Lakshmi serves him, and all who live here shine like lightning among clouds. He showed it to Brahma, who had looked for him with long penance. The Bhagavatam also calls Krishna the Lord himself.'),
+    note: t('The text gives this place no distance and no size, so it is not to any scale. The golden light is the painter’s.'),
+    source: t('Srimad Bhagavatam {0}', '1.3.28, 2.9.8-16'),
     art: t('Painting: Vishnu and Lakshmi on Garuda. Bundi, about 1750. Cleveland Museum of Art.'),
+  },
+  shivaloka: {
+    title: t('Shivaloka, beside Vaikuntha'),
+    text: t('Kailasa, inside our egg, is Shiva’s home in this world. His highest light is out here. The gods tell him that not even Brahma, Vishnu or Indra can reach it. The three gunas are not there, and it is Brahman without division. Vishnu says that he, Brahma and Shiva are one, and that whoever sees no difference between them finds peace. So the two stand here on one level.'),
+    note: t('Setting the two side by side is our reading of Vishnu’s words. The Brahma Samhita names Shiva’s place and Vishnu’s together, below Krishna’s Goloka. Schools differ on which is higher.'),
+    source: t('Srimad Bhagavatam {0}; Brahma Samhita {1}', '4.7.50-54, 8.7.31', '5.43'),
+    art: t('Paintings: Shiva and Devi, about 1675, and Vishnu and Lakshmi, about 1750. Cleveland Museum of Art.'),
   },
 };
