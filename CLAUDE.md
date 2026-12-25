@@ -33,11 +33,11 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 
 ## Location and privacy (hard requirements)
 
-1. Never ask for location on load. The first view is Ujjain, labelled "Ujjain: your location is not in use".
+1. Never ask for location on load. The first view is Kanchrapara (owner's choice, 2026-12-25), and the place button says "Your location is not in use".
 2. A "Use my location" button first opens our own short panel: what is read, why, that it stays in this tab, and "Choose 'Allow this time' if your browser offers it". Only its Continue button calls the browser.
 3. Call getCurrentPosition only, once per tap. Never use watchPosition. Never refresh automatically: not on a timer, on focus, on rotation or on reconnect.
 4. A separate "Refresh location" button makes one new reading per tap.
-5. While reading, show a visible "Reading your location now" state. Afterwards show "Read once at HH:MM. Not being accessed now", the coordinates in use, and a "Forget location" button that returns to Ujjain.
+5. While reading, show a visible "Reading your location now" state. Afterwards show "Read once at HH:MM. Not being accessed now", the coordinates in use, and a "Forget location" button that returns to Kanchrapara.
 6. Round coordinates to 2 decimals straight away and discard the raw reading. Keep them in memory only: never in localStorage, sessionStorage, cookies, IndexedDB, the URL, logs or any request.
 7. Every new page load starts with no location and shows our panel again, even if the browser still holds a permission. Clear it on pagehide too, so a restored page does not bring it back.
 8. A website cannot revoke a browser permission. Never claim it expired. If the Permissions API says "granted" on load, say that the browser still allows this site, that we are not using it, and how to remove it in browser settings.

@@ -97,7 +97,9 @@ Tapping a nakshatra, its star or a tithi tells what tradition says of it, such a
 
 **Verified:** Burgess's notes for all 28 nakshatras and the Brihat Samhita's lists for the tithis, read on page images. A test holds the order of the lists.
 
-**Not verified:** the Sanskrit behind either translation, and other traditions' lists. The dark-half tithis use the book's list for days 1 to 14, which is this site's reading.
+Later the same day, gaps were filled from other books: Svati's deity, the word Phalguni, and the lords of the dark half.
+
+**Not verified:** the translations against the Sanskrit, apart from the verses named in SOURCES.md. Other old lists differ in places, as noted there.
 
 ## Risks
 
@@ -222,10 +224,10 @@ Done 2026-12-25, at the owner's request. Constellations and modern star names ar
 
 Open https://khagola-sky.github.io/ in Chrome on the phone.
 
-1. The first line reads "Ujjain: your location is not in use", and the phone does not ask for location.
+1. The button at the top left shows a pin, "Kanchrapara" and "Your location is not in use", and the phone does not ask for location.
 2. Drag the sky and pinch to zoom. Is it smooth?
 3. Tap **Tonight** and go through it to the end.
 4. Tap the time. Flick the strip and tap Play. Is it smooth? Then tap a planet, and an empty part of the sky.
 5. Turn the phone on its side and back. Nothing should be cut off.
 6. Tap the place, then "Use my location", then Continue. The phone should ask only now. Check the coordinates and "Read once at".
-7. Reload. It should be back at Ujjain.
+7. Reload. It should be back at Kanchrapara.

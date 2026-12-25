@@ -1,6 +1,6 @@
-/** Coordinates from GeoNames (CC BY 4.0), rounded to 2 decimals. Ujjain uses the engine's meridian. */
+/** Coordinates from GeoNames (CC BY 4.0), rounded to 2 decimals. Ujjain uses the engine's meridian. The first is where the site starts. */
 export const CITIES: readonly (readonly [name: string, latitude: number, longitude: number])[] = [
-  ['Ujjain', 23.18, 75.77],
+  ['Kanchrapara', 22.96, 88.43],
   ['Bengaluru', 12.97, 77.59],
   ['Bhubaneswar', 20.27, 85.83],
   ['Chennai', 13.09, 80.28],
@@ -9,7 +9,6 @@ export const CITIES: readonly (readonly [name: string, latitude: number, longitu
   ['Dubai', 25.08, 55.31],
   ['Guwahati', 26.18, 91.75],
   ['Hyderabad', 17.38, 78.46],
-  ['Kanchrapara', 22.96, 88.43],
   ['Kathmandu', 27.7, 85.32],
   ['Kolkata', 22.56, 88.36],
   ['London', 51.51, -0.13],
@@ -20,6 +19,7 @@ export const CITIES: readonly (readonly [name: string, latitude: number, longitu
   ['Singapore', 1.29, 103.85],
   ['Sydney', -33.87, 151.21],
   ['Toronto', 43.65, -79.38],
+  ['Ujjain', 23.18, 75.77],
   ['Varanasi', 25.32, 83.01],
   ['Vrindavan', 27.58, 77.7],
 ];

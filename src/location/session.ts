@@ -10,7 +10,8 @@ export interface Place {
   readonly source: 'default' | 'chosen' | 'device';
 }
 
-export const UJJAIN: Place = { name: 'Ujjain', latitude: 23.18, longitude: 75.77, source: 'default' };
+/** Where every visit starts. */
+export const HOME: Place = { name: 'Kanchrapara', latitude: 22.96, longitude: 88.43, source: 'default' };
 
 export type Problem = 'refused' | 'timeout' | 'unavailable' | 'unsupported';
 
@@ -22,7 +23,7 @@ export interface LocationState {
   readonly problem: Problem | undefined;
 }
 
-const START: LocationState = { place: UJJAIN, reading: false, readAt: undefined, problem: undefined };
+const START: LocationState = { place: HOME, reading: false, readAt: undefined, problem: undefined };
 
 const round = (degrees: number) => Math.round(degrees * 100) / 100 + 0;
 
@@ -74,7 +75,7 @@ export class LocationSession {
     this.set({ ...START, place: { name, latitude: round(latitude), longitude: round(longitude), source: 'chosen' } });
   }
 
-  /** Drops everything and returns to Ujjain. An answer still on its way is ignored. */
+  /** Drops everything and returns to the first place. An answer still on its way is ignored. */
   forget(): void {
     this.attempt++;
     this.set(START);

@@ -4,22 +4,27 @@ import { byId } from './dom.ts';
 import { clock, coordinates } from './format.ts';
 
 const PROBLEMS: Record<Problem, string> = {
-  refused: 'Your browser did not allow the reading. The site works without it: choose a city or type coordinates below.',
-  timeout: 'Your device took too long to answer. Try again, or choose a city below.',
-  unavailable: 'Your device could not find its location. Try again, or choose a city below.',
-  unsupported: 'This browser cannot give a location. Choose a city or type coordinates below.',
+  refused: 'Your browser did not allow the reading. The site works without it: pick a place below.',
+  timeout: 'Your device took too long to answer. Try again, or pick a place below.',
+  unavailable: 'Your device could not find its location. Try again, or pick a place below.',
+  unsupported: 'This browser cannot give a location. Pick a place below.',
 };
 
 const STILL_ALLOWED =
   'Your browser still allows this site to read your location. We are not using it. ' +
   'To remove the permission, open your browser’s site settings for khagola-sky.github.io and reset Location.';
 
-/** Short text for the place button, always saying whether the device's location is in use. */
-export function placeLabel(session: LocationSession): string {
-  const { place, reading, readAt } = session.state;
+/** Whether the device's location is in use, in a few words. It is always on screen. */
+function locationUse({ state: { reading, readAt } }: LocationSession): string {
   if (reading) return 'Reading your location now';
-  if (readAt !== undefined) return `Your location. Read once at ${clock(readAt)}. Not being accessed now`;
-  return `${place.name}: your location is not in use`;
+  if (readAt !== undefined) return `Read once at ${clock(readAt)}. Not being accessed now`;
+  return 'Your location is not in use';
+}
+
+/** Fills the place button. */
+export function drawPlaceButton(session: LocationSession): void {
+  byId('place-name').textContent = session.state.place.name;
+  byId('place-use').textContent = locationUse(session);
 }
 
 async function permissionGranted(): Promise<boolean> {
@@ -37,7 +42,8 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
   const use = byId('use-location', HTMLButtonElement);
   const refresh = byId('refresh-location', HTMLButtonElement);
   const forget = byId('forget-location', HTMLButtonElement);
-  const city = byId('city', HTMLSelectElement);
+  const cities = byId('cities');
+  const typed = byId('typed', HTMLDetailsElement);
   const manual = byId('manual', HTMLFormElement);
   const latitude = byId('latitude', HTMLInputElement);
   const longitude = byId('longitude', HTMLInputElement);
@@ -45,7 +51,15 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
   const permission = byId('place-permission');
   const note = byId('permission-note');
 
-  for (const [name] of CITIES) city.add(new Option(name, name));
+  const cityButtons = CITIES.map(([name, lat, lon]) => {
+    const button = Object.assign(document.createElement('button'), { type: 'button', textContent: name });
+    button.addEventListener('click', () => {
+      session.choose(name, lat, lon);
+      dialog.close();
+    });
+    return button;
+  });
+  cities.append(...cityButtons);
 
   const ask = (open: boolean) => {
     consent.hidden = !open;
@@ -75,12 +89,6 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
   refresh.addEventListener('click', () => { session.read(); });
   forget.addEventListener('click', () => { session.forget(); });
 
-  city.addEventListener('change', () => {
-    const found = CITIES.find(([name]) => name === city.value);
-    if (!found) return;
-    session.choose(...found);
-    dialog.close();
-  });
   manual.addEventListener('submit', (e) => {
     e.preventDefault();
     const read = (input: HTMLInputElement, limit: number) => {
@@ -111,7 +119,7 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
   window.addEventListener('pagehide', () => {
     session.forget();
     manual.reset();
-    city.value = '';
+    typed.open = false;
     consent.hidden = true;
     if (dialog.open) dialog.close();
   });
@@ -119,18 +127,15 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
   function draw(): void {
     const { place, reading, readAt, problem } = session.state;
     const held = readAt !== undefined;
-    byId('place-status').textContent = reading
-      ? 'Reading your location now'
-      : held
-        ? `Read once at ${clock(readAt)}. Not being accessed now. Using ${coordinates(place.latitude, place.longitude)}.`
-        : `${placeLabel(session)}. Using ${coordinates(place.latitude, place.longitude)}.`;
+    byId('place-now').textContent = `${place.name}, ${coordinates(place.latitude, place.longitude)}`;
+    byId('place-status').textContent = `${locationUse(session)}.`;
     use.hidden = held || reading || !consent.hidden;
     refresh.hidden = !held || reading;
     forget.hidden = !held && !reading;
     const problemLine = byId('place-problem');
     problemLine.hidden = problem === undefined;
     problemLine.textContent = problem ? PROBLEMS[problem] : '';
-    if (place.source !== 'chosen') city.value = '';
+    for (const button of cityButtons) button.setAttribute('aria-pressed', String(place.source !== 'device' && button.textContent === place.name));
   }
   return draw;
 }

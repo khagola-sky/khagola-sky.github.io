@@ -144,6 +144,9 @@ export interface View {
   readonly fov: number;
 }
 
+/** Height of the row of buttons at the top, in CSS pixels. Names would be unreadable behind it. */
+const TOP_ROW = 64;
+
 export class SkyScene {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
@@ -495,7 +498,7 @@ export class SkyScene {
       let show = false;
       if (p) {
         const y = p.y + offsetY;
-        show = p.x > -60 && p.x < this.width + 60 && y > 0 && y < free - margin;
+        show = p.x > -60 && p.x < this.width + 60 && y > TOP_ROW && y < free - margin;
         if (show) l.element.style.transform = `translate(${p.x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
       }
       if (show !== l.shown) {

@@ -11,6 +11,10 @@ export interface Tradition {
 
 const burgess = (page: string) => `From Burgess’s notes (1860), p. ${page}, not from the verses.`;
 
+/** The dictionary explains the word Phalguni, but not why the nakshatra has it. */
+const PHALGUNI_SOURCE = 'The name is from Monier-Williams’s dictionary (1899), p. 718. The rest is from Burgess’s notes (1860), p. 333-334.';
+const PHALGUNI = 'The word means “reddish, red”. The books read do not say why these stars have it';
+
 type Row = readonly [deity: string, figure: string, name: string, page: string];
 
 const ROWS: readonly Row[] = [
@@ -24,8 +28,8 @@ const ROWS: readonly Row[] = [
   ['Brihaspati, priest and teacher of the gods', 'A crescent, or an arrow', 'From push, “nourish, thrive”', '331'],
   ['The serpents (sarpas)', 'A wheel', '“Entwiner, embracer”', '332'],
   ['The Fathers (pitris)', 'A house', '“Mighty”', '332'],
-  ['Bhaga, one of the Adityas', 'A couch or bed', '', '333-334'],
-  ['Aryaman, one of the Adityas', 'A couch or bed', '', '333-334'],
+  ['Bhaga, one of the Adityas', 'A couch or bed', PHALGUNI, '333-334'],
+  ['Aryaman, one of the Adityas', 'A couch or bed', PHALGUNI, '333-334'],
   ['Savitar, the Sun', 'A hand', '“Hand”', '334'],
   ['Tvashtar, the shaper', 'A pearl, or a lamp', '“Brilliant”', '334'],
   ['Vayu', 'A coral bead, gem or pearl', 'Said to mean “sword”', '335'],
@@ -45,15 +49,17 @@ const ROWS: readonly Row[] = [
 
 const tradition = ([deity, figure, name, page]: Row, source = burgess(page)): Tradition => ({ deity, figure, source, ...(name && { name }) });
 
-/** Burgess names no deity for Svati, so its deity comes from the Brihat Samhita. */
-const SVATI = 15;
+/** Where Burgess gives nothing, one part comes from another book. */
+const SOURCES: Readonly<Record<number, string>> = {
+  11: PHALGUNI_SOURCE,
+  12: PHALGUNI_SOURCE,
+  15: 'The deity is from the Taittiriya Sanhita iv. 4. 10, tr. Keith (1914), p. 349. The rest is from Burgess’s notes (1860), p. 335.',
+};
 
 export function nakshatraTradition(number: number): Tradition {
   const row = ROWS[number - 1];
   if (!row) throw new RangeError('A nakshatra number runs from 1 to 27.');
-  return number === SVATI
-    ? tradition(row, 'The deity is from the Brihat Samhita, ch. 98, tr. Chidambaram Iyer (1885), p. 229. The rest is from Burgess’s notes (1860), p. 335.')
-    : tradition(row);
+  return tradition(row, SOURCES[number]);
 }
 
 export const ABHIJIT: Tradition = tradition(['Brahma', 'A triangle', '“Conquering”', '339']);
@@ -76,6 +82,6 @@ export function tithiTradition(number: number): TithiTradition {
   const deity = number === 30 ? 'The Pitris' : LORDS[day];
   const group = GROUPS[day % 5];
   if (deity === undefined || group === undefined || number > 30) throw new RangeError('A tithi number runs from 1 to 30.');
-  const halves = number > 15 && number < 30 ? ' It lists 15 days without naming the dark half, so using its list here is this site’s reading.' : '';
+  const halves = number > 15 && number < 30 ? ' Bhattotpala’s commentary says the dark half has the same lords (ed. Dvivedi, 1897, p. 1163).' : '';
   return { deity, group, source: `From the Brihat Samhita of Varahamihira, ch. 99, v. 1-2, tr. Chidambaram Iyer (1885), p. 232.${halves}` };
 }

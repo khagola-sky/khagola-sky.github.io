@@ -24,6 +24,7 @@
           <p class="name">Khagola, the sky of the Surya Siddhanta</p>
           <blockquote><p id="opening-verse"></p><cite id="opening-source"></cite></blockquote>
           <p class="kali"><b id="opening-day"></b> days since the Kali Yuga began</p>
+          <p class="how">Drag to look around. Tap anything to learn about it.</p>
         </div>
         <div id="fallback" hidden>
           <p>This browser cannot draw the 3D sky, because WebGL is not available. The positions are below.</p>
@@ -33,15 +34,20 @@
 
       <header id="top">
         <span class="wordmark" lang="sa" aria-hidden="true">खगोल</span>
-        <button id="place-button" type="button" aria-haspopup="dialog"><span id="place-label"></span></button>
+        <button id="place-button" class="folio" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4-4.6-6.5-8-6.5-11.2a6.5 6.5 0 0 1 13 0c0 3.2-2.5 6.6-6.5 11.2z" /><circle cx="12" cy="9.8" r="2.3" /></svg>
+          <span><strong id="place-name"></strong><span id="place-use"></span></span>
+          <svg class="more" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" /></svg>
+          <span class="visually-hidden">Change place</span>
+        </button>
         <button id="daylight" class="icon" type="button" aria-pressed="false" aria-label="Daylight">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" /></svg><span>Day</span>
         </button>
         <button id="table-button" class="icon" type="button" aria-haspopup="dialog" aria-label="Find a planet">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5" /></svg><span>Find</span>
         </button>
         <button id="about-button" class="icon" type="button" aria-haspopup="dialog" aria-label="About and settings">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5M12 7.6v.4" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5M12 7.6v.4" /></svg><span>About</span>
         </button>
         <p id="day-note" hidden>It is day here. Daylight is off, so you can see the stars.</p>
       </header>
@@ -83,13 +89,13 @@
 
     <dialog id="place-dialog" aria-labelledby="place-title">
       <div class="sheet folio">
-        <header><h2 id="place-title">Place</h2><button class="close" type="button">Close</button></header>
-        <p id="place-status" role="status"></p>
+        <header><h2 id="place-title">Choose your place</h2><button class="close" type="button">Close</button></header>
+        <div id="place-current"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4-4.6-6.5-8-6.5-11.2a6.5 6.5 0 0 1 13 0c0 3.2-2.5 6.6-6.5 11.2z" /><circle cx="12" cy="9.8" r="2.3" /></svg><div><p id="place-now"></p><p id="place-status" class="quiet" role="status"></p></div></div>
         <p id="place-permission" class="quiet" hidden></p>
         <p id="place-problem" class="problem" role="alert" hidden></p>
 
         <div id="place-actions">
-          <button id="use-location" type="button">Use my location</button>
+          <button id="use-location" class="main" type="button">Use my location</button>
           <button id="refresh-location" type="button" hidden>Refresh location</button>
           <button id="forget-location" type="button" hidden>Forget location</button>
         </div>
@@ -104,15 +110,17 @@
           <div class="row"><button id="consent-continue" class="main" type="button">Continue</button><button id="consent-cancel" type="button">Cancel</button></div>
         </div>
 
-        <h3>Choose a city</h3>
-        <label class="field">City<select id="city"><option value="">Choose…</option></select></label>
-        <h3>Or type coordinates</h3>
+        <h3 id="cities-title">Or pick a place</h3>
+        <div id="cities" role="group" aria-labelledby="cities-title"></div>
+        <details id="typed">
+        <summary>My place is not listed</summary>
         <form id="manual" novalidate>
           <label class="field">Latitude, north is positive<input id="latitude" inputmode="text" autocomplete="off" placeholder="22.96" /></label>
           <label class="field">Longitude, east is positive<input id="longitude" inputmode="text" autocomplete="off" placeholder="88.43" /></label>
           <p id="manual-problem" class="problem" role="alert" hidden></p>
           <button type="submit">Use these coordinates</button>
         </form>
+        </details>
       </div>
     </dialog>
 

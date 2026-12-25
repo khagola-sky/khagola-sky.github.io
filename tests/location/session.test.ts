@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { LocationSession, UJJAIN } from '../../src/location/session.ts';
+import { LocationSession, HOME } from '../../src/location/session.ts';
 
 function setUp() {
   const calls: { ok: PositionCallback; fail: PositionErrorCallback; options: PositionOptions }[] = [];
@@ -17,9 +17,10 @@ function setUp() {
 }
 
 describe('location session', () => {
-  it('starts at Ujjain and reads nothing by itself', () => {
+  it('starts at Kanchrapara and reads nothing by itself', () => {
     const { session, geolocation } = setUp();
-    expect(session.state.place).toEqual(UJJAIN);
+    expect(session.state.place).toEqual(HOME);
+    expect(HOME.name).toBe('Kanchrapara');
     expect(geolocation.getCurrentPosition).not.toHaveBeenCalled();
   });
 
@@ -52,7 +53,7 @@ describe('location session', () => {
     session.read();
     session.forget();
     answer(0, 10, 20);
-    expect(session.state.place).toEqual(UJJAIN);
+    expect(session.state.place).toEqual(HOME);
     session.read();
     session.choose('Kolkata', 22.56, 88.36);
     fail(1, 1);
@@ -64,7 +65,7 @@ describe('location session', () => {
       const { session, fail } = setUp();
       session.read();
       fail(0, code);
-      expect(session.state).toMatchObject({ place: UJJAIN, reading: false, problem });
+      expect(session.state).toMatchObject({ place: HOME, reading: false, problem });
     }
     const without = new LocationSession(undefined, () => 0, () => undefined);
     without.read();

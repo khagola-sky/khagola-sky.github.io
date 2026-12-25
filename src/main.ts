@@ -25,7 +25,7 @@ import { byId } from './ui/dom.ts';
 import { clock, fullDate, shortDate, toInput, untilClock, zone } from './ui/format.ts';
 import { showFacts } from './ui/facts.ts';
 import { meaning } from './ui/meaning.ts';
-import { placeLabel, setUpPlaceDialog } from './ui/place-dialog.ts';
+import { drawPlaceButton, setUpPlaceDialog } from './ui/place-dialog.ts';
 import { positions } from './ui/table.ts';
 import { Tape } from './ui/tape.ts';
 import { TIME } from './ui/verses.ts';
@@ -65,7 +65,7 @@ const tapeCanvas = byId('tape', HTMLCanvasElement);
 const tableDialog = byId('table-dialog', HTMLDialogElement);
 
 const session = new LocationSession('geolocation' in navigator ? navigator.geolocation : undefined, Date.now, () => {
-  byId('place-label').textContent = placeLabel(session);
+  drawPlaceButton(session);
   drawPlace();
   refresh();
 });
@@ -343,7 +343,7 @@ try {
   for (const id of ['daylight', 'table-button', 'tour']) byId(id).hidden = true;
 }
 
-byId('place-label').textContent = placeLabel(session);
+drawPlaceButton(session);
 const jump = (to: number | undefined) => {
   tape.stop();
   if (playing) setPlaying(false);

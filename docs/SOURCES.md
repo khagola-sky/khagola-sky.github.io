@@ -314,8 +314,10 @@ From Burgess's note to viii. 2-9, not from the verses. For the deities he cites 
 | 27 | Uttara-Bhâdrapadâ | Ahi budhnya, the "bottom-snake" | Twins or a two-faced figure; or a couch or bed | From bhadra, "beautiful, happy", and pada, "foot" | 341-343 | As for Pûrva-Bhâdrapadâ. "Uttara" is "latter". |
 | 28 | Revatî | Pûshan, "the prosperer", one of the Âdityas | A drum or tabor | "wealthy, abundant" | 343 | He says it would be vain to try to point out the 32 stars. |
 
-- Svati's deity, Vayu, is from the Brihat Samhita, chapter LI (98), p. 229, in the edition below.
-- That chapter gives Prajapati for Mula, where Burgess gives Nirriti. The site shows Burgess's. The Sanskrit was not checked.
+- Svati's deity, Vayu: Taittiriya Sanhita iv. 4. 10, tr. A. B. Keith, Harvard Oriental Series, 1914, [p. 349](https://archive.org/download/in.ernet.dli.2015.121100/page/n63.jpg). The Brihat Samhita agrees (chapter LI (98), p. 229, in Iyer's edition below).
+- Phalguni: Monier-Williams, *A Sanskrit-English Dictionary*, 1899, [p. 718](https://archive.org/download/in.ernet.dli.2015.31959/page/n756.jpg), gives the adjective *phalguna*, feminine *phalguni*, as "reddish, red". He does not say that the nakshatra is named for it, and neither does the site.
+- Iyer gives Prajapati for Mula, where Burgess gives Nirriti. The Sanskrit in Dvivedi's edition (ch. 97, v. 5, p. 1153, and the commentary, p. 1154) has Nirriti, so the site does too.
+- Other old lists differ. The Taittiriya Sanhita, for one, gives Indra for Chitra and Shatabhisha.
 - Star counts differ between the two books for 12 nakshatras, so the site shows none.
 - The site's names Dhanishta and Shatabhisha are Burgess's Çravishṭhâ and Çatabhishaj.
 
@@ -327,7 +329,8 @@ Varahamihira, *The Brihat Samhita*, translated by N. Chidambaram Iyer, Part II, 
 
 > 2. The New-Moon day is sacred to the Pitris. A person shall commence works suited to the Devas presiding over particular lunar days. The 1st, 6th and 11th lunar days are known as Nanda; the 2nd, 7th, and 12th lunar days are known as Bhadra; the 3rd, 8th and 13th lunar days are known as Vijaya; the 4th, 9th, and 14th lunar days are known as Rikta and the 5th, 10th and 15th lunar days are known as Poorna.
 
-- The verses do not separate the two halves of the month. Using lords 1 to 14 for tithis 16 to 29 is this site's reading, and the panel says so.
+- The verses do not separate the two halves of the month. Bhattotpala's commentary does: the dark-half tithis have the same lords, except the Pitris on the new-moon day (*The Brihat Samhita with the commentary of Bhattotpala*, ed. Sudhakara Dvivedi, Part II, Benares, 1897, ch. 98, v. 1-2, p. 1163, [scan](https://archive.org/details/brihatsamhitavarahamihirabruhatcommentaryofbhattotpalasudhakaradvivedipart2vss12_122_t), PDF page 565). The Sanskrit was translated for this project.
+- The commentary also quotes Parashara's list (p. 1164), which differs at tithis 2, 7, 9, 14 and 15. He calls the third group Jaya.
 - Putting the new-moon day in the group Purna, as a 15th day, is a reading too.
 - The verses do not explain the group names. This is one book's list, and others may differ.
 

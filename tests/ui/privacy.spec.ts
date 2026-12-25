@@ -3,8 +3,9 @@ import { expect, test } from '@playwright/test';
 
 // These prove rules 1, 3, 6 and 7 of "Location and privacy" in CLAUDE.md, on the built site.
 
-const RAW = { latitude: 22.957891, longitude: 88.432109 };
-const UJJAIN = 'Ujjain: your location is not in use';
+// Not the starting place, or a reading left behind would go unseen.
+const RAW = { latitude: 26.187654, longitude: 91.751234 };
+const HOME = /Kanchrapara\s*Your location is not in use/;
 
 interface Counts { get: number; watch: number }
 declare global {
@@ -53,10 +54,10 @@ test('rule 1: does not touch the location on load, and says so', async ({ page }
   await count(page);
   await allow(page);
   await page.goto('/');
-  await expect(page.locator('#place-button')).toHaveText(UJJAIN);
+  await expect(page.locator('#place-button')).toContainText(HOME);
   await disturb(page);
   expect(await counts(page)).toEqual({ get: 0, watch: 0 });
-  await expect(page.locator('#place-button')).toHaveText(UJJAIN);
+  await expect(page.locator('#place-button')).toContainText(HOME);
 });
 
 test('rule 2: explains before asking, and only Continue asks', async ({ page }) => {
@@ -78,13 +79,14 @@ test('rules 3 to 5: one reading per tap, never by itself', async ({ page }) => {
   await page.goto('/');
   await readOnce(page);
   expect(await counts(page)).toEqual({ get: 1, watch: 0 });
-  await expect(page.locator('#place-status')).toContainText(/Read once at \d\d:\d\d\. Not being accessed now\. Using 22\.96° N, 88\.43° E\./);
+  await expect(page.locator('#place-status')).toContainText(/Read once at \d\d:\d\d\. Not being accessed now\./);
+  await expect(page.locator('#place-now')).toHaveText('Your location, 26.19° N, 91.75° E');
   await disturb(page);
   expect(await counts(page)).toEqual({ get: 1, watch: 0 });
   await page.getByRole('button', { name: 'Refresh location' }).click();
   await expect.poll(() => counts(page)).toEqual({ get: 2, watch: 0 });
   await page.getByRole('button', { name: 'Forget location' }).click();
-  await expect(page.locator('#place-status')).toContainText(UJJAIN);
+  await expect(page.locator('#place-button')).toContainText(HOME);
   expect(await counts(page)).toEqual({ get: 2, watch: 0 });
 });
 
@@ -94,8 +96,8 @@ test('rule 5: shows when a reading is under way', async ({ page }) => {
   await page.locator('#place-button').click();
   await page.getByRole('button', { name: 'Use my location' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.locator('#place-status')).toHaveText('Reading your location now');
-  await expect(page.locator('#place-button')).toHaveText('Reading your location now');
+  await expect(page.locator('#place-status')).toHaveText('Reading your location now.');
+  await expect(page.locator('#place-button')).toContainText('Reading your location now');
 });
 
 test('rule 6: keeps rounded coordinates in memory only', async ({ page }) => {
@@ -122,12 +124,12 @@ test('rule 6: keeps rounded coordinates in memory only', async ({ page }) => {
   });
   // Neither raw number appears anywhere, not even one digit past the rounding.
   for (const text of [kept.html, ...requests, ...logs]) {
-    expect(text).not.toContain('22.957');
-    expect(text).not.toContain('88.432');
+    expect(text).not.toContain('26.187');
+    expect(text).not.toContain('91.751');
   }
   for (const text of [...requests, ...logs]) {
-    expect(text).not.toContain('22.96');
-    expect(text).not.toContain('88.43');
+    expect(text).not.toContain('26.19');
+    expect(text).not.toContain('91.75');
   }
 });
 
@@ -137,7 +139,7 @@ test('rule 7: a new load starts without a location, even with the permission sti
   await page.goto('/');
   await readOnce(page);
   await page.reload();
-  await expect(page.locator('#place-button')).toHaveText(UJJAIN);
+  await expect(page.locator('#place-button')).toContainText(HOME);
   expect(await counts(page)).toEqual({ get: 0, watch: 0 });
   await page.locator('#place-button').click();
   await page.getByRole('button', { name: 'Use my location' }).click();
@@ -150,13 +152,13 @@ test('rule 7: leaving the page drops the location, and going back does not resto
   await page.goto('/');
   await readOnce(page);
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
-  await expect(page.locator('#place-button')).toHaveText(UJJAIN);
+  await expect(page.locator('#place-button')).toContainText(HOME);
   await expect(page.locator('#place-dialog')).toBeHidden();
 
   await readOnce(page);
   await page.goto('about:blank');
   await page.goBack();
-  await expect(page.locator('#place-button')).toHaveText(UJJAIN);
+  await expect(page.locator('#place-button')).toContainText(HOME);
 });
 
 test('rule 8: says when the browser still holds a permission', async ({ page }) => {
@@ -173,16 +175,18 @@ test('rule 10: a refusal is explained, and a city or typed coordinates work', as
   await page.getByRole('button', { name: 'Use my location' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.locator('#place-problem')).toContainText('did not allow');
-  await page.getByLabel('City').selectOption('Kanchrapara');
-  await expect(page.locator('#place-button')).toHaveText('Kanchrapara: your location is not in use');
+  await page.getByRole('button', { name: 'Kolkata' }).click();
+  await expect(page.locator('#place-button')).toContainText(/Kolkata\s*Your location is not in use/);
   await page.locator('#place-button').click();
+  await expect(page.locator('#cities').getByRole('button', { name: 'Kolkata' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByText('My place is not listed').click();
   await page.getByLabel('Latitude').fill('95');
   await page.getByRole('button', { name: 'Use these coordinates' }).click();
   await expect(page.locator('#manual-problem')).toContainText('Latitude must be');
   await page.getByLabel('Latitude').fill('-33.868');
   await page.getByLabel('Longitude').fill('151.207');
   await page.getByRole('button', { name: 'Use these coordinates' }).click();
-  await expect(page.locator('#place-button')).toHaveText('Typed coordinates: your location is not in use');
+  await expect(page.locator('#place-button')).toContainText(/Typed coordinates\s*Your location is not in use/);
 });
 
 test('rule 11: asks no other site for anything, and breaks none of its own policy', async ({ page }) => {

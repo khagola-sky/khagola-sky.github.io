@@ -64,7 +64,7 @@ test('fits the screen, with targets of at least 44 px', async ({ page }) => {
   const check = async () => {
     const found = await page.evaluate(() => {
       const root = document.documentElement;
-      const small = [...document.querySelectorAll<HTMLElement>('button, select, input:not([type=radio], #time-input), fieldset label')]
+      const small = [...document.querySelectorAll<HTMLElement>('button, summary, input:not([type=radio], #time-input), fieldset label')]
         .filter((e) => e.checkVisibility())
         .map((e) => ({ id: e.id || e.textContent, box: e.getBoundingClientRect() }))
         .filter(({ box }) => box.width < 44 || box.height < 44)
@@ -206,7 +206,7 @@ test('the tour shows what is up after dark, one thing at a time', async ({ page 
   await expect(page.locator('#day-note')).toBeVisible();
   await page.locator('#tour').click();
   await page.clock.runFor(100);
-  await expect(page.locator('#time')).toContainText(/^18:\d\dFri 25 Dec$/);
+  await expect(page.locator('#time')).toContainText(/^17:\d\dFri 25 Dec$/);
   const count = Number((await page.locator('#card-count').textContent())?.split(' of ')[1]);
   expect(count).toBeGreaterThanOrEqual(4);
   const seen = new Set<string>();
@@ -280,7 +280,7 @@ test('opens with a verse and the day of the Kali Yuga, which leave at a touch or
   await expect(opening).toContainText('Time is the destroyer of the worlds');
   await expect(page.locator('#opening-day')).toHaveText('18,72,934');
   // Nothing is blocked while it shows, and the first line about location is there.
-  await expect(page.locator('#place-button')).toHaveText('Ujjain: your location is not in use');
+  await expect(page.locator('#place-button')).toContainText('Your location is not in use');
   await page.locator('#strip-button').click();
   await expect(page.locator('#tape')).toBeVisible();
   await page.clock.runFor(1000);
