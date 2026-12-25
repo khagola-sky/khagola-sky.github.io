@@ -1,5 +1,5 @@
 import type { Method } from '../engine/index.ts';
-import { nakshatraAt, nakshatraName, tithiAt, tithiEnd, tithiName } from '../engine/index.ts';
+import { nakshatraAt, nakshatraEnd, nakshatraName, tithiAt, tithiEnd, tithiName } from '../engine/index.ts';
 import type { LocationState } from '../location/session.ts';
 import type { SunTimes } from '../modern/sunrise.ts';
 import type { Sky } from '../sky/frame.ts';
@@ -50,6 +50,7 @@ export function positions(
     ),
     table('Day', [], [
       ['Tithi', `${tithiName(tithi.number)}, ends ${clockNear(tithiEnd(instant, method), instant)}`],
+      ['Nakshatra', `${nakshatraName(nakshatraAt(instant, method).number)}, ends ${clockNear(nakshatraEnd(instant, method), instant)}`],
       ['Sunrise (modern)', sun ? clockNear(sun.sunrise, instant) : 'None near this time'],
       ['Tithi at that sunrise', sun ? tithiName(tithiAt(sun.sunrise, method).number) : 'None'],
       ['Sunset (modern)', sun ? clockNear(sun.sunset, instant) : 'None near this time'],

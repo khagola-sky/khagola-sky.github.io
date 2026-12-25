@@ -112,8 +112,10 @@ function update(): void {
   text('tithi', tithiName(tithi.number));
   text('tithi-end', `Tithi, ends ${clockNear(tithiEnd(instant, method), instant)}`);
   text('nakshatra', nakshatraName(nakshatra.number));
-  text('nakshatra-end', `Nakshatra, ends ${clockNear(nakshatraEnd(instant, method), instant)}`);
-  text('time', `${shortDate(instant)}, ${clock(instant)} ${zone(instant)}`);
+  text('nakshatra-end', `, ends ${clockNear(nakshatraEnd(instant, method), instant)}`);
+  text('date', shortDate(instant));
+  text('clock', clock(instant));
+  text('zone', ` ${zone(instant)}`);
   text('sun-where', whereabouts(direction(sky.sunVector)));
   text('moon-where', whereabouts(direction(sky.moonVector)));
   const sun = currentSunTimes();
@@ -149,6 +151,11 @@ function frame(now: number): void {
     update();
   }
   scene?.render(look);
+  if (scene) {
+    // On a phone, a body's button is there only while that body is out of view.
+    byId('find-sun').classList.toggle('in-view', scene.sunInView);
+    byId('find-moon').classList.toggle('in-view', scene.moonInView);
+  }
   if (more) schedule();
 }
 
@@ -231,11 +238,15 @@ timeInput.addEventListener('change', () => {
   if (Number.isFinite(chosen)) jump(chosen);
 });
 
-byId('table-button').addEventListener('click', () => {
-  tableDialog.showModal();
-  refresh();
-});
-byId('about-button').addEventListener('click', () => { byId('about-dialog', HTMLDialogElement).showModal(); });
+const aboutDialog = byId('about-dialog', HTMLDialogElement);
+for (const id of ['table-button', 'nakshatra-button', 'about-table']) {
+  byId(id).addEventListener('click', () => {
+    aboutDialog.close();
+    tableDialog.showModal();
+    refresh();
+  });
+}
+byId('about-button').addEventListener('click', () => { aboutDialog.showModal(); });
 for (const dialog of document.querySelectorAll('dialog')) {
   dialog.querySelector('.close')?.addEventListener('click', () => { dialog.close(); });
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });

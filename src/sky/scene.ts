@@ -29,6 +29,8 @@ const RAD = Math.PI / 180;
 const NAKSHATRA_ARC = 360 / 27;
 /** True angular radius of the Sun and Moon, degrees. */
 const TRUE_RADIUS = 0.26;
+/** Lesser names are shown once the view is finer than this, in degrees per pixel. */
+const NAMES_FROM = 0.085;
 /** They are never drawn smaller than this, so they are larger than life until you zoom in. */
 const MIN_RADIUS_PX = 15;
 const IVORY = new Color().setRGB(0.96, 0.89, 0.74);
@@ -230,6 +232,14 @@ export class SkyScene {
     };
   }
 
+  get sunInView(): boolean {
+    return this.labels.sun.shown;
+  }
+
+  get moonInView(): boolean {
+    return this.labels.moon.shown;
+  }
+
   resize(width: number, height: number, coveredBelow: number): void {
     this.width = width;
     this.height = height;
@@ -330,8 +340,9 @@ export class SkyScene {
     // The rest keep clear of the buttons above the panel.
     place(labels.sun, true, 10);
     place(labels.moon, true, 10);
-    for (const l of labels.compass) place(l, true);
-    for (const l of labels.nakshatras) place(l, view.fov < 105);
-    labels.stars.forEach((l) => place(l, this.starLimit > 3 && l.at.y > 0));
+    const close = view.fov / this.height < NAMES_FROM;
+    labels.compass.forEach((l, i) => { place(l, close || i % 2 === 0); });
+    labels.nakshatras.forEach((l, i) => { place(l, close || i === this.uniforms.nakshatra.value); });
+    for (const l of labels.stars) place(l, close && this.starLimit > 3 && l.at.y > 0);
   }
 }

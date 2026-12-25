@@ -76,14 +76,16 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .dot.moon { background: linear-gradient(90deg, #6c6b70 50%, #f1eee4 50%); }
 
 #readings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-#readings > div { display: grid; min-width: 0; line-height: 1.25; }
+#readings > * { display: grid; min-width: 0; line-height: 1.25; }
+#nakshatra-button { padding: 0; border: 0; background: none; text-align: left; }
 #readings strong { font: 20px/1.25 var(--display); overflow-wrap: anywhere; }
-#tithi-end, #nakshatra-end { font-size: 13px; color: var(--muted); }
+#readings .caption { font-size: 13px; color: var(--muted); }
 
 #when { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; line-height: 1.25; }
 #time-button { padding: 0; border: 0; background: none; font-weight: 600; text-align: left; text-decoration: underline; text-decoration-color: var(--muted); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 #time-input { position: absolute; left: 0; bottom: 0; width: 200px; opacity: 0; pointer-events: none; }
 #time-button { flex: none; }
+#time strong { font-weight: inherit; }
 #day-tithi { color: var(--muted); text-align: right; }
 
 #tape { display: block; width: 100%; height: 74px; touch-action: none; cursor: ew-resize; }
@@ -132,22 +134,46 @@ fieldset label { display: flex; align-items: center; gap: 10px; min-height: 44px
 fieldset input { min-width: 20px; width: 20px; min-height: 20px; height: 20px; accent-color: var(--leaf); }
 a { color: var(--leaf); }
 
-/* Phones on their side: everything on fewer, shorter lines. */
-@media (max-height: 520px) and (orientation: landscape) {
-  #panel { gap: 6px; padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); grid-template-columns: 1.4fr 1fr; }
+/* Phones: the sky, the tape, one row of controls and the notice. The rest is one tap away. */
+@media (max-width: 899px), (max-height: 520px) {
+  .wordmark, #table-button, #full-sky, #tithi-reading, #day-tithi, #day-back, #day-forward, #method-line, #now.live,
+  #panel .detail, #time .comma, #finders .in-view { display: none !important; }
+
+  #top button { background: none; border-color: transparent; text-shadow: 0 0 4px rgb(0 0 0 / .8), 0 1px 3px rgb(0 0 0 / .7); }
+  #top { padding-left: calc(4px + env(safe-area-inset-left)); padding-right: calc(4px + env(safe-area-inset-right)); }
+  #place-button { font-size: 13px; }
+  #top svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / .7)); }
+
+  #finders { justify-content: flex-end; gap: 10px; }
+  #finders button { border-radius: 50%; width: 44px; padding: 0; justify-content: center; }
+  #finders button > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dot { width: 16px; height: 16px; }
+
+  #panel { grid-template-columns: auto auto 1fr auto; align-items: center; gap: 4px 14px; padding: 0 0 calc(6px + env(safe-area-inset-bottom)); border-top: 0; }
   #panel > * { grid-column: 1 / -1; }
-  #readings { grid-column: 1; }
-  #readings strong { font-size: 17px; }
-  #tithi-end, #nakshatra-end { font-size: 13px; }
-  #when { grid-column: 2; font-size: 13px; line-height: 1.2; justify-content: flex-end; }
-  #when, #readings { align-self: center; }
-  #day-tithi { display: none; }
-  #transport { grid-column: 2; grid-row: 3; gap: 6px; }
-  #transport button { font-size: 14px; }
-  #tape { height: 68px; }
-  #notice, #method-line { grid-column: 1; font-size: 12px; margin-top: 0 !important; }
-  #notice { grid-row: 3; align-self: center; }
-  #method-line { display: none; }
+  #tape { order: -1; height: 68px; }
+  #readings, #when, #transport { display: contents; }
+  #play { grid-column: 1; grid-row: 2; width: 48px; margin-left: calc(8px + env(safe-area-inset-left)); background: none; border-color: transparent; }
+  #play svg { width: 28px; height: 28px; }
+  #play-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #time-button { grid-column: 2; grid-row: 2; text-decoration: none; font-weight: 400; }
+  #nakshatra-button { grid-column: 3; grid-row: 2; justify-self: end; margin-right: calc(16px + env(safe-area-inset-right)); display: grid; align-content: center; gap: 0; text-align: right; }
+  #panel:has(#now:not(.live)) #nakshatra-button { margin-right: 0; }
+  #now { grid-column: 4; grid-row: 2; margin-right: calc(12px + env(safe-area-inset-right)); font-size: 14px; }
+  #time { display: flex; flex-direction: column-reverse; }
+  #time strong, #nakshatra-button strong { font: 19px/1.2 var(--display); }
+  #time .caption, #nakshatra-button .caption { font-size: 12.5px; line-height: 1.25; color: var(--muted); }
+  #notice { font-size: 12px; text-align: center; text-wrap: balance; color: var(--muted); }
+
+  .full-sky :is(#play, #time-button, #nakshatra-button, #now) { display: none !important; }
+}
+/* On their side there is room for the notice beside the controls. */
+@media (max-height: 520px) and (min-width: 600px) {
+  #panel { grid-template-columns: auto auto minmax(0, 1fr) auto auto; }
+  #panel > #notice { grid-column: 3; grid-row: 2; }
+  #nakshatra-button { grid-column: 4; }
+  #now { grid-column: 5; }
+  #tape { height: 64px; }
   dialog { max-height: 96dvh; }
 }
 @media (min-width: 900px) and (min-height: 521px) {
@@ -157,7 +183,8 @@ a { color: var(--leaf); }
   #panel > #readings { margin-left: 24px; grid-template-columns: auto auto; column-gap: 40px; }
   #panel > #transport { margin-right: 24px; grid-column: 3; grid-template-columns: repeat(4, 88px); }
   #when { grid-column: 2; font-size: 14px; }
-  #tithi-end, #nakshatra-end { font-size: 14px; }
+  #readings .caption { font-size: 14px; }
+  #about-table { display: none; }
   #tape { height: 78px; order: 1; }
   #panel > #notice { order: 2; margin-inline: 24px; }
   #panel > #method-line { order: 3; margin-inline: 24px; grid-column: 1 / -1; }

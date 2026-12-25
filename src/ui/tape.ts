@@ -156,9 +156,9 @@ export class Tape {
       c.font = '18px "Tiro Devanagari Sanskrit", serif';
       const name = tithiName(s.number);
       const at = Math.max(left + 12, Math.min(a, b - c.measureText(name).width));
-      c.fillText(name, at, rule + 18);
+      c.fillText(name, at, rule + 16);
       c.font = '12px Mukta, sans-serif';
-      c.fillText(`ends ${clock(toMinute(s.end))}`, at, rule + 37);
+      c.fillText(`ends ${clock(toMinute(s.end))}`, at, rule + 33);
       c.restore();
     }
 

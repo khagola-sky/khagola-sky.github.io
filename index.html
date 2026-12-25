@@ -46,11 +46,11 @@
           <button id="find-moon" type="button"><span class="dot moon"></span><span>Moon <span id="moon-where"></span></span></button>
         </div>
         <div id="readings">
-          <div><strong id="tithi"></strong><span id="tithi-end"></span></div>
-          <div><strong id="nakshatra"></strong><span id="nakshatra-end"></span></div>
+          <div id="tithi-reading"><strong id="tithi"></strong><span id="tithi-end" class="caption"></span></div>
+          <button id="nakshatra-button" type="button" aria-haspopup="dialog"><strong id="nakshatra"></strong><span class="caption">Nakshatra<span id="nakshatra-end" class="detail"></span></span></button>
         </div>
         <div id="when">
-          <button id="time-button" type="button"><span class="visually-hidden">Go to a date and time. Showing </span><span id="time"></span></button>
+          <button id="time-button" type="button"><span class="visually-hidden">Go to a date and time. Showing </span><span id="time"><span id="date" class="caption"></span><span class="comma">, </span><strong id="clock"></strong><span id="zone" class="detail"></span></span></button>
           <input id="time-input" type="datetime-local" tabindex="-1" aria-label="Date and time" min="1600-01-01T00:00" max="2400-12-31T23:59" />
           <span id="day-tithi"></span>
         </div>
@@ -112,6 +112,7 @@
       <div class="sheet">
         <header><h2 id="about-title">About this sky</h2><button class="close" type="button">Close</button></header>
         <p>The Sun and Moon are placed by the Surya Siddhanta, a classical Sanskrit work of astronomy, as translated by Ebenezer Burgess in 1860.</p>
+        <button id="about-table" type="button" aria-haspopup="dialog">Table of positions</button>
         <fieldset id="method">
           <legend>Numbers in use</legend>
         </fieldset>
@@ -123,6 +124,7 @@
           <li>The broken line beside it runs from the Sun to the Moon. Each piece is one tithi, 12° long, and the red piece is the tithi now running.</li>
           <li>Stars, Milky Way, horizon and sunrise follow modern astronomy. The Sun and Moon follow the Surya Siddhanta, so in 2026 and 2027 the Sun can be about 2° and the Moon about 7° from where you see them.</li>
           <li>The Sun and Moon are drawn larger than life until you zoom in.</li>
+          <li>Tap the sky to clear the controls, and tap again to bring them back. More names appear as you zoom in.</li>
           <li>The ground is see-through, so you can find what has set.</li>
         </ul>
         <h3>What it leaves out</h3>

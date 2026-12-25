@@ -113,9 +113,9 @@ void main() {
   float index = floor(vPlace.x / ARC);
   float edge = vPlace.x - floor(vPlace.x / ARC + 0.5) * ARC;
   vec2 w = max(fwidth(vPlace), 1e-4);
-  float a = line(vPlace.y, 0.05, w.y) * 0.75;
-  a = max(a, line(edge, 0.05, w.x) * 0.8);
-  a = max(a, abs(index - uCurrent) < 0.5 ? 0.20 : 0.045);
+  float a = line(vPlace.y, 0.04, w.y) * 0.55;
+  a = max(a, line(edge, 0.05, w.x) * 0.65);
+  a = max(a, abs(index - uCurrent) < 0.5 ? 0.18 : 0.025);
   gl_FragColor = vec4(uInk, a);
 }`;
 

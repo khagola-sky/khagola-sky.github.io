@@ -115,7 +115,7 @@ Each has a default. Unless the owner says otherwise, the default is used when it
 | # | Question | Default | Needed by |
 |---|---|---|---|
 | 1 | How is the Moon's distance from the ecliptic handled? | Add it in M4, together with the node (ii. 56-57) | M4 |
-| 2 | In whose time zone are times shown? | The device's own, named beside the time | Any time |
+| 2 | In whose time zone are times shown? | The device's own. A laptop names it beside the time, and a phone names it in the table of positions | Any time |
 | 3 | What licence does this public repository carry? It has none now. | Leave it without one until the owner chooses | Any time |
 
 ## Settled questions
@@ -202,7 +202,7 @@ Open https://khagola-sky.github.io/ in Chrome on the phone.
 1. The first line reads "Ujjain: your location is not in use", and the phone does not ask for location.
 2. Drag the sky and pinch to zoom. Is it smooth?
 3. Flick the tape at the bottom, and tap Play. Is it smooth?
-4. Tap the sky once. The panel should shrink, and come back with another tap.
+4. Tap the sky once. The controls should clear, and come back with another tap.
 5. Turn the phone on its side and back. Nothing should be cut off.
 6. Tap the place, then "Use my location", then Continue. The phone should ask only now. Check the coordinates and "Read once at".
 7. Reload. It should be back at Ujjain.

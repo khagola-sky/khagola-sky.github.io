@@ -33,8 +33,13 @@ test('shows the computed tithi and nakshatra, the notice and the numbers in use'
   await expect(page.locator('#nakshatra')).toHaveText('Punarvasu');
   await expect(page.locator('#nakshatra-end')).toContainText('ends 02:44, 26 Dec');
   await expect(page.getByText(NOTICE)).toBeVisible();
-  await page.locator('#full-sky').click();
-  await expect(page.getByText(NOTICE)).toBeVisible();
+  // Clearing the controls keeps the notice, and a second tap brings them back.
+  const time = page.locator('#time-button');
+  for (const cleared of [true, false]) {
+    await page.locator('#view').click({ position: { x: 40, y: 120 } });
+    await expect(time).toBeVisible({ visible: !cleared });
+    await expect(page.getByText(NOTICE)).toBeVisible();
+  }
 });
 
 test('fits the screen, with targets of at least 44 px', async ({ page }) => {
@@ -53,8 +58,8 @@ test('fits the screen, with targets of at least 44 px', async ({ page }) => {
     expect(found).toEqual({ small: [], wide: 0, overflow: false });
   };
   await check();
-  for (const name of ['place', 'table', 'about']) {
-    await page.locator(`#${name}-button`).click();
+  for (const [name, opener] of [['place', 'place-button'], ['table', 'nakshatra-button'], ['about', 'about-button']]) {
+    await page.locator(`#${opener}`).click();
     await check();
     await page.locator(`#${name}-dialog .close`).click();
   }
@@ -69,7 +74,10 @@ test('the tape, buttons and keys move time', async ({ page }) => {
   await dragBy(page, '#tape', -90);
   await expect(page.locator('#time')).toContainText('Sat 26 Dec, 03:30');
   await expect(page.locator('#tithi')).toHaveText('Krishna Tritiya');
-  await page.locator('#day-forward').click();
+  // Phones have no day buttons. The tape and the date picker do that.
+  await page.locator('#tape').focus();
+  if (await page.locator('#day-forward').isVisible()) await page.locator('#day-forward').click();
+  else await page.keyboard.press('PageUp');
   await page.clock.runFor(100);
   await expect(page.locator('#time')).toContainText('Sun 27 Dec, 03:30');
   await page.locator('#tape').focus();
@@ -117,6 +125,9 @@ test('dragging the sky turns it, and the Moon button brings the Moon back', asyn
   await dragBy(page, '#view', 60);
   const after = await moon.boundingBox();
   expect((after?.x ?? 0) - (before?.x ?? 0)).toBeGreaterThan(40);
+  // Turn far enough for the Moon to leave the view, where its button always shows.
+  for (let i = 0; i < 6; i++) await dragBy(page, '#view', (page.viewportSize()?.width ?? 0) * 0.45);
+  await expect(moon).toBeHidden();
   await page.locator('#find-moon').click();
   await page.clock.runFor(1500);
   const found = await moon.boundingBox();
