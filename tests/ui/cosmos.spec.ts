@@ -12,7 +12,7 @@ async function open(page: Page, path = '/'): Promise<void> {
 
 test('leaves the sky for the world of Canto 5 and comes back', async ({ page }) => {
   await open(page);
-  await expect(page.locator('#cosmos-what')).toContainText('Srimad Bhagavatam, Canto 5');
+  await expect(page.locator('#cosmos-what')).toContainText('Srimad Bhagavatam');
   await expect(page.locator('#cosmos-what')).toContainText('not the sky of the Surya Siddhanta');
   await expect(page.locator('#cosmos-title')).toHaveText('Bharata, where we stand');
   await expect(page.locator('#cosmos-back')).toBeFocused();
@@ -23,26 +23,29 @@ test('leaves the sky for the world of Canto 5 and comes back', async ({ page }) 
   await expect(page.locator('#card')).toBeVisible();
 });
 
-test('travels out to the shell of the egg, with a verse at every stop', async ({ page }) => {
+test('travels out to Vishnu and Vaikuntha, past all the eggs, with a verse at every stop', async ({ page }) => {
   await open(page);
   await expect(page.locator('#cosmos-nearer')).toBeDisabled();
   const titles = new Set<string>();
-  for (let i = 1; i <= 11; i++) {
-    await expect(page.locator('#cosmos-count')).toHaveText(`${String(i)} of 11`);
-    await expect(page.locator('#cosmos-verse')).toHaveText(/^Srimad Bhagavatam 5\.\d\d\.\d+/);
+  for (let i = 1; i <= 17; i++) {
+    await expect(page.locator('#cosmos-count')).toHaveText(`${String(i)} of 17`);
+    await expect(page.locator('#cosmos-verse')).toHaveText(/^Srimad Bhagavatam \d\.\d+\.\d+/);
     titles.add(await page.locator('#cosmos-title').innerText());
-    if (i < 11) await page.locator('#cosmos-further').click();
+    if (i < 17) await page.locator('#cosmos-further').click();
   }
-  expect(titles.size).toBe(11);
-  await expect(page.locator('#cosmos-title')).toHaveText('The egg of the world');
+  expect(titles.size).toBe(17);
+  await expect(page.locator('#cosmos-title')).toHaveText('Vaikuntha, his own place');
   await expect(page.locator('#cosmos-further')).toBeDisabled();
   await page.locator('#cosmos-nearer').click();
-  await expect(page.locator('#cosmos-title')).toHaveText('Lokaloka, the edge of light');
+  await expect(page.locator('#cosmos-title')).toHaveText('Vishnu, past all the eggs');
+  for (let i = 0; i < 3; i++) await page.locator('#cosmos-nearer').click();
+  await expect(page.locator('#cosmos-title')).toHaveText('The worlds above');
+  await expect(page.locator('#cosmos-verse')).toHaveText('Srimad Bhagavatam 2.5.36-39; Vishnu Purana 2.7');
 });
 
 test('draws the world, and tells of what is tapped', async ({ page }) => {
   await open(page);
-  for (let i = 1; i < 6; i++) await page.locator('#cosmos-further').click();
+  for (let i = 1; i < 8; i++) await page.locator('#cosmos-further').click();
   await expect(page.locator('#cosmos-title')).toHaveText('Seven islands, seven seas');
   await page.clock.runFor(200);
   // The middle of the free part of the screen, then a little nearer the eye: Meru, then an island or a sea round it.
@@ -61,11 +64,20 @@ test('draws the world, and tells of what is tapped', async ({ page }) => {
 test('lets a day pass, and brings the Sun back to its hour', async ({ page }) => {
   await open(page);
   await expect(page.locator('#cosmos-day')).toBeHidden();
-  for (let i = 1; i < 7; i++) await page.locator('#cosmos-further').click();
+  for (let i = 1; i < 9; i++) await page.locator('#cosmos-further').click();
   await page.locator('#cosmos-day').click();
   await expect(page.locator('#cosmos-day')).toHaveText('Stop the Sun');
   await page.clock.runFor(14_000);
   await expect(page.locator('#cosmos-day')).toHaveText('Let a day pass');
+});
+
+test('draws with all the pixels of the screen once it stands still', async ({ page }) => {
+  await open(page);
+  await page.locator('#cosmos-further').click();
+  await page.clock.runFor(1000);
+  // However slow the machine, a picture at rest is not left with fewer pixels than the screen has.
+  const [pixels, needed] = await page.locator('#cosmos-ground').evaluate((e: HTMLCanvasElement) => [e.width, Math.floor(e.clientWidth * Math.min(devicePixelRatio, 2))]);
+  expect(pixels).toBeGreaterThanOrEqual(needed ?? Infinity);
 });
 
 test('lists every measure', async ({ page }) => {
@@ -75,6 +87,7 @@ test('lists every measure', async ({ page }) => {
   await expect(dialog.getByRole('row', { name: 'Jambudvipa 1 lakh 50 thousand' })).toBeVisible();
   await expect(dialog.getByRole('row', { name: 'Sweet water 64 lakh 2.54 crore' })).toBeAttached();
   await expect(dialog.getByRole('row', { name: 'Dhruva 38 lakh' })).toBeAttached();
+  await expect(dialog.getByRole('row', { name: 'Brahmaloka 23.38 crore' })).toBeAttached();
   await dialog.locator('.close').click();
   await expect(dialog).toBeHidden();
 });
@@ -103,12 +116,25 @@ test('still tells its story without WebGL', async ({ page }) => {
   });
   await open(page);
   await page.locator('#cosmos-further').click();
-  await expect(page.locator('#cosmos-title')).toHaveText('Meru, the golden mountain');
+  await expect(page.locator('#cosmos-title')).toHaveText('Kailasa, the home of Shiva');
+});
+
+test('fetches the old paintings only on the way to them', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('response', (r) => { if (r.ok()) asked.push(r.url()); });
+  await open(page);
+  await page.clock.runFor(500);
+  expect(asked.filter((url) => /(brahma|shiva|vishnu|vaikuntha)-/.test(url))).toEqual([]);
+  for (let i = 1; i < 17; i++) {
+    await page.locator('#cosmos-further').click();
+    await page.clock.runFor(500);
+  }
+  for (const name of ['shiva', 'brahma', 'vishnu', 'vaikuntha']) await expect.poll(() => asked.some((url) => url.includes(`/${name}-`)), name).toBe(true);
 });
 
 test('is in Bengali on the Bengali page', async ({ page }) => {
   await open(page, '/bn/');
   await expect(page.locator('#cosmos-what')).toContainText('শ্রীমদ্ভাগবত');
-  await expect(page.locator('#cosmos-count')).toHaveText('১১টির মধ্যে ১ নম্বর');
+  await expect(page.locator('#cosmos-count')).toHaveText('১৭টির মধ্যে ১ নম্বর');
   await expect(page.locator('#cosmos-verse')).toHaveText('শ্রীমদ্ভাগবত ৫.১৬.৮-৯, ৫.১৭.১১');
 });

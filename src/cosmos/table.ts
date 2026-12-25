@@ -1,8 +1,8 @@
 /** The measures as a table, for reading them all at once and where nothing can be drawn. */
 import { digits, t } from '../ui/text.ts';
 import type { Ring } from './measures.ts';
-import { GOLD, LIGHTS, LOKALOKA, LOWER, LOWER_STEP, ANANTA_DEPTH, RINGS, SHELL } from './measures.ts';
-import { LIGHT_NAMES, LOWER_NAMES, RING_NAMES } from './names.ts';
+import { GOLD, LIGHTS, LOKALOKA, LOWER, LOWER_STEP, ANANTA_DEPTH, RINGS, SHELL, UPPER } from './measures.ts';
+import { LIGHT_NAMES, LOWER_NAMES, RING_NAMES, UPPER_NAMES } from './names.ts';
 
 /** Thousands of yojanas in words of lakh and crore, as the text counts. */
 export function yojanas(thousands: number): string {
@@ -38,12 +38,16 @@ export function measures(): HTMLElement[] {
       [t('The land without light'), yojanas(SHELL - LOKALOKA.outer), yojanas(SHELL)],
     ]),
     element('h3', t('Above the earth')),
-    table([t('Name'), t('Height')], [...LIGHTS].reverse().map(({ id, height }) => [LIGHT_NAMES[id], yojanas(height)])),
-    element('p', t('The heights start from one lakh for the Sun, which is from the Vishnu Purana. Canto 5 gives only the steps above it.'), 'quiet'),
+    table([t('Name'), t('Height')], [
+      ...[...UPPER].reverse().map(({ id, height }) => [UPPER_NAMES[id], yojanas(height)]),
+      ...[...LIGHTS].reverse().map(({ id, height }) => [LIGHT_NAMES[id], yojanas(height)]),
+    ]),
+    element('p', t('The heights start from one lakh for the Sun, which is from the Vishnu Purana. Canto 5 gives the steps from there to Dhruva. Those above Dhruva are from the Vishnu Purana too.'), 'quiet'),
     element('h3', t('Beneath the earth')),
     table([t('Name'), t('Depth')], [...LOWER.map((id, i) => [LOWER_NAMES[id], yojanas((i + 1) * LOWER_STEP)]), [t('Ananta'), yojanas(ANANTA_DEPTH)]]),
     element('h3', t('Where this comes from')),
-    element('p', t('The Sanskrit text of Srimad Bhagavatam, Canto 5, chapters 16 to 25, checked against Eugène Burnouf’s edition and translation of 1844. It is retold here, not quoted. The verse is on every card, and so is what the text leaves open.'), 'quiet'),
+    element('p', t('The Sanskrit text of Srimad Bhagavatam, Canto 5, chapters 16 to 25, checked against Eugène Burnouf’s edition and translation of 1844. For Kailasa, Svarga, the worlds above Dhruva, the other eggs and Vishnu, verses from other cantos, one from the Brahma Samhita, and the Vishnu Purana, book 2, chapter 7, in H. H. Wilson’s translation of 1840. It is retold here, not quoted. The verse is on every card, and so is what the text leaves open.'), 'quiet'),
+    element('p', t('The paintings were made between about 1675 and 1750, long after the text. The Cleveland Museum of Art gives them freely for any use. We cut them out and softened their edges.'), 'quiet'),
     element('p', t('This is a different picture of the world from the Surya Siddhanta’s, and from modern astronomy’s. The site does not mix them or choose between them.'), 'quiet'),
   ];
 }

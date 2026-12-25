@@ -10,6 +10,7 @@ import { Pace } from '../ui/pace.ts';
 import { bengali, t } from '../ui/text.ts';
 import type { CardId } from './cards.ts';
 import { CARDS } from './cards.ts';
+import type { Scenes } from './drawing.ts';
 import { Drawing } from './drawing.ts';
 import { Eye } from './eye.ts';
 import { GOLD, hoursAt, JAMBUDVIPA, LOKALOKA, RINGS, SHELL, sunBearing } from './measures.ts';
@@ -26,6 +27,7 @@ export interface Host {
 }
 
 const DAY = 86_400_000;
+const SCENES = ['above', 'kailasa', 'vishnu', 'vaikuntha'] as const;
 /** While a day passes, one second shows two hours. */
 const PLAY_SPEED = 7200;
 
@@ -73,8 +75,8 @@ export class Cosmos {
   private readonly drawing: Drawing;
   private readonly uniforms = {
     uEye: { value: [0, 0, 0] }, uRight: { value: [1, 0, 0] }, uUp: { value: [0, 0, 1] }, uBack: { value: [0, 1, 0] },
-    uLens: { value: [1, 1, 0] }, uSun: { value: [0, 1, 0] }, uPixel: { value: 0 }, uFar: { value: 1 }, uAside: { value: 0 },
-  } satisfies Record<string, Uniform> as Record<'uEye' | 'uRight' | 'uUp' | 'uBack' | 'uLens' | 'uSun' | 'uPixel' | 'uFar' | 'uAside', Uniform>;
+    uLens: { value: [1, 1, 0] }, uSun: { value: [0, 1, 0] }, uPixel: { value: 0 }, uFar: { value: 1 }, uAside: { value: 0 }, uAbove: { value: 0 }, uPast: { value: 0 },
+  } satisfies Record<string, Uniform> as Record<'uEye' | 'uRight' | 'uUp' | 'uBack' | 'uLens' | 'uSun' | 'uPixel' | 'uFar' | 'uAside' | 'uAbove' | 'uPast', Uniform>;
   private readonly camera = new Camera();
   private readonly shape = { kind: 'triangles', corners: { position: [3, new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0])] } } as const;
 
@@ -83,7 +85,13 @@ export class Cosmos {
   private open = false;
   private scheduled = false;
   private stale = true;
-  private ratio = 1;
+  private settling: ReturnType<typeof setTimeout> | undefined;
+  /** Whether the next frame is the one drawn with all the pixels. */
+  private sharp = false;
+  /** Frames in a row that came quickly enough to spare. */
+  private quick = 0;
+  private last = 0;
+  private readonly scenes: { -readonly [K in keyof Scenes]: number } = { above: 0, kailasa: 0, vishnu: 0, vaikuntha: 0 };
   /** How far the passing day has gone ahead of the clock, in milliseconds, and when it last moved. */
   private ahead = 0;
   private passing: number | undefined;
@@ -94,13 +102,13 @@ export class Cosmos {
   constructor(private readonly host: Host) {
     this.top = make('header', 'cosmos-top', {},
       this.back,
-      make('p', 'cosmos-what', {}, make('strong', '', {}, t('Srimad Bhagavatam, Canto 5')), make('span', '', {}, t('Another picture of the world, not the sky of the Surya Siddhanta'))),
+      make('p', 'cosmos-what', {}, make('strong', '', {}, t('Srimad Bhagavatam')), make('span', '', {}, t('Another picture of the world, not the sky of the Surya Siddhanta'))),
       make('button', 'cosmos-measures', { type: 'button', 'aria-haspopup': 'dialog' }, t('Measures')));
     const card = make('article', 'cosmos-card', { class: 'folio' },
       make('div', '', { 'aria-live': 'polite' }, this.title, this.verse), this.words,
       make('footer', 'cosmos-steps', {}, this.nearer, this.count, this.further));
     this.low = make('div', 'cosmos-low', {}, this.day, card);
-    this.root = make('section', 'cosmos', { class: 'away', 'aria-label': t('The world of Srimad Bhagavatam, Canto 5') }, this.ground, this.sheet, this.top, this.low);
+    this.root = make('section', 'cosmos', { class: 'away', 'aria-label': t('The world of Srimad Bhagavatam') }, this.ground, this.sheet, this.top, this.low);
     this.root.hidden = true;
     const close = make('button', '', { type: 'button', class: 'close icon', 'aria-label': t('Close') }, icon('M6.5 6.5l11 11M17.5 6.5l-11 11'));
     this.dialog = make('dialog', 'cosmos-measures-dialog', { 'aria-labelledby': 'cosmos-measures-title' },
@@ -111,7 +119,7 @@ export class Cosmos {
     this.top.querySelector('#cosmos-measures')?.addEventListener('click', () => { showDialog(this.dialog); });
 
     const style = getComputedStyle(document.documentElement);
-    this.drawing = new Drawing(this.sheet, this.eye, { display: style.getPropertyValue('--display'), text: style.getPropertyValue('--text') });
+    this.drawing = new Drawing(this.sheet, this.eye, { display: style.getPropertyValue('--display'), text: style.getPropertyValue('--text') }, () => { this.schedule(); });
     try {
       this.painter = new Painter(this.ground, false);
       this.ground.addEventListener('webglcontextrestored', () => { this.schedule(); });
@@ -152,6 +160,7 @@ export class Cosmos {
     this.resize();
     // It opens low over Bharata and rises to the first stop.
     this.at = 0;
+    for (const name of SCENES) this.scenes[name] = 0;
     this.show('bharata');
     this.eye.go({ at: [0, -46, 4], round: 180, high: 3, far: 46 }, true, 0);
     this.go(2600);
@@ -195,10 +204,10 @@ export class Cosmos {
 
   private show(id: CardId): void {
     this.card = id;
-    const { title, text, note, verse } = CARDS[id];
+    const { title, text, note, verse = '', source, art } = CARDS[id];
     this.title.textContent = title;
-    this.verse.textContent = t('Srimad Bhagavatam 5.{0}', verse.replace(/, /g, ', 5.'));
-    this.words.replaceChildren(...[text, ...(note ? [note] : [])].map((p) => make('p', '', {}, p)));
+    this.verse.textContent = source ?? t('Srimad Bhagavatam 5.{0}', verse.replace(/, /g, ', 5.'));
+    this.words.replaceChildren(...[text, ...(note ? [note] : []), ...(art ? [art] : [])].map((p) => make('p', '', {}, p)));
     this.words.scrollTop = 0;
     this.count.textContent = t('{0} of {1}', this.at + 1, STOPS.length);
     this.nearer.disabled = this.at === 0;
@@ -222,14 +231,36 @@ export class Cosmos {
       width, height, top: this.top.offsetHeight,
       low: beside ? 0 : this.low.offsetHeight, left: beside ? this.low.offsetWidth : 0,
     };
-    this.ratio = Math.min(window.devicePixelRatio, 2, this.pace.limit);
-    this.painter?.resize(width * this.ratio, height * this.ratio);
     this.drawing.resize(Math.min(window.devicePixelRatio, 2));
     this.schedule();
   };
 
+  /**
+   * While the picture moves, a slow phone draws it with fewer pixels. Standing still it is drawn once more
+   * with all of them, or on a plain screen that is quick enough with twice as many, to smooth the edges.
+   */
+  private size(still: boolean): boolean {
+    const { width, height } = this.eye.screen;
+    const full = Math.min(window.devicePixelRatio, 2);
+    const ratio = still ? (this.quick >= 20 ? 2 : full) : Math.min(full, this.pace.limit);
+    if (this.ground.width === Math.floor(width * ratio) && this.ground.height === Math.floor(height * ratio)) return false;
+    this.painter?.resize(width * ratio, height * ratio);
+    return true;
+  }
+
+  private settle(): void {
+    clearTimeout(this.settling);
+    this.settling = setTimeout(() => {
+      if (!this.open || !this.painter || !this.size(true)) return;
+      this.sharp = true;
+      this.stale = true;
+      this.request();
+    }, 160);
+  }
+
   /** Asks for the picture to be drawn afresh. */
   private schedule(): void {
+    this.sharp = false;
     this.stale = true;
     this.request();
   }
@@ -246,6 +277,14 @@ export class Cosmos {
     let more = this.eye.step(now);
     let changed = more || this.stale;
     this.stale = false;
+    for (const name of SCENES) {
+      const aim = STOPS[this.at]?.card === name ? 1 : 0;
+      const seen = this.scenes[name];
+      if (seen === aim) continue;
+      this.scenes[name] = this.host.calm() ? aim : aim ? Math.min(1, seen + 0.02) : Math.max(0, seen - 0.03);
+      changed = true;
+      more ||= this.scenes[name] !== aim;
+    }
     if (this.passing !== undefined) {
       const elapsed = now - this.passing;
       // With reduced motion the Sun moves in steps, twice a second.
@@ -260,7 +299,16 @@ export class Cosmos {
       }
       more = true;
     }
-    if (changed) this.paint();
+    const gap = now - this.last;
+    this.last = now;
+    if (gap < 24) this.quick++;
+    else if (gap < 400) this.quick = 0;
+    if (more) this.sharp = false;
+    if (changed) {
+      if (!this.sharp) this.size(false);
+      this.paint();
+      if (!this.sharp && !more) this.settle();
+    }
     if (this.pace.frame(now, more, window.devicePixelRatio)) {
       this.resize();
       more = true;
@@ -281,9 +329,11 @@ export class Cosmos {
       u.uAside.value = eye.aside;
       u.uPixel.value = eye.pixel;
       u.uFar.value = eye.far;
+      u.uAbove.value = this.scenes.above;
+      u.uPast.value = Math.max(this.scenes.vishnu, this.scenes.vaikuntha);
       u.uSun.value = [Math.sin((sun * Math.PI) / 180), Math.cos((sun * Math.PI) / 180), 0];
       this.painter.paint([{ shape: this.shape, vertex: VERTEX, fragment: FRAGMENT, uniforms: u, place: () => ({ middle: [0, 0, 0], size: 1 }) }], this.camera);
-      this.drawing.draw(sun, this.card);
+      this.drawing.draw(sun, this.card, this.scenes);
     }
   }
 

@@ -5,7 +5,7 @@
  * Every length comes from measures.ts. The colours are ours, save the gold.
  */
 import type { Colour, Ring } from './measures.ts';
-import { ANANTA_DEPTH, BRAHMA_CITY, GOLD, JAMBUDVIPA, LOKALOKA, LOWER, LOWER_STEP, MANASOTTARA, MERU, RANGES, RINGS, SHELL } from './measures.ts';
+import { ANANTA_DEPTH, BRAHMA_CITY, GIRDLE, GOLD, JAMBUDVIPA, LOKALOKA, LOWER, LOWER_STEP, MANASOTTARA, MERU, RANGES, RINGS, SHELL, UPPER, UPPER_REACH, WRAPPINGS } from './measures.ts';
 
 const n = (value: number) => value.toFixed(4);
 const vec = (c: Colour) => `vec3(${c.map(n).join(', ')})`;
@@ -30,7 +30,22 @@ const WALLS: readonly (readonly [axis: 'x' | 'y', at: number, colour: Colour])[]
   ['y', RANGES.near, [0.16, 0.30, 0.56]], ['y', RANGES.middle, [0.84, 0.84, 0.80]], ['y', RANGES.far, [0.46, 0.36, 0.30]],
   ['x', -RANGES.near, [0.52, 0.44, 0.24]], ['x', RANGES.near, [0.54, 0.38, 0.30]],
 ];
-const walls = WALLS.map(([axis, at, colour]) => `wall(o.${axis}, d.${axis}, ${n(at)}, ${axis === 'x' ? 'true' : 'false'}, ${vec(colour)}, o, d, best, colour);`).join('\n    ');
+const walls = WALLS.map(([axis, at, colour]) => `wall(o.${axis}, d.${axis}, ${n(at)}, ${axis === 'x' ? 'true' : 'false'}, ${axis === 'x' ? n(RANGES.near - RANGES.half) : `sqrt(${n(JAMBUDVIPA * JAMBUDVIPA - at * at)})`}, ${n(RANGES.height)}, ${vec(colour)}, o, d, best, colour);`).join('\n    ');
+
+/** Kailasa stands on the south, next to Meru, white as Shiva's own mountain is always told. The colours of the other seven are ours. */
+const low = ([-1, 1] as const).flatMap((side) => (['y', 'x'] as const).flatMap((axis) => [GIRDLE.near, GIRDLE.far].map((off) => {
+  const kailasa = axis === 'y' && side < 0 && off === GIRDLE.near;
+  const colour: Colour = kailasa ? [0.93, 0.96, 1.0] : off === GIRDLE.near ? [0.70, 0.52, 0.34] : [0.50, 0.44, 0.52];
+  return `wall(o.${axis}, d.${axis}, ${n(side * off)}, ${axis === 'x' ? 'true' : 'false'}, ${n(GIRDLE.length / 2)}, ${n(GIRDLE.height)}, ${vec(colour)}, o, d, best, colour);`;
+}))).join('\n    ');
+
+/** The upper worlds from the highest down, as the eye above them meets them, and the light of each. */
+const UPPER_LIGHT: Readonly<Record<(typeof UPPER)[number]['id'], Colour>> = { satya: [1.0, 0.93, 0.76], tapas: [0.70, 0.82, 1.0], jana: [0.98, 0.66, 0.60], mahar: [1.0, 0.70, 0.30] };
+const above = [...UPPER].reverse().map(({ id, height }) => `loka(${n(height)}, ${vec(UPPER_LIGHT[id])}, o, d, best, seen, clear_);`).join('\n  ');
+
+/** Earth, water, fire, air, space, the sense of self and the great principle, from the inside out. */
+const WRAPPING_COLOURS: readonly Colour[] = [[0.62, 0.40, 0.20], [0.20, 0.52, 0.80], [0.95, 0.40, 0.12], [0.62, 0.80, 0.74], [0.46, 0.42, 0.85], [0.80, 0.42, 0.66], [1.0, 0.86, 0.50]];
+const wrappings = WRAPPING_COLOURS.slice(0, WRAPPINGS).map((c, i) => `glow += ${vec(c)} * line(x - ${n(1.07 + i * 0.055)}, 0.006, pixel);`).join('\n  ');
 
 export const VERTEX = /* glsl */ `
 varying vec2 vAt;
@@ -49,6 +64,10 @@ uniform vec3 uSun;
 uniform float uPixel;
 uniform float uFar;
 uniform float uAside;
+/** How far the upper worlds have come into view, from 0 to 1. */
+uniform float uAbove;
+/** How far the eggs have given way to what lies past them. */
+uniform float uPast;
 
 const float FARTHEST = 1.0e9;
 
@@ -94,18 +113,19 @@ float peaks(float along, float pixel) {
   return 0.50 + 0.32 * abs(2.0 * noise(vec2(along * 0.33, 3.0)) - 1.0) + 0.18 * mix(0.45, abs(2.0 * noise(vec2(along * 1.3, 9.0)) - 1.0), fine);
 }
 
-void wall(float from, float by, float at, bool acrossX, vec3 tint, vec3 o, vec3 d, inout float best, inout vec3 colour) {
+void wall(float from, float by, float at, bool acrossX, float reach, float height, vec3 tint, vec3 o, vec3 d, inout float best, inout vec3 colour) {
   float side = from < at ? -1.0 : 1.0;
   float t = (at + side * ${n(RANGES.half)} - from) / by;
   if (t <= 0.0 || t >= best) return;
   vec3 p = o + d * t;
   float along = acrossX ? p.y : p.x;
-  float reach = acrossX ? ${n(RANGES.near - RANGES.half)} : sqrt(${n(JAMBUDVIPA * JAMBUDVIPA)} - at * at);
   if (abs(along) > reach) return;
-  float top = ${n(RANGES.height)} * peaks(along + at * 3.0, t * uPixel) * smoothstep(0.0, 3.0, reach - abs(along));
+  // The low mountains have peaks as close together as they are high.
+  float close_ = height < 5.0 ? 2.2 : 1.0;
+  float top = height * peaks(along * close_ + at * 3.0, t * uPixel * close_) * smoothstep(0.0, 3.0, reach - abs(along));
   if (p.z < 0.0 || p.z > top) return;
-  float up = p.z / ${n(RANGES.height)};
-  float folds = rough(vec2(along * 1.6 + p.z * 0.5, p.z * 0.35 + at));
+  float up = p.z / height;
+  float folds = rough(vec2(along * 1.6 * close_ + p.z * 0.5, p.z * 0.35 * close_ + at));
   vec3 stone = tint * (0.34 + 0.75 * folds) * (0.55 + 0.75 * up);
   stone = mix(stone, tint * 1.12, smoothstep(0.55, 0.95, p.z / top + folds * 0.35) * 0.6);
   best = t;
@@ -219,6 +239,78 @@ void under(vec3 o, vec3 d, inout float best, inout vec3 colour) {
   colour = behind + colour * clear_;
 }
 
+/** One of the upper worlds: a lotus of light, seen through. */
+void loka(float height, vec3 light, vec3 o, vec3 d, float best, inout vec3 seen, inout float clear_) {
+  float t = (height - o.z) / d.z;
+  if (t <= 0.0 || t >= best) return;
+  vec2 p = (o + d * t).xy;
+  float w = length(p) / ${n(UPPER_REACH)};
+  if (w > 1.0) return;
+  float pixel = t * uPixel / max(0.15, abs(d.z)) / ${n(UPPER_REACH)};
+  float row = floor(w * 4.0);
+  float turn = atan(p.x, p.y) / 6.2831853 + 0.5;
+  // Rows of petals, twice as many in each as in the one inside it.
+  float across = abs(fract(turn * 8.0 * exp2(min(row, 2.0)) + 0.5 * mod(row, 2.0)) - 0.5) * 2.0;
+  float tip = fract(w * 4.0) - (1.0 - 0.55 * across * across);
+  float petal = 0.30 + 0.45 * fract(w * 4.0) * (1.0 - 0.6 * across);
+  float edge = line(tip / 4.0, 0.003, pixel);
+  float heart = exp(-w * w * 26.0);
+  float rim = line(1.0 - w, 0.008, pixel);
+  float cover = clamp(0.34 + 0.30 * heart + 0.35 * edge + 0.6 * rim, 0.0, 1.0) * uAbove;
+  seen += light * (petal + 0.45 * edge + 0.9 * heart + 0.5 * rim) * cover * clear_;
+  clear_ *= 1.0 - cover;
+}
+
+/** The seven wrappings of an egg, at x of its half-width from its middle. */
+vec3 wrapped(float x, float pixel) {
+  vec3 glow = vec3(0.0);
+  ${wrappings}
+  // From afar the rings would run together, so only their glow is left.
+  return glow * 0.5 * (1.0 - smoothstep(0.012, 0.04, pixel)) + vec3(0.62, 0.38, 0.14) * exp(-(x - 1.0) * 7.0) * 0.45;
+}
+
+/** Other eggs past number (3.11.41, 6.16.37). They stand in the cells of a lattice, moved out of line, and some cells are empty. Ours has the middle one, with room round it. */
+vec3 eggs(vec3 o, vec3 d) {
+  const float CELL = 1700000.0;
+  const float R = ${n(SHELL)} / 1700000.0;
+  vec3 p = o / CELL + 0.5;
+  vec3 cell = floor(p);
+  vec3 way = sign(d);
+  vec3 by = abs(1.0 / (d + 1.0e-6));
+  vec3 next = (way * (cell - p) + way * 0.5 + 0.5) * by;
+  vec3 seen = vec3(0.0);
+  for (int k = 0; k < 26; k++) {
+    float away = dot(cell, cell);
+    bool ours = away < 0.5;
+    if (ours || (away > 3.5 && hash(cell.xz + cell.y * 11.3 + 5.0) < 0.5)) {
+      vec3 middle = cell + 0.5 + (ours ? 0.0 : 1.0) * (vec3(hash(cell.xy + cell.z * 7.1), hash(cell.yz + cell.x * 5.3 + 31.0), hash(cell.zx + cell.y * 3.7 + 57.0)) - 0.5) * 0.44;
+      vec3 to = middle - p;
+      float along = dot(to, d);
+      float off = length(to - d * along);
+      if (along > 0.4 && off < R * 1.6) {
+        float x = off / R;
+        float dim = ours ? 1.5 : exp(-along * 0.15) * smoothstep(0.4, 1.2, along);
+        if (x < 1.0) {
+          float deep = sqrt(1.0 - x * x);
+          vec3 wallAt = (d * (along + deep * R) - to) / R;
+          vec3 c = vec3(0.27, 0.155, 0.065) * (0.55 + 0.7 * noise(vec2(atan(wallAt.x, wallAt.y) * 5.0, wallAt.z * 9.0) + cell.xy));
+          // Its own round earth, with the lands and seas too small to tell apart.
+          vec2 earth = (d * (to.z / (d.z + 1.0e-6)) - to).xy / R;
+          float r = length(earth);
+          c += (vec3(1.0, 0.72, 0.30) * exp(-r * r * 45.0) * 1.2 + vec3(0.30, 0.17, 0.08) * smoothstep(0.17, 0.2, r) * (1.0 - smoothstep(0.5, 0.7, r))) * step(r, 1.0);
+          c += vec3(0.86, 0.60, 0.30) * pow(1.0 - deep, 2.5) * 0.75;
+          return seen + c * dim;
+        }
+        seen += wrapped(x, along * uPixel / R) * dim * (1.0 - smoothstep(1.45, 1.6, x));
+      }
+    }
+    if (next.x < next.y && next.x < next.z) { cell.x += way.x; next.x += by.x; }
+    else if (next.y < next.z) { cell.y += way.y; next.y += by.y; }
+    else { cell.z += way.z; next.z += by.z; }
+  }
+  return seen + vec3(0.016, 0.012, 0.022);
+}
+
 void main() {
   vec3 d = normalize(uRight * (vAt.x - uAside) * uLens.x + uUp * (vAt.y - uLens.z) * uLens.y - uBack);
   vec3 o = uEye;
@@ -303,6 +395,9 @@ void main() {
     }
     if (!below) {
     ${walls}
+    if (uFar < 260.0) {
+    ${low}
+    }
     } else {
       under(o, d, best, colour);
       // The coils of Ananta, under them all.
@@ -338,7 +433,17 @@ void main() {
       }
     }
   }
+  if (uAbove > 0.0 && !below) {
+    vec3 seen = vec3(0.0);
+    float clear_ = 1.0;
+    ${above}
+    colour = seen + colour * clear_;
+  }
   colour = mix(colour, vec3(0.86, 0.60, 0.30), rim * 0.75);
+  if (uFar > 900000.0) {
+    float beyond = smoothstep(900000.0, 2200000.0, uFar);
+    colour = mix(colour, eggs(o, d) * (1.0 - 0.75 * uPast), beyond);
+  }
   // A little noise, so that dark slopes do not show bands.
   gl_FragColor = vec4(colour + (hash(gl_FragCoord.xy) - 0.5) / 160.0, 1.0);
 }`;

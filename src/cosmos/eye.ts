@@ -6,8 +6,8 @@ import { cross, dot, scale, unit } from '../sky/gl.ts';
 const RAD = Math.PI / 180;
 /** Half the angle seen across the shorter side of the free part of the screen. */
 export const HALF_VIEW = 21 * RAD;
-const NEAREST = 45;
-const FARTHEST = 1_100_000;
+const NEAREST = 11;
+const FARTHEST = 9_000_000;
 /** Past this distance the eye stays above the earth, where alone there is something to see. */
 const UNDER_LIMIT = 700;
 

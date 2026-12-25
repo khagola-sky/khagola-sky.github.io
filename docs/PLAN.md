@@ -139,19 +139,21 @@ Done 2026-12-25, at the owner's request. The Bengali date stands beside the Engl
 
 **Status: done 2026-12-25.** The owner asked for it: a zoom out from the sky into the world of Srimad Bhagavatam, Canto 5.
 
-It is a view of its own, opened by **Cosmos** or by zooming out past the widest sky. Its name and "not the sky of the Surya Siddhanta" stay on screen. The journey has eleven stops, from Bharata out to the shell of the egg, each with its verse. Everything is drawn to the text's own measures, so each step out shows an island twice as wide as the last. **Measures** lists them all.
+It is a view of its own, opened by **Cosmos** or by zooming out past the widest sky. Its name and "not the sky of the Surya Siddhanta" stay on screen. The journey has seventeen stops, from Bharata, Kailasa and Svarga on Meru out to the upper worlds, the other eggs, Vishnu past them all, and Vaikuntha, each with its verse. Four old paintings from a museum stand in it. The owner asked for the worlds above on 2026-12-25; then for "all lokas", Kailasa, the multiverse, and "him at the end outside" it, read as Vishnu and Vaikuntha. Everything is drawn to the text's own measures, so each step out shows an island twice as wide as the last. **Measures** lists them all.
 
 **Files:** `src/cosmos/`, fetched only when opened; `tests/cosmos/`, `tests/ui/cosmos.spec.ts`.
 
 **Verified**
 - The measures, in the Sanskrit and on page images of Burnouf's 1844 edition, except the few marked in [SOURCES.md](SOURCES.md#the-cosmos-of-bhagavatam-canto-5-m7). Tests hold their sums to those in Vishvanatha's commentary.
-- By tests on the built site: the way in and out, all eleven stops, the passing day, the table of measures, Bengali, no WebGL, no request to other sites, and the layout on every screen size already covered.
+- By tests on the built site: the way in and out, all seventeen stops, the passing day, the table of measures, Bengali, no WebGL, no request to other sites, and the layout on every screen size already covered.
 
 **Not verified**
-- The retelling, which is ours from the Sanskrit, by a scholar. The Bengali, by a fluent reader.
+- The retelling, which is ours from the Sanskrit, by a scholar. The verses outside Canto 5 were read in Sanskrit e-texts, not on page images. The Bengali, by a fluent reader.
 - How smooth it is on a real phone.
 
-**Open:** which reading of Lokaloka to show. SOURCES.md gives both.
+**Settled:** Lokaloka is a mountain 12.5 crore wide and high. The owner chose it on 2026-12-25.
+
+**Blocky drawing (2026-12-25):** a slow phone drew the cosmos with fewer pixels and never went back. Now it does so only while the picture moves. Not confirmed on the owner's phone.
 
 ## Risks
 

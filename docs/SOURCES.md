@@ -428,11 +428,59 @@ No translation is quoted on the site. The cards retell the Sanskrit in our own w
 | Seven lower worlds | 10 thousand apart | 5.24.7 | 268 | Verified |
 | Ananta below Patala | 30 thousand | 5.25.1 | 273 | Verified |
 
+**The worlds above Dhruva, and beyond the egg** (added 2026-12-25)
+
+Canto 5 stops at Dhruva and the shell, so these come from other cantos and from the Vishnu Purana. The Sanskrit of the Bhagavatam verses was compared between GRETIL and [vedabase.io](https://vedabase.io/en/library/sb/). They were not read on a page image. In 3.11 the site gives vedabase's verse numbers, which run one ahead of GRETIL's.
+
+**Wilson**: H. H. Wilson, *The Vishnu Purana*, London, 1840, public domain. [Scan](https://archive.org/details/dli.ministry.24500), pages 213 and 214, read on page images.
+
+| What | Value | Source | Status |
+|---|---|---|---|
+| Seven worlds from the hips down and seven up, with the names Bhur to Satya | order only, no measures | Bhagavatam 2.5.36-39 | Sanskrit only |
+| Bhuvarloka, Svarloka | earth to Sun, Sun to Dhruva | Vishnu Purana ii. 7 | Verified, Wilson 214 |
+| Maharloka above Dhruva | 1 crore | the same | Verified, Wilson 213 |
+| Janaloka above Maharloka | 2 crore | the same | Verified, Wilson 213 |
+| Tapoloka above Janaloka | four times that, 8 crore | the same | Verified, Wilson 213 |
+| Satyaloka above Tapoloka | six times, 12 crore | the same | Verified, Wilson 213, who adds "or twelve Crores" |
+| Flight from Maharloka to Janaloka; Janaloka's praise of Hari | | Bhagavatam 3.11.30-32 | Sanskrit only |
+| Satyaloka free of grief, age and death, but for pity | | Bhagavatam 2.2.26-27 | Sanskrit only |
+| Seven wrappings from earth on, each ten times the last | | Bhagavatam 6.16.37, 3.11.40-41 | Sanskrit only. Wilson 214 has the same tenfold growth |
+| Crores of other eggs, like atoms | | Bhagavatam 3.11.41, 6.16.37 | Sanskrit only |
+| The highest place of Vishnu, without time or maya | | Bhagavatam 3.11.42, 2.9.10 | Sanskrit only |
+
 **Calculated:** Meru to Manasottara is 157.5 lakh, to the last shore 253.5 lakh, to Lokaloka 411 lakh. Vishvanatha gives the same sums. The Sun's place on its round is the hour by its mean motion at the longitude in use: noon in Bharata when it stands in the south.
+
+**Kailasa, Svarga, Vishnu and Vaikuntha** (added 2026-12-25). The Canto 5 verses were read on Burnouf's page 236. The rest was read in Sanskrit only, not on a page image.
+
+| What | Source |
+|---|---|
+| Eight mountains round Meru, two on each side, 18 thousand long, 2 thousand wide and high; Kailasa and Karavira on the south, running east and west | Bhagavatam 5.16.27 (Burnouf's 28) |
+| Kailasa's jewelled peaks, streams and birds, the banyan 100 yojanas high, Shiva under it with the crescent Moon | Bhagavatam 4.6.8-39 |
+| Brahma's golden city on Meru, and the guardians' eight cities, each a quarter of it | Bhagavatam 5.16.28-29 (Burnouf's 29-30) |
+| Indra's city: Nandana, the Ganga as its moat, walls like fire, crystal gates | Bhagavatam 8.15.11-16 |
+| The fall from Svarga when merit is spent | Bhagavatam 11.10.26 |
+| Vishnu on the waters in the sleep of yoga, Brahma born from the lotus of his navel, the avatars' source | Bhagavatam 1.3.1-5 |
+| Eggs passing through his pores like specks through a window | Bhagavatam 10.14.11 |
+| Every Brahma lives for one breath of his | Brahma Samhita 5.48, which is outside the Bhagavatam |
+| Vishnu to Daksha: he, Brahma and Shiva are one, and who sees no difference among them finds peace | Bhagavatam 4.7.50-54 |
+| Krishna called the Lord himself | Bhagavatam 1.3.28 |
+| Vaikuntha, and Brahma being shown it | Bhagavatam 2.9.8-16 |
+
+**Paintings.** All are from the Cleveland Museum of Art, which gives them under CC0. They were cropped, cut out and given soft edges. They are kept in `src/cosmos/art`.
+
+| File | Painting |
+|---|---|
+| `vishnu.webp`, `brahma.webp` | [Vishnu on Ananta, the Endless Serpent](https://clevelandart.org/art/2018.155), about 1700, Chamba |
+| `shiva.webp` | [Shiva and Devi on Gajasura's hide](https://clevelandart.org/art/1952.587), about 1675-80, Pahari |
+| `vaikuntha.webp` | [Vishnu and Lakshmi on Garuda](https://clevelandart.org/art/1990.38), about 1750, Bundi |
 
 ### Where the text leaves something open
 
-- **Lokaloka (5.20.38).** *sa tu pañcāśat-koṭi-gaṇitasya bhū-golasya turīya-bhāgo 'yaṃ lokālokācalaḥ*. Vishvanatha takes the fourth part, 12.5 crore, as the mountain's own width and height. Burnouf and Sanyal also take it as its size. Prabhupada's translation takes it as the distance from Meru. We follow the first, because it agrees with 5.20.35 and 42, and leaves room inside the shell. The site says that others differ. The owner has been asked which to show.
+- **One Kailasa or two.** 5.16.27 gives only the mountain's place and size. That it is Shiva's Kailasa of 4.6 is our reading.
+- **Indra's city.** 8.15 does not say where it stands. We take it as the eastern of the eight on Meru.
+- **How far the eight mountains stand from Meru.** Not told. They are set evenly in the 9 thousand yojanas of Ilavrita.
+- **Vishnu's forms.** Vaishnava teachers tell Maha-Vishnu, whose pores hold the eggs, from the Vishnu inside each egg, from whose navel Brahma is born. The site says so on the card, and that the painting shows the second.
+- **Lokaloka (5.20.38).** *sa tu pañcāśat-koṭi-gaṇitasya bhū-golasya turīya-bhāgo 'yaṃ lokālokācalaḥ*. Vishvanatha takes the fourth part, 12.5 crore, as the mountain's own width and height. Burnouf and Sanyal also take it as its size. Prabhupada's translation takes it as the distance from Meru. We follow the first, because it agrees with 5.20.35 and 42, and leaves room inside the shell. The site says that others differ. The owner chose this one on 2026-12-25.
 - **The Sun's height.** Canto 5 gives none. One lakh is from Vishnu Purana ii. 7.
 - **Meru's height.** 5.16.7 makes it equal to the island's width. Vishnu Purana ii. 2 has 84 thousand above the ground and 16 below, which add up to the same.
 - **The city of Brahma.** *ayuta-yojana-sāhasrīm* can be read as ten thousand, or as ten thousand times a thousand. The second is wider than the mountain, so the first is drawn.
@@ -441,7 +489,14 @@ No translation is quoted on the site. The cards retell the Sanskrit in our own w
 - **Bhadrashva and Ketumala.** With Jambudvipa round and the walls set 9 thousand from Meru, they are wider than 9 thousand yojanas.
 - **Atala (5.24.16).** The Sanskrit has ninety-six kinds of magic; Burnouf has ninety-nine.
 
+- **Dhruva's own height.** The Vishnu Purana has Dhruva 15 lakh above the earth, Canto 5 has it 37 lakh above the Sun. The upper worlds are counted from Canto 5's Dhruva, so Satyaloka stands at 23 crore 38 lakh, just inside the shell at 25 crore.
+- **Satyaloka's distance.** Six times what, the verse leaves open. Six times Tapoloka's 8 crore would fall outside the egg. Wilson's 12 crore, six times Janaloka's 2, fits inside it.
+
 ### What is ours in the drawing
+
+The towers of the cities on Meru, the colours of its eight low mountains, white for Kailasa included, the place and size of the paintings, and the specks of light round Vishnu.
+
+The width and lotus look of the upper worlds. The size, number and places of the other eggs, and their look. The wrappings are thin rings, not to scale.
 
 The colours of the lands and most seas, the shapes of peaks, the cross-section of Lokaloka, the straight course of the seven walls in each island, the places of the lights round their circle (all are above the Sun), the even spacing of the nakshatras, and the number of Ananta's heads. Lines, lights, names and Ananta are larger than scale. The four mountains that prop up Meru, with their trees and lakes (5.16.11-25), are not drawn.
 

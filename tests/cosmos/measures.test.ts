@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANANTA_DEPTH, GOLD, heightOf, hoursAt, LIGHTS, LOKALOKA, MANASOTTARA, RANGES, MERU, JAMBUDVIPA, RINGS, SECOND_AXLE, SHELL, sunBearing } from '../../src/cosmos/measures.ts';
+import { ANANTA_DEPTH, GOLD, heightOf, hoursAt, LIGHTS, LOKALOKA, MANASOTTARA, RANGES, MERU, JAMBUDVIPA, RINGS, SECOND_AXLE, SHELL, sunBearing, UPPER, UPPER_REACH } from '../../src/cosmos/measures.ts';
 
 /** Lakhs of yojanas. */
 const lakh = (n: number) => n * 100;
@@ -37,6 +37,13 @@ describe('the measures of Canto 5', () => {
 
   it('hides Dhruva’s light behind Lokaloka, as 5.20.37 says', () => {
     expect(LOKALOKA.height).toBeGreaterThan(heightOf('dhruva'));
+  });
+
+  it('stands the upper worlds 1, 2, 8 and 12 crore apart, all inside the shell', () => {
+    const heights = [heightOf('dhruva'), ...UPPER.map((u) => u.height)];
+    expect(UPPER.map((u) => u.id)).toEqual(['mahar', 'jana', 'tapas', 'satya']);
+    expect(heights.slice(1).map((h, i) => h - (heights[i] ?? 0))).toEqual([1, 2, 8, 12].map((crore) => lakh(100 * crore)));
+    expect(Math.hypot(heights.at(-1) ?? 0, UPPER_REACH)).toBeLessThan(SHELL);
   });
 
   it('lets the second axle reach Dhruva from the first', () => {

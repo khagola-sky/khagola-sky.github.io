@@ -372,9 +372,9 @@ export const WORDS: Readonly<Record<string, string>> = {
   'One crore is 100 lakh. The round shape follows from the verse, which puts the shell 25 crore yojanas from the Sun, in the middle.': 'শ্লোকে আছে, সূর্য এই ডিমের মাঝখানে, আর খোলা সেখান থেকে পঁচিশ কোটি যোজন দূরে। তাই গোল করে আঁকা হয়েছে।',
   'The world of Srimad Bhagavatam. Drag, or use the arrow keys, to look around. Tap a name to learn about it. Pinch, scroll, or press plus and minus to zoom.':
     'শ্রীমদ্ভাগবতের জগৎ। আঙুল দিয়ে টেনে বা তীরচিহ্ন দেওয়া কি টিপে চারদিক দেখুন। কোনও নামের কথা জানতে তার উপর আঙুল ছোঁয়ান। কাছে বা দূরে যেতে দু’আঙুলে টানুন, স্ক্রোল করুন, বা প্লাস-মাইনাস টিপুন।',
-  'Back to the sky': 'আকাশে ফিরুন', 'Zoom in': 'কাছে আসুন', 'Zoom out': 'দূরে যান', 'Srimad Bhagavatam, Canto 5': 'শ্রীমদ্ভাগবত, পঞ্চম স্কন্ধ',
+  'Back to the sky': 'আকাশে ফিরুন', 'Zoom in': 'কাছে আসুন', 'Zoom out': 'দূরে যান', 'Srimad Bhagavatam': 'শ্রীমদ্ভাগবত',
   'Another picture of the world, not the sky of the Surya Siddhanta': 'জগতের আর এক ছবি, সূর্যসিদ্ধান্তের আকাশ নয়',
-  Measures: 'মাপজোক', 'The world of Srimad Bhagavatam, Canto 5': 'শ্রীমদ্ভাগবতের জগৎ, পঞ্চম স্কন্ধ', 'The measures of the world': 'জগতের মাপজোক',
+  Measures: 'মাপজোক', 'The world of Srimad Bhagavatam': 'শ্রীমদ্ভাগবতের জগৎ', 'The measures of the world': 'জগতের মাপজোক',
   'Srimad Bhagavatam 5.{0}': 'শ্রীমদ্ভাগবত ৫.{0}', 'Stop the Sun': 'সূর্য থামান', 'Let a day pass': 'একটা দিন চালান',
   Meru: 'মেরু', Bharata: 'ভারত', Himalaya: 'হিমালয়', Kimpurusha: 'কিম্পুরুষ', Ilavrita: 'ইলাবৃত', Ramyaka: 'রম্যক', Hiranmaya: 'হিরণ্ময়', Kuru: 'কুরু', Ketumala: 'কেতুমাল', Bhadrashva: 'ভদ্রাশ্ব',
   'Indra’s city': 'ইন্দ্রের পুরী', 'Yama’s city': 'যমের পুরী', 'Varuna’s city': 'বরুণের পুরী', 'Soma’s city': 'সোমের পুরী', Lokaloka: 'লোকালোক', 'The shell of the egg': 'ব্রহ্মাণ্ডের খোলা',
@@ -382,10 +382,66 @@ export const WORDS: Readonly<Record<string, string>> = {
   '{0} crore': '{0} কোটি', '{0} lakh': '{0} লক্ষ', '{0} thousand': '{0} হাজার',
   'All in yojanas. The drawing keeps to these measures, each to scale with the rest. Lines, lights and the names are drawn larger, so that they can be seen.': 'সব মাপ যোজনে। ছবিটি এই মাপ ধরেই আঁকা, কে কার চেয়ে কত বড় তা ঠিক আছে। শুধু দাগ, আকাশের আলো আর নামগুলো বড় করা হয়েছে, যাতে চোখে পড়ে।',
   'From Meru outwards': 'মেরু থেকে বাইরের দিকে', Width: 'চওড়া', 'Ends at': 'কত দূর পর্যন্ত', 'Above the earth': 'পৃথিবীর উপরে', Height: 'উচ্চতা', Depth: 'গভীরতা',
-  'The heights start from one lakh for the Sun, which is from the Vishnu Purana. Canto 5 gives only the steps above it.': 'সূর্যকে এক লক্ষ যোজন উঁচুতে ধরে হিসেব শুরু, এই মাপটি বিষ্ণুপুরাণের। পঞ্চম স্কন্ধে আছে তার উপরের ধাপগুলো।',
+  'The heights start from one lakh for the Sun, which is from the Vishnu Purana. Canto 5 gives the steps from there to Dhruva. Those above Dhruva are from the Vishnu Purana too.':
+    'সূর্যকে এক লক্ষ যোজন উঁচুতে ধরে হিসেব শুরু, এই মাপটা বিষ্ণুপুরাণের। সেখান থেকে ধ্রুব পর্যন্ত মাপ পঞ্চম স্কন্ধের। ধ্রুবের উপরের মাপগুলো আবার বিষ্ণুপুরাণ থেকে নেওয়া।',
+  'The worlds above': 'উপরের লোক',
+  'The Bhagavatam names these worlds. Their heights are from the Vishnu Purana. Neither says how wide the upper four are, so their width and look are ours.':
+    'লোকগুলোর নাম ভাগবতে আছে, কোনটা কত উঁচুতে তা বিষ্ণুপুরাণ থেকে নেওয়া। উপরের চারটে কত চওড়া, কোথাও বলা নেই। তাই সেগুলোর মাপ আর চেহারা আমাদের কল্পনা।',
+  'The height is from the Vishnu Purana. The width and look are ours.': 'কত উঁচুতে, তা বিষ্ণুপুরাণ থেকে নেওয়া। কত চওড়া আর দেখতে কেমন, তা আমাদের কল্পনা।',
+  Maharloka: 'মহর্লোক', 'One crore yojanas above Dhruva. Bhrigu and other sages live here for a whole day of Brahma. When that day ends and the three worlds below burn, the heat drives them up to Janaloka.':
+    'ধ্রুবের এক কোটি যোজন উপরে। ভৃগু ও অন্য ঋষিরা ব্রহ্মার গোটা একটা দিন এখানে থাকেন। দিনের শেষে নীচের তিন লোক যখন আগুনে পুড়তে থাকে, তার তাপে তাঁরা উঠে যান জনলোকে।',
+  Janaloka: 'জনলোক', 'Two crore yojanas above Maharloka. Sanandana and the other pure-minded sons of Brahma live here. Through the night of Brahma, when all below is under water, its people sing to Hari asleep on Ananta.':
+    'মহর্লোকের দু’কোটি যোজন উপরে। এখানে থাকেন সনন্দন আর ব্রহ্মার অন্য শুদ্ধচিত্ত ছেলেরা। ব্রহ্মার রাতে নীচের সব কিছু যখন জলে ডোবা, অনন্তের উপর ঘুমিয়ে থাকা হরির স্তব করেন এখানকার বাসিন্দারা।',
+  Tapoloka: 'তপোলোক', 'Eight crore yojanas above Janaloka. The gods called Vairajas live here, and no fire can burn them.': 'জনলোকের আট কোটি যোজন উপরে। এখানে থাকেন বৈরাজ নামের দেবতারা। কোনও আগুন তাঁদের পোড়াতে পারে না।',
+  'Eggs without number': 'অগুনতি ব্রহ্মাণ্ড',
+  'There are fourteen worlds: seven beneath the ground, and seven from the earth up. Bhurloka is the earth. Bhuvarloka is the air as far as the Sun, and Svarloka goes from the Sun to Dhruva. High over Dhruva stand Maharloka, Janaloka, Tapoloka and, highest of all, Brahmaloka, which is also called Satyaloka.':
+    'মোট চোদ্দটা লোক: সাতটা মাটির নীচে, আর পৃথিবী থেকে উপরের দিকে সাতটা। পৃথিবী হল ভূর্লোক। সেখান থেকে সূর্য পর্যন্ত ভুবর্লোক, আর সূর্য থেকে ধ্রুব পর্যন্ত স্বর্লোক। ধ্রুবের অনেক উপরে মহর্লোক, জনলোক, তপোলোক, আর সবার উপরে ব্রহ্মলোক, যার আর এক নাম সত্যলোক।',
+  'Brahmaloka': 'ব্রহ্মলোক',
+  'Brahmaloka, the world of Brahma': 'ব্রহ্মলোক, ব্রহ্মার নিজের জগৎ',
+  'Twelve crore yojanas above Tapoloka, and the last world below the shell. It is also called Satyaloka. There is no grief here, no age, death or fear. The only pain is pity, for those below who do not know the way.':
+    'তপোলোকের বারো কোটি যোজন উপরে, এর পরে শুধু ব্রহ্মাণ্ডের খোলা। আর এক নাম সত্যলোক। এখানে শোক নেই, জরা নেই, মৃত্যু বা ভয়ও নেই। কষ্ট শুধু একটাই: নীচে যারা পথ না জেনে দুঃখ পাচ্ছে, তাদের জন্য মায়া।',
+  'Painting of Brahma: Chamba, about 1700. Cleveland Museum of Art.':
+    'ব্রহ্মার ছবি: চাম্বা, আনুমানিক ১৭০০ সাল। ক্লিভল্যান্ড মিউজিয়াম অফ আর্ট।',
+  'Kailasa': 'কৈলাস',
+  'Kailasa, the home of Shiva': 'কৈলাস, শিবের বাসস্থান',
+  'Eight low mountains stand round the foot of Meru, two on each side. Kailasa is one of the two on the south, 18 thousand yojanas long and 2 thousand high. Its peaks are of many jewels, with streams and singing birds. Under a banyan 100 yojanas high the gods found Shiva sitting in peace, the crescent Moon on his brow and sages round him. Vishnu himself says that he, Brahma and Shiva are one.':
+    'মেরুর গোড়ায় চার দিকে দুটো করে মোট আটটা নিচু পাহাড়। দক্ষিণের দুটোর একটা কৈলাস, ১৮ হাজার যোজন লম্বা আর ২ হাজার যোজন উঁচু। তার চূড়ায় নানা রঙের মণি, গায়ে ঝরনা, গাছে গাছে পাখির ডাক। একবার দেবতারা এসে দেখেন, ১০০ যোজন উঁচু এক বটগাছের তলায় শিব শান্ত হয়ে বসে আছেন। কপালে চাঁদের ফালি, চার পাশে ঋষিরা। বিষ্ণু নিজেই বলেছেন, তিনি, ব্রহ্মা আর শিব একই।',
+  'Canto 5 gives the mountain its place, and Canto 4 tells of Shiva there. That the two are one is our reading. The white colour is ours.':
+    'পাহাড়টা কোথায়, তা আছে পঞ্চম স্কন্ধে। শিবের কথা আছে চতুর্থ স্কন্ধে। দুটো যে একই কৈলাস, সেটা আমরা ধরে নিয়েছি। সাদা রংটাও আমাদের দেওয়া।',
+  'Painting: Shiva and Devi, Pahari, about 1675. Cleveland Museum of Art.':
+    'ছবি: শিব ও দেবী, পাহাড়ি শৈলী, আনুমানিক ১৬৭৫ সাল। ক্লিভল্যান্ড মিউজিয়াম অফ আর্ট।',
+  'Svarga, the heaven of the gods': 'স্বর্গ, দেবতাদের দেশ',
+  'On top of Meru stands the golden city of Brahma, and round it the cities of the eight guardians, with Indra in the east. The Ganga of the sky is the moat of Indra’s city. Its walls are like fire, its gates are crystal, and in the Nandana garden the trees bend with flowers and fruit. Merit brings people here. When it is spent, they fall back to earth.':
+    'মেরুর মাথায় ব্রহ্মার সোনার পুরী, আর তাকে ঘিরে আট দিকপালের আট পুরী। ইন্দ্রের পুরী পুব দিকে। আকাশগঙ্গা তার পরিখা, পাঁচিল আগুনের মতো উজ্জ্বল, তোরণ স্ফটিকের। নন্দন বাগানে ফুলে ফলে গাছের ডাল নুয়ে থাকে। পুণ্য করলে মানুষ এখানে আসে। পুণ্য ফুরোলে আবার পৃথিবীতে ফিরে যেতে হয়।',
+  'Canto 8 describes Indra’s city without saying where it stands. We take it to be the one on Meru. The shapes of the towers are ours. The Vishnu Purana also calls the whole space from the Sun to Dhruva Svarloka.':
+    'ইন্দ্রের পুরীর বর্ণনা আছে অষ্টম স্কন্ধে, তবে সেটা কোথায় তা বলা নেই। আমরা ধরে নিয়েছি, মেরুর উপরের পুরীটাই সেই পুরী। মন্দিরের চেহারা আমাদের কল্পনা। বিষ্ণুপুরাণ আবার সূর্য থেকে ধ্রুব পর্যন্ত পুরোটাকেই স্বর্লোক বলে।',
+  'Brahma’s city': 'ব্রহ্মার পুরী',
+  'Seven wrappings go round our egg: earth, water, fire, air, space, the sense of self and the great principle. Each is ten times as thick as the one inside it. Yet the whole of it is like an atom, among crores upon crores of other eggs.':
+    'আমাদের ব্রহ্মাণ্ডকে ঘিরে সাতটা আবরণ: মাটি, জল, আগুন, বাতাস, আকাশ, অহংকার আর মহৎ তত্ত্ব। প্রতিটা তার ভিতরেরটার দশ গুণ পুরু। তবু এই পুরোটাই যেন একটা পরমাণু, আশপাশে এমন আরও কোটি কোটি ব্রহ্মাণ্ড।',
+  'The wrappings are drawn as thin rings. The size and place of the other eggs are ours.':
+    'আবরণগুলো সরু রেখায় আঁকা, ঠিক মাপে নয়। অন্য ব্রহ্মাণ্ডগুলো কত বড়, কোনটা কোথায়, সেটা আমাদের কল্পনা।',
+  'Vishnu, past all the eggs': 'সব ব্রহ্মাণ্ডের ওপারে বিষ্ণু',
+  'He lies on the waters in the sleep of yoga, with Ananta for his bed. The eggs go in and out of the pores of his skin, like specks of dust through a window. Every Brahma lives only as long as one breath of his. From the lotus of his navel Brahma is born, and all the avatars come from him.':
+    'অনন্ত নাগের শয্যায়, জলের উপর তিনি যোগনিদ্রায় শুয়ে আছেন। জানলা দিয়ে যেমন ধুলোর কণা আসে যায়, তাঁর রোমকূপ দিয়ে তেমনই ব্রহ্মাণ্ড আসে যায়। তাঁর একটা নিঃশ্বাস যতক্ষণ, এক একজন ব্রহ্মার আয়ু ততটুকুই। তাঁর নাভির পদ্ম থেকে ব্রহ্মার জন্ম, আর সব অবতার আসেন তাঁর থেকেই।',
+  'Many teachers tell apart the Vishnu whose pores hold the eggs and the one inside each egg, from whose navel Brahma is born. The painting shows the second. The specks of light round him are ours.':
+    'অনেক আচার্যের মতে, যাঁর রোমকূপে সব ব্রহ্মাণ্ড আর যাঁর নাভি থেকে ব্রহ্মার জন্ম, তাঁরা বিষ্ণুর দুই রূপ। দ্বিতীয়জন থাকেন প্রতিটা ব্রহ্মাণ্ডের ভিতরে। ছবিটা তাঁর। চার পাশের আলোর কণাগুলো আমাদের আঁকা।',
+  'Srimad Bhagavatam {0}; Brahma Samhita {1}': 'শ্রীমদ্ভাগবত {0}; ব্রহ্মসংহিতা {1}',
+  'Painting: Vishnu on Ananta, with Lakshmi and Brahma. Chamba, about 1700. Cleveland Museum of Art.':
+    'ছবি: অনন্তশয্যায় বিষ্ণু, সঙ্গে লক্ষ্মী ও ব্রহ্মা। চাম্বা, আনুমানিক ১৭০০ সাল। ক্লিভল্যান্ড মিউজিয়াম অফ আর্ট।',
+  'Vaikuntha, his own place': 'বৈকুণ্ঠ, তাঁর নিজের ধাম',
+  'Nothing lies past this. Time has no power here, nor has maya, and there is no sorrow, confusion or fear. The Lord has four arms, a crown and yellow robes, and he is smiling. Lakshmi serves him, and all who live here shine like lightning among clouds. He showed it to Brahma, who had looked for him with long penance. The Bhagavatam also calls Krishna the Lord himself. And in Vishnu’s own words, whoever sees no difference between him, Brahma and Shiva finds peace.':
+    'এর ওপারে আর কিছু নেই। এখানে কালের জোর খাটে না, মায়ারও না। দুঃখ, মোহ, ভয়, কিছুই নেই। ভগবানের চার হাত, মাথায় মুকুট, পরনে হলুদ কাপড়, মুখে হাসি। লক্ষ্মী তাঁর সেবা করেন। যাঁরা এখানে থাকেন, তাঁরা যেন মেঘের মধ্যে বিদ্যুতের মতো উজ্জ্বল। ব্রহ্মা অনেক তপস্যা করে তাঁকে খুঁজেছিলেন, তাই তাঁকে তিনি এই ধাম দেখান। ভাগবত কৃষ্ণকেও বলে স্বয়ং ভগবান। আর বিষ্ণুর নিজের কথা: তাঁর, ব্রহ্মার আর শিবের মধ্যে যে কোনও ভেদ দেখে না, সে-ই শান্তি পায়।',
+  'The text gives this place no distance and no size, so it is not to any scale. The golden light is the painter’s. Schools differ on how Vishnu, Krishna and Shiva are one.':
+    'বৈকুণ্ঠ কত দূরে বা কত বড়, ভাগবতে তা বলা নেই, তাই এখানে কোনও মাপ নেই। সোনালি আলোটা শিল্পীর ছবি থেকেই নেওয়া। বিষ্ণু, কৃষ্ণ আর শিব ঠিক কীভাবে এক, তা নিয়ে নানা সম্প্রদায়ের নানা মত।',
+  'Painting: Vishnu and Lakshmi on Garuda. Bundi, about 1750. Cleveland Museum of Art.':
+    'ছবি: গরুড়ের পিঠে বিষ্ণু ও লক্ষ্মী। বুন্দি, আনুমানিক ১৭৫০ সাল। ক্লিভল্যান্ড মিউজিয়াম অফ আর্ট।',
+  'The Sanskrit text of Srimad Bhagavatam, Canto 5, chapters 16 to 25, checked against Eugène Burnouf’s edition and translation of 1844. For Kailasa, Svarga, the worlds above Dhruva, the other eggs and Vishnu, verses from other cantos, one from the Brahma Samhita, and the Vishnu Purana, book 2, chapter 7, in H. H. Wilson’s translation of 1840. It is retold here, not quoted. The verse is on every card, and so is what the text leaves open.':
+    'শ্রীমদ্ভাগবতের পঞ্চম স্কন্ধের মূল সংস্কৃত, অধ্যায় ১৬ থেকে ২৫, ১৮৪৪ সালে ছাপা ইউজেন ব্যুর্নুফের সংস্করণ ও অনুবাদের সঙ্গে মিলিয়ে দেখা। কৈলাস, স্বর্গ, ধ্রুবের উপরের লোক, অন্য ব্রহ্মাণ্ড আর বিষ্ণুর কথা নেওয়া হয়েছে ভাগবতের অন্য স্কন্ধ থেকে, ব্রহ্মসংহিতার একটা শ্লোক থেকে, আর বিষ্ণুপুরাণের দ্বিতীয় অংশের সপ্তম অধ্যায় থেকে (এইচ. এইচ. উইলসনের ১৮৪০ সালের অনুবাদ)। কথাগুলো আমরা নিজেদের ভাষায় লিখেছি, এ কোনও ছাপা অনুবাদের উদ্ধৃতি নয়। কোন শ্লোক থেকে নেওয়া, প্রতি পাতায় লেখা আছে। শাস্ত্রে যা স্পষ্ট বলা নেই, সেটাও বলা আছে।',
+  'The paintings were made between about 1675 and 1750, long after the text. The Cleveland Museum of Art gives them freely for any use. We cut them out and softened their edges.':
+    'ছবিগুলো আনুমানিক ১৬৭৫ থেকে ১৭৫০ সালের মধ্যে আঁকা, ভাগবতের অনেক পরে। ক্লিভল্যান্ড মিউজিয়াম অফ আর্ট এগুলো সবাইকে ইচ্ছেমতো ব্যবহার করতে দেয়। আমরা দরকার মতো কেটে নিয়ে ধারগুলো নরম করেছি।',
+  'Our own egg': 'আমাদের ব্রহ্মাণ্ড',
+  'Srimad Bhagavatam {0}': 'শ্রীমদ্ভাগবত {0}', 'Srimad Bhagavatam {0}; Vishnu Purana {1}': 'শ্রীমদ্ভাগবত {0}; বিষ্ণুপুরাণ {1}',
   'Where this comes from': 'কোথা থেকে পেলাম',
-  'The Sanskrit text of Srimad Bhagavatam, Canto 5, chapters 16 to 25, checked against Eugène Burnouf’s edition and translation of 1844. It is retold here, not quoted. The verse is on every card, and so is what the text leaves open.':
-    'শ্রীমদ্ভাগবতের পঞ্চম স্কন্ধের মূল সংস্কৃত, অধ্যায় ১৬ থেকে ২৫, ১৮৪৪ সালে ছাপা ইউজেন ব্যুর্নুফের সংস্করণ ও অনুবাদের সঙ্গে মিলিয়ে দেখা। কথাগুলো আমরা নিজেদের ভাষায় লিখেছি, এ কোনও ছাপা অনুবাদের উদ্ধৃতি নয়। কোন শ্লোক থেকে নেওয়া, প্রতি পাতায় লেখা আছে। ভাগবতে যা স্পষ্ট বলা নেই, সেটাও বলা আছে।',
   'This is a different picture of the world from the Surya Siddhanta’s, and from modern astronomy’s. The site does not mix them or choose between them.': 'জগতের এই ছবি সূর্যসিদ্ধান্তের সঙ্গে মেলে না, আধুনিক জ্যোতির্বিজ্ঞানের সঙ্গেও না। আমরা এগুলো এক করে দেখাই না, কোনটি ঠিক সে বিচারও করি না।',
   Cosmos: 'ব্রহ্মাণ্ড', 'The cosmos': 'ব্রহ্মাণ্ড',
   ', or zooming out with two fingers when the sky is already as wide as it goes, leaves the sky for another picture of the world: that of Srimad Bhagavatam, Canto 5, with Meru, the seven islands and seas, and Lokaloka. It is not the Surya Siddhanta’s, and the two are never mixed. Each card names its verse.':

@@ -1,24 +1,30 @@
 /**
- * What Srimad-Bhagavatam, Canto 5, tells of each part of its world, retold in
+ * What Srimad-Bhagavatam, mostly in Canto 5, tells of each part of its world, retold in
  * plain words from the Sanskrit. Nothing here is a quotation. Where the text is
  * silent, or is read in more than one way, `note` says so. See docs/SOURCES.md.
  */
 import { t } from '../ui/text.ts';
-import type { LightId, LOWER, Ring } from './measures.ts';
+import type { LightId, LOWER, Ring, UPPER } from './measures.ts';
 
 export type CardId =
-  | Ring['id'] | Exclude<LightId, 'sun'> | (typeof LOWER)[number]
-  | 'bharata' | 'lands' | 'meru' | 'under' | 'doubling' | 'islands' | 'sun' | 'ladder' | 'gold' | 'lokaloka' | 'shell' | 'manasottara' | 'ananta' | 'dark';
+  | Ring['id'] | Exclude<LightId, 'sun'> | (typeof LOWER)[number] | (typeof UPPER)[number]['id']
+  | 'bharata' | 'lands' | 'meru' | 'under' | 'doubling' | 'islands' | 'sun' | 'ladder' | 'gold' | 'lokaloka' | 'shell' | 'manasottara' | 'ananta' | 'dark' | 'above' | 'eggs' | 'kailasa' | 'svarga' | 'vishnu' | 'vaikuntha';
 
 export interface Card {
   readonly title: string;
   readonly text: string;
   readonly note?: string;
   /** Chapter and verse in Canto 5. */
-  readonly verse: string;
+  readonly verse?: string;
+  /** Book, chapter and verse, where not all of it is from Canto 5. */
+  readonly source?: string;
+  /** Who painted the picture shown, and where it is kept. */
+  readonly art?: string;
 }
 
 const COLOURS = t('The colours of the lands are ours. The text does not give them.');
+const BRAHMA = t('Painting of Brahma: Chamba, about 1700. Cleveland Museum of Art.');
+const HEIGHTS = t('The height is from the Vishnu Purana. The width and look are ours.');
 const ABOVE = t('The text gives heights, not places round the circle, so all are drawn above the Sun.');
 
 export const CARDS: Readonly<Record<CardId, Card>> = {
@@ -33,6 +39,19 @@ export const CARDS: Readonly<Record<CardId, Card>> = {
     text: t('It stands at the middle of the world like the heart of a lotus, wider at the top than at the foot: 32 thousand yojanas above, 16 thousand below. On top is Brahma’s golden city, with the cities of the eight guardians round it. There the Ganga comes down and parts into four streams.'),
     note: t('The verse gives its height as one lakh, as much as the island is wide. We take 16 thousand of that to be the root under the ground, as the Vishnu Purana does.'),
     verse: '16.7, 16.28-29, 17.4-9',
+  },
+  kailasa: {
+    title: t('Kailasa, the home of Shiva'),
+    text: t('Eight low mountains stand round the foot of Meru, two on each side. Kailasa is one of the two on the south, 18 thousand yojanas long and 2 thousand high. Its peaks are of many jewels, with streams and singing birds. Under a banyan 100 yojanas high the gods found Shiva sitting in peace, the crescent Moon on his brow and sages round him. Vishnu himself says that he, Brahma and Shiva are one.'),
+    note: t('Canto 5 gives the mountain its place, and Canto 4 tells of Shiva there. That the two are one is our reading. The white colour is ours.'),
+    source: t('Srimad Bhagavatam {0}', '4.6.8-39, 4.7.50-54, 5.16.27'),
+    art: t('Painting: Shiva and Devi, Pahari, about 1675. Cleveland Museum of Art.'),
+  },
+  svarga: {
+    title: t('Svarga, the heaven of the gods'),
+    text: t('On top of Meru stands the golden city of Brahma, and round it the cities of the eight guardians, with Indra in the east. The Ganga of the sky is the moat of Indra’s city. Its walls are like fire, its gates are crystal, and in the Nandana garden the trees bend with flowers and fruit. Merit brings people here. When it is spent, they fall back to earth.'),
+    note: t('Canto 8 describes Indra’s city without saying where it stands. We take it to be the one on Meru. The shapes of the towers are ours. The Vishnu Purana also calls the whole space from the Sun to Dhruva Svarloka.'),
+    source: t('Srimad Bhagavatam {0}', '5.16.28-29, 8.15.11-16, 11.10.26'),
   },
   jambu: {
     title: t('Jambudvipa, round as a lotus leaf'),
@@ -132,11 +151,42 @@ export const CARDS: Readonly<Record<CardId, Card>> = {
     note: t('Verse 38 calls it a fourth part of the 50 crore of the sphere. We follow Vishvanatha’s commentary, which makes that its width and height, 12 and a half crore. Others take it as the distance from Meru. Its shape is ours.'),
     verse: '20.34-40',
   },
+  above: {
+    title: t('The worlds above'),
+    text: t('There are fourteen worlds: seven beneath the ground, and seven from the earth up. Bhurloka is the earth. Bhuvarloka is the air as far as the Sun, and Svarloka goes from the Sun to Dhruva. High over Dhruva stand Maharloka, Janaloka, Tapoloka and, highest of all, Brahmaloka, which is also called Satyaloka.'),
+    note: t('The Bhagavatam names these worlds. Their heights are from the Vishnu Purana. Neither says how wide the upper four are, so their width and look are ours.'),
+    art: BRAHMA,
+    source: t('Srimad Bhagavatam {0}; Vishnu Purana {1}', '2.5.36-39', '2.7'),
+  },
+  mahar: { title: t('Maharloka'), text: t('One crore yojanas above Dhruva. Bhrigu and other sages live here for a whole day of Brahma. When that day ends and the three worlds below burn, the heat drives them up to Janaloka.'), note: HEIGHTS, source: t('Srimad Bhagavatam {0}; Vishnu Purana {1}', '3.11.30', '2.7') },
+  jana: { title: t('Janaloka'), text: t('Two crore yojanas above Maharloka. Sanandana and the other pure-minded sons of Brahma live here. Through the night of Brahma, when all below is under water, its people sing to Hari asleep on Ananta.'), note: HEIGHTS, source: t('Srimad Bhagavatam {0}; Vishnu Purana {1}', '3.11.30-32', '2.7') },
+  tapas: { title: t('Tapoloka'), text: t('Eight crore yojanas above Janaloka. The gods called Vairajas live here, and no fire can burn them.'), note: HEIGHTS, source: t('Srimad Bhagavatam {0}; Vishnu Purana {1}', '2.5.39', '2.7') },
+  satya: { title: t('Brahmaloka, the world of Brahma'), text: t('Twelve crore yojanas above Tapoloka, and the last world below the shell. It is also called Satyaloka. There is no grief here, no age, death or fear. The only pain is pity, for those below who do not know the way.'), note: HEIGHTS, art: BRAHMA, source: t('Srimad Bhagavatam {0}; Vishnu Purana {1}', '2.2.26-27, 2.5.39', '2.7') },
   dark: { title: t('The land without light'), text: t('Beyond Lokaloka no sun has ever shone. Past it, they say, is the pure way of the masters of yoga.'), verse: '20.37, 20.42' },
   shell: {
     title: t('The egg of the world'),
     text: t('The whole of it lies inside an egg, 50 crore yojanas across. All the islands, the seas and the Sun’s road are the small bright eye in the middle, ringed by Lokaloka and the dark.'),
     note: t('One crore is 100 lakh. The round shape follows from the verse, which puts the shell 25 crore yojanas from the Sun, in the middle.'),
     verse: '20.38, 20.42-44',
+  },
+  eggs: {
+    title: t('Eggs without number'),
+    text: t('Seven wrappings go round our egg: earth, water, fire, air, space, the sense of self and the great principle. Each is ten times as thick as the one inside it. Yet the whole of it is like an atom, among crores upon crores of other eggs.'),
+    note: t('The wrappings are drawn as thin rings. The size and place of the other eggs are ours.'),
+    source: t('Srimad Bhagavatam {0}', '3.11.40-41, 6.16.37'),
+  },
+  vishnu: {
+    title: t('Vishnu, past all the eggs'),
+    text: t('He lies on the waters in the sleep of yoga, with Ananta for his bed. The eggs go in and out of the pores of his skin, like specks of dust through a window. Every Brahma lives only as long as one breath of his. From the lotus of his navel Brahma is born, and all the avatars come from him.'),
+    note: t('Many teachers tell apart the Vishnu whose pores hold the eggs and the one inside each egg, from whose navel Brahma is born. The painting shows the second. The specks of light round him are ours.'),
+    source: t('Srimad Bhagavatam {0}; Brahma Samhita {1}', '1.3.1-5, 10.14.11', '5.48'),
+    art: t('Painting: Vishnu on Ananta, with Lakshmi and Brahma. Chamba, about 1700. Cleveland Museum of Art.'),
+  },
+  vaikuntha: {
+    title: t('Vaikuntha, his own place'),
+    text: t('Nothing lies past this. Time has no power here, nor has maya, and there is no sorrow, confusion or fear. The Lord has four arms, a crown and yellow robes, and he is smiling. Lakshmi serves him, and all who live here shine like lightning among clouds. He showed it to Brahma, who had looked for him with long penance. The Bhagavatam also calls Krishna the Lord himself. And in Vishnu’s own words, whoever sees no difference between him, Brahma and Shiva finds peace.'),
+    note: t('The text gives this place no distance and no size, so it is not to any scale. The golden light is the painter’s. Schools differ on how Vishnu, Krishna and Shiva are one.'),
+    source: t('Srimad Bhagavatam {0}', '1.3.28, 2.9.8-16, 4.7.50-54'),
+    art: t('Painting: Vishnu and Lakshmi on Garuda. Bundi, about 1750. Cleveland Museum of Art.'),
   },
 };

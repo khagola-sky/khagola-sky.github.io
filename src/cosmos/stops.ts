@@ -1,10 +1,10 @@
-/** The journey outwards, from Bharata to the shell of the egg. */
+/** The journey outwards, from Bharata to the shell of the egg the eggs beyond it, and Vishnu beyond them all. */
 import type { Vector } from '../sky/frame.ts';
 import type { CardId } from './cards.ts';
 import { around } from './drawing.ts';
 import type { Screen, Stand } from './eye.ts';
 import { toFit } from './eye.ts';
-import { ANANTA_DEPTH, GOLD, heightOf, MANASOTTARA, RINGS, SHELL } from './measures.ts';
+import { ANANTA_DEPTH, GIRDLE, GOLD, heightOf, MANASOTTARA, MERU, RINGS, SHELL, UPPER } from './measures.ts';
 
 export interface Stop { readonly card: CardId; readonly stand: (screen: Screen, sun: number) => Stand; /** Whether the Sun's round is worth watching from here. */ readonly sun?: boolean }
 
@@ -15,7 +15,10 @@ const edge = (id: string) => RINGS.find((r) => r.id === id)?.outer ?? 0;
 
 export const STOPS: readonly Stop[] = [
   { card: 'bharata', stand: () => ({ at: [0, -36, 12], round: 187, high: 9, far: 62 }) },
+  // From within Ilavrita, along the south side of Meru, where the higher walls do not hide it.
+  { card: 'kailasa', stand: (screen) => ({ at: [-2, -(GIRDLE.near + 0.4), 3.4], round: 118, high: 17, far: screen.width < screen.height ? 11 : 9 }) },
   { card: 'meru', stand: (screen) => ({ at: [0, 0, 44], round: 160, high: 16, far: toFit(46, screen) }) },
+  { card: 'svarga', stand: (screen) => ({ at: [0, 0, MERU.height + 1.5], round: 196, high: 27, far: toFit(16.5, screen) }) },
   flat('jambu', 53, 180, 64),
   { card: 'under', stand: (screen) => ({ at: [0, 0, -ANANTA_DEPTH / 2], round: 172, high: -11, far: toFit(56, screen) }) },
   flat('doubling', 560, 184, 44),
@@ -30,5 +33,10 @@ export const STOPS: readonly Stop[] = [
   flat('gold', GOLD.outer * 0.98, 180, 48, true),
   // From within, over the lands, with the wall standing up behind them.
   { card: 'lokaloka', stand: (screen) => ({ at: [0, 20_000, 19_000], round: 180, high: 14, far: toFit(26_000, { ...screen, width: Math.max(screen.width, 700) }) }) },
+  // High enough for the eye to see over Lokaloka, whose crest hides the lower of these worlds from the side.
+  { card: 'above', stand: (screen) => ({ at: [0, 0, (UPPER.at(-1)?.height ?? 0) * 0.6], round: 180, high: 50, far: toFit(140_000, screen) }) },
   flat('shell', SHELL * 1.04, 176, 57),
+  flat('eggs', 1_300_000, 205, 22),
+  flat('vishnu', 3_600_000, 205, 22),
+  flat('vaikuntha', 3_600_000, 205, 22),
 ];

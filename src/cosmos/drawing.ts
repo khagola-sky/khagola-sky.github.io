@@ -2,27 +2,32 @@
 import type { Vector } from '../sky/frame.ts';
 import { t } from '../ui/text.ts';
 import type { CardId } from './cards.ts';
+import { Gallery } from './art.ts';
+import type { Painting } from './art.ts';
 import type { Eye } from './eye.ts';
-import { LIGHT_NAMES, LOWER_NAMES, RING_NAMES } from './names.ts';
-import { ANANTA_DEPTH, GOLD, heightOf, LIGHTS, LOKALOKA, LOWER, LOWER_STEP, MANASOTTARA, MERU, RINGS, SECOND_AXLE, SHELL } from './measures.ts';
+import { LIGHT_NAMES, LOWER_NAMES, RING_NAMES, UPPER_NAMES } from './names.ts';
+import { ANANTA_DEPTH, BRAHMA_CITY, GIRDLE, GOLD, heightOf, LIGHTS, LOKALOKA, LOWER, LOWER_STEP, MANASOTTARA, MERU, RINGS, SECOND_AXLE, SHELL, UPPER, UPPER_REACH } from './measures.ts';
 
 const RAD = Math.PI / 180;
 /** A place on a round, by its bearing clockwise from the north. */
 export const around = (bearing: number, r: number, z = 0): Vector => [Math.sin(bearing * RAD) * r, Math.cos(bearing * RAD) * r, z];
 
 interface Name { readonly id: CardId; readonly text: string; readonly at: Vector; /** Shown while the eye is between these distances. */ readonly from: number; readonly to: number; readonly lead?: boolean; /** Pixels from a light to its name, to the right, or to the left if less than 0. */ readonly beside?: number }
+/** How far each of these has come into view, from 0 to 1. */
+export interface Scenes { readonly above: number; readonly kailasa: number; readonly vishnu: number; readonly vaikuntha: number }
 export interface Shown { readonly id: CardId; readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
 
 const FIXED: readonly Name[] = [
-  { id: 'meru', text: t('Meru'), at: [0, 0, MERU.height * 0.62], from: 90, to: 1500, lead: true },
+  { id: 'meru', text: t('Meru'), at: [0, 0, MERU.height * 0.62], from: 75, to: 1500, lead: true },
   { id: 'meru', text: t('Meru'), at: [0, 0, 0], from: 1500, to: 60_000, lead: true },
-  { id: 'bharata', text: t('Bharata'), at: [0, -45, 0], from: 0, to: 700, lead: true },
+  { id: 'bharata', text: t('Bharata'), at: [0, -45, 0], from: 45, to: 700, lead: true },
   ...([['Kimpurusha', 0, -34.5], ['Hari', 0, -23.5], ['Ilavrita', 11.5, -10], ['Ramyaka', 0, 23.5], ['Hiranmaya', 0, 34.5], ['Kuru', 0, 45], ['Ketumala', -33, 0], ['Bhadrashva', 33, 0]] as const)
     .map(([name, x, y]) => ({ id: 'lands' as const, text: t(name), at: [x, y, 0] as const, from: 90, to: 520 })),
-  { id: 'bharata', text: t('Himalaya'), at: [13, -40, 11], from: 0, to: 330 },
+  { id: 'kailasa', text: t('Kailasa'), at: [-2, -GIRDLE.near, 1], from: 0, to: 130, lead: true },
+  { id: 'bharata', text: t('Himalaya'), at: [13, -40, 11], from: 45, to: 330 },
   { id: 'manasottara', text: t('Manasottara'), at: around(222, MANASOTTARA), from: 24_000, to: 110_000 },
   { id: 'gold', text: t('The golden land'), at: around(150, (GOLD.inner + GOLD.outer) / 2), from: 50_000, to: 330_000, lead: true },
-  { id: 'dark', text: t('The land without light'), at: around(180, (LOKALOKA.outer + SHELL) / 2), from: 420_000, to: 2_000_000 },
+  { id: 'dark', text: t('The land without light'), at: around(180, (LOKALOKA.outer + SHELL) / 2), from: 420_000, to: 1_200_000 },
 ];
 /** The cities of the four guardians on Manasottara (5.21.7). */
 const CITIES: readonly (readonly [string, number])[] = [[t('Indra’s city'), 90], [t('Yama’s city'), 180], [t('Varuna’s city'), 270], [t('Soma’s city'), 0]];
@@ -36,8 +41,10 @@ export class Drawing {
   /** What was named on the screen last time, for tapping. */
   shown: Shown[] = [];
   private readonly pen: CanvasRenderingContext2D;
+  private readonly gallery: Gallery;
 
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly eye: Eye, private readonly fonts: { readonly display: string; readonly text: string }) {
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly eye: Eye, private readonly fonts: { readonly display: string; readonly text: string }, arrived: () => void) {
+    this.gallery = new Gallery(arrived);
     const pen = canvas.getContext('2d');
     if (!pen) throw new Error('No drawing');
     this.pen = pen;
@@ -49,7 +56,7 @@ export class Drawing {
     this.pen.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
 
-  draw(sunBearing: number, chosen: CardId | undefined): void {
+  draw(sunBearing: number, chosen: CardId | undefined, { above, kailasa, vishnu, vaikuntha }: Scenes): void {
     const { pen, eye } = this;
     const { width, height } = eye.screen;
     pen.clearRect(0, 0, width, height);
@@ -59,6 +66,15 @@ export class Drawing {
     const wide = between(far, 2600, 3900) * (1 - between(far, 150_000, 320_000));
     if (wide > 0) this.rounds(sunBearing, wide, names);
     if (far > 1500 && far < 200_000) this.spark([0, 0, 0], 3, '#ffd98a', 1);
+    if (vishnu > 0 || vaikuntha > 0) {
+      this.past(vishnu, vaikuntha);
+      return;
+    }
+    // Asked for one stop early, so that it is there when the eye arrives.
+    if (far > 1_500_000) this.gallery.get('vishnu');
+    if (far < 160 && eye.place[2] > MERU.height) this.cities(names);
+    if (kailasa > 0) this.stand('shiva', [-2, -GIRDLE.near, 5], 5, kailasa * (1 - between(far, 24, 40)));
+    if (above > 0) this.upper(above, names);
     if (eye.place[2] < 0) this.below(names);
     else {
       names.push(...FIXED);
@@ -69,10 +85,11 @@ export class Drawing {
         const at = ring.id === 'jambu' ? around(eye.round + 100, 50) : around(eye.round + (far < 700 ? 75 : ring.sea ? 180 : 0), (ring.inner + ring.outer) / 2);
         names.push({ id: ring.id, text: RING_NAMES[ring.id], at, from: 0, to: 120_000 });
       }
-      if (far > 90_000 && far < 700_000) names.push({ id: 'lokaloka', text: t('Lokaloka'), at: around(eye.round + 180, (LOKALOKA.inner + LOKALOKA.outer) / 2, LOKALOKA.height * 0.94), from: 0, to: 700_000, lead: true });
-      if (far > 420_000) names.push({ id: 'shell', text: t('The shell of the egg'), at: [0, 0, SHELL * 0.98], from: 0, to: 9e9 });
+      if (far > 90_000 && far < 700_000) names.push({ id: 'lokaloka', text: t('Lokaloka'), at: around(eye.round + (above > 0 ? 235 : 180), (LOKALOKA.inner + LOKALOKA.outer) / 2, LOKALOKA.height * 0.94), from: 0, to: 700_000, lead: true });
+      if (far > 420_000) names.push({ id: 'shell', text: far > 1_500_000 ? t('Our own egg') : t('The shell of the egg'), at: [0, 0, far > 1_500_000 ? -SHELL * 1.75 : SHELL * 0.98], from: 0, to: 9e9 });
     }
-    this.names(names.filter((name) => far >= name.from && far < name.to), chosen);
+    // The upper worlds stand over the golden land, and need the room.
+    this.names(names.filter((name) => far >= name.from && far < name.to && !(above > 0 && name.id === 'gold')), chosen);
   }
 
   /** Whether Meru stands between the eye and a place. */
@@ -157,6 +174,160 @@ export class Drawing {
     this.spark(around(sun, MANASOTTARA, height), 7, LIGHT_COLOURS.sun, alpha, 9);
     names.push({ id: 'sun', text: LIGHT_NAMES.sun, at: around(sun, MANASOTTARA, height), from: 0, to: 120_000, lead: true, beside: open > 0.6 ? -14 : 14 });
     for (const [text, bearing] of CITIES) names.push({ id: 'manasottara', text, at: around(bearing, MANASOTTARA, 10), from: 18_000, to: 85_000 });
+  }
+
+  /** A painting that stands at a place in the world, facing the eye. Its height is in thousands of yojanas. */
+  private stand(name: Painting, at: Vector, tall: number, alpha: number): void {
+    const [picture, seen] = [this.gallery.get(name), this.eye.project(at)];
+    if (!picture || !seen || alpha <= 0) return;
+    const high = (tall / seen.far / this.eye.lens[1]) * this.eye.screen.height * 0.5;
+    const wide = (high * picture.naturalWidth) / picture.naturalHeight;
+    this.pen.globalAlpha = alpha;
+    this.pen.drawImage(picture, seen.x - wide / 2, seen.y - high / 2, wide, high);
+    this.pen.globalAlpha = 1;
+  }
+
+  /** Vishnu, past all the eggs, and then the golden light of his own place. */
+  private past(vishnu: number, vaikuntha: number): void {
+    const { pen, eye } = this;
+    const { width, height, top, low, left } = eye.screen;
+    const [x, y] = [(width + left) / 2, (top + height - low) / 2];
+    const nearness = Math.max(0.6, Math.min(2.5, Math.sqrt(9_400_000 / eye.far)));
+    /** Fits a painting into the free part of the screen, which it may overlap a little where its edges fade. */
+    const hang = (name: Painting, spare: number, alpha: number) => {
+      const picture = this.gallery.get(name);
+      if (!picture) return 0;
+      const size = Math.min((width - left) / picture.naturalWidth, (height - top - low) / picture.naturalHeight) * spare * nearness * (0.88 + 0.12 * alpha);
+      pen.globalAlpha = alpha;
+      pen.drawImage(picture, x - (picture.naturalWidth * size) / 2, y - (picture.naturalHeight * size) / 2, picture.naturalWidth * size, picture.naturalHeight * size);
+      pen.globalAlpha = 1;
+      return picture.naturalHeight * size;
+    };
+    if (vishnu > 0 && vaikuntha < 1) {
+      const size = hang('vishnu', 1.1, vishnu);
+      // The eggs round him, close together near his body and fewer farther out.
+      for (let i = 0; size && i < 340; i++) {
+        const [turn, off] = [i * 2.39996, size * (0.12 + 0.95 * (i / 340) ** 0.8)];
+        const [ex, ey] = [x + Math.cos(turn) * off * 1.05, y + size * 0.12 + Math.sin(turn) * off * 0.85];
+        const r = 0.7 + ((i * 37) % 11) * 0.13;
+        pen.globalAlpha = vishnu * (0.25 + ((i * 53) % 17) / 28);
+        pen.fillStyle = '#ffb347';
+        pen.beginPath();
+        pen.arc(ex, ey, r * 2.2, 0, 7);
+        pen.globalAlpha *= 0.3;
+        pen.fill();
+        pen.globalAlpha /= 0.3;
+        pen.fillStyle = '#ffe2a6';
+        pen.beginPath();
+        pen.arc(ex, ey, r, 0, 7);
+        pen.fill();
+      }
+      pen.globalAlpha = 1;
+    }
+    // Asked for one stop early, like the one before.
+    if (vaikuntha <= 0) {
+      this.gallery.get('vaikuntha');
+      return;
+    }
+    const gold = pen.createRadialGradient(x, y, 0, x, y, Math.hypot(width, height) * 0.62);
+    gold.addColorStop(0, '#e5ad56');
+    gold.addColorStop(0.5, '#e1a953');
+    gold.addColorStop(1, '#a56a24');
+    pen.globalAlpha = vaikuntha;
+    pen.fillStyle = gold;
+    pen.fillRect(0, 0, width, height);
+    pen.globalAlpha = 1;
+    hang('vaikuntha', 1.12, vaikuntha);
+    // The names at the top are light, so the gold is darker there.
+    const shade = pen.createLinearGradient(0, 0, 0, top + 30);
+    shade.addColorStop(0, 'rgb(52 24 6 / .85)');
+    shade.addColorStop(0.7, 'rgb(52 24 6 / .6)');
+    shade.addColorStop(1, 'rgb(52 24 6 / 0)');
+    pen.globalAlpha = vaikuntha;
+    pen.fillStyle = shade;
+    pen.fillRect(0, 0, width, top + 30);
+    pen.globalAlpha = 1;
+  }
+
+  /** The golden cities on top of Meru, Brahma's in the middle (5.16.28-29). Farther ones are drawn first. */
+  private cities(names: Name[]): void {
+    const { eye } = this;
+    const unit = (at: Vector) => { const seen = eye.project(at); return seen && { ...seen, unit: (1 / seen.far / eye.lens[1]) * eye.screen.height * 0.5 }; };
+    const towers: { x: number; y: number; far: number; size: number }[] = [];
+    const add = (x: number, y: number, size: number) => {
+      const seen = unit([x, y, MERU.height]);
+      if (seen) towers.push({ x: seen.x, y: seen.y, far: seen.far, size: size * seen.unit });
+    };
+    for (const [x, y, size] of [[0, 0, 6.4], [-3, -3, 3.4], [3, -3, 3.4], [-3, 3, 3.4], [3, 3, 3.4], [0, -4, 2.6], [0, 4, 2.6], [-4, 0, 2.6], [4, 0, 2.6]] as const) add((x * BRAHMA_CITY) / 5, (y * BRAHMA_CITY) / 5, size);
+    for (let i = 0; i < 8; i++) {
+      const [x, y] = around(i * 45, 11.6);
+      add(x, y, 2.9);
+      for (const [dx, dy] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]] as const) add(x + dx, y + dy, 1.7);
+    }
+    for (const tower of towers.sort((a, b) => b.far - a.far)) if (tower.size > 3) this.tower(tower.x, tower.y, tower.size);
+    names.push({ id: 'svarga', text: t('Brahma’s city'), at: [0, 0, MERU.height + 7.6], from: 0, to: 110, lead: true });
+    for (const [text, bearing] of CITIES) names.push({ id: 'svarga', text, at: around(bearing, 11.6, MERU.height + 3.9), from: 0, to: 80 });
+  }
+
+  /** A temple tower with a curved spire, as in old paintings, standing at a place on the screen. */
+  private tower(x: number, y: number, s: number): void {
+    const { pen } = this;
+    pen.save();
+    pen.translate(x, y);
+    const [w, base] = [s * 0.21, s * 0.26];
+    const gold = pen.createLinearGradient(-w, 0, w, 0);
+    gold.addColorStop(0, '#8a5316');
+    gold.addColorStop(0.38, '#ffdf8f');
+    gold.addColorStop(0.62, '#f0b850');
+    gold.addColorStop(1, '#7a430f');
+    pen.fillStyle = gold;
+    pen.strokeStyle = 'rgb(66 32 8 / .75)';
+    pen.lineWidth = Math.max(0.5, s * 0.012);
+    pen.beginPath();
+    pen.moveTo(-w * 1.15, 0);
+    pen.lineTo(-w * 1.15, -s * 0.05);
+    pen.lineTo(-w, -s * 0.05);
+    pen.lineTo(-w, -base);
+    pen.bezierCurveTo(-w * 0.98, -s * 0.52, -w * 0.62, -s * 0.72, -w * 0.24, -s * 0.84);
+    pen.lineTo(w * 0.24, -s * 0.84);
+    pen.bezierCurveTo(w * 0.62, -s * 0.72, w * 0.98, -s * 0.52, w, -base);
+    pen.lineTo(w, -s * 0.05);
+    pen.lineTo(w * 1.15, -s * 0.05);
+    pen.lineTo(w * 1.15, 0);
+    pen.closePath();
+    pen.fill();
+    pen.stroke();
+    if (s > 16) {
+      pen.beginPath();
+      for (const up of [0.26, 0.38, 0.5, 0.61, 0.71]) {
+        const half = w * (up < 0.3 ? 1 : 1 - ((up - 0.26) / 0.62) ** 1.7 * 0.95);
+        pen.moveTo(-half, -s * up);
+        pen.quadraticCurveTo(0, -s * (up - 0.025), half, -s * up);
+      }
+      pen.stroke();
+      pen.fillStyle = '#4a1c08';
+      pen.beginPath();
+      pen.moveTo(-w * 0.3, -s * 0.05);
+      pen.lineTo(-w * 0.3, -s * 0.13);
+      pen.quadraticCurveTo(0, -s * 0.21, w * 0.3, -s * 0.13);
+      pen.lineTo(w * 0.3, -s * 0.05);
+      pen.fill();
+    }
+    pen.fillStyle = '#ffe9ae';
+    pen.beginPath();
+    pen.ellipse(0, -s * 0.86, w * 0.34, s * 0.026, 0, 0, 7);
+    pen.ellipse(0, -s * 0.915, w * 0.17, s * 0.035, 0, 0, 7);
+    pen.fill();
+    pen.restore();
+  }
+
+  /** The thread from Dhruva up through the upper worlds, and their names beside them. */
+  private upper(alpha: number, names: Name[]): void {
+    const top = UPPER.at(-1)?.height ?? 0;
+    this.path([[0, 0, heightOf('dhruva')], [0, 0, top]], '#ffe9b8', 1.2, 0.45 * alpha);
+    this.spark([0, 0, top], 3, '#fff6df', alpha, 9);
+    if (alpha > 0.6) for (const { id, height } of UPPER) names.push({ id, text: UPPER_NAMES[id], at: around(this.eye.round + (id === 'jana' ? 90 : -90), UPPER_REACH, height), from: 0, to: 1_200_000, lead: true, beside: id === 'jana' ? -8 : 8 });
+    this.stand('brahma', [0, 0, top + UPPER_REACH * 0.62], UPPER_REACH * 1.25, alpha);
   }
 
   /** The names of the lower worlds, and the hoods of Ananta. */

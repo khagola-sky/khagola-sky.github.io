@@ -1,6 +1,6 @@
 /** The short names, for the drawing and the table. */
 import { t } from '../ui/text.ts';
-import type { LOWER, RINGS } from './measures.ts';
+import type { LOWER, RINGS, UPPER } from './measures.ts';
 
 export const RING_NAMES: Readonly<Record<(typeof RINGS)[number]['id'], string>> = {
   jambu: t('Jambudvipa'), salt: t('Salt sea'), plaksha: t('Plaksha'), sugarcane: t('Sugarcane juice'), shalmali: t('Shalmali'), wine: t('Wine'), kusha: t('Kusha'),
@@ -9,6 +9,9 @@ export const RING_NAMES: Readonly<Record<(typeof RINGS)[number]['id'], string>> 
 export const LIGHT_NAMES = {
   sun: t('Sun'), moon: t('Moon'), stars: t('Nakshatras'), venus: t('Venus'), mercury: t('Mercury'), mars: t('Mars'), jupiter: t('Jupiter'), saturn: t('Saturn'), sages: t('Seven sages'), dhruva: t('Dhruva'),
 } as const;
+export const UPPER_NAMES: Readonly<Record<(typeof UPPER)[number]['id'], string>> = {
+  mahar: t('Maharloka'), jana: t('Janaloka'), tapas: t('Tapoloka'), satya: t('Brahmaloka'),
+};
 export const LOWER_NAMES: Readonly<Record<(typeof LOWER)[number], string>> = {
   atala: t('Atala'), vitala: t('Vitala'), sutala: t('Sutala'), talatala: t('Talatala'), mahatala: t('Mahatala'), rasatala: t('Rasatala'), patala: t('Patala'),
 };

@@ -1,7 +1,8 @@
 /**
  * The measures of the world in Srimad-Bhagavatam, Canto 5, in thousands of
- * yojanas. The verse for each is in docs/SOURCES.md. Nothing here comes from
- * the Surya Siddhanta or from modern astronomy: it is a model of its own.
+ * yojanas. The verse for each is in docs/SOURCES.md, with the few that Canto 5
+ * leaves out and the Vishnu Purana gives. Nothing here comes from the Surya
+ * Siddhanta or from modern astronomy: it is a model of its own.
  */
 
 /** Jambudvipa, "a lakh of yojanas wide" (5.16.5). Meru stands at its middle. */
@@ -68,6 +69,20 @@ export const LIGHTS: readonly { readonly id: LightId; readonly height: number }[
 }));
 export const heightOf = (id: LightId) => LIGHTS.find((l) => l.id === id)?.height ?? 0;
 
+/**
+ * The worlds above Dhruva, which the Bhagavatam names (2.5.38-39) without their heights. How far each
+ * stands above the one before is from Vishnu Purana ii. 7: 1, 2, 8 and 12 crore. Satyaloka then comes
+ * 1 crore 62 lakh below the shell.
+ */
+export const UPPER = ([['mahar', 10_000], ['jana', 20_000], ['tapas', 80_000], ['satya', 120_000]] as const).map(([id], i, all) => ({
+  id, height: heightOf('dhruva') + all.slice(0, i + 1).reduce((sum, [, step]) => sum + step, 0),
+}));
+/** Their width is not told. They are drawn as wide as the lands that have light. */
+export const UPPER_REACH = GOLD.outer;
+
+/** The seven wrappings of the egg, from earth to the great principle (6.16.37). Each is ten times as thick as the last, so they are drawn as rings. */
+export const WRAPPINGS = 7;
+
 /** The second axle is a quarter of the first, and its top is fastened to Dhruva (5.21.14). So it leaves the first this far from Meru. */
 export const SECOND_AXLE = Math.sqrt((MANASOTTARA / 4) ** 2 - (heightOf('dhruva') - SUN_HEIGHT) ** 2);
 
@@ -79,6 +94,12 @@ export const ANANTA_DEPTH = LOWER.length * LOWER_STEP + 30;
 
 /** The mountains between the nine lands of Jambudvipa, 2 thick and 10 high (5.16.8-10): how far the middle of each is from Meru. */
 export const RANGES = { near: 18, middle: 29, far: 40, height: 10, half: 1 } as const;
+
+/**
+ * Eight lower mountains round the foot of Meru, two on each side, 18 long, 2 thick and 2 high (5.16.27).
+ * How far they stand from it is not told: they are set evenly in the 9 thousand of Ilavrita.
+ */
+export const GIRDLE = { near: 11, far: 14.5, length: 18, height: 2, half: 1 } as const;
 
 /**
  * Where the Sun is on its round, in degrees clockwise from the north. It is noon in a
