@@ -1,0 +1,35 @@
+name: Test in Safari's and Firefox's engines
+
+# Runs on work branches, before anything is merged and published.
+on:
+  push:
+    branches: ['claude/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browsers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: iphone, engine: webkit }
+          - { project: firefox, engine: firefox }
+    env:
+      ALL_ENGINES: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npx playwright test --trace off --project=${{ matrix.project }}

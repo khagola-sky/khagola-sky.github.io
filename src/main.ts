@@ -23,10 +23,12 @@ import { darkTime, stops } from './sky/tonight.ts';
 import { describe } from './ui/card.ts';
 import { byId } from './ui/dom.ts';
 import { clock, fullDate, shortDate, toInput, untilClock, zone } from './ui/format.ts';
+import { closeDialog, showDialog } from './ui/dialog.ts';
 import { showFacts } from './ui/facts.ts';
 import { meaning } from './ui/meaning.ts';
 import { drawPlaceButton, setUpPlaceDialog } from './ui/place-dialog.ts';
 import { positions } from './ui/table.ts';
+import { Pace } from './ui/pace.ts';
 import { Tape } from './ui/tape.ts';
 import { TIME } from './ui/verses.ts';
 
@@ -58,11 +60,12 @@ let daylight = false;
 let covered: readonly [below: number, left: number] = [0, 0];
 let coverTo = covered;
 let coveredAt = 0;
+const pace = new Pace();
 let sunCache: { key: string; times: SunTimes | undefined; until: number } | undefined;
 
 const view = byId('view', HTMLCanvasElement);
 const tapeCanvas = byId('tape', HTMLCanvasElement);
-const tableDialog = byId('table-dialog', HTMLDialogElement);
+const tableDialog = byId('table-dialog');
 
 const session = new LocationSession('geolocation' in navigator ? navigator.geolocation : undefined, Date.now, () => {
   drawPlaceButton(session);
@@ -140,7 +143,7 @@ function update(): void {
   tapeCanvas.setAttribute('aria-valuetext', `${time}, tithi ${tithiName(tithi.number)}, nakshatra ${nakshatraName(nakshatra.number)}`);
   // Rising and setting take some working out, so not on every frame while time runs.
   if (chosen && (!playing || performance.now() - cardAt > 250)) drawCard(chosen);
-  if (tableDialog.open || !scene) {
+  if (tableDialog.hasAttribute('open') || !scene) {
     const table = byId(scene ? 'table' : 'fallback-table');
     // Redrawing must not take the keyboard focus away from a name in the table.
     const focused = table.contains(document.activeElement) ? document.activeElement?.textContent : undefined;
@@ -177,6 +180,10 @@ function frame(now: number): void {
   }
   coveredAt = now;
   scene?.render(look);
+  if (pace.frame(now, more, window.devicePixelRatio)) {
+    scene?.setSharpness(pace.limit);
+    more = true;
+  }
   if (more) schedule();
 }
 
@@ -221,7 +228,7 @@ function faceTarget(target: Target, fov?: number): void {
 }
 
 function find(id: GrahaId): void {
-  tableDialog.close();
+  closeDialog(tableDialog);
   tour = undefined;
   const target: Target = { kind: 'graha', id };
   choose(target);
@@ -286,13 +293,47 @@ const tape = new Tape(tapeCanvas, calm, {
     text('meaning-to', to);
     text('meaning-length', length);
     byId('meaning-text').replaceChildren(...lines.map((line) => Object.assign(document.createElement('p'), { textContent: line })));
-    byId('meaning-dialog', HTMLDialogElement).showModal();
+    showDialog(byId('meaning-dialog'));
   },
 });
+
+/** The least height worth giving the card before the row at the top makes way for it. */
+const LEAST_CARD = 130;
+
+/** Measures the rows at the top and bottom, which grow with the visitor's text size, and shares out the rest. */
+function shareRoom(screen: number): void {
+  const { style } = document.documentElement;
+  const heightOf = (id: string) => {
+    const { offsetHeight } = byId(id);
+    return offsetHeight > 0 ? offsetHeight + 8 : 0;
+  };
+  const top = byId('place-button').offsetTop + byId('place-button').offsetHeight + 8;
+  const low = heightOf('bar') + heightOf('notice') + heightOf('now');
+  const card = byId('card');
+  const beside = getComputedStyle(card).position === 'absolute';
+  const opened = heightOf('strip') + (card.hidden ? 0 : LEAST_CARD);
+  const tight = top + low + opened > screen;
+  document.body.classList.toggle('tight', tight);
+  style.setProperty('--top', `${String(tight ? 0 : top)}px`);
+  style.setProperty('--low', `${String(low + (beside ? 0 : heightOf('strip')))}px`);
+
+  const opening = byId('opening');
+  if (opening.hidden) return;
+  // The opening drops what does not fit, the least needed first.
+  const parts = [...opening.children].filter((e): e is HTMLElement => e instanceof HTMLElement);
+  for (const part of parts) part.hidden = false;
+  for (const name of ['.how', '.name', 'blockquote', '.kali']) {
+    const [from, to] = [parts[0]?.getBoundingClientRect().top ?? 0, Math.max(...parts.map((e) => e.getBoundingClientRect().bottom))];
+    if (to - from <= screen - top - low) break;
+    const part = opening.querySelector<HTMLElement>(name);
+    if (part) part.hidden = true;
+  }
+}
 
 function resize(): void {
   const panel = byId('panel');
   const { clientWidth, clientHeight } = byId('sky');
+  shareRoom(clientHeight);
   scene?.resize(clientWidth, clientHeight);
   // On a phone turned sideways the card stands at the left, outside the panel's own height.
   const card = byId('card');
@@ -386,20 +427,20 @@ timeInput.addEventListener('change', () => {
   if (Number.isFinite(chosen)) jump(chosen);
 });
 
-const aboutDialog = byId('about-dialog', HTMLDialogElement);
-const meaningDialog = byId('meaning-dialog', HTMLDialogElement);
+const aboutDialog = byId('about-dialog');
+const meaningDialog = byId('meaning-dialog');
 for (const id of ['table-button', 'meaning-table', 'about-table']) {
   byId(id).addEventListener('click', () => {
-    aboutDialog.close();
-    meaningDialog.close();
-    tableDialog.showModal();
+    closeDialog(aboutDialog);
+    closeDialog(meaningDialog);
+    showDialog(tableDialog);
     refresh();
   });
 }
-byId('about-button').addEventListener('click', () => { aboutDialog.showModal(); });
-for (const dialog of document.querySelectorAll('dialog')) {
-  dialog.querySelector('.close')?.addEventListener('click', () => { dialog.close(); });
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+byId('about-button').addEventListener('click', () => { showDialog(aboutDialog); });
+for (const dialog of document.querySelectorAll<HTMLElement>('dialog')) {
+  dialog.querySelector('.close')?.addEventListener('click', () => { closeDialog(dialog); });
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) closeDialog(dialog); });
 }
 
 for (const set of REVOLUTION_SETS) {
@@ -429,8 +470,12 @@ document.addEventListener('visibilitychange', () => {
 const observer = new ResizeObserver(resize);
 observer.observe(byId('sky'));
 observer.observe(byId('panel'));
+observer.observe(byId('top'));
+observer.observe(byId('bar'));
+for (const part of byId('opening').children) observer.observe(part);
 observer.observe(byId('card'));
 // The tape is drawn on a canvas, which does not redraw itself when its fonts arrive.
+byId('loading').hidden = true;
 void Promise.all(['18px "Tiro Devanagari Sanskrit"', '12px Mukta', '600 12px Mukta'].map((f) => document.fonts.load(f))).then(refresh);
 
 update();

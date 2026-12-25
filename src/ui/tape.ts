@@ -8,12 +8,12 @@ const MS_PER_PX = HOUR / PX_PER_HOUR;
 /** Height of the hours at the top. The two lanes share the rest. */
 const RULE = 24;
 
-const LEAF = '#dcc391';
-const LEAF_LATER = '#d2b67f';
-const INK = '#2b1a0f';
+const LEAF = '#ecdcb6';
+const LEAF_LATER = '#e2cd9f';
+const INK = '#2a1c12';
 const SOFT = 'rgba(43, 26, 15, 0.8)';
 const FAINT = 'rgba(43, 26, 15, 0.42)';
-const VERMILION = '#c23a22';
+const VERMILION = '#b23420';
 
 export type Kind = 'tithi' | 'nakshatra';
 
@@ -138,7 +138,7 @@ export class Tape {
 
   private list(from: number, to: number, method: Method): readonly (readonly Segment[])[] {
     const covers = (lane: readonly Segment[]) => {
-      const [first, last] = [lane[0], lane.at(-1)];
+      const [first, last] = [lane[0], lane[lane.length - 1]];
       return first !== undefined && last !== undefined && first.start <= from && last.end >= to;
     };
     if (this.segmentsMethod === method && this.segments.length > 0 && this.segments.every(covers)) return this.segments;

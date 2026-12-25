@@ -1,0 +1,84 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+
+/** Width and height in CSS pixels: small and old phones, folded and unfolded ones, large ones and tablets. */
+const SIZES = [
+  [240, 320], [280, 653], [320, 480], [320, 568], [344, 882], [360, 640], [375, 667], [393, 852], [430, 932], [600, 1024], [768, 1024],
+  [480, 320], [568, 320], [653, 280], [667, 375], [844, 390], [932, 430], [1180, 820],
+] as const;
+
+/** Everything on screen that is cut off, covered, or too small to tap. */
+const faults = (page: Page) => page.evaluate(() => {
+  const found: string[] = [];
+  const shown = (e: Element) => {
+    const { visibility, display } = getComputedStyle(e);
+    return visibility !== 'hidden' && display !== 'none' && e.getClientRects().length > 0;
+  };
+  const one = (selector: string) => {
+    const e = document.querySelector(selector);
+    return e && shown(e) ? e.getBoundingClientRect() : undefined;
+  };
+  if (document.documentElement.scrollWidth > innerWidth) found.push('the page is wider than the screen');
+  const dialog = document.querySelector('dialog[open]');
+  for (const e of (dialog ?? document).querySelectorAll<HTMLElement>('button, summary')) {
+    if (!shown(e) || (!dialog && e.closest('dialog'))) continue;
+    const name = e.id || e.textContent.trim();
+    const box = e.getBoundingClientRect();
+    if (box.width < 43.5 || box.height < 43.5) found.push(`${name} is small`);
+    if (box.left < -1 || box.right > innerWidth + 1) found.push(`${name} is off the side`);
+    if (!dialog && !e.closest('#card') && (box.top < -1 || box.bottom > innerHeight + 1)) found.push(`${name} is off the screen`);
+  }
+  if (dialog) return found;
+  const apart = (a: string, b: string) => {
+    const [p, q] = [one(a), one(b)];
+    if (!p || !q) return;
+    const across = Math.min(p.right, q.right) - Math.max(p.left, q.left);
+    const down = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
+    if (across > 1 && down > 1) found.push(`${a} covers ${b}`);
+  };
+  for (const top of ['#place-button', '#about-button']) for (const low of ['#card', '#strip', '#bar', '#opening .big']) apart(top, low);
+  for (const [a, b] of [['#card', '#bar'], ['#readings', '#tour'], ['#opening .kali', '#bar'], ['#opening .how', '#bar']] as const) apart(a, b);
+  const [card, next, notice] = [one('#card'), one('#tour-next'), one('#notice')];
+  if (card && next && next.bottom > card.bottom + 1) found.push('Next is out of reach');
+  if (!notice || notice.bottom > innerHeight + 1) found.push('the notice is cut off');
+  return found;
+});
+
+for (const [width, height] of SIZES) {
+  test(`fits a screen of ${String(width)}x${String(height)}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.install({ time: new Date('2026-12-25T21:30:00+05:30') });
+    await page.goto('/');
+    await expect(page.locator('#clock')).toHaveText('21:30');
+    const check = async (state: string) => { await expect.poll(() => faults(page), { message: state }).toEqual([]); };
+    await check('opening');
+    await page.locator('#strip-button').click();
+    await page.clock.runFor(1500);
+    await check('time strip');
+    await page.locator('#strip-button').click();
+    await page.locator('#tour').click();
+    await page.clock.runFor(1500);
+    await check('card');
+    await page.locator('#card-close').click();
+    for (const [opener, name] of [['place-button', 'place'], ['table-button', 'table'], ['about-button', 'about']] as const) {
+      await page.locator(`#${opener}`).click();
+      await check(name);
+      await page.locator(`#${name}-dialog .close`).click();
+    }
+  });
+}
+
+test('fits when the visitor has made all text larger', async ({ page }, { project }) => {
+  test.skip(project.use.browserName !== undefined && project.use.browserName !== 'chromium', 'Set through a Chrome feature');
+  await page.addInitScript(() => {
+    addEventListener('DOMContentLoaded', () => { document.documentElement.style.setProperty('text-size-adjust', '130%'); });
+  });
+  for (const [width, height] of [[320, 568], [360, 740], [740, 360]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await expect.poll(() => faults(page)).toEqual([]);
+    await page.locator('#tour').click();
+    await expect.poll(() => faults(page)).toEqual([]);
+  }
+});

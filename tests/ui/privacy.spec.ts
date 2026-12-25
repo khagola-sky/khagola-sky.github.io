@@ -179,7 +179,7 @@ test('rule 10: a refusal is explained, and a city or typed coordinates work', as
   await expect(page.locator('#place-button')).toContainText(/Kolkata\s*Your location is not in use/);
   await page.locator('#place-button').click();
   await expect(page.locator('#cities').getByRole('button', { name: 'Kolkata' })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByText('My place is not listed').click();
+  await page.getByText('Not listed? Type latitude and longitude').click();
   await page.getByLabel('Latitude').fill('95');
   await page.getByRole('button', { name: 'Use these coordinates' }).click();
   await expect(page.locator('#manual-problem')).toContainText('Latitude must be');

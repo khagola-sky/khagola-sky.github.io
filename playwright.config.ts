@@ -1,5 +1,19 @@
 import { defineConfig } from '@playwright/test';
 
+const chrome = {
+  // GitHub's runners come with Chrome, so CI needs no browser download.
+  ...(process.env['CI'] ? { channel: 'chrome' } : {}),
+  // Software drawing, so that the sky renders on machines without a graphics card.
+  launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
+};
+const phone = { viewport: { width: 360, height: 800 }, hasTouch: true };
+
+/** Safari's engine, which every iPhone browser uses, and Firefox. They need `npx playwright install webkit firefox`. */
+const others = [
+  { name: 'iphone', use: { ...phone, browserName: 'webkit' as const, viewport: { width: 390, height: 844 }, isMobile: true } },
+  { name: 'firefox', use: { ...phone, browserName: 'firefox' as const } },
+];
+
 export default defineConfig({
   testDir: 'tests/ui',
   testMatch: '*.spec.ts',
@@ -9,15 +23,12 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     timezoneId: 'Asia/Kolkata',
-    // GitHub's runners come with Chrome, so CI needs no browser download.
-    ...(process.env['CI'] ? { channel: 'chrome' } : {}),
-    // Software drawing, so that the sky renders on machines without a graphics card.
-    launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
   },
   projects: [
-    { name: 'phone', use: { viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true } },
-    { name: 'phone-sideways', use: { viewport: { width: 800, height: 360 }, hasTouch: true, isMobile: true }, testIgnore: '*privacy*' },
-    { name: 'laptop', use: { viewport: { width: 1440, height: 900 } }, testIgnore: '*privacy*' },
+    { name: 'phone', use: { ...chrome, ...phone, isMobile: true } },
+    { name: 'phone-sideways', use: { ...chrome, viewport: { width: 800, height: 360 }, hasTouch: true, isMobile: true }, testIgnore: ['*privacy*', '*sizes*'] },
+    { name: 'laptop', use: { ...chrome, viewport: { width: 1440, height: 900 } }, testIgnore: ['*privacy*', '*sizes*'] },
+    ...(process.env['ALL_ENGINES'] ? others : []),
   ],
   webServer: { command: 'npm run build && npm run preview', port: 4173, reuseExistingServer: false },
 });

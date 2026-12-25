@@ -5,6 +5,9 @@
 @font-face { font-family: "Khagola Wordmark"; src: url("./assets/khagola-wordmark.woff2") format("woff2"); font-display: swap; }
 
 :root {
+  /* Heights of the row at the top and of what stands at the bottom, as measured by main.ts. They grow with the visitor's text size. */
+  --top: 66px;
+  --low: 100px;
   --wood: #1a110b;
   --wood-raised: #2a1d13;
   --edge: #4b3725;
@@ -21,38 +24,43 @@
 *, ::before, ::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
 [hidden] { display: none !important; }
+#loading { position: fixed; inset: 40% 24px auto; text-align: center; color: var(--muted); }
+/* Where the browser has no dialogs of its own. */
+dialog:not([open]) { display: none; }
+dialog[open] { display: block; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 h2, h3, p, ul, fieldset { margin: 0; }
 
 button, select, input {
   font: inherit; color: inherit; min-height: 44px; min-width: 44px;
-  border: 1px solid var(--edge); border-radius: 4px; background: var(--wood-raised);
+  border: 1px solid var(--edge); border-radius: 8px; background: var(--wood-raised);
 }
 button { padding: 0 14px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button:active { background: var(--edge); }
 :focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
 
-/* A leaf of a palm-leaf book: ink on the leaf, with ruled margins in red. */
+/*
+ * A palm-leaf page: ink on a plain, pale leaf. The ornament is kept to one thing, the fine
+ * red margin rule of a manuscript, and only the two pieces shaped like a leaf carry it.
+ */
 .folio {
-  --ink: #2b1a0f; --red: #97281a;
-  --ivory: var(--ink); --muted: #5f4224; --leaf: var(--red); --edge: rgb(43 26 15 / .38); --wood-raised: rgb(255 246 218 / .32); --vermilion: var(--red);
-  color: var(--ink); color-scheme: light;
-  background:
-    linear-gradient(90deg, transparent 6px, rgb(151 40 26 / .6) 6px 7px, transparent 7px 9px, rgb(151 40 26 / .6) 9px 10px, transparent 10px calc(100% - 10px), rgb(151 40 26 / .6) calc(100% - 10px) calc(100% - 9px), transparent calc(100% - 9px) calc(100% - 7px), rgb(151 40 26 / .6) calc(100% - 7px) calc(100% - 6px), transparent calc(100% - 6px)),
-    repeating-linear-gradient(179.7deg, rgb(112 72 28 / .05) 0 1px, transparent 1px 5px),
-    linear-gradient(180deg, rgb(120 76 28 / .20), transparent 14px calc(100% - 14px), rgb(120 76 28 / .26)),
-    #dfc796;
+  --ink: #2a1c12; --red: #8e2a1c; --paper: #ecdcb6;
+  --ivory: var(--ink); --muted: #6a5136; --leaf: var(--red); --edge: rgb(74 48 22 / .22); --wood-raised: transparent; --vermilion: var(--red);
+  color: var(--ink); color-scheme: light; background: var(--paper);
+}
+#bar, #card {
+  background: linear-gradient(90deg, transparent 7px, rgb(142 42 28 / .42) 7px 8px, transparent 8px calc(100% - 8px), rgb(142 42 28 / .42) calc(100% - 8px) calc(100% - 7px), transparent calc(100% - 7px)) var(--paper);
 }
 .deva { font-family: "Tiro Names", "Tiro Devanagari Sanskrit", "Noto Serif Devanagari", serif; }
-.folio button.main { background: var(--red); border-color: #74190d; color: #fbeccb; }
-.folio button.main:active { background: #74190d; }
+.folio button.main { background: var(--red); border-color: transparent; color: #fbf0d6; }
+.folio button.main:active { background: #6f1e13; }
 .folio blockquote { border-left: 2px solid var(--red); padding-left: 10px; }
 blockquote { margin: 0; font: italic 15px/1.4 var(--display); font-style: normal; }
 blockquote cite { font: 12.5px/1.4 Mukta, sans-serif; opacity: .8; }
 
 #opening {
   position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 10px; text-align: center;
-  padding: 70px 24px 130px; pointer-events: none; opacity: 0; transition: opacity .9s;
+  padding: var(--top) 20px var(--low); pointer-events: none; opacity: 0; transition: opacity .9s;
   background: radial-gradient(closest-side at 50% 44%, rgb(4 5 14 / .78), rgb(4 5 14 / .55) 60%, rgb(4 5 14 / .35));
 }
 .opening #opening { opacity: 1; }
@@ -64,13 +72,14 @@ blockquote cite { font: 12.5px/1.4 Mukta, sans-serif; opacity: .8; }
 #opening .kali { font-size: 14.5px; color: #cdb98f; }
 #opening .how { margin-top: 10px; font-size: 14.5px; max-width: 17em; }
 #opening .kali b { font: 21px/1.2 var(--display); color: #f0a184; }
-@media (max-height: 520px) {
-  #opening { padding: 40px 24px 84px; gap: 4px; }
+@media (max-height: 620px) {
+  #opening { gap: 4px; }
   #opening .big { font-size: 58px; line-height: 1.15; }
-  #opening .name { max-width: none; }
-  #opening .how { display: none; }
+  #opening .name { font-size: 17px; }
   #opening blockquote { margin: 4px 0; font-size: 15px; }
+  #opening .how { margin-top: 2px; }
 }
+@media (max-height: 520px) and (orientation: landscape) { #opening .name { max-width: none; } }
 @media (min-width: 900px) and (min-height: 700px) {
   #opening .name { font-size: 27px; max-width: none; }
   #opening blockquote { font-size: 23px; }
@@ -83,7 +92,7 @@ blockquote cite { font: 12.5px/1.4 Mukta, sans-serif; opacity: .8; }
 canvas:focus-visible { outline-offset: -3px; }
 svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-#app { position: fixed; inset: 0; height: 100dvh; }
+#app { position: fixed; inset: 0; height: 100vh; height: 100dvh; }
 #sky { position: absolute; inset: 0; }
 #view { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 #view:active { cursor: grabbing; }
@@ -109,12 +118,15 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 #top > * { pointer-events: auto; }
 .wordmark { font: 25px/44px "Khagola Wordmark", var(--display); text-shadow: 0 1px 5px rgb(0 0 0 / .6); pointer-events: none; }
 #top .icon { background: rgb(26 17 11 / .72); border-color: rgb(245 234 210 / .22); }
-#place-button { flex: 0 1 auto; min-width: 0; margin-right: auto; display: flex; align-items: center; gap: 7px; padding: 5px 14px; text-align: left; border: 0; border-radius: 3px 5px 4px 6px; box-shadow: 0 2px 10px rgb(0 0 0 / .45); }
+#place-button {
+  flex: 0 1 auto; min-width: 0; margin-right: auto; display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 10px; text-align: left;
+  background: rgb(14 12 20 / .62); border-color: rgb(236 220 182 / .34); border-radius: 26px;
+}
 #place-button > span:not(.visually-hidden) { display: grid; min-width: 0; }
-#place-button svg { color: var(--red); }
-#place-button .more { width: 18px; height: 18px; }
-#place-name { font: 18px/1.2 var(--display); }
-#place-use { font-size: 12px; line-height: 1.25; color: var(--muted); }
+#place-button svg { color: #e9c983; }
+#place-button .more { width: 16px; height: 16px; }
+#place-name { font: 17px/1.25 var(--display); overflow-wrap: anywhere; }
+#place-use { font-size: 11.5px; line-height: 1.25; color: var(--muted); }
 #top .icon { min-width: 48px; min-height: 48px; padding: 3px 0; align-content: center; gap: 1px; }
 .icon > span { font-size: 11.5px; line-height: 1.2; }
 .icon { padding: 0; display: grid; place-items: center; flex: none; }
@@ -128,39 +140,45 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 
 /* The panel floats over the ground, so the sky fills the screen. */
 #panel {
-  position: absolute; inset: auto 0 0; display: grid; gap: 8px;
+  position: absolute; inset: auto 0 0; display: flex; flex-direction: column; gap: 8px;
+  /* Never as high as the row at the top. The card gives way and scrolls. */
+  max-height: calc(100vh - var(--top)); max-height: calc(100dvh - var(--top));
   padding: 0 0 calc(8px + env(safe-area-inset-bottom));
   background: linear-gradient(transparent, rgb(8 8 14 / .78) 45%);
 }
+#panel > * { flex: none; }
 #panel > :not(#strip) { width: min(100% - 12px, 620px); margin-inline: auto; }
 #panel > #now { width: auto; min-width: 0; padding: 0 16px; border-radius: 22px; font-size: 14px; background: rgb(26 17 11 / .8); border-color: rgb(245 234 210 / .3); }
 #now.live { display: none; }
 
-#bar { display: flex; align-items: center; gap: 10px; padding: 5px 18px; border-radius: 3px 5px 4px 6px; box-shadow: 0 2px 10px rgb(0 0 0 / .45); }
+#bar { display: flex; align-items: center; gap: 10px; padding: 5px 18px; border-radius: 10px; }
 #strip-button { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 4px 0; border: 0; background: none; text-align: left; }
 #time { flex: none; display: grid; line-height: 1.25; }
 #time strong { font: 22px/1.2 var(--display); }
 #date { font-size: 12.5px; color: var(--muted); }
 #readings { min-width: 0; display: grid; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+#readings { overflow-wrap: anywhere; }
 #readings strong { font-weight: 600; color: var(--ivory); }
 #tour { flex: none; padding: 0 14px; }
 #notice { font-size: 11.5px; line-height: 1.3; text-align: center; color: var(--muted); }
 
-#card { padding: 12px 20px 14px; border-radius: 4px 6px 5px 7px; box-shadow: 0 3px 16px rgb(0 0 0 / .5); display: grid; gap: 6px; max-height: calc(100dvh - 190px); overflow: auto; }
+#card { padding: 12px 20px 14px; border-radius: 10px; display: grid; gap: 6px; overflow: auto; }
+#panel > #card { flex: 0 1 auto; min-height: 0; }
 #card > header { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
 #card h2 { font: 24px/1.15 var(--display); }
 #card-kind { font-size: 13px; color: var(--leaf); }
 #card-close { margin: -8px -10px 0 0; border: 0; background: none; }
 #card-text { display: grid; gap: 4px; font-size: 14.5px; line-height: 1.4; }
 #card-text p:last-child:not(:first-child) { color: var(--muted); font-size: 13px; }
-#card-tour { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+/* Next stays in reach when the text is longer than the card. */
+#card-tour { display: flex; align-items: center; gap: 8px; position: sticky; bottom: -14px; padding: 6px 0 14px; margin-bottom: -14px; background: var(--paper); }
 #card-count { margin-right: auto; font-size: 13px; color: var(--muted); }
 #card:not([hidden]) ~ #bar #tour { visibility: hidden; }
 
 #strip { display: grid; gap: 8px; }
 #kali-day { text-align: center; font-size: 13px; color: #dcc391; text-shadow: 0 1px 3px rgb(0 0 0 / .8); }
 #tape { display: block; width: 100%; height: 88px; touch-action: none; cursor: ew-resize; }
-#transport { position: relative; width: min(100% - 24px, 620px); margin-inline: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#transport { position: relative; width: min(100% - 24px, 620px); margin-inline: auto; display: grid; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: stretch; gap: 8px; }
 #transport button { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; font-size: 15px; background: rgb(42 29 19 / .85); }
 #time-input { position: absolute; left: 50%; bottom: 0; width: 200px; opacity: 0; pointer-events: none; }
 #play .when-playing, #play[aria-pressed="true"] .when-paused { display: none; }
@@ -172,12 +190,15 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .facts dd { margin: 0; font: 16.5px/22px var(--display); }
 .facts p { margin-top: 6px; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
 
+/* No room for both: what the visitor opened comes first. */
+.tight #top { visibility: hidden; }
 .clear :is(#top, #now, #bar, #labels .nakshatra:not(.current)) { display: none; }
 .clear #panel { background: none; }
 
 #fallback { position: absolute; inset: 0; overflow: auto; padding: calc(68px + env(safe-area-inset-top)) 16px 60vh; }
 #table th button { width: 100%; padding: 4px 8px; text-align: left; line-height: 1.3; color: var(--ink); }
 #table th small { display: block; font-size: 12.5px; color: var(--muted); }
+#table { overflow-x: auto; }
 #table table:first-child { font-size: 14.5px; }
 #table table:first-child td:nth-child(2) { white-space: nowrap; }
 #table :is(th, td) { vertical-align: middle; }
@@ -188,24 +209,27 @@ th { color: var(--muted); }
 caption { text-align: left; padding-bottom: 6px; }
 table + table { margin-top: 20px; }
 
-dialog { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px; max-height: 88dvh; color: inherit; background: #dfc796; border-radius: 5px 7px 0 0; }
+dialog { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px; max-height: 88vh; max-height: 88dvh; color: inherit; background: #ecdcb6; border-radius: 16px 16px 0 0; }
 dialog::backdrop { background: rgb(0 0 0 / .45); }
 .sheet { display: grid; gap: 12px; padding: 0 calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }
 .sheet > * { min-width: 0; }
-.sheet > header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; background: #dfc796; padding: 10px 0 6px; }
+.sheet > header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; background: var(--paper); padding: 10px 0 8px; border-bottom: 1px solid rgb(142 42 28 / .42); z-index: 1; }
+.sheet .close { border: 0; margin-right: -10px; }
 .sheet h2 { font: 24px/1.2 var(--display); }
 .sheet h3 { font-size: 16px; font-weight: 600; margin-top: 8px; }
 .sheet ul { padding-left: 20px; display: grid; gap: 6px; }
 .quiet { color: var(--muted); font-size: 14px; }
 .problem { color: #8a1c0e; font-weight: 600; }
 #place-current { display: flex; align-items: center; gap: 10px; }
-#place-current svg { color: var(--red); width: 28px; height: 28px; }
+#place-current svg { color: var(--red); width: 26px; height: 26px; }
 #place-now { font: 18px/1.3 var(--display); }
-#use-location { width: 100%; }
-#cities { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
-#cities button { padding: 0 6px; font-size: 15px; }
-#cities button[aria-pressed="true"] { border: 2px solid var(--red); color: var(--red); font-weight: 600; }
-summary { min-height: 44px; align-content: center; color: var(--red); font-weight: 600; cursor: pointer; }
+#use-location { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+/* A plain index of names, as at the back of a book. */
+#cities { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(132px, 100%), 1fr)); column-gap: 22px; border-top: 1px solid var(--edge); }
+#cities button { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 2px; font: 17px/1.25 var(--display); text-align: left; border: 0; border-bottom: 1px solid var(--edge); border-radius: 0; overflow-wrap: anywhere; }
+#cities button[aria-pressed="true"] { color: var(--red); }
+#cities button[aria-pressed="true"]::after { content: ""; flex: none; width: 6px; height: 11px; margin: -4px 5px 0 0; border: solid; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
+summary { padding: 11px 0; line-height: 22px; color: var(--red); cursor: pointer; }
 #place-actions, .row { display: flex; flex-wrap: wrap; gap: 8px; }
 #consent { display: grid; gap: 10px; padding: 12px 14px 14px; border: 1px solid var(--edge); border-radius: 8px; }
 #consent h3 { margin: 0; }
@@ -222,25 +246,48 @@ a { color: var(--leaf); }
   .wordmark { display: none; }
   #top { gap: 0; padding-left: calc(4px + env(safe-area-inset-left)); padding-right: calc(4px + env(safe-area-inset-right)); }
   #top .icon { background: none; border-color: transparent; text-shadow: 0 0 4px rgb(0 0 0 / .8), 0 1px 3px rgb(0 0 0 / .7); }
-  #place-button { gap: 5px; padding: 5px 12px; }
+  #place-button { gap: 6px; padding: 4px 10px; margin-left: 4px; }
   #place-button svg { width: 20px; height: 20px; }
   #place-button .more { width: 14px; height: 14px; }
-  #place-name { font-size: 17px; }
-  #place-use { font-size: 11.5px; }
   #top .icon { min-width: 44px; }
   #top .icon svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / .7)); }
 }
 @media (max-height: 520px) {
   #tape { height: 78px; }
-  dialog { max-height: 96dvh; }
-  /* Turned on its side, a phone has more room beside the view than below it. */
-  #panel > #card { position: absolute; bottom: calc(100% + 4px); left: calc(12px + env(safe-area-inset-left)); width: min(56vw, 450px); max-height: calc(100dvh - 154px); overflow: auto; padding-bottom: 0; background-attachment: local; }
   #kali-day { display: none; }
+  dialog { max-height: 96vh; max-height: 96dvh; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  /* Turned on its side, a phone has more room beside the view than below it. */
+  #panel > #card {
+    position: absolute; bottom: calc(100% + 4px); left: calc(12px + env(safe-area-inset-left)); width: min(56vw, 450px); padding-bottom: 0; background-attachment: local;
+    max-height: calc(100vh - var(--top) - var(--low) - 4px); max-height: calc(100dvh - var(--top) - var(--low) - 4px);
+  }
   #card > header > div { display: flex; align-items: baseline; gap: 10px; }
-  #card-tour { position: sticky; bottom: 0; padding: 4px 0 10px; margin: 0; background: #dfc796; }
+  #card-tour { bottom: 0; margin: 0; }
+}
+/* The narrowest phones, folded phones and phones with small screens. */
+@media (max-width: 345px) {
+  #bar { padding-inline: 14px; gap: 6px; }
+  #strip-button { gap: 8px; }
+  #time strong { font-size: 19px; }
+  #readings { font-size: 12.5px; }
+  #tour { padding: 0 9px; font-size: 14.5px; }
+  #transport { gap: 5px; }
+  #transport button { font-size: 13.5px; }
+  #transport svg { width: 16px; height: 16px; }
+  #place-button .more { display: none; }
+  .sheet { padding-inline: 14px; }
+  #table :is(th, td) { padding-right: 6px; font-size: 13px; }
+  #table table:first-child td:nth-child(2) { white-space: normal; }
+}
+@media (max-width: 300px) {
+  :is(#tithi-end, #nakshatra-end) { display: none; }
+  #place-use { font-size: 10.5px; }
+  #transport svg { display: none; }
 }
 @media (min-width: 900px) and (min-height: 521px) {
-  dialog { margin: auto; border-radius: 4px 6px 5px 7px; }
+  dialog { margin: auto; border-radius: 14px; }
 }
 @media (hover: hover) {
   button:hover { border-color: var(--leaf); }

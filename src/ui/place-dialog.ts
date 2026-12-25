@@ -1,5 +1,6 @@
 import { CITIES } from '../data/cities.ts';
 import type { LocationSession, Problem } from '../location/session.ts';
+import { closeDialog, showDialog } from './dialog.ts';
 import { byId } from './dom.ts';
 import { clock, coordinates } from './format.ts';
 
@@ -37,13 +38,13 @@ async function permissionGranted(): Promise<boolean> {
 
 /** Connects the place dialog to the session. Returns a function that redraws it. */
 export function setUpPlaceDialog(session: LocationSession): () => void {
-  const dialog = byId('place-dialog', HTMLDialogElement);
+  const dialog = byId('place-dialog');
   const consent = byId('consent');
   const use = byId('use-location', HTMLButtonElement);
   const refresh = byId('refresh-location', HTMLButtonElement);
   const forget = byId('forget-location', HTMLButtonElement);
   const cities = byId('cities');
-  const typed = byId('typed', HTMLDetailsElement);
+  const typed = byId('typed');
   const manual = byId('manual', HTMLFormElement);
   const latitude = byId('latitude', HTMLInputElement);
   const longitude = byId('longitude', HTMLInputElement);
@@ -55,7 +56,7 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
     const button = Object.assign(document.createElement('button'), { type: 'button', textContent: name });
     button.addEventListener('click', () => {
       session.choose(name, lat, lon);
-      dialog.close();
+      closeDialog(dialog);
     });
     return button;
   });
@@ -70,7 +71,7 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
     note.hidden = true;
     consent.hidden = true;
     draw();
-    dialog.showModal();
+    showDialog(dialog);
     void permissionGranted().then((granted) => {
       permission.hidden = !granted || session.state.readAt !== undefined;
       permission.textContent = STILL_ALLOWED;
@@ -105,7 +106,7 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
       return;
     }
     session.choose('Typed coordinates', lat, lon);
-    dialog.close();
+    closeDialog(dialog);
   });
 
   // Say on load if the browser still holds a permission. Asking about it does not read a location.
@@ -119,9 +120,9 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
   window.addEventListener('pagehide', () => {
     session.forget();
     manual.reset();
-    typed.open = false;
+    typed.removeAttribute('open');
     consent.hidden = true;
-    if (dialog.open) dialog.close();
+    if (dialog.hasAttribute('open')) closeDialog(dialog);
   });
 
   function draw(): void {

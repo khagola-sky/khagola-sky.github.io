@@ -190,11 +190,13 @@ export class SkyScene {
   private covered = 0;
   private coveredLeft = 0;
   private starLimit = 0;
+  private sharpness = 2;
   private readonly sunlight = new Vector3();
 
   /** Throws if WebGL is not available. */
   constructor(canvas: HTMLCanvasElement, labelLayer: HTMLElement, onReady: () => void) {
-    this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
+    // Screens this fine need no smoothing of edges, and phones draw faster without it.
+    this.renderer = new WebGLRenderer({ canvas, antialias: window.devicePixelRatio < 2, powerPreference: 'low-power' });
     this.renderer.sortObjects = true;
 
     const add = (parent: Group | Scene, geometry: BufferGeometry, material: ShaderMaterial, order: number) => {
@@ -391,8 +393,14 @@ export class SkyScene {
   resize(width: number, height: number): void {
     this.width = width;
     this.height = height;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.sharpness));
     this.renderer.setSize(width, height, false);
+  }
+
+  /** Sets the most device pixels to draw for each CSS pixel. */
+  setSharpness(limit: number): void {
+    this.sharpness = limit;
+    this.resize(this.width, this.height);
   }
 
   setSky(sky: Sky, nakshatra: number): void {
