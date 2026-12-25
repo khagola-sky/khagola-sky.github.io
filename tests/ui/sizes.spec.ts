@@ -57,6 +57,13 @@ const hold = (page: Page, beta: number) => page.evaluate((b) => {
   window.dispatchEvent(Object.assign(new Event('deviceorientationabsolute'), { alpha: 0, beta: b, gamma: 0 }));
 }, beta);
 
+/** Locks or unlocks. The button moves as panels open and close, so a click in that very moment can miss it. */
+const lock = (page: Page, on: boolean) => expect(async () => {
+  const button = page.locator('#motion-button');
+  if (await button.getAttribute('aria-pressed') !== String(on)) await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', String(on), { timeout: 300 });
+}).toPass({ timeout: 10_000 });
+
 for (const [path, width, height] of PAGES) {
   test(`fits a screen of ${String(width)}x${String(height)}${path === '/' ? '' : ' in Bengali'}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -83,20 +90,20 @@ for (const [path, width, height] of PAGES) {
     await page.clock.runFor(1500);
     await check('card');
     if (await page.locator('#motion-button').isVisible()) {
-      await page.locator('#motion-button').click();
+      await lock(page, true);
       await hold(page, 0);
       await check('card, locked to motion');
-      await page.locator('#motion-button').click();
+      await lock(page, false);
     }
     await page.locator('#card-close').click();
     // The very smallest screen has no room for it above the panel.
     if (height > 320 || width > 240) {
-      await page.locator('#motion-button').click();
+      await lock(page, true);
       await hold(page, 90);
       // If it is not there, the words say why.
       await expect.poll(async () => await page.locator('#motion-place').isVisible() || page.locator('#motion').innerText()).toBe(true);
       await check('locked to motion');
-      await page.locator('#motion-button').click();
+      await lock(page, false);
     }
     for (const [opener, name] of [['place-button', 'place'], ['table-button', 'table'], ['about-button', 'about'], ['panjika-button', 'panjika'], ['birth-button', 'birth']] as const) {
       await page.locator(`#${opener}`).click();
