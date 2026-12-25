@@ -1,8 +1,8 @@
 import { parseArgs } from 'node:util';
 import {
   ahargana,
+  BURGESS_BIJA,
   longitudes,
-  MAKARANDA,
   nakshatraAt,
   nakshatraEnd,
   nakshatraName,
@@ -14,7 +14,7 @@ import {
 
 const USAGE = `Usage: npm run sky -- [options]
   --at <time>      ISO time with a zone, such as 2026-12-25T06:00+05:30 (default: now)
-  --bija <set>     ${REVOLUTION_SETS.map((s) => s.id).join(' or ')} (default: ${MAKARANDA.id})
+  --bija <set>     ${REVOLUTION_SETS.map((s) => s.id).join(' or ')} (default: ${BURGESS_BIJA.id})
   --tithis <n>     how many tithi end times to list, 1 to 60 (default: 5)
   --help           show this text`;
 
@@ -45,7 +45,7 @@ export function report(args: string[], now: number): string {
     args,
     options: {
       at: { type: 'string' },
-      bija: { type: 'string', default: MAKARANDA.id },
+      bija: { type: 'string', default: BURGESS_BIJA.id },
       tithis: { type: 'string', default: '5' },
       help: { type: 'boolean', default: false },
     },

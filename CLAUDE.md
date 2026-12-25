@@ -60,7 +60,7 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 - Main source: Ebenezer Burgess's translation of the Surya Siddhanta (1860, public domain). Record the chapter and verse for every constant and formula in docs/SOURCES.md. Check each value against page images, since archive.org OCR has digit errors.
 - Civil days in a mahayuga: 1,57,79,17,828.
 - Revolutions per mahayuga, plain and with bija, are in docs/SOURCES.md. Change a number there first, then in code.
-- Those numbers came from search extracts and OCR, not page images. Bija sets differ between traditions: one modern project lists Mercury as +16, not -16. Verify them, keep each bija set as named, swappable data, and show the active set in the UI.
+- Those numbers were read on page images of Burgess on 2026-12-25. Bija sets differ between traditions: one modern project lists Mercury as +16, while Burgess has -16. Keep each bija set as named, swappable data, and show the active set in the UI.
 - Engine order: ahargana, mean longitudes, manda correction, sighra correction for the five planets, then tithi (Moon minus Sun, 12 degrees each) and nakshatra (13 degrees 20 minutes each).
 - Keep the SS sidereal zodiac and the modern tropical zodiac separate. Document the ayanamsha used to place SS longitudes on the visible sky.
 - Tithi end times are instants, so location does not change them. Location changes sunrise, what is above the horizon, and so which tithi rules a day.

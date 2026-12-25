@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   ahargana,
+  BURGESS_BIJA,
   longitudes,
-  MAKARANDA,
   nakshatraAt,
   nakshatraEnd,
   nakshatraName,
@@ -100,13 +100,41 @@ describe('longitudes', () => {
   });
 
   it('returns the mean bodies to their start after a mahayuga', () => {
-    const end = longitudes(MAHAYUGA_CIVIL_DAYS, MAKARANDA);
+    const end = longitudes(MAHAYUGA_CIVIL_DAYS, BURGESS_BIJA);
     expect(signed(end.meanSun)).toBeCloseTo(0, 4);
     expect(signed(end.meanMoon)).toBeCloseTo(0, 4);
   });
 
   it('puts the Sun\'s apogee near 77°18′ in 2026', () => {
     expect(longitudes(ahargana(START), PLAIN).sunApogee).toBeCloseTo(77.295, 2);
+  });
+});
+
+describe("Burgess's worked examples for 1 January 1860", () => {
+  // docs/SOURCES.md, "Worked examples to test against". Independent of the prototype.
+  const days = 1_811_945;
+  const dms = (signs: number, d: number, m: number, s = 0) => signs * 30 + d + m / 60 + s / 3600;
+  const arcseconds = (a: number, b: number) => Math.abs(signed(a - b)) * 3600;
+
+  it('counts the same days from the Kali epoch', () => {
+    const midnightUjjain = Date.parse('1860-01-01T00:00Z') - (75.77 / 360) * DAY;
+    expect(ahargana(midnightUjjain)).toBeCloseTo(days, 6);
+  });
+
+  it('gives his mean places at Ujjain midnight within 2 seconds of arc', () => {
+    for (const [set, apogee] of [[PLAIN, dms(10, 9, 42, 26)], [BURGESS_BIJA, dms(10, 8, 3, 13)]] as const) {
+      const place = longitudes(days, set);
+      expect(arcseconds(place.meanSun, dms(8, 17, 48, 7))).toBeLessThan(2);
+      expect(arcseconds(place.meanMoon, dms(11, 15, 23, 24))).toBeLessThan(2);
+      expect(arcseconds(place.moonApogee, apogee)).toBeLessThan(2);
+    }
+  });
+
+  it('gives his true places at Washington midnight within 1 minute of arc', () => {
+    const place = longitudes(days + (10 * 3600 + 11 * 60 + 19) / 86_400, PLAIN);
+    expect(arcseconds(place.sunApogee, dms(2, 17, 17, 24))).toBeLessThan(2);
+    expect(arcseconds(place.sun, dms(8, 18, 15))).toBeLessThan(60);
+    expect(arcseconds(place.moon, dms(11, 17, 39))).toBeLessThan(60);
   });
 });
 
@@ -119,7 +147,7 @@ describe('tithi and nakshatra', () => {
     [19, '2026-12-27T22:40', '2026-12-27T22:53'],
     [20, '2026-12-28T20:47', '2026-12-28T20:59'],
   ])('ends tithi %i within 2 minutes of the prototype', (number, bija, plain) => {
-    for (const [set, text] of [[MAKARANDA, bija], [PLAIN, plain]] as const) {
+    for (const [set, text] of [[BURGESS_BIJA, bija], [PLAIN, plain]] as const) {
       const expected = Date.parse(`${text}+05:30`);
       const during = expected - 6 * 3_600_000;
       expect(tithiAt(during, set).number).toBe(number);

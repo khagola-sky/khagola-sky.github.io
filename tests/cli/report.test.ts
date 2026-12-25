@@ -5,7 +5,7 @@ const NOW = Date.parse('2026-12-25T06:00+05:30');
 
 describe('command-line report', () => {
   it('names the active set and carries the notice', () => {
-    expect(report([], NOW)).toContain('Makaranda bija, as reported by Sengupta');
+    expect(report([], NOW)).toContain('Bija from Burgess (1860), after Bentley');
     expect(report(['--bija', 'plain'], NOW)).toContain('Plain Surya Siddhanta (no bija)');
     expect(report([], NOW)).toContain('Not verified against a printed panjika. Do not use for vrata or parana.');
   });

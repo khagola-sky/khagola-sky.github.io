@@ -153,11 +153,11 @@ Built with the defaults for open questions 1 to 4: the Sun's apogee computed fro
 
 **Verified**
 - All ten SS times in the prototype table come out within 1 minute, in both modes.
+- Burgess's own worked positions for 1 January 1860 come out: mean Sun, Moon and Moon's apogee within 2″, in both modes, and the true Sun and Moon within 1′ in plain mode. These do not depend on the prototype.
 - The day count gives the right weekday, counting from a Friday at the Kali epoch.
 - Over a year, every tithi and nakshatra follows the last in order, with no gap or skip, in both modes.
 - The engine compiles without DOM or Node types, and lint stops it importing anything but its own files.
 
 **Not verified**
-- Agreement with the prototype shows that the engine follows the same method and constants. It does not show that either is right.
-- The constants have the status given in [SOURCES.md](SOURCES.md). A change there must be made in `src/engine/` too.
+- These checks show that the engine follows Burgess's text, apart from bhujantara (ii. 46), which it leaves out. They do not show that a panjika uses the same method.
 - No time has been compared with a published panjika. That is M2.

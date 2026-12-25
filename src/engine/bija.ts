@@ -18,11 +18,11 @@ export const PLAIN: RevolutionSet = {
 };
 
 /** For the Sun and Moon, this set changes only the Moon's apogee. */
-export const MAKARANDA: RevolutionSet = {
+export const BURGESS_BIJA: RevolutionSet = {
   ...PLAIN,
-  id: 'makaranda',
-  name: 'Makaranda bija, as reported by Sengupta',
+  id: 'burgess',
+  name: 'Bija from Burgess (1860), after Bentley',
   moonApogee: 488_199,
 };
 
-export const REVOLUTION_SETS: readonly RevolutionSet[] = [MAKARANDA, PLAIN];
+export const REVOLUTION_SETS: readonly RevolutionSet[] = [BURGESS_BIJA, PLAIN];

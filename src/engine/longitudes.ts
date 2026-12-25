@@ -35,8 +35,8 @@ function sunApogee(days: number): number {
 /**
  * Mean and true longitudes of the Sun and Moon.
  *
- * Bhujantara, the small correction for the Sun's equation of centre, is not
- * applied. See the open questions in docs/PLAN.md.
+ * Bhujantara (ii. 46), the small correction for the Sun's equation of centre,
+ * is not applied, though the text prescribes it. See the open questions in docs/PLAN.md.
  *
  * @param days fractional days since the Kali epoch, from ahargana()
  */

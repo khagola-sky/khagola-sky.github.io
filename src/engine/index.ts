@@ -1,5 +1,5 @@
 export { ahargana } from './ahargana.ts';
-export { MAKARANDA, PLAIN, REVOLUTION_SETS } from './bija.ts';
+export { BURGESS_BIJA, PLAIN, REVOLUTION_SETS } from './bija.ts';
 export type { RevolutionSet } from './bija.ts';
 export { nakshatraAt, nakshatraEnd, tithiAt, tithiEnd } from './divisions.ts';
 export type { Division } from './divisions.ts';
