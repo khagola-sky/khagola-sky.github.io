@@ -125,6 +125,16 @@ Later the same day, gaps were filled from other books: Svati's deity, the word P
 
 **Left out:** Amritayoga and Mahendrayoga, because no source for their rule was found.
 
+### Bengali dates and the 12-hour clock
+
+Done 2026-12-25, at the owner's request. The Bengali date stands beside the English one under the time, in the panjika, in the table and on the birth card. One calendar shows both dates in each square and can be turned by English or by Bengali months. A birth can be typed in either. Clocks show 12 hours, with 24 to choose in the calendar. The choice is kept only while the page is open.
+
+"Indian dates" was read as the calendar of Bengal's panjikas, not the national Saka calendar.
+
+**Verified:** 24 month beginnings against a published calendar, and one worked example from 1855: see [VERIFICATION.md](VERIFICATION.md#bengali-dates). Tests cover picking by either calendar and both clocks.
+
+**Not verified:** any printed panjika, other years, and a real phone. On screens narrower than 320 px the squares of the calendar are less than 44 px wide, because seven do not fit.
+
 ## Risks
 
 | Risk | What we do about it |
@@ -273,4 +283,5 @@ Open https://khagola-sky.github.io/ in Chrome on the phone.
 7. Reload. It should be back at Kanchrapara.
 8. Tap **Panjika** and move a day with the arrows.
 9. Tap **Birth sky**, fill it in with the phone's keyboard open, and look at the sky. Then tap "Back to now".
-10. Tap **বাংলা**. Do the letters join properly, and does it read naturally?
+10. Tap the time, then **Pick date**. Turn the calendar by Bengali months, pick a day, and try the 24-hour clock.
+11. Tap **বাংলা**. Do the letters join properly, and does it read naturally?

@@ -5,9 +5,10 @@ import type { LocationState } from '../location/session.ts';
 import type { SunTimes } from '../modern/sunrise.ts';
 import type { Sky } from '../sky/frame.ts';
 import { direction } from '../sky/frame.ts';
+import { dayBySunrise } from '../panjika/risen.ts';
 import { englishName, grahaDevanagari, grahaName, nakshatraName, tithiName } from './names.ts';
 import { t } from './text.ts';
-import { clock, clockNear, coordinates, degrees, fullDate, whereabouts, zone } from './format.ts';
+import { bengaliDateText, clock, clockNear, coordinates, degrees, fullDate, whereabouts, zone } from './format.ts';
 
 function table(caption: string, head: readonly string[], rows: readonly (readonly (string | Node)[])[]): HTMLTableElement {
   const element = document.createElement('table');
@@ -65,6 +66,7 @@ export function positions(
       ],
     ),
     table(t('Day'), [], [
+      [t('Bengali date'), bengaliDateText(dayBySunrise(instant, place.latitude, place.longitude))],
       [t('Tithi'), t('{0}, ends {1}', tithiName(tithi.number), clockNear(tithiEnd(instant, method), instant))],
       [t('Nakshatra'), t('{0}, ends {1}', nakshatraName(nakshatraAt(instant, method).number), clockNear(nakshatraEnd(instant, method), instant))],
       [t('Sunrise (modern)'), sunTime((s) => clockNear(s.sunrise, instant))],

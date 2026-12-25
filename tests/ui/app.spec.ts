@@ -35,9 +35,9 @@ test('shows the computed tithi and nakshatra, the notice and the numbers in use'
   await open(page);
   // The same times as the command line gives.
   await expect(page.locator('#tithi')).toHaveText('Krishna Dvitiya');
-  await expect(page.locator('#tithi-end')).toHaveText('until 03:04');
+  await expect(page.locator('#tithi-end')).toHaveText('until 3:04 am');
   await expect(page.locator('#nakshatra')).toHaveText('Punarvasu');
-  await expect(page.locator('#nakshatra-end')).toHaveText('until 02:44');
+  await expect(page.locator('#nakshatra-end')).toHaveText('until 2:44 am');
   await expect(page.locator('#notice').getByText(NOTICE)).toBeVisible();
 });
 
@@ -96,18 +96,18 @@ test('the tape, buttons and keys move time', async ({ page }) => {
   await open(page);
   await openStrip(page);
   await dragBy(page, '#tape', -90);
-  await expect(page.locator('#time')).toContainText('03:30Sat 26 Dec');
+  await expect(page.locator('#time')).toContainText('3:30 amSat 26 Dec');
   await expect(page.locator('#tithi')).toHaveText('Krishna Tritiya');
   await page.locator('#day-forward').click();
   await page.clock.runFor(100);
-  await expect(page.locator('#time')).toContainText('03:30Sun 27 Dec');
+  await expect(page.locator('#time')).toContainText('3:30 amSun 27 Dec');
   await page.locator('#tape').focus();
   await page.keyboard.press('ArrowLeft');
   await page.clock.runFor(100);
-  await expect(page.locator('#time')).toContainText('03:20Sun 27 Dec');
+  await expect(page.locator('#time')).toContainText('3:20 amSun 27 Dec');
   await page.locator('#now').click();
   await page.clock.runFor(100);
-  await expect(page.locator('#time')).toContainText('21:30Fri 25 Dec');
+  await expect(page.locator('#time')).toContainText('9:30 pmFri 25 Dec');
 });
 
 test('counts every move of a drag, even several between two frames', async ({ page }) => {
@@ -121,7 +121,7 @@ test('counts every move of a drag, even several between two frames', async ({ pa
     fire('pointercancel', 110);
   });
   await page.clock.runFor(100);
-  await expect(page.locator('#time')).toContainText('03:30Sat 26 Dec');
+  await expect(page.locator('#time')).toContainText('3:30 amSat 26 Dec');
 });
 
 test('tapping the strip explains a tithi or nakshatra, without moving the time', async ({ page }) => {
@@ -130,8 +130,8 @@ test('tapping the strip explains a tithi or nakshatra, without moving the time',
   const box = await page.locator('#tape').boundingBox();
   if (!box) throw new Error('No tape');
   const lanes = [
-    ['Krishna Dvitiya', 0.5, 'Fri 25 Dec, 05:25', 'Sat 26 Dec, 03:04', 'from 192° to 204° ahead of the Sun', 'Vidhata'],
-    ['Punarvasu', 0.8, 'Fri 25 Dec, 04:', 'Sat 26 Dec, 02:44', 'from 80°00′ to 93°20′', 'Aditi, mother of the Adityas'],
+    ['Krishna Dvitiya', 0.5, 'Fri 25 Dec, 5:25 am', 'Sat 26 Dec, 3:04 am', 'from 192° to 204° ahead of the Sun', 'Vidhata'],
+    ['Punarvasu', 0.8, 'Fri 25 Dec, 4:', 'Sat 26 Dec, 2:44 am', 'from 80°00′ to 93°20′', 'Aditi, mother of the Adityas'],
   ] as const;
   for (const [title, down, from, to, text, deity] of lanes) {
     await page.mouse.click(box.x + box.width / 2 + 20, box.y + box.height * down);
@@ -144,7 +144,7 @@ test('tapping the strip explains a tithi or nakshatra, without moving the time',
     await expect(dialog).toContainText(NOTICE);
     await dialog.getByRole('button', { name: 'Close' }).click();
   }
-  await expect(page.locator('#time')).toContainText('21:30Fri 25 Dec');
+  await expect(page.locator('#time')).toContainText('9:30 pmFri 25 Dec');
 });
 
 test('play runs time forward, and pausing stops it', async ({ page }) => {
@@ -208,7 +208,7 @@ test('the tour shows what is up after dark, one thing at a time', async ({ page 
   await expect(page.locator('#day-note')).toBeVisible();
   await page.locator('#tour').click();
   await page.clock.runFor(100);
-  await expect(page.locator('#time')).toContainText(/^17:\d\dFri 25 Dec$/);
+  await expect(page.locator('#time')).toContainText(/^5:\d\d\spmFri 25 Dec/);
   const count = Number((await page.locator('#card-count').textContent())?.split(' of ')[1]);
   expect(count).toBeGreaterThanOrEqual(4);
   const seen = new Set<string>();
@@ -224,7 +224,7 @@ test('the tour shows what is up after dark, one thing at a time', async ({ page 
   await expect(page.locator('#card')).toBeHidden();
   await page.locator('#now').click();
   await page.clock.runFor(100);
-  await expect(page.locator('#time')).toContainText('13:00Fri 25 Dec');
+  await expect(page.locator('#time')).toContainText('1:00 pmFri 25 Dec');
 });
 
 test('the numbers in use can be switched', async ({ page }) => {
@@ -233,7 +233,7 @@ test('the numbers in use can be switched', async ({ page }) => {
   await page.getByLabel('Plain Surya Siddhanta (no bija)').check();
   await page.locator('#about-dialog .close').click();
   await page.clock.runFor(100);
-  await expect(page.locator('#tithi-end')).toHaveText('until 03:20');
+  await expect(page.locator('#tithi-end')).toHaveText('until 3:20 am');
   await page.locator('#table-button').click();
   await page.clock.runFor(100);
   await expect(page.locator('#table')).toContainText('Plain Surya Siddhanta (no bija)');
@@ -327,7 +327,7 @@ test('fetches little before the sky shows, and the sunrise library only for the 
   // The library arrives in real time, and the redraw after it needs the page's own clock.
   await expect(async () => {
     await page.clock.runFor(100);
-    await expect(page.locator('#table')).toContainText(/Sunrise \(modern\)\s*0\d:\d\d/, { timeout: 200 });
+    await expect(page.locator('#table')).toContainText(/Sunrise \(modern\)\s*\d:\d\d/, { timeout: 200 });
   }).toPass({ timeout: 5000 });
 });
 

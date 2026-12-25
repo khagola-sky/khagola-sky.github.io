@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clock, fromInput, fullDate, inZone, knowsZone, offsetAt, toInput, zone } from '../../src/ui/format.ts';
+import { clock, fromInput, fullDate, inZone, knowsZone, offsetAt, showTwelveHours, toInput, zone } from '../../src/ui/format.ts';
 
 const at = Date.parse;
 
@@ -8,10 +8,10 @@ describe('times in a zone', () => {
     const instant = at('1990-07-04T13:00:00Z');
     expect(fromInput('1990-07-04T09:00', 'America/New_York')).toBe(instant);
     inZone('America/New_York', () => {
-      expect([clock(instant), zone(instant), toInput(instant)]).toEqual(['09:00', 'GMT-4', '1990-07-04T09:00']);
+      expect([clock(instant), zone(instant), toInput(instant)]).toEqual(['9:00\u00a0am', 'GMT-4', '1990-07-04T09:00']);
       expect(fullDate(instant)).toMatch(/^Wed,? 4 Jul 1990$/);
     });
-    inZone('Asia/Kolkata', () => { expect([clock(instant), zone(instant)]).toEqual(['18:30', 'GMT+5:30']); });
+    inZone('Asia/Kolkata', () => { expect([clock(instant), zone(instant)]).toEqual(['6:30\u00a0pm', 'GMT+5:30']); });
   });
 
   it('knows war time in India and the years before standard time', () => {
@@ -29,5 +29,14 @@ describe('times in a zone', () => {
     expect(fromInput('')).toBeNaN();
     expect(knowsZone('Nowhere/Land')).toBe(false);
     expect(knowsZone('Asia/Kolkata')).toBe(true);
+  });
+
+  it('writes a clock of 12 hours or of 24', () => {
+    const times = ['00:05', '11:59', '12:00', '23:30'].map((time) => at(`2026-12-25T${time}:00Z`));
+    const written = () => inZone('UTC', () => times.map(clock));
+    expect(written()).toEqual(['12:05\u00a0am', '11:59\u00a0am', '12:00\u00a0pm', '11:30\u00a0pm']);
+    showTwelveHours(false);
+    expect(written()).toEqual(['00:05', '11:59', '12:00', '23:30']);
+    showTwelveHours(true);
   });
 });

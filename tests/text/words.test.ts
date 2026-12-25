@@ -5,6 +5,7 @@ import { CITIES } from '../../src/data/cities.ts';
 import { GRAHAS, karanaName, nakshatraName, rashiName, REVOLUTION_SETS, tithiName, yogaName } from '../../src/engine/index.ts';
 import { STAR_NAMES } from '../../src/sky/frame.ts';
 import { bengaliPage, textsOf } from '../../src/text/page.ts';
+import { BENGALI_MONTHS, ENGLISH_MONTHS } from '../../src/ui/format.ts';
 import { WORDS } from '../../src/text/words-bn.ts';
 
 const upTo = (count: number) => Array.from({ length: count }, (_, i) => i + 1);
@@ -34,6 +35,7 @@ describe('the Bengali word list', () => {
     expect(missing([
       ...upTo(30).flatMap((n) => tithiName(n).split(' ').map((w) => `tithi: ${w}`)),
       ...upTo(27).flatMap((n) => [nakshatraName(n), `yoga: ${yogaName(n)}`]),
+      ...upTo(12).flatMap((n) => [`month: ${BENGALI_MONTHS[n - 1] ?? ''}`, ENGLISH_MONTHS[n - 1] ?? '']),
       ...upTo(60).map(karanaName), ...upTo(12).map(rashiName), ...STAR_NAMES, ...REVOLUTION_SETS.map((s) => s.name), ...CITIES.map(([name]) => name),
     ])).toEqual([]);
     expect(GRAHAS).toHaveLength(9);

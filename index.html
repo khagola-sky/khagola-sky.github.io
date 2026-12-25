@@ -73,12 +73,11 @@
             <button id="play" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="when-paused" d="M8 5.5v13l10-6.5z" /><path class="when-playing" d="M8.5 6v12M15.5 6v12" /></svg><span id="play-label">Play</span></button>
             <button id="time-button" type="button">Pick date</button>
             <button id="day-forward" type="button" aria-label="Forward one day">Day<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6" /></svg></button>
-            <input id="time-input" type="datetime-local" tabindex="-1" aria-label="Date and time" min="1600-01-01T00:00" max="2400-12-31T23:59" />
           </div>
         </div>
         <div id="bar" class="folio">
           <button id="strip-button" type="button" aria-expanded="false" aria-controls="strip">
-            <span id="time"><strong id="clock"></strong><span id="date"></span></span>
+            <span id="time"><strong id="clock"></strong><span id="date"></span><span id="bengali-date"></span></span>
             <span id="readings">
               <span><strong id="tithi"></strong> <span id="tithi-end"></span></span>
               <span><strong id="nakshatra"></strong> <span id="nakshatra-end"></span></span>
@@ -137,7 +136,7 @@
         <header><h2 id="panjika-title">Panjika for the day</h2><button class="close icon" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button></header>
         <div id="panjika-pick">
           <button id="panjika-back" type="button" aria-label="The day before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg></button>
-          <input id="panjika-date" type="date" aria-label="Date" min="1600-01-02" max="2400-12-30" />
+          <button id="panjika-date" type="button" aria-haspopup="dialog"></button>
           <button id="panjika-forward" type="button" aria-label="The day after"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6" /></svg></button>
         </div>
         <div id="panjika"></div>
@@ -160,6 +159,38 @@
       </div>
     </dialog>
 
+    <dialog id="calendar-dialog" aria-labelledby="calendar-title">
+      <div class="sheet folio">
+        <header><h2 id="calendar-title">Pick a date</h2><button class="close icon" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button></header>
+        <div id="calendar-lead" class="choice" role="group" aria-label="Calendar">
+          <button type="button" value="english">English months</button>
+          <button type="button" value="bengali">Bengali months</button>
+        </div>
+        <div id="calendar-turn">
+          <button id="calendar-back" type="button" aria-label="The month before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg></button>
+          <select id="calendar-month" aria-label="Month" autocomplete="off"></select>
+          <input id="calendar-year" aria-label="Year" inputmode="numeric" maxlength="4" autocomplete="off" />
+          <button id="calendar-forward" type="button" aria-label="The month after"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6" /></svg></button>
+        </div>
+        <p id="calendar-span" class="quiet"></p>
+        <div id="calendar-grid"></div>
+        <div id="calendar-time" class="time" role="group" aria-label="Time"></div>
+        <div id="calendar-clock" class="choice" role="group" aria-label="Clock">
+          <button type="button" value="12">12-hour clock</button>
+          <button type="button" value="24">24-hour clock</button>
+        </div>
+        <div id="calendar-end">
+          <p id="calendar-chosen" role="status"></p>
+          <button id="calendar-show" class="main" type="button">Show this sky</button>
+        </div>
+        <details>
+          <summary>How Bengali dates are counted</summary>
+          <p class="quiet">A Bengali month begins on the morning after the Sun of the Surya Siddhanta enters a new rashi, or a morning later if that happens after midnight. The rule is from Sewell and Dikshit, The Indian Calendar (1896), p. 12. The day runs from sunrise to sunrise, so before sunrise the Bengali date is still that of the day before.</p>
+          <p class="quiet">Bangladesh’s calendar and India’s national calendar count their days in other ways, and can differ from this one.</p>
+        </details>
+      </div>
+    </dialog>
+
     <dialog id="birth-dialog" aria-labelledby="birth-title">
       <div class="sheet folio">
         <header><h2 id="birth-title">The sky at a birth</h2><button class="close icon" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button></header>
@@ -168,15 +199,21 @@
         <form id="birth-form" novalidate autocomplete="off">
           <fieldset>
             <legend>Date</legend>
+            <div id="birth-calendar" class="choice" role="group" aria-label="Calendar">
+              <button type="button" value="english" aria-pressed="true">English date</button>
+              <button type="button" value="bengali" aria-pressed="false">Bengali date</button>
+            </div>
             <div class="date">
               <label class="field">Day<input id="birth-day" inputmode="numeric" maxlength="2" autocomplete="off" /></label>
               <label class="field">Month<select id="birth-month" autocomplete="off"><option value="0"></option></select></label>
               <label class="field">Year<input id="birth-year" inputmode="numeric" maxlength="4" autocomplete="off" /></label>
             </div>
+            <p id="birth-same" class="quiet" role="status" hidden></p>
           </fieldset>
           <fieldset>
             <legend>Time</legend>
-            <label class="field">By the clock at that place<input id="birth-time" type="time" autocomplete="off" /></label>
+            <p id="birth-clock" class="quiet">By the clock at that place</p>
+            <div id="birth-time" class="time" role="group" aria-labelledby="birth-clock"></div>
             <label><input id="birth-time-unknown" type="checkbox" autocomplete="off" />I don’t know the time</label>
             <p id="birth-time-note" class="quiet" hidden>That is fine. You will see what changed during that day.</p>
           </fieldset>

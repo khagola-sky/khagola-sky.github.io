@@ -79,7 +79,7 @@ test('rules 3 to 5: one reading per tap, never by itself', async ({ page }) => {
   await page.goto('/');
   await readOnce(page);
   expect(await counts(page)).toEqual({ get: 1, watch: 0 });
-  await expect(page.locator('#place-status')).toContainText(/Read once at \d\d:\d\d\. Not being accessed now\./);
+  await expect(page.locator('#place-status')).toContainText(/Read once at \d?\d:\d\d\s[ap]m\. Not being accessed now\./);
   await expect(page.locator('#place-now')).toHaveText('Your location, 26.19° N, 91.75° E');
   await disturb(page);
   expect(await counts(page)).toEqual({ get: 1, watch: 0 });

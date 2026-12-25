@@ -1,9 +1,12 @@
 import type { Town } from '../data/find-town.ts';
+import { bengaliDate, dayOf } from '../panjika/bengali-date.ts';
+import { dayBySunrise } from '../panjika/risen.ts';
 import { closeDialog, showDialog } from './dialog.ts';
 import { byId } from './dom.ts';
-import { coordinates, fromInput, knowsZone } from './format.ts';
+import { BENGALI_MONTHS, bengaliDateText, coordinates, ENGLISH_MONTHS, fullDate, inZone, knowsZone, onDay } from './format.ts';
 import { readCoordinate } from './place-dialog.ts';
-import { bengali, plainDigits, t } from './text.ts';
+import { bengali, digits, plainDigits, t } from './text.ts';
+import { timeFields } from './time-fields.ts';
 
 export interface Birth {
   readonly instant: number;
@@ -12,7 +15,9 @@ export interface Birth {
   readonly place: { readonly name: string; readonly latitude: number; readonly longitude: number; readonly zone: string };
 }
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DAY = 86_400_000;
+/** Where the Sun rises for the note under the date, until a town is picked. */
+const KOLKATA = { latitude: 22.57, longitude: 88.36, zone: 'Asia/Kolkata' };
 
 function countryName(code: string): string {
   try {
@@ -26,11 +31,11 @@ const townName = ({ name, bengali: own }: Town) => (bengali && own ? own : t(nam
 const townRegion = ({ state, country }: Town) => [state && t(state), countryName(country)].filter(Boolean).join(', ');
 
 /** What the visitor typed for a birth. It is kept in this form only, and goes when the page does. */
-export function setUpBirthDialog(shown: (birth: Birth) => void): void {
+export function setUpBirthDialog(shown: (birth: Birth) => void): { readonly drawTime: () => void } {
   const dialog = byId('birth-dialog');
   const form = byId('birth-form', HTMLFormElement);
   const input = (id: string) => byId(id, HTMLInputElement);
-  const [day, year, time, unknown, search] = [input('birth-day'), input('birth-year'), input('birth-time'), input('birth-time-unknown'), input('birth-place')];
+  const [day, year, unknown, search] = [input('birth-day'), input('birth-year'), input('birth-time-unknown'), input('birth-place')];
   const month = byId('birth-month', HTMLSelectElement);
   const zone = byId('birth-zone', HTMLSelectElement);
   const results = byId('birth-places');
@@ -41,7 +46,57 @@ export function setUpBirthDialog(shown: (birth: Birth) => void): void {
   let town: Town | undefined;
   let finder: typeof import('../data/find-town.ts') | undefined;
 
-  month.append(...MONTHS.map((name, i) => new Option(t(name), String(i + 1))));
+  let byBengali = bengali;
+  const time = timeFields(byId('birth-time'), () => { drawSame(); }, true);
+
+  const drawCalendar = () => {
+    for (const button of byId('birth-calendar').querySelectorAll('button')) button.setAttribute('aria-pressed', String((button.value === 'bengali') === byBengali));
+    month.replaceChildren(new Option('', '0'), ...(byBengali ? BENGALI_MONTHS : ENGLISH_MONTHS).map((name, i) => new Option(name, String(i + 1))));
+  };
+  const numbers = () => [day, month, year].map((field) => Number(plainDigits(field.value).trim())) as [number, number, number];
+  /** The day typed, by the calendar in use, counted from 1 January 1970. */
+  const typedDay = (): number | undefined => {
+    const [d, m, y] = numbers();
+    if (![d, m, y].every(Number.isInteger) || d < 1 || m < 1 || y < (byBengali ? 1008 : 1601) || y > (byBengali ? 1806 : 2399)) return undefined;
+    if (byBengali) return dayOf({ year: y, month: m, day: d });
+    const at = new Date(Date.UTC(y, m - 1, d));
+    return at.getUTCDate() === d ? at.getTime() / DAY : undefined;
+  };
+  /** The moment on the clock. A Bengali day lasts until sunrise, so its small hours are of the next date on the clock. */
+  const moment = (on: number, minutes: number, { latitude, longitude, zone: clocks }: Pick<Birth['place'], 'latitude' | 'longitude' | 'zone'>): number =>
+    inZone(clocks, () => {
+      const at = onDay(on, minutes);
+      return byBengali && dayBySunrise(at, latitude, longitude) < on ? onDay(on + 1, minutes) : at;
+    });
+
+  /** Says the same date in the other calendar, so that a slip is seen at once. */
+  function drawSame(): void {
+    const on = typedDay();
+    byId('birth-same').hidden = on === undefined;
+    if (on === undefined) return;
+    const minutes = unknown.checked ? undefined : time.get();
+    const place = town && knowsZone(town.zone) ? town : KOLKATA;
+    const at = moment(on, minutes ?? 720, place);
+    const other = byBengali ? inZone(place.zone, () => fullDate(at)) : bengaliDateText(dayBySunrise(at, place.latitude, place.longitude));
+    byId('birth-same').textContent = t('The same as {0}.', other);
+  }
+
+  drawCalendar();
+  for (const button of byId('birth-calendar').querySelectorAll('button')) {
+    button.addEventListener('click', () => {
+      const next = button.value === 'bengali';
+      if (next === byBengali) return;
+      const on = typedDay();
+      byBengali = next;
+      drawCalendar();
+      // What is typed is turned into the other calendar, or its month and year would mean something else.
+      const date = on === undefined ? undefined : next ? bengaliDate(on) : { year: new Date(on * DAY).getUTCFullYear(), month: new Date(on * DAY).getUTCMonth() + 1, day: new Date(on * DAY).getUTCDate() };
+      if (date) day.value = digits(String(date.day));
+      month.value = String(date?.month ?? 0);
+      year.value = date ? digits(String(date.year)) : '';
+      remark();
+    });
+  }
 
   /** The list of towns is large, so it comes only when this panel opens. All of it comes, so nobody learns what is looked for. */
   const fetchTowns = () => {
@@ -85,18 +140,23 @@ export function setUpBirthDialog(shown: (birth: Birth) => void): void {
 
   /** Clocks in India kept no single time before 1948. */
   function remark(): void {
-    const at = plainDigits(year.value).trim();
+    const on = typedDay();
+    drawSame();
     const where = typed.hasAttribute('open') ? zone.value : town?.zone;
-    old.hidden = !(at.length === 4 && Number(at) < 1948 && (where === 'Asia/Kolkata' || where === 'Asia/Dhaka' || where === 'Asia/Karachi'));
+    old.hidden = !(on !== undefined && on < Date.UTC(1948, 0, 1) / DAY && (where === 'Asia/Kolkata' || where === 'Asia/Dhaka' || where === 'Asia/Karachi'));
   }
 
   const drawTime = () => {
-    time.disabled = unknown.checked;
+    time.enable(!unknown.checked);
+    drawSame();
     byId('birth-time-note').hidden = !unknown.checked;
   };
 
   const clear = () => {
     form.reset();
+    byBengali = bengali;
+    drawCalendar();
+    time.set(undefined);
     pick(undefined);
     typed.removeAttribute('open');
     problem.hidden = true;
@@ -111,7 +171,7 @@ export function setUpBirthDialog(shown: (birth: Birth) => void): void {
     remark();
   });
   unknown.addEventListener('change', drawTime);
-  year.addEventListener('input', remark);
+  for (const field of [day, month, year]) field.addEventListener('input', remark);
   zone.addEventListener('change', remark);
   typed.addEventListener('toggle', remark);
   byId('birth-clear').addEventListener('click', clear);
@@ -127,14 +187,15 @@ export function setUpBirthDialog(shown: (birth: Birth) => void): void {
       problem.textContent = message;
       field.focus();
     };
-    const [d, m, y] = [day, month, year].map((field) => Number(plainDigits(field.value).trim())) as [number, number, number];
-    const date = `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    if (!Number.isInteger(d) || d < 1 || d > 31) { fail(t('Type the day of the month, from 1 to 31.'), day); return; }
+    const [d, m, y] = numbers();
+    if (!Number.isInteger(d) || d < 1 || d > 32) { fail(t('Type the day of the month.'), day); return; }
     if (!Number.isInteger(m) || m < 1) { fail(t('Pick the month.'), month); return; }
-    if (!Number.isInteger(y) || y < 1601 || y > 2399) { fail(t('Type the year in full, from 1601 to 2399.'), year); return; }
-    const checked = new Date(`${date}T00:00:00Z`);
-    if (Number.isNaN(checked.getTime()) || checked.getUTCDate() !== d) { fail(t('That month has no such day.'), day); return; }
-    if (!unknown.checked && !time.value) { fail(t('Type the time, or tick “I don’t know the time”.'), time); return; }
+    const [first, last] = byBengali ? [1008, 1806] : [1601, 2399];
+    if (!Number.isInteger(y) || y < first || y > last) { fail(t('Type the year in full, from {0} to {1}.', first, last), year); return; }
+    const on = typedDay();
+    if (on === undefined) { fail(t('That month has no such day.'), day); return; }
+    const minutes = unknown.checked ? 720 : time.get();
+    if (minutes === undefined) { fail(t('Pick the time, or tick “I don’t know the time”.'), byId('birth-time-hour')); return; }
 
     let place: Birth['place'];
     if (typed.hasAttribute('open')) {
@@ -151,11 +212,12 @@ export function setUpBirthDialog(shown: (birth: Birth) => void): void {
     }
     problem.hidden = true;
     closeDialog(dialog);
-    shown({ instant: fromInput(`${date}T${unknown.checked ? '12:00' : time.value.slice(0, 5)}`, place.zone), timeKnown: !unknown.checked, place });
+    shown({ instant: moment(on, minutes, place), timeKnown: !unknown.checked, place });
   });
 
   window.addEventListener('pagehide', () => {
     clear();
     if (dialog.hasAttribute('open')) closeDialog(dialog);
   });
+  return { drawTime: time.draw };
 }

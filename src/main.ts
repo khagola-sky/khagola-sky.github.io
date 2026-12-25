@@ -12,6 +12,7 @@ import {
 import type { Place } from './location/session.ts';
 import { HOME, LocationSession } from './location/session.ts';
 import type { SunTimes } from './modern/sunrise.ts';
+import { dayBySunrise } from './panjika/risen.ts';
 import type { Sky, Vector } from './sky/frame.ts';
 import { direction, skyAt } from './sky/frame.ts';
 import { Look } from './sky/look.ts';
@@ -23,7 +24,7 @@ import type { Birth } from './ui/birth-dialog.ts';
 import { setUpBirthDialog } from './ui/birth-dialog.ts';
 import { describe } from './ui/card.ts';
 import { byId } from './ui/dom.ts';
-import { clock, count, fromInput, fullDate, inZone, shortDate, showZone, toInput, untilClock, zone } from './ui/format.ts';
+import { bengaliDateText, civilDay, clock, count, fullDate, inZone, minutesOf, onDay, shortDate, showZone, untilClock, zone } from './ui/format.ts';
 import { closeDialog, showDialog } from './ui/dialog.ts';
 import { showFacts } from './ui/facts.ts';
 import { meaning } from './ui/meaning.ts';
@@ -157,6 +158,7 @@ function update(): void {
   text('nakshatra', nakshatraName(nakshatra.number));
   text('nakshatra-end', t('until {0}', untilClock(nakshatraEnd(instant, method), instant)));
   text('date', shortDate(instant));
+  text('bengali-date', bengaliDateText(dayBySunrise(instant, place.latitude, place.longitude)));
   text('clock', clock(instant));
   text('kali-day', t('{0} days since the Kali Yuga began', count(ahargana(instant))));
   byId('day-note').hidden = !scene || daylight || sky.bodies.sun.vector[1] < -0.1;
@@ -169,9 +171,9 @@ function update(): void {
   if (chosen && (!playing || performance.now() - cardAt > 250)) drawCard(chosen);
   if (panjikaDialog.hasAttribute('open')) {
     fetchSunTimes();
-    const { date, content } = panjikaDay(place, currentSunTimes(), method);
+    const { dates, content } = panjikaDay(place, currentSunTimes(), method);
     byId('panjika').replaceChildren(...content);
-    if (date) byId('panjika-date', HTMLInputElement).value = date;
+    byId('panjika-date').replaceChildren(...dates.map((date) => Object.assign(document.createElement('span'), { textContent: date })));
   }
   if (tableDialog.hasAttribute('open') || !scene) {
     fetchSunTimes();
@@ -484,21 +486,23 @@ byId('play').addEventListener('click', () => {
   setPlaying(!playing);
 });
 
-const timeInput = byId('time-input', HTMLInputElement);
+/** The calendar comes only when it is first opened. */
+const calendar = () => import('./ui/calendar.ts');
+const clockChanged = () => {
+  birthDialog.drawTime();
+  drawPlace();
+  refresh();
+};
 byId('time-button').addEventListener('click', () => {
-  timeInput.value = toInput(instant);
-  try {
-    timeInput.showPicker();
-  } catch {
-    timeInput.focus();
-  }
-});
-timeInput.addEventListener('change', () => {
-  const chosen = fromInput(timeInput.value.slice(0, 16));
-  if (Number.isFinite(chosen)) jump(chosen);
+  void calendar().then(({ openCalendar }) => {
+    openCalendar({
+      place: session.state.place, day: civilDay(instant), minutes: minutesOf(instant),
+      picked: (day, minutes) => { jump(onDay(day, minutes)); },
+    }, clockChanged);
+  });
 });
 
-setUpBirthDialog(showBirth);
+const birthDialog = setUpBirthDialog(showBirth);
 // A page restored later must not come back with somebody's birth in it.
 window.addEventListener('pagehide', () => {
   if (live) return;
@@ -512,11 +516,15 @@ byId('panjika-button').addEventListener('click', () => {
 });
 byId('panjika-back').addEventListener('click', () => { jump(instant - DAY); });
 byId('panjika-forward').addEventListener('click', () => { jump(instant + DAY); });
-const panjikaDate = byId('panjika-date', HTMLInputElement);
-panjikaDate.addEventListener('change', () => {
-  // Noon is inside the panjika's day of that date, whatever the season.
-  const noon = inZone(session.state.place.zone, () => fromInput(`${panjikaDate.value}T12:00`));
-  if (Number.isFinite(noon)) jump(noon);
+byId('panjika-date').addEventListener('click', () => {
+  const { place } = session.state;
+  void calendar().then(({ openCalendar }) => {
+    openCalendar({
+      place, day: dayBySunrise(instant, place.latitude, place.longitude), minutes: undefined,
+      // Noon is inside the panjika's day of that date, whatever the season.
+      picked: (day, noon) => { jump(inZone(place.zone, () => onDay(day, noon))); },
+    }, clockChanged);
+  });
 });
 
 const aboutDialog = byId('about-dialog');

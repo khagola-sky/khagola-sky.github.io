@@ -24,7 +24,7 @@ export function t(english: string, ...values: readonly (string | number)[]): str
 }
 
 /** A name that Bengali writes in different ways for different things, such as Shukla the yoga and Shukla the half of a month, or Sun the body and Sun the day. */
-export const named = (kind: 'yoga' | 'tithi' | 'date', name: string) => words?.[`${kind}: ${name}`] ?? name;
+export const named = (kind: 'yoga' | 'tithi' | 'date' | 'month', name: string) => words?.[`${kind}: ${name}`] ?? name;
 
 const ROMAN: Readonly<Record<string, number>> = { i: 1, ii: 2, iii: 3, iv: 4, viii: 8, xii: 12 };
 /** Chapter and verse, such as "ii. 46". Bengali writes both as figures. */
