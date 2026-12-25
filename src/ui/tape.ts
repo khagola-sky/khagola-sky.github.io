@@ -55,7 +55,7 @@ export class Tape {
       const elapsed = Math.max(1, e.timeStamp - this.lastMove);
       this.lastMove = e.timeStamp;
       this.velocity = dx / elapsed;
-      this.onTime(this.instant - dx * MS_PER_PX);
+      this.shift(-dx * MS_PER_PX);
     });
     for (const type of ['pointerup', 'pointercancel'] as const) {
       canvas.addEventListener(type, (e) => {
@@ -74,8 +74,15 @@ export class Tape {
       if (step === undefined && e.key !== 'Home') return;
       e.preventDefault();
       this.velocity = 0;
-      this.onTime(step === undefined ? undefined : this.instant + step * 60_000);
+      if (step === undefined) this.onTime(undefined);
+      else this.shift(step * 60_000);
     });
+  }
+
+  private shift(ms: number): void {
+    // Kept here as well, because several moves can arrive before the next draw.
+    this.instant += ms;
+    this.onTime(this.instant);
   }
 
   stop(): void {
@@ -88,7 +95,7 @@ export class Tape {
     const elapsed = Math.max(0, Math.min(50, now - this.lastStep));
     this.lastStep = now;
     this.velocity *= Math.exp(-elapsed / 320);
-    if (elapsed > 0) this.onTime(this.instant - this.velocity * elapsed * MS_PER_PX);
+    if (elapsed > 0) this.shift(-this.velocity * elapsed * MS_PER_PX);
     return true;
   }
 

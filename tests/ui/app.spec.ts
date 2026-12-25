@@ -4,9 +4,12 @@ import { expect, test } from '@playwright/test';
 const NOTICE = 'Not verified against a printed panjika. Do not use for vrata or parana.';
 
 async function open(page: Page, time = '2026-12-25T21:30:00+05:30'): Promise<void> {
-  await page.clock.install({ time: new Date(time) });
+  // Stop the clock once the page is up, so that only runFor moves it, however slow the machine.
+  const start = new Date(time).getTime();
+  await page.clock.install({ time: start - 60_000 });
   await page.goto('/');
-  await page.clock.runFor(1500);
+  await page.clock.pauseAt(start);
+  await page.clock.runFor(11_000);
 }
 
 async function dragBy(page: Page, selector: string, dx: number): Promise<void> {
@@ -76,6 +79,19 @@ test('the tape, buttons and keys move time', async ({ page }) => {
   await page.locator('#now').click();
   await page.clock.runFor(100);
   await expect(page.locator('#time')).toContainText('Fri 25 Dec, 21:30');
+});
+
+test('counts every move of a drag, even several between two frames', async ({ page }) => {
+  await open(page);
+  await page.locator('#tape').evaluate((tape) => {
+    const fire = (type: string, clientX: number) => tape.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX }));
+    tape.setPointerCapture = () => undefined;
+    fire('pointerdown', 200);
+    for (const x of [170, 140, 110]) fire('pointermove', x);
+    fire('pointercancel', 110);
+  });
+  await page.clock.runFor(100);
+  await expect(page.locator('#time')).toContainText('Sat 26 Dec, 03:30');
 });
 
 test('play runs time forward, and pausing stops it', async ({ page }) => {
