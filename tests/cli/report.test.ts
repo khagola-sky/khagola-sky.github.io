@@ -10,6 +10,11 @@ describe('command-line report', () => {
     expect(report([], NOW)).toContain('Not verified against a printed panjika. Do not use for vrata or parana.');
   });
 
+  it('says whether bhujantara is applied', () => {
+    expect(report([], NOW)).toMatch(/Bhujantara +not applied/);
+    expect(report(['--bhujantara'], NOW)).toMatch(/Bhujantara +applied/);
+  });
+
   it('reads --at with its zone and lists the tithis asked for', () => {
     const text = report(['--at', '2026-12-25T00:30Z', '--tithis', '3'], 0);
     expect(text).toContain('2026-12-25 06:00 IST');

@@ -1,4 +1,4 @@
-import { normalize } from './angle.ts';
+import { normalize, signed } from './angle.ts';
 import type { RevolutionSet } from './bija.ts';
 import {
   KALPA_YEARS,
@@ -11,6 +11,7 @@ import {
   YEARS_FROM_CREATION_TO_KALI,
 } from './constants.ts';
 import { mandaCorrection } from './manda.ts';
+import type { Method } from './method.ts';
 
 /** Sidereal longitudes in degrees, 0 to 360. */
 export interface Longitudes {
@@ -32,15 +33,8 @@ function sunApogee(days: number): number {
   return normalize(((years * SUN_APOGEE_KALPA_REVOLUTIONS) / KALPA_YEARS) * 360);
 }
 
-/**
- * Mean and true longitudes of the Sun and Moon.
- *
- * Bhujantara (ii. 46), the small correction for the Sun's equation of centre,
- * is not applied, though the text prescribes it. See the open questions in docs/PLAN.md.
- *
- * @param days fractional days since the Kali epoch, from ahargana()
- */
-export function longitudes(days: number, set: RevolutionSet): Longitudes {
+/** Longitudes after the manda correction, before bhujantara. */
+function corrected(days: number, set: RevolutionSet): Longitudes {
   // The Sun and Moon start from 0° at the Kali epoch.
   const meanSun = normalize(motion(set.sun, days));
   const meanMoon = normalize(motion(set.moon, days));
@@ -53,5 +47,27 @@ export function longitudes(days: number, set: RevolutionSet): Longitudes {
     moonApogee: apogeeOfMoon,
     sun: normalize(meanSun + mandaCorrection(meanSun, apogeeOfSun, SUN_MANDA_EPICYCLE)),
     moon: normalize(meanMoon + mandaCorrection(meanMoon, apogeeOfMoon, MOON_MANDA_EPICYCLE)),
+  };
+}
+
+/**
+ * Mean and true longitudes of the Sun and Moon.
+ *
+ * @param days fractional days since the Kali epoch, from ahargana()
+ */
+export function longitudes(days: number, method: Method): Longitudes {
+  const place = corrected(days, method.revolutions);
+  if (!method.bhujantara) return place;
+
+  // ii. 46: true daily motion x the Sun's equation / one revolution, in the same
+  // direction as the Sun's equation. The daily motion is taken over the day
+  // centred on this moment, in place of the approximate rule in ii. 47-49.
+  const before = corrected(days - 0.5, method.revolutions);
+  const after = corrected(days + 0.5, method.revolutions);
+  const share = signed(place.sun - place.meanSun) / 360;
+  return {
+    ...place,
+    sun: normalize(place.sun + signed(after.sun - before.sun) * share),
+    moon: normalize(place.moon + signed(after.moon - before.moon) * share),
   };
 }

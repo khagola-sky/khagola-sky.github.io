@@ -6,7 +6,7 @@ Last updated 2026-12-25.
 |---|---|---|
 | M0. Plan and sources | Done | Nothing |
 | M1. Engine for Sun and Moon | Done | M0 |
-| M2. Check against published tithi end times | Not started | M1 |
+| M2. Check against published tithi end times | Done, with differences of up to 3.4 minutes unexplained | M1 |
 | M3. 3D sky, time scrubber and location | Not started | M1. May go ahead before M2 only with the "not verified" notice on screen |
 | M4. Five planets, Rahu and Ketu | Not started | M1 and M3 |
 | M5. Modern astronomy overlay | Not started | M3. M4 too, for the planets |
@@ -52,7 +52,7 @@ For tithis, bija changes only one number, the Moon's apogee. A pass in plain mod
 
 **The 30 tithis are ready to use as test data.** Their times, dates and time zones were checked on the rendered PDF pages on 2026-12-25. Details are in [SOURCES.md](SOURCES.md#panjika-data-for-m2).
 
-**Files:** `tests/fixtures/` (the 30 tithis and the six times, each with its source), `tests/panjika/`, `docs/VERIFICATION.md`.
+**Files:** `tests/fixtures/` (the 30 tithis and the six times, each with its source), `tests/panjika/`, `src/engine/` (bhujantara as a switch), `docs/VERIFICATION.md`.
 
 **Done when**
 - The dates and time zones have been checked against the pages (done 2026-12-25).
@@ -116,7 +116,7 @@ Each has a default. Unless the owner says otherwise, the default is used when it
 |---|---|---|---|
 | 1 | Is the Sun's apogee fixed at 77°16′, or computed from its revolutions? | Compute it. With 387 revolutions in a kalpa it comes to about 77°18′ for 2026, so tithi times barely move | M1 |
 | 2 | Which meridian is Ujjain? One degree of longitude moves every time by 4 minutes. | 75.77° E, the value used in the M0 recomputation. Burgess gives 75°47′, 3 seconds of time away | M1 |
-| 3 | Is bhujantara (the correction for the Sun's equation of centre) applied? | Leave it out, as the prototype does, and test it in M2. The text does prescribe it (ii. 46), and it explains most of the October offset, so expect to revisit this | M1 |
+| 3 | Is bhujantara (the correction for the Sun's equation of centre) applied when the site opens? | Not applied, until the owner decides. It is a switch in the engine. M2 recommends applying it, because the text prescribes it (ii. 46). See [VERIFICATION.md](VERIFICATION.md) | M3 |
 | 4 | Which bija set is active when the site opens? | The set in SOURCES.md, named on screen, with plain SS selectable | M1 |
 | 5 | How close must plain mode be in M2? | List every difference over 1 minute. Treat anything over 4 minutes from the Dubai edition as a failure | M2 |
 | 6 | Which ayanamsha places SS longitudes on the visible sky? | The SS's own rule (iii. 9-10, now sourced; 22°55′ in December 2026), labelled on screen | M3 |
@@ -161,3 +161,16 @@ Built with the defaults for open questions 1 to 4: the Sun's apogee computed fro
 **Not verified**
 - These checks show that the engine follows Burgess's text, apart from bhujantara (ii. 46), which it leaves out. They do not show that a panjika uses the same method.
 - No time has been compared with a published panjika. That is M2.
+
+## M2 record
+
+The full comparison is in [VERIFICATION.md](VERIFICATION.md).
+
+**Verified**
+- In plain mode without bhujantara, all 30 tithi end times are within 3.4 minutes of the Uttaradi Math Dubai edition. That tests the day count, the mean motions, the manda correction and the tithi rule, for December 2026.
+
+**Not verified**
+- The cause of the last few minutes. Ten of the 30 differ by more than 1 minute, and none of the causes tried explains them.
+- Bija mode. The six October times suggest that it is close to what some almanacs use, but they come from news reports.
+- Whether bhujantara belongs in the calculation that Bengal's panjikas use.
+- Nakshatra end times. No published times were compared.

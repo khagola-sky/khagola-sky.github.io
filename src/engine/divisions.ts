@@ -1,7 +1,7 @@
 import { ahargana } from './ahargana.ts';
 import { normalize, signed } from './angle.ts';
-import type { RevolutionSet } from './bija.ts';
 import { longitudes } from './longitudes.ts';
+import type { Method } from './method.ts';
 
 const TITHI_ARC = 12;
 const NAKSHATRA_ARC = 360 / 27;
@@ -37,33 +37,33 @@ function endOfDivision(angleAt: AngleAt, arc: number, instant: number): number {
   return after;
 }
 
-function elongation(set: RevolutionSet): AngleAt {
+function elongation(method: Method): AngleAt {
   return (instant) => {
-    const { moon, sun } = longitudes(ahargana(instant), set);
+    const { moon, sun } = longitudes(ahargana(instant), method);
     return normalize(moon - sun);
   };
 }
 
-function moonLongitude(set: RevolutionSet): AngleAt {
-  return (instant) => longitudes(ahargana(instant), set).moon;
+function moonLongitude(method: Method): AngleAt {
+  return (instant) => longitudes(ahargana(instant), method).moon;
 }
 
 /** The tithi at an instant: the Moon's lead over the Sun, 12° each. */
-export function tithiAt(instant: number, set: RevolutionSet): Division {
-  return divisionAt(elongation(set)(instant), TITHI_ARC);
+export function tithiAt(instant: number, method: Method): Division {
+  return divisionAt(elongation(method)(instant), TITHI_ARC);
 }
 
 /** When the tithi at an instant ends, in milliseconds since 1970 UTC. The same everywhere on Earth. */
-export function tithiEnd(instant: number, set: RevolutionSet): number {
-  return endOfDivision(elongation(set), TITHI_ARC, instant);
+export function tithiEnd(instant: number, method: Method): number {
+  return endOfDivision(elongation(method), TITHI_ARC, instant);
 }
 
 /** The Moon's nakshatra at an instant, 13°20′ each. */
-export function nakshatraAt(instant: number, set: RevolutionSet): Division {
-  return divisionAt(moonLongitude(set)(instant), NAKSHATRA_ARC);
+export function nakshatraAt(instant: number, method: Method): Division {
+  return divisionAt(moonLongitude(method)(instant), NAKSHATRA_ARC);
 }
 
 /** When the Moon leaves the nakshatra it is in at an instant, in milliseconds since 1970 UTC. */
-export function nakshatraEnd(instant: number, set: RevolutionSet): number {
-  return endOfDivision(moonLongitude(set), NAKSHATRA_ARC, instant);
+export function nakshatraEnd(instant: number, method: Method): number {
+  return endOfDivision(moonLongitude(method), NAKSHATRA_ARC, instant);
 }

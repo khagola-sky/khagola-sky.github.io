@@ -15,6 +15,7 @@ import {
 const USAGE = `Usage: npm run sky -- [options]
   --at <time>      ISO time with a zone, such as 2026-12-25T06:00+05:30 (default: now)
   --bija <set>     ${REVOLUTION_SETS.map((s) => s.id).join(' or ')} (default: ${BURGESS_BIJA.id})
+  --bhujantara     apply the correction in verse ii. 46 (default: not applied)
   --tithis <n>     how many tithi end times to list, 1 to 60 (default: 5)
   --help           show this text`;
 
@@ -46,6 +47,7 @@ export function report(args: string[], now: number): string {
     options: {
       at: { type: 'string' },
       bija: { type: 'string', default: BURGESS_BIJA.id },
+      bhujantara: { type: 'boolean', default: false },
       tithis: { type: 'string', default: '5' },
       help: { type: 'boolean', default: false },
     },
@@ -54,6 +56,7 @@ export function report(args: string[], now: number): string {
 
   const set = REVOLUTION_SETS.find((s) => s.id === values.bija);
   if (!set) throw new Error(`Unknown bija set "${values.bija}".\n${USAGE}`);
+  const method = { revolutions: set, bhujantara: values.bhujantara };
   const count = Number(values.tithis);
   if (!Number.isInteger(count) || count < 1 || count > 60) {
     throw new Error('--tithis must be a whole number from 1 to 60.');
@@ -61,28 +64,29 @@ export function report(args: string[], now: number): string {
   const instant = values.at === undefined ? now : parseTime(values.at);
 
   const days = ahargana(instant);
-  const place = longitudes(days, set);
-  const tithi = tithiAt(instant, set);
-  const nakshatra = nakshatraAt(instant, set);
+  const place = longitudes(days, method);
+  const tithi = tithiAt(instant, method);
+  const nakshatra = nakshatraAt(instant, method);
 
   const lines = [
     `Time            ${ist(instant)} IST`,
     `Revolutions     ${set.name}`,
+    `Bhujantara      ${method.bhujantara ? 'applied' : 'not applied'}`,
     `Ahargana        ${String(Math.floor(days))} days since the Kali epoch`,
     '',
     'Sidereal longitude   mean      true',
     `  Sun             ${angle(place.meanSun)}   ${angle(place.sun)}`,
     `  Moon            ${angle(place.meanMoon)}   ${angle(place.moon)}`,
     '',
-    `Tithi           ${String(tithi.number)} ${tithiName(tithi.number)}, ends ${ist(tithiEnd(instant, set))} IST`,
-    `Nakshatra       ${String(nakshatra.number)} ${nakshatraName(nakshatra.number)}, ends ${ist(nakshatraEnd(instant, set))} IST`,
+    `Tithi           ${String(tithi.number)} ${tithiName(tithi.number)}, ends ${ist(tithiEnd(instant, method))} IST`,
+    `Nakshatra       ${String(nakshatra.number)} ${nakshatraName(nakshatra.number)}, ends ${ist(nakshatraEnd(instant, method))} IST`,
     '',
     'Tithi end times (IST)',
   ];
   let t = instant;
   for (let i = 0; i < count; i++) {
-    const { number } = tithiAt(t, set);
-    t = tithiEnd(t, set);
+    const { number } = tithiAt(t, method);
+    t = tithiEnd(t, method);
     lines.push(`  ${String(number).padStart(2)}  ${ist(t)}  ${tithiName(number)}`);
   }
   lines.push('', 'Not verified against a printed panjika. Do not use for vrata or parana.');

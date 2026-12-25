@@ -5,4 +5,5 @@ export { nakshatraAt, nakshatraEnd, tithiAt, tithiEnd } from './divisions.ts';
 export type { Division } from './divisions.ts';
 export { longitudes } from './longitudes.ts';
 export type { Longitudes } from './longitudes.ts';
+export type { Method } from './method.ts';
 export { nakshatraName, tithiName } from './names.ts';

@@ -16,7 +16,7 @@ The two will differ, sometimes by hours in the end time of a tithi. The site is 
 
 - It will not ask for your location when it opens, and it will not store or send it.
 - It will use no analytics, trackers or accounts. GitHub hosts the site, so GitHub can see visitors' IP addresses.
-- It is not a panjika. Its results have not been checked against a printed one, so do not use it for vrata or parana.
+- It is not a panjika. Its bija-corrected results have not been checked against a printed one, so do not use it for vrata or parana.
 
 ## Run the calculation
 
@@ -33,5 +33,6 @@ npm run sky -- --help
 ## Documents
 
 - [docs/PLAN.md](docs/PLAN.md): milestones, risks and open questions
+- [docs/VERIFICATION.md](docs/VERIFICATION.md): how the results compare with published tithi times
 - [docs/SOURCES.md](docs/SOURCES.md): every constant, where it comes from, and whether it has been verified
 - [CLAUDE.md](CLAUDE.md): rules for the Claude Code sessions that build this

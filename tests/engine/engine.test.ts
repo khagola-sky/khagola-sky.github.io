@@ -12,6 +12,7 @@ import {
   tithiEnd,
   tithiName,
 } from '../../src/engine/index.ts';
+import type { Method } from '../../src/engine/index.ts';
 import { normalize, signed } from '../../src/engine/angle.ts';
 import {
   MAHAYUGA_CIVIL_DAYS,
@@ -22,6 +23,9 @@ import {
 } from '../../src/engine/constants.ts';
 import { mandaCorrection } from '../../src/engine/manda.ts';
 import { arcOfJya, jya } from '../../src/engine/sine.ts';
+
+const plain: Method = { revolutions: PLAIN, bhujantara: false };
+const bija: Method = { revolutions: BURGESS_BIJA, bhujantara: false };
 
 const DAY = 86_400_000;
 const START = Date.parse('2026-01-01T00:00Z');
@@ -87,7 +91,7 @@ describe('manda correction', () => {
 describe('longitudes', () => {
   it('starts the Sun and Moon at 0° and the Moon\'s apogee at 90°, in every set', () => {
     for (const set of REVOLUTION_SETS) {
-      const start = longitudes(0, set);
+      const start = longitudes(0, { revolutions: set, bhujantara: false });
       expect(start.meanSun).toBe(0);
       expect(start.meanMoon).toBe(0);
       expect(start.moonApogee).toBe(90);
@@ -100,13 +104,13 @@ describe('longitudes', () => {
   });
 
   it('returns the mean bodies to their start after a mahayuga', () => {
-    const end = longitudes(MAHAYUGA_CIVIL_DAYS, BURGESS_BIJA);
+    const end = longitudes(MAHAYUGA_CIVIL_DAYS, bija);
     expect(signed(end.meanSun)).toBeCloseTo(0, 4);
     expect(signed(end.meanMoon)).toBeCloseTo(0, 4);
   });
 
   it('puts the Sun\'s apogee near 77°18′ in 2026', () => {
-    expect(longitudes(ahargana(START), PLAIN).sunApogee).toBeCloseTo(77.295, 2);
+    expect(longitudes(ahargana(START), plain).sunApogee).toBeCloseTo(77.295, 2);
   });
 });
 
@@ -122,8 +126,8 @@ describe("Burgess's worked examples for 1 January 1860", () => {
   });
 
   it('gives his mean places at Ujjain midnight within 2 seconds of arc', () => {
-    for (const [set, apogee] of [[PLAIN, dms(10, 9, 42, 26)], [BURGESS_BIJA, dms(10, 8, 3, 13)]] as const) {
-      const place = longitudes(days, set);
+    for (const [method, apogee] of [[plain, dms(10, 9, 42, 26)], [bija, dms(10, 8, 3, 13)]] as const) {
+      const place = longitudes(days, method);
       expect(arcseconds(place.meanSun, dms(8, 17, 48, 7))).toBeLessThan(2);
       expect(arcseconds(place.meanMoon, dms(11, 15, 23, 24))).toBeLessThan(2);
       expect(arcseconds(place.moonApogee, apogee)).toBeLessThan(2);
@@ -131,10 +135,33 @@ describe("Burgess's worked examples for 1 January 1860", () => {
   });
 
   it('gives his true places at Washington midnight within 1 minute of arc', () => {
-    const place = longitudes(days + (10 * 3600 + 11 * 60 + 19) / 86_400, PLAIN);
+    const place = longitudes(days + (10 * 3600 + 11 * 60 + 19) / 86_400, plain);
     expect(arcseconds(place.sunApogee, dms(2, 17, 17, 24))).toBeLessThan(2);
     expect(arcseconds(place.sun, dms(8, 18, 15))).toBeLessThan(60);
     expect(arcseconds(place.moon, dms(11, 17, 39))).toBeLessThan(60);
+  });
+});
+
+describe('bhujantara', () => {
+  const on: Method = { revolutions: PLAIN, bhujantara: true };
+
+  it('moves the Moon by its daily motion in the time the Sun takes to turn through its equation', () => {
+    // 1 October: the Sun's equation is close to its greatest, -2°10′, and the Moon moves 12° to 15° a day.
+    const days = ahargana(Date.parse('2026-10-01T00:00Z'));
+    const without = longitudes(days, plain);
+    const withIt = longitudes(days, on);
+    const equation = signed(without.sun - without.meanSun);
+    expect(equation).toBeLessThan(-2);
+    const moonShift = signed(withIt.moon - without.moon);
+    expect(moonShift / (equation / 360)).toBeGreaterThan(11.5);
+    expect(moonShift / (equation / 360)).toBeLessThan(15);
+    expect(signed(withIt.sun - without.sun) / (equation / 360)).toBeCloseTo(1, 1);
+  });
+
+  it('leaves the mean places alone', () => {
+    const days = ahargana(START);
+    const { meanSun, meanMoon, sunApogee, moonApogee } = longitudes(days, plain);
+    expect(longitudes(days, on)).toMatchObject({ meanSun, meanMoon, sunApogee, moonApogee });
   });
 });
 
@@ -146,27 +173,31 @@ describe('tithi and nakshatra', () => {
     [18, '2026-12-27T00:46', '2026-12-27T01:01'],
     [19, '2026-12-27T22:40', '2026-12-27T22:53'],
     [20, '2026-12-28T20:47', '2026-12-28T20:59'],
-  ])('ends tithi %i within 2 minutes of the prototype', (number, bija, plain) => {
-    for (const [set, text] of [[BURGESS_BIJA, bija], [PLAIN, plain]] as const) {
+  ])('ends tithi %i within 2 minutes of the prototype', (number, bijaTime, plainTime) => {
+    for (const [method, text] of [[bija, bijaTime], [plain, plainTime]] as const) {
       const expected = Date.parse(`${text}+05:30`);
       const during = expected - 6 * 3_600_000;
-      expect(tithiAt(during, set).number).toBe(number);
-      expect(Math.abs(tithiEnd(during, set) - expected)).toBeLessThan(2 * 60_000);
+      expect(tithiAt(during, method).number).toBe(number);
+      expect(Math.abs(tithiEnd(during, method) - expected)).toBeLessThan(2 * 60_000);
     }
   });
 
-  it.each(REVOLUTION_SETS.map((set) => [set.id, set] as const))(
-    'runs through every tithi and nakshatra in order for a year (%s)',
-    (_, set) => {
+  it.each(
+    REVOLUTION_SETS.flatMap((revolutions) =>
+      [false, true].map((bhujantara) => [revolutions.id, bhujantara, { revolutions, bhujantara }] as const),
+    ),
+  )(
+    'runs through every tithi and nakshatra in order for a year (%s, bhujantara %s)',
+    (_id, _bhujantara, method) => {
       for (const [at, end, count] of [[tithiAt, tithiEnd, 30], [nakshatraAt, nakshatraEnd, 27]] as const) {
         let t = START;
         while (t < START + 366 * DAY) {
-          const now = at(t, set);
-          const next = end(t, set);
+          const now = at(t, method);
+          const next = end(t, method);
           expect(next).toBeGreaterThan(t);
           expect((next - t) / 3_600_000).toBeLessThan(28);
-          expect(at(next - 1, set).number).toBe(now.number);
-          expect(at(next, set).number).toBe((now.number % count) + 1);
+          expect(at(next - 1, method).number).toBe(now.number);
+          expect(at(next, method).number).toBe((now.number % count) + 1);
           t = next;
         }
       }
@@ -174,9 +205,9 @@ describe('tithi and nakshatra', () => {
   );
 
   it('averages the synodic month that the revolutions imply', () => {
-    let t = tithiEnd(START, PLAIN);
+    let t = tithiEnd(START, plain);
     const first = t;
-    for (let i = 0; i < 30 * 235; i++) t = tithiEnd(t, PLAIN);
+    for (let i = 0; i < 30 * 235; i++) t = tithiEnd(t, plain);
     // 235 months is close to 19 years, so the Sun's correction cancels but the Moon's does not quite.
     const month = (t - first) / DAY / 235;
     expect(Math.abs(month - MAHAYUGA_CIVIL_DAYS / (PLAIN.moon - PLAIN.sun))).toBeLessThan(1 / 235);
