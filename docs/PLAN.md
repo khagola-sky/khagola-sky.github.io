@@ -118,7 +118,7 @@ Later the same day, gaps were filled from other books: Svati's deity, the word P
 - By tests on the built site: what is typed for a birth is in no storage, address or request and is gone after a reload; births in other time zones; and the layout of both languages from 240x320 to 1440x900.
 
 **Not verified**
-- The Bengali. A fluent reader should go through `src/text/words-bn.ts`, the verses first.
+- The Bengali. The owner found the first version abysmal, so it was rewritten the same day in plain spoken Bengali, not word for word. They have not yet read the new one. No published Bengali translation of the Surya Siddhanta was found online, so the verses are still put into Bengali from Burgess's English.
 - Any of it against a printed panjika. Yoga and karana ends differ by up to 14 minutes from the website compared.
 - Indian births before 1948, where the clock may have kept a local time. The site only warns.
 - A real phone.

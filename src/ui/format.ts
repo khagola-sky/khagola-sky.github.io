@@ -123,7 +123,8 @@ export const toMinute = (instant: number) => Math.round(instant / 60_000) * 60_0
 /** A time, with its date when that differs from the date of `beside`. */
 export function clockNear(instant: number, beside: number): string {
   const at = toMinute(instant);
-  return day(at) === day(beside) ? clock(at) : `${clock(at)}, ${day(at)}`;
+  if (day(at) === day(beside)) return clock(at);
+  return bengali ? `${day(at)} ${clock(at)}` : `${clock(at)}, ${day(at)}`;
 }
 
 /** A time to come, with its date only when it is a day or more away. */

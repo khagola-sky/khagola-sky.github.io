@@ -84,7 +84,7 @@ function graha(id: GrahaId, m: Moment): Card {
     lines.push(t('{0}% lit, in the tithi {1}. It crosses one nakshatra in about a day.', lit, tithiName(tithiAt(instant, method).number)));
   } else lines.push(ABOUT[id]);
   const node = id === 'rahu' || id === 'ketu';
-  return { title: grahaName(id), devanagari: grahaDevanagari(id), kind: node ? t('Node of the Moon') : englishName(id), lines, ...(verse && { verse }) };
+  return { title: grahaName(id), devanagari: grahaDevanagari(id), kind: node ? t('Node of the Moon') : bengali ? '' : englishName(id), lines, ...(verse && { verse }) };
 }
 
 const degreesOf = (value: number) => degrees(Math.abs(value)).replace(/°(00|০০)′/, '°');
