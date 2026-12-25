@@ -135,7 +135,7 @@ test('it leads to the panel that explains the location, and reads nothing by its
 test('says so when there are no sensors', async ({ page }) => {
   await open(page);
   await page.locator('#motion-button').click();
-  await page.clock.runFor(3000);
+  await page.clock.runFor(4500);
   await expect(page.locator('#motion-text')).toContainText('does not tell the browser how it moves');
   await expect(page.locator('#motion-button')).toHaveText('Lock to motion');
   expect(await counts(page)).toEqual([0, 0]);

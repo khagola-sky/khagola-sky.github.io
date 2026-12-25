@@ -93,7 +93,8 @@ for (const [path, width, height] of PAGES) {
     if (height > 320 || width > 240) {
       await page.locator('#motion-button').click();
       await hold(page, 90);
-      await expect(page.locator('#motion-place')).toBeVisible();
+      // If it is not there, the words say why.
+      await expect.poll(async () => await page.locator('#motion-place').isVisible() || page.locator('#motion').innerText()).toBe(true);
       await check('locked to motion');
       await page.locator('#motion-button').click();
     }

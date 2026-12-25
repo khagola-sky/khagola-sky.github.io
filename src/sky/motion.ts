@@ -6,7 +6,7 @@ import type { Vector } from './frame.ts';
 
 const RAD = Math.PI / 180;
 /** How long to wait for a first reading, and for one that knows north. */
-const SILENT_MS = 2500;
+const SILENT_MS = 4000;
 const NORTH_MS = 800;
 /** Turns smaller than this are not worth drawing. */
 const STILL = 0.02;

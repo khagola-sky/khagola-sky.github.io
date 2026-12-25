@@ -150,7 +150,7 @@ describe('listening', () => {
     const silent = motionWith();
     silent.start();
     say('deviceorientation', { alpha: null, beta: null, gamma: null });
-    vi.advanceTimersByTime(3000);
+    vi.advanceTimersByTime(4500);
     expect([silent.state, silent.problem, total()]).toEqual(['off', 'silent', 0]);
   });
 
