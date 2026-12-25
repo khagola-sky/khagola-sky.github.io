@@ -77,7 +77,6 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 
 #readings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 #readings > * { display: grid; min-width: 0; line-height: 1.25; }
-#nakshatra-button { padding: 0; border: 0; background: none; text-align: left; }
 #readings strong { font: 20px/1.25 var(--display); overflow-wrap: anywhere; }
 #readings .caption { font-size: 13px; color: var(--muted); }
 
@@ -88,7 +87,8 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 #time strong { font-weight: inherit; }
 #day-tithi { color: var(--muted); text-align: right; }
 
-#tape { display: block; width: 100%; height: 74px; touch-action: none; cursor: ew-resize; }
+#meaning-text { display: grid; gap: 10px; }
+#tape { display: block; width: 100%; height: 88px; touch-action: none; cursor: ew-resize; }
 #transport { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 #transport button { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 6px; }
 #full-sky .when-full, #full-sky[aria-pressed="true"] .when-small { display: none; }
@@ -96,7 +96,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .full-sky :is(#top, #find-sun, #find-moon, #readings, #when, #transport, #method-line) { display: none; }
 .full-sky #finders { justify-content: flex-end; }
 .full-sky #panel { grid-template-columns: 1fr; padding-top: 0; }
-.full-sky #panel > #notice { grid-area: auto; }
+.full-sky #panel > #notice { grid-column: 1 / -1; }
 #play .when-playing, #play[aria-pressed="true"] .when-paused { display: none; }
 #play[aria-pressed="true"] .when-playing { display: inline; }
 #now.live { border-color: var(--vermilion); color: var(--vermilion); }
@@ -136,7 +136,7 @@ a { color: var(--leaf); }
 
 /* Phones: the sky, the tape, one row of controls and the notice. The rest is one tap away. */
 @media (max-width: 899px), (max-height: 520px) {
-  .wordmark, #table-button, #full-sky, #tithi-reading, #day-tithi, #day-back, #day-forward, #method-line, #now.live,
+  .wordmark, #table-button, #full-sky, #readings, #day-tithi, #day-back, #day-forward, #method-line, #now.live,
   #panel .detail, #time .comma, #finders .in-view { display: none !important; }
 
   #top button { background: none; border-color: transparent; text-shadow: 0 0 4px rgb(0 0 0 / .8), 0 1px 3px rgb(0 0 0 / .7); }
@@ -149,31 +149,23 @@ a { color: var(--leaf); }
   #finders button > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .dot { width: 16px; height: 16px; }
 
-  #panel { grid-template-columns: auto auto 1fr auto; align-items: center; gap: 4px 14px; padding: 0 0 calc(6px + env(safe-area-inset-bottom)); border-top: 0; }
-  #panel > * { grid-column: 1 / -1; }
-  #tape { order: -1; height: 68px; }
-  #readings, #when, #transport { display: contents; }
+  #panel { grid-template-columns: auto auto 1fr; align-items: center; gap: 4px 10px; padding: 0 0 calc(6px + env(safe-area-inset-bottom)); border-top: 0; }
+  #tape { grid-column: 1 / -1; order: -1; height: 84px; }
+  #when, #transport { display: contents; }
   #play { grid-column: 1; grid-row: 2; width: 48px; margin-left: calc(8px + env(safe-area-inset-left)); background: none; border-color: transparent; }
   #play svg { width: 28px; height: 28px; }
   #play-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #time-button { grid-column: 2; grid-row: 2; text-decoration: none; font-weight: 400; }
-  #nakshatra-button { grid-column: 3; grid-row: 2; justify-self: end; margin-right: calc(16px + env(safe-area-inset-right)); display: grid; align-content: center; gap: 0; text-align: right; }
-  #panel:has(#now:not(.live)) #nakshatra-button { margin-right: 0; }
-  #now { grid-column: 4; grid-row: 2; margin-right: calc(12px + env(safe-area-inset-right)); font-size: 14px; }
+  #now { position: absolute; bottom: calc(100% + 10px); left: calc(12px + env(safe-area-inset-left)); border-radius: 22px; background: rgb(26 17 11 / .72); border-color: rgb(245 234 210 / .22); }
   #time { display: flex; flex-direction: column-reverse; }
-  #time strong, #nakshatra-button strong { font: 19px/1.2 var(--display); }
-  #time .caption, #nakshatra-button .caption { font-size: 12.5px; line-height: 1.25; color: var(--muted); }
-  #notice { font-size: 12px; text-align: center; text-wrap: balance; color: var(--muted); }
+  #time strong { font: 19px/1.2 var(--display); }
+  #time .caption { font-size: 12.5px; line-height: 1.25; color: var(--muted); }
+  #panel > #notice { grid-column: 3; grid-row: 2; margin-left: 0; font-size: 12px; line-height: 1.25; text-align: right; text-wrap: balance; color: var(--muted); }
 
-  .full-sky :is(#play, #time-button, #nakshatra-button, #now) { display: none !important; }
+  .full-sky :is(#play, #time-button, #now) { display: none !important; }
 }
-/* On their side there is room for the notice beside the controls. */
-@media (max-height: 520px) and (min-width: 600px) {
-  #panel { grid-template-columns: auto auto minmax(0, 1fr) auto auto; }
-  #panel > #notice { grid-column: 3; grid-row: 2; }
-  #nakshatra-button { grid-column: 4; }
-  #now { grid-column: 5; }
-  #tape { height: 64px; }
+@media (max-height: 520px) {
+  #tape { height: 78px; }
   dialog { max-height: 96dvh; }
 }
 @media (min-width: 900px) and (min-height: 521px) {
@@ -185,7 +177,7 @@ a { color: var(--leaf); }
   #when { grid-column: 2; font-size: 14px; }
   #readings .caption { font-size: 14px; }
   #about-table { display: none; }
-  #tape { height: 78px; order: 1; }
+  #tape { height: 90px; order: 1; }
   #panel > #notice { order: 2; margin-inline: 24px; }
   #panel > #method-line { order: 3; margin-inline: 24px; grid-column: 1 / -1; }
   #finders { justify-content: center; gap: 12px; }

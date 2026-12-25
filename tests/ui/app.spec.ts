@@ -32,13 +32,13 @@ test('shows the computed tithi and nakshatra, the notice and the numbers in use'
   await expect(page.locator('#tithi-end')).toContainText('ends 03:04, 26 Dec');
   await expect(page.locator('#nakshatra')).toHaveText('Punarvasu');
   await expect(page.locator('#nakshatra-end')).toContainText('ends 02:44, 26 Dec');
-  await expect(page.getByText(NOTICE)).toBeVisible();
+  await expect(page.locator('#notice').getByText(NOTICE)).toBeVisible();
   // Clearing the controls keeps the notice, and a second tap brings them back.
   const time = page.locator('#time-button');
   for (const cleared of [true, false]) {
     await page.locator('#view').click({ position: { x: 40, y: 120 } });
     await expect(time).toBeVisible({ visible: !cleared });
-    await expect(page.getByText(NOTICE)).toBeVisible();
+    await expect(page.locator('#notice').getByText(NOTICE)).toBeVisible();
   }
 });
 
@@ -58,8 +58,11 @@ test('fits the screen, with targets of at least 44 px', async ({ page }) => {
     expect(found).toEqual({ small: [], wide: 0, overflow: false });
   };
   await check();
-  for (const [name, opener] of [['place', 'place-button'], ['table', 'nakshatra-button'], ['about', 'about-button']]) {
-    await page.locator(`#${opener}`).click();
+  for (const [name, opener] of [['place', 'place-button'], ['table', 'table-button'], ['about', 'about-button']]) {
+    if (opener === 'table-button' && !(await page.locator('#table-button').isVisible())) {
+      await page.locator('#about-button').click();
+      await page.locator('#about-table').click();
+    } else await page.locator(`#${opener}`).click();
     await check();
     await page.locator(`#${name}-dialog .close`).click();
   }
@@ -100,6 +103,27 @@ test('counts every move of a drag, even several between two frames', async ({ pa
   });
   await page.clock.runFor(100);
   await expect(page.locator('#time')).toContainText('Sat 26 Dec, 03:30');
+});
+
+test('tapping the strip explains a tithi or nakshatra, without moving the time', async ({ page }) => {
+  await open(page);
+  const box = await page.locator('#tape').boundingBox();
+  if (!box) throw new Error('No tape');
+  const lanes = [
+    ['Krishna Dvitiya', 0.5, 'Fri 25 Dec, 05:25', 'Sat 26 Dec, 03:04', 'from 192° to 204° ahead of the Sun'],
+    ['Punarvasu', 0.8, 'Fri 25 Dec, 04:', 'Sat 26 Dec, 02:44', 'from 80°00′ to 93°20′'],
+  ] as const;
+  for (const [title, down, from, to, text] of lanes) {
+    await page.mouse.click(box.x + box.width / 2 + 20, box.y + box.height * down);
+    const dialog = page.locator('#meaning-dialog');
+    await expect(dialog.getByRole('heading')).toHaveText(title);
+    await expect(page.locator('#meaning-from')).toContainText(from);
+    await expect(page.locator('#meaning-to')).toHaveText(to);
+    await expect(dialog).toContainText(text);
+    await expect(dialog).toContainText(NOTICE);
+    await dialog.getByRole('button', { name: 'Close' }).click();
+  }
+  await expect(page.locator('#time')).toContainText('Fri 25 Dec, 21:30');
 });
 
 test('play runs time forward, and pausing stops it', async ({ page }) => {

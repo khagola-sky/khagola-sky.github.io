@@ -19,6 +19,7 @@ import { Look } from './sky/look.ts';
 import { SkyScene } from './sky/scene.ts';
 import { byId } from './ui/dom.ts';
 import { clock, clockNear, fullDate, shortDate, toInput, whereabouts, zone } from './ui/format.ts';
+import { meaning } from './ui/meaning.ts';
 import { placeLabel, setUpPlaceDialog } from './ui/place-dialog.ts';
 import { positions } from './ui/table.ts';
 import { Tape } from './ui/tape.ts';
@@ -112,7 +113,7 @@ function update(): void {
   text('tithi', tithiName(tithi.number));
   text('tithi-end', `Tithi, ends ${clockNear(tithiEnd(instant, method), instant)}`);
   text('nakshatra', nakshatraName(nakshatra.number));
-  text('nakshatra-end', `, ends ${clockNear(nakshatraEnd(instant, method), instant)}`);
+  text('nakshatra-end', `Nakshatra, ends ${clockNear(nakshatraEnd(instant, method), instant)}`);
   text('date', shortDate(instant));
   text('clock', clock(instant));
   text('zone', ` ${zone(instant)}`);
@@ -125,7 +126,7 @@ function update(): void {
   tapeCanvas.setAttribute('aria-valuemin', String(EARLIEST / 60_000));
   tapeCanvas.setAttribute('aria-valuemax', String(LATEST / 60_000));
   tapeCanvas.setAttribute('aria-valuenow', String(Math.round(instant / 60_000)));
-  tapeCanvas.setAttribute('aria-valuetext', `${time}, ${tithiName(tithi.number)}`);
+  tapeCanvas.setAttribute('aria-valuetext', `${time}, tithi ${tithiName(tithi.number)}, nakshatra ${nakshatraName(nakshatra.number)}`);
   if (tableDialog.open || !scene) {
     byId(scene ? 'table' : 'fallback-table').replaceChildren(...positions(instant, sky, method, session.state, sun));
   }
@@ -166,9 +167,20 @@ function setFullSky(on: boolean): void {
 }
 
 const look = new Look(view, calm, schedule, () => { setFullSky(!document.body.classList.contains('full-sky')); });
-const tape = new Tape(tapeCanvas, calm, (to) => {
-  if (playing) setPlaying(false);
-  setTime(to);
+const tape = new Tape(tapeCanvas, calm, {
+  time: (to) => {
+    if (playing) setPlaying(false);
+    setTime(to);
+  },
+  chosen: (segment) => {
+    const { title, from, to, length, text: lines } = meaning(segment);
+    text('meaning-title', title);
+    text('meaning-from', from);
+    text('meaning-to', to);
+    text('meaning-length', length);
+    byId('meaning-text').replaceChildren(...lines.map((line) => Object.assign(document.createElement('p'), { textContent: line })));
+    byId('meaning-dialog', HTMLDialogElement).showModal();
+  },
 });
 
 function resize(): void {
@@ -239,9 +251,11 @@ timeInput.addEventListener('change', () => {
 });
 
 const aboutDialog = byId('about-dialog', HTMLDialogElement);
-for (const id of ['table-button', 'nakshatra-button', 'about-table']) {
+const meaningDialog = byId('meaning-dialog', HTMLDialogElement);
+for (const id of ['table-button', 'meaning-table', 'about-table']) {
   byId(id).addEventListener('click', () => {
     aboutDialog.close();
+    meaningDialog.close();
     tableDialog.showModal();
     refresh();
   });

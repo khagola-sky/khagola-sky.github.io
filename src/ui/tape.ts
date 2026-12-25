@@ -1,30 +1,49 @@
 import type { Method } from '../engine/index.ts';
-import { tithiAt, tithiEnd, tithiName } from '../engine/index.ts';
+import { nakshatraAt, nakshatraEnd, nakshatraName, tithiAt, tithiEnd, tithiName } from '../engine/index.ts';
 import { clock, day, toMinute } from './format.ts';
 
 const HOUR = 3_600_000;
 const PX_PER_HOUR = 15;
 const MS_PER_PX = HOUR / PX_PER_HOUR;
+/** Height of the hours at the top. The two lanes share the rest. */
+const RULE = 24;
 
 const LEAF = '#dcc391';
 const LEAF_LATER = '#d2b67f';
 const INK = '#2b1a0f';
+const SOFT = 'rgba(43, 26, 15, 0.8)';
 const FAINT = 'rgba(43, 26, 15, 0.42)';
 const VERMILION = '#c23a22';
 
-interface Segment {
+export type Kind = 'tithi' | 'nakshatra';
+
+export interface Segment {
+  readonly kind: Kind;
+  readonly number: number;
   readonly start: number;
   readonly end: number;
-  readonly number: number;
+}
+
+const LANES = [
+  { kind: 'tithi', at: tithiAt, end: tithiEnd, name: tithiName },
+  { kind: 'nakshatra', at: nakshatraAt, end: nakshatraEnd, name: nakshatraName },
+] as const;
+
+export interface TapeEvents {
+  /** The visitor moved the tape to this time, or asked for now. */
+  readonly time: (instant: number | undefined) => void;
+  /** The visitor tapped a tithi or nakshatra. */
+  readonly chosen: (segment: Segment) => void;
 }
 
 /**
- * The time scrubber: a strip like a palm-leaf page, marked with hours and with
- * the tithis at their computed lengths. Drag it, or use the arrow keys.
+ * The time scrubber: a strip like a palm-leaf page, marked with hours, and with
+ * the tithis and the Moon's nakshatras at their computed lengths. Drag it, use
+ * the arrow keys, or tap a part of it.
  */
 export class Tape {
   private readonly context: CanvasRenderingContext2D;
-  private segments: Segment[] = [];
+  private segments: Segment[][] = [];
   private segmentsMethod: Method | undefined;
   private instant = 0;
   private velocity = 0;
@@ -35,20 +54,25 @@ export class Tape {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly calm: () => boolean,
-    /** Called with a new time when the visitor moves the tape, or undefined for "now". */
-    private readonly onTime: (instant: number | undefined) => void,
+    private readonly events: TapeEvents,
   ) {
     const context = canvas.getContext('2d');
     if (!context) throw new Error('No 2D canvas.');
     this.context = context;
 
+    let tap: { x: number; time: number } | undefined;
     canvas.addEventListener('pointerdown', (e) => {
       canvas.setPointerCapture(e.pointerId);
       this.lastX = e.clientX;
+      // A touch that stops a running tape is not a tap.
+      tap = Math.abs(this.velocity) < 0.01 ? { x: e.clientX, time: e.timeStamp } : undefined;
       this.velocity = 0;
     });
     canvas.addEventListener('pointermove', (e) => {
       if (this.lastX === undefined) return;
+      // Hold still until the finger has clearly moved, so that a tap does not shift the time.
+      if (tap && Math.abs(e.clientX - tap.x) < 6) return;
+      tap = undefined;
       const dx = e.clientX - this.lastX;
       if (dx === 0) return;
       this.lastX = e.clientX;
@@ -63,7 +87,12 @@ export class Tape {
         this.lastX = undefined;
         if (type === 'pointercancel' || this.calm() || e.timeStamp - this.lastMove > 60) this.velocity = 0;
         this.lastStep = performance.now();
-        if (this.velocity !== 0) this.onTime(this.instant);
+        if (this.velocity !== 0) this.events.time(this.instant);
+        if (type === 'pointerup' && tap && e.timeStamp - tap.time < 500) {
+          const box = canvas.getBoundingClientRect();
+          this.choose(e.clientX - box.left, e.clientY - box.top);
+        }
+        tap = undefined;
       });
     }
     canvas.addEventListener('keydown', (e) => {
@@ -71,10 +100,11 @@ export class Tape {
         ArrowLeft: -10, ArrowDown: -10, ArrowRight: 10, ArrowUp: 10, PageDown: -1440, PageUp: 1440,
       };
       const step = minutes[e.key];
-      if (step === undefined && e.key !== 'Home') return;
+      if (step === undefined && e.key !== 'Home' && e.key !== 'Enter') return;
       e.preventDefault();
       this.velocity = 0;
-      if (step === undefined) this.onTime(undefined);
+      if (e.key === 'Enter') this.choose(canvas.clientWidth / 2, RULE);
+      else if (step === undefined) this.events.time(undefined);
       else this.shift(step * 60_000);
     });
   }
@@ -82,7 +112,14 @@ export class Tape {
   private shift(ms: number): void {
     // Kept here as well, because several moves can arrive before the next draw.
     this.instant += ms;
-    this.onTime(this.instant);
+    this.events.time(this.instant);
+  }
+
+  private choose(x: number, y: number): void {
+    const t = this.instant + (x - this.canvas.clientWidth / 2) * MS_PER_PX;
+    const lane = this.segments[y < RULE + (this.canvas.clientHeight - RULE) / 2 ? 0 : 1];
+    const segment = lane?.find((s) => s.start <= t && t < s.end);
+    if (segment) this.events.chosen(segment);
   }
 
   stop(): void {
@@ -99,21 +136,25 @@ export class Tape {
     return true;
   }
 
-  private tithis(from: number, to: number, method: Method): readonly Segment[] {
-    const first = this.segments[0];
-    const last = this.segments.at(-1);
-    if (this.segmentsMethod === method && first && last && first.start <= from && last.end >= to) return this.segments;
+  private list(from: number, to: number, method: Method): readonly (readonly Segment[])[] {
+    const covers = (lane: readonly Segment[]) => {
+      const [first, last] = [lane[0], lane.at(-1)];
+      return first !== undefined && last !== undefined && first.start <= from && last.end >= to;
+    };
+    if (this.segmentsMethod === method && this.segments.length > 0 && this.segments.every(covers)) return this.segments;
     // Start well before the visible part, so that a drag seldom needs a new list.
-    const segments: Segment[] = [];
-    let t = tithiEnd(from - 60 * HOUR, method);
-    while (t < to + 60 * HOUR) {
-      const end = tithiEnd(t, method);
-      segments.push({ start: t, end, number: tithiAt(t, method).number });
-      t = end;
-    }
-    this.segments = segments;
+    this.segments = LANES.map(({ kind, at, end }) => {
+      const lane: Segment[] = [];
+      let start = end(from - 60 * HOUR, method);
+      while (start < to + 60 * HOUR) {
+        const next = end(start, method);
+        lane.push({ kind, number: at(start, method).number, start, end: next });
+        start = next;
+      }
+      return lane;
+    });
     this.segmentsMethod = method;
-    return segments;
+    return this.segments;
   }
 
   draw(instant: number, method: Method): void {
@@ -131,50 +172,56 @@ export class Tape {
     const x = (t: number) => middle + (t - instant) / MS_PER_PX;
     const from = instant - middle * MS_PER_PX;
     const to = instant + middle * MS_PER_PX;
-    const rule = 25;
+    const laneHeight = (height - RULE) / LANES.length;
 
     c.fillStyle = LEAF;
     c.fillRect(0, 0, width, height);
     c.textBaseline = 'middle';
 
-    const segments = this.tithis(from, to, method);
-    for (const s of segments) {
-      const [left, right] = [x(s.start), x(s.end)];
-      if (right < 0 || left > width) continue;
-      if (s.number % 2 === 0) {
-        c.fillStyle = LEAF_LATER;
-        c.fillRect(left, rule, right - left, height - rule);
+    this.list(from, to, method).forEach((segments, i) => {
+      const top = RULE + i * laneHeight;
+      const visible = segments.filter((s) => s.end > from && s.start < to);
+      for (const s of visible) {
+        const [left, right] = [x(s.start), x(s.end)];
+        // The two lanes are shaded in opposite steps, so that they read apart.
+        if ((s.number + i) % 2 === 0) {
+          c.fillStyle = LEAF_LATER;
+          c.fillRect(left, top, right - left, laneHeight);
+        }
+        const name = LANES[i]?.name(s.number) ?? '';
+        const times = `${clock(toMinute(s.start))} to ${clock(toMinute(s.end))}`;
+        c.save();
+        c.beginPath();
+        c.rect(left, top, right - left, laneHeight);
+        c.clip();
+        c.textAlign = 'left';
+        c.font = '17px "Tiro Devanagari Sanskrit", serif';
+        const nameWidth = c.measureText(name).width;
+        c.font = '12px Mukta, sans-serif';
+        const both = nameWidth + 9 + c.measureText(times).width;
+        // Keep the text in view while any good part of its segment is.
+        const at = Math.max(left + 10, Math.min(Math.max(left, 0) + 10, right - 10 - both));
+        c.fillStyle = SOFT;
+        c.fillText(times, at + nameWidth + 9, top + laneHeight / 2 + 1);
+        c.fillStyle = INK;
+        c.font = '17px "Tiro Devanagari Sanskrit", serif';
+        c.fillText(name, at, top + laneHeight / 2);
+        c.restore();
       }
       c.fillStyle = INK;
-      // Keep the name in view while any good part of its tithi is.
-      const [a, b] = [Math.max(left, 0) + 12, Math.min(right, width) - 12];
-      c.save();
-      c.beginPath();
-      c.rect(left, rule, right - left, height - rule);
-      c.clip();
-      c.textAlign = 'left';
-      c.font = '18px "Tiro Devanagari Sanskrit", serif';
-      const name = tithiName(s.number);
-      const at = Math.max(left + 12, Math.min(a, b - c.measureText(name).width));
-      c.fillText(name, at, rule + 16);
-      c.font = '12px Mukta, sans-serif';
-      c.fillText(`ends ${clock(toMinute(s.end))}`, at, rule + 33);
-      c.restore();
-    }
-
-    c.fillStyle = INK;
-    for (const s of segments) c.fillRect(Math.round(x(s.end)), rule, 1.5, height - rule);
+      for (const s of visible) c.fillRect(Math.round(x(s.end)), top, 1.5, laneHeight);
+      c.fillStyle = FAINT;
+      c.fillRect(0, top - 0.5, width, 1);
+    });
 
     // Hours, in the device's time zone.
-    c.fillStyle = FAINT;
-    c.fillRect(0, rule - 0.5, width, 1);
     const offset = new Date(instant).getTimezoneOffset() * 60_000;
     c.textAlign = 'center';
     for (let t = Math.ceil((from - HOUR - offset) / HOUR) * HOUR + offset; t <= to + HOUR; t += HOUR) {
       const hour = new Date(t).getHours();
       const major = hour % 6 === 0;
       c.fillStyle = major ? INK : FAINT;
-      c.fillRect(Math.round(x(t)), rule - (major ? 7 : 4), 1, major ? 7 : 4);
+      c.fillRect(Math.round(x(t)), RULE - (major ? 6 : 4), 1, major ? 6 : 4);
       if (!major) continue;
       c.font = `${hour === 0 ? '600 ' : ''}12px Mukta, sans-serif`;
       c.fillText(hour === 0 ? day(t) : `${String(hour).padStart(2, '0')}:00`, x(t), 10);

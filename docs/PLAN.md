@@ -74,6 +74,11 @@ A mobile-first sky with the Sun, Moon, horizon and time scrubber, plus the full 
 - The "not verified" notice and the active bija set are on screen.
 - The workflow builds with Vite and deploys `dist/`, and `public/index.html` is removed in the same change.
 
+### Added after M3
+
+- Done 2026-12-25: the time strip shows the Moon's nakshatras as well as the tithis, each with its start and end. Tapping one says what it measures.
+- Not started: the traditional meaning of each nakshatra and tithi, such as its presiding deity and symbol. **First find and cite a source for each,** since nothing on the site may be written from memory. For the nakshatras, start with Burgess's chapter 8 and its notes, on page images.
+
 ## M4. Five planets, Rahu and Ketu
 
 Adds the sighra correction and the Moon's node.
