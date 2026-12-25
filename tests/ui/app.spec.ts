@@ -148,6 +148,8 @@ test('tapping the strip explains a tithi or nakshatra, without moving the time',
 });
 
 test('play runs time forward, and pausing stops it', async ({ page }) => {
+  // Draws over a hundred frames. Without a graphics chip, as on GitHub's machines, each can take 0.2 s.
+  test.slow();
   await open(page);
   await openStrip(page);
   const shown = () => page.locator('#tape').getAttribute('aria-valuenow').then(Number);
