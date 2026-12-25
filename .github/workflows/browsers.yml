@@ -32,4 +32,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.engine }}
-      - run: npx playwright test --trace off --project=${{ matrix.project }}
+      # Firefox draws in 3D only with a screen, here a virtual one, and Mesa's software drawing.
+      - run: sudo apt-get install -y libegl-mesa0 libgl1-mesa-dri libglx-mesa0
+        if: matrix.engine == 'firefox'
+      - run: xvfb-run -a npx playwright test --trace off --max-failures=6 --project=${{ matrix.project }}

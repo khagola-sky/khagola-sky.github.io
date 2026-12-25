@@ -11,7 +11,7 @@ const phone = { viewport: { width: 360, height: 800 }, hasTouch: true };
 /** Safari's engine, which every iPhone browser uses, and Firefox. They need `npx playwright install webkit firefox`. */
 const others = [
   { name: 'iphone', use: { ...phone, browserName: 'webkit' as const, viewport: { width: 390, height: 844 }, isMobile: true } },
-  { name: 'firefox', use: { ...phone, browserName: 'firefox' as const } },
+  { name: 'firefox', use: { ...phone, browserName: 'firefox' as const, headless: false, launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } } } },
 ];
 
 export default defineConfig({
