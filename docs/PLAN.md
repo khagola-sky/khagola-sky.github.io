@@ -5,7 +5,7 @@ Last updated 2026-12-25.
 | Milestone | Status | Needs first |
 |---|---|---|
 | M0. Plan and sources | Done | Nothing |
-| M1. Engine for Sun and Moon | Not started | M0 |
+| M1. Engine for Sun and Moon | Done | M0 |
 | M2. Check against published tithi end times | Not started | M1 |
 | M3. 3D sky, time scrubber and location | Not started | M1. May go ahead before M2 only with the "not verified" notice on screen |
 | M4. Five planets, Rahu and Ketu | Not started | M1 and M3 |
@@ -19,7 +19,7 @@ Work stops after each milestone. The next one starts only when the owner gives t
 
 Ahargana, true longitudes, tithi and nakshatra. Command-line output and tests, no graphics.
 
-**Files:** `package.json`, `package-lock.json`, `tsconfig.json`, lint config, `.gitignore`, `src/engine/` (constants, ahargana, sine table, manda correction, tithi, nakshatra), `src/cli/`, `tests/engine/`.
+**Files:** `package.json`, `package-lock.json`, `tsconfig.json`, `tsconfig.engine.json`, `eslint.config.js`, `.gitignore`, `src/engine/`, `src/cli/`, `tests/engine/`, `tests/cli/`.
 
 **Done when**
 - The five tithi end times in the table below come out within a few minutes in both SS modes, or the difference is explained.
@@ -135,3 +135,18 @@ Each has a default. Unless the owner says otherwise, the default is used when it
 - No constant or verse has been read on a page image of Burgess. The scans could not be opened, and the text versions that could be read stop before the relevant verses.
 - The dates and time zones of the 30 tithis have not been checked on the PDF pages.
 - The cause of the 12 to 14 minute offset in the October times is not known.
+
+## M1 record
+
+Built with the defaults for open questions 1 to 4: the Sun's apogee computed from its revolutions, Ujjain at 75.77° E, no bhujantara, and the bija set active with plain SS selectable.
+
+**Verified**
+- All ten SS times in the prototype table come out within 1 minute, in both modes.
+- The day count gives the right weekday, counting from a Friday at the Kali epoch.
+- Over a year, every tithi and nakshatra follows the last in order, with no gap or skip, in both modes.
+- The engine compiles without DOM or Node types, and lint stops it importing anything but its own files.
+
+**Not verified**
+- Agreement with the prototype shows that the engine follows the same method and constants. It does not show that either is right.
+- The constants have the status given in [SOURCES.md](SOURCES.md). A change there must be made in `src/engine/` too.
+- No time has been compared with a published panjika. That is M2.
