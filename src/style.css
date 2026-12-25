@@ -101,6 +101,7 @@ blockquote cite { font: 12.5px/1.4 var(--text); opacity: .8; }
   #opening blockquote { margin: 4px 0; font-size: 15px; }
   #opening .how { margin-top: 2px; }
 }
+@media (max-height: 340px) { #opening .big { font-size: 40px; } }
 @media (max-height: 520px) and (orientation: landscape) { #opening .name { max-width: none; } }
 @media (min-width: 900px) and (min-height: 700px) {
   #opening .name { font-size: 27px; max-width: none; }
