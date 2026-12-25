@@ -25,7 +25,7 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 ## Stack
 
 - TypeScript, Vite and Three.js. A static site on GitHub Pages. No backend, no accounts.
-- The engine lives in `src/engine` as pure functions with no DOM or Three.js imports, tested with Vitest.
+- The engine lives in `src/engine` as pure functions with no DOM or Three.js imports, tested with Vitest. `npm run check` runs the type check, lint and tests. `npm run sky` prints the engine's output.
 - The site is served from the root of https://khagola-sky.github.io/, so the Vite base path is `/`.
 - `.github/workflows/pages.yml` deploys the `public/` folder on every push to `main`, and a placeholder page is live. Leave both alone until M3.
 - At M3, change that workflow to build with Vite and deploy `dist/`. Remove `public/index.html` in the same change: Vite copies `public/` into `dist/`, so the placeholder would clash with the built page.

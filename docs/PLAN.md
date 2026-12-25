@@ -5,7 +5,7 @@ Last updated 2026-12-25.
 | Milestone | Status | Needs first |
 |---|---|---|
 | M0. Plan and sources | Done | Nothing |
-| M1. Engine for Sun and Moon | Not started | M0 |
+| M1. Engine for Sun and Moon | Done | M0 |
 | M2. Check against published tithi end times | Not started | M1 |
 | M3. 3D sky, time scrubber and location | Not started | M1. May go ahead before M2 only with the "not verified" notice on screen |
 | M4. Five planets, Rahu and Ketu | Not started | M1 and M3 |
@@ -19,7 +19,7 @@ Work stops after each milestone. The next one starts only when the owner gives t
 
 Ahargana, true longitudes, tithi and nakshatra. Command-line output and tests, no graphics.
 
-**Files:** `package.json`, `package-lock.json`, `tsconfig.json`, lint config, `.gitignore`, `src/engine/` (constants, ahargana, sine table, manda correction, tithi, nakshatra), `src/cli/`, `tests/engine/`.
+**Files:** `package.json`, `package-lock.json`, `tsconfig.json`, `tsconfig.engine.json`, `eslint.config.js`, `.gitignore`, `src/engine/`, `src/cli/`, `tests/engine/`, `tests/cli/`.
 
 **Done when**
 - The five tithi end times in the table below come out within a few minutes in both SS modes, or the difference is explained.
@@ -82,7 +82,7 @@ Adds the sighra correction and the Moon's node.
 
 **Done when**
 - The planets' epicycles, apsides and nodes are sourced in SOURCES.md (done 2026-12-25).
-- The order of the manda and sighra steps is sourced to its verses (done 2026-12-25). The latitude rule still needs its verses.
+- The order of the manda and sighra steps is sourced to its verses (done 2026-12-25).
 - The five planets are compared with an independent calculation, because M2 tests only the Sun and Moon.
 
 ## M5. Modern astronomy overlay
@@ -144,6 +144,20 @@ Each has a default. Unless the owner says otherwise, the default is used when it
 **Not verified**
 - Which bija set Bengal's panjikas use. Burgess credits this one to Bentley.
 - Sengupta's statement about the Makaranda tables, read only as OCR text.
-- The latitude rule, ii. 56-57, needed for M4.
 - The last 3 to 5 minutes of the October offset.
 - The October times themselves, which come from news reports.
+
+## M1 record
+
+Built with the defaults for open questions 1 to 4: the Sun's apogee computed from its revolutions, Ujjain at 75.77° E, no bhujantara, and the bija set active with plain SS selectable.
+
+**Verified**
+- All ten SS times in the prototype table come out within 1 minute, in both modes.
+- The day count gives the right weekday, counting from a Friday at the Kali epoch.
+- Over a year, every tithi and nakshatra follows the last in order, with no gap or skip, in both modes.
+- The engine compiles without DOM or Node types, and lint stops it importing anything but its own files.
+
+**Not verified**
+- Agreement with the prototype shows that the engine follows the same method and constants. It does not show that either is right.
+- The constants have the status given in [SOURCES.md](SOURCES.md). A change there must be made in `src/engine/` too.
+- No time has been compared with a published panjika. That is M2.

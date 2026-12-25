@@ -154,8 +154,7 @@ Apsides and nodes: i. 41-44, p. 170, and the table on p. 171. Greatest latitudes
 |---|---|---|
 | Sighra correction, with the variable hypotenuse | ii. 40-42, p. 211 | Verified |
 | Order of the four steps: half the sighra equation, half the manda, then the whole manda applied to the original mean place, then the whole sighra | ii. 43-44, pp. 214-215 | Verified. The verse is terse; the order given is Burgess's reading of it, following the commentary |
-
-Still to be sourced: how latitude is computed from the node (ii. 56-57).
+| Latitude: sine of (planet, or conjunction for Mercury and Venus, minus node) × greatest latitude ÷ last hypotenuse (÷ radius for the Moon). The node is first shifted as ii. 56 directs | ii. 56-57, p. 228 | Verified |
 
 ## Visible sky (M3)
 
