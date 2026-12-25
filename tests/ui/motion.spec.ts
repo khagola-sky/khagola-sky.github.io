@@ -67,6 +67,8 @@ test('the sensors are left alone until the button is tapped, and after unlocking
   const button = page.getByRole('button', { name: 'Lock to motion' });
   await button.click();
   await expect.poll(() => counts(page)).toEqual([2, 1]);
+  // Without a reading it would unlock by itself, which a slow machine leaves time for.
+  await face(page, 0, 0);
   await page.getByRole('button', { name: 'Unlock' }).click();
   await expect(button).toBeVisible();
   expect(await counts(page)).toEqual([0, 1]);

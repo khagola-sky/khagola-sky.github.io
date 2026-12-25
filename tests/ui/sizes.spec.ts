@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { undrawn } from './undrawn.ts';
 
 /** Width and height in CSS pixels: small and old phones, folded and unfolded ones, large ones and tablets. */
 const SIZES = [
@@ -66,6 +67,7 @@ const lock = (page: Page, on: boolean) => expect(async () => {
 
 for (const [path, width, height] of PAGES) {
   test(`fits a screen of ${String(width)}x${String(height)}${path === '/' ? '' : ' in Bengali'}`, async ({ page }) => {
+    await undrawn(page);
     await page.setViewportSize({ width, height });
     // The test browsers on a computer have no sensors, and not all of them pretend to a touch screen.
     await page.addInitScript(() => {
@@ -129,6 +131,7 @@ test('fits when the visitor has made all text larger', async ({ page }, { projec
     addEventListener('DOMContentLoaded', () => { document.documentElement.style.setProperty('text-size-adjust', '130%'); });
   });
   for (const [width, height] of [[320, 568], [360, 740], [740, 360]] as const) {
+    await undrawn(page);
     await page.setViewportSize({ width, height });
     await page.goto('/');
     await expect.poll(() => faults(page)).toEqual([]);

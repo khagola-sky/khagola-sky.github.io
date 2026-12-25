@@ -1,7 +1,9 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { undrawn } from './undrawn.ts';
 
-async function open(page: Page, path = '/'): Promise<void> {
+async function open(page: Page, path = '/', drawn = false): Promise<void> {
+  if (!drawn) await undrawn(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // 21:30 in India is 21:54 by the Sun's mean round at Kanchrapara.
   await page.clock.install({ time: new Date('2026-12-25T21:30:00+05:30') });
@@ -44,7 +46,7 @@ test('travels out to Vishnu and Vaikuntha, past all the eggs, with a verse at ev
 });
 
 test('draws the world, and tells of what is tapped', async ({ page }) => {
-  await open(page);
+  await open(page, '/', true);
   for (let i = 1; i < 8; i++) await page.locator('#cosmos-further').click();
   await expect(page.locator('#cosmos-title')).toHaveText('Seven islands, seven seas');
   await page.clock.runFor(200);
@@ -72,7 +74,7 @@ test('lets a day pass, and brings the Sun back to its hour', async ({ page }) =>
 });
 
 test('draws with all the pixels of the screen once it stands still', async ({ page }) => {
-  await open(page);
+  await open(page, '/', true);
   await page.locator('#cosmos-further').click();
   await page.clock.runFor(1000);
   // However slow the machine, a picture at rest is not left with fewer pixels than the screen has.
