@@ -13,6 +13,8 @@ Last updated 2026-12-25.
 
 Each milestone is built on a sub-branch, checked there, merged to `main` and pushed. There are no pull requests. Pushing to `main` publishes the site.
 
+Work stops after each milestone. The next one starts only when the owner gives their OK (decided 2026-12-25).
+
 ## M1. Engine for Sun and Moon
 
 Ahargana, true longitudes, tithi and nakshatra. Command-line output and tests, no graphics.
@@ -112,16 +114,15 @@ Each has a default. Unless the owner says otherwise, the default is used when it
 
 | # | Question | Default | Needed by |
 |---|---|---|---|
-| 1 | Should work continue through the milestones without stopping? The owner wants to move fast but has not said whether to drop the stop between milestones. | Stop after each one until answered | M1 |
-| 2 | Is the Sun's apogee fixed at 77°16′, or computed from its revolutions? | Compute it. With 387 revolutions in a kalpa it comes to about 77°18′ for 2026, so tithi times barely move | M1 |
-| 3 | Which meridian is Ujjain? One degree of longitude moves every time by 4 minutes. | 75.77° E, the value used in the M0 recomputation | M1 |
-| 4 | Is bhujantara (the correction for the Sun's equation of centre) applied? | Leave it out, as the prototype does, and test it in M2 as a possible cause of any difference | M1 |
-| 5 | Which bija set is active when the site opens? | The set in SOURCES.md, named on screen, with plain SS selectable | M1 |
-| 6 | How close must plain mode be in M2? | List every difference over 1 minute. Treat anything over 4 minutes from the Dubai edition as a failure | M2 |
-| 7 | Which ayanamsha places SS longitudes on the visible sky? | The SS's own rule from chapter 3, once sourced, labelled on screen | M3 |
-| 8 | Is sunrise computed by the SS or by modern astronomy? It decides which tithi rules a day. | Modern, labelled as such, with SS sunrise considered later | M3 |
-| 9 | What language is the interface? | English, with Sanskrit terms in Latin letters | M3 |
-| 10 | What licence does this public repository carry? It has none now. | Leave it without one until the owner chooses | Any time |
+| 1 | Is the Sun's apogee fixed at 77°16′, or computed from its revolutions? | Compute it. With 387 revolutions in a kalpa it comes to about 77°18′ for 2026, so tithi times barely move | M1 |
+| 2 | Which meridian is Ujjain? One degree of longitude moves every time by 4 minutes. | 75.77° E, the value used in the M0 recomputation | M1 |
+| 3 | Is bhujantara (the correction for the Sun's equation of centre) applied? | Leave it out, as the prototype does, and test it in M2 as a possible cause of any difference | M1 |
+| 4 | Which bija set is active when the site opens? | The set in SOURCES.md, named on screen, with plain SS selectable | M1 |
+| 5 | How close must plain mode be in M2? | List every difference over 1 minute. Treat anything over 4 minutes from the Dubai edition as a failure | M2 |
+| 6 | Which ayanamsha places SS longitudes on the visible sky? | The SS's own rule from chapter 3, once sourced, labelled on screen | M3 |
+| 7 | Is sunrise computed by the SS or by modern astronomy? It decides which tithi rules a day. | Modern, labelled as such, with SS sunrise considered later | M3 |
+| 8 | What language is the interface? | English, with Sanskrit terms in Latin letters | M3 |
+| 9 | What licence does this public repository carry? It has none now. | Leave it without one until the owner chooses | Any time |
 
 ## M0 record
 

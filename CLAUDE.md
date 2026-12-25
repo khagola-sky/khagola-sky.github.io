@@ -17,7 +17,7 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 - Work on a sub-branch and finalise it there. Then merge it to `main` and push. Do not open pull requests.
 - Pushing to `main` publishes the site, so run every check in "Definition of done" that applies on the sub-branch before merging. There is no review step after that.
 - Never force-push `main`.
-- Whether to stop for the owner's go-ahead between milestones is an open question in `docs/PLAN.md`. Stop after each one until it is answered.
+- Stop after each milestone. Start the next one only when the owner gives their OK for it (decided 2026-12-25).
 - If something is unclear, ask, and give a recommended default with each question.
 - When a milestone is merged, update its status in `docs/PLAN.md`. There and in the report to the owner, list separately what was verified (and how) and what was not.
 - No hype in the UI, README or commit text. No invented verses, values or sources.
