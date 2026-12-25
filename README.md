@@ -4,6 +4,8 @@
 
 Khagola (खगोल) means the celestial sphere. It is a free website that opens on a 3D sky. It shows where all the grahas are right now: the Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu.
 
+**Cosmos** zooms out from that sky into the world of Srimad Bhagavatam, Canto 5: Meru, the seven islands and seas, and Lokaloka, drawn to the text's own measures. It is a separate picture of the world and is never mixed with the Surya Siddhanta's.
+
 The positions are computed by the Surya Siddhanta, a classical Sanskrit work of astronomy, with the later corrections known as bija. You can:
 
 - move time forwards and back, and watch the tithi and nakshatra change

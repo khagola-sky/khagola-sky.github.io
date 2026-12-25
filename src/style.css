@@ -364,7 +364,10 @@ a { color: var(--leaf); }
   #table table:first-child td:nth-child(2) { white-space: normal; }
 }
 @media (max-width: 300px) {
-  #strip:not([hidden]) ~ #bar #menu { display: none; }
+  /* One row of five, so that the sky keeps its place above. */
+  #panel > #bar { width: 100%; padding-inline: 10px; }
+  #menu { display: grid; grid-template-columns: repeat(5, minmax(44px, 1fr)); gap: 0; }
+  #menu > * { min-width: 0; padding: 0; font-size: 12px; }
   .date { grid-template-columns: 1fr 1fr; }
   #calendar-turn { grid-template-columns: 44px minmax(0, 1fr) 44px; }
   #calendar-year { order: 1; grid-column: 1 / -1; }
