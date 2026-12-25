@@ -33,6 +33,8 @@ async function open(page: Page, answer?: string): Promise<void> {
       };
     }
     Object.defineProperty(window, 'DeviceOrientationEvent', { value: Fake });
+    // Safari's and Firefox's engines on a computer do not pretend to have a touch screen.
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 });
     // As if the page did not turn with the phone, so that the readings below mean the same in both shapes.
     if ('ScreenOrientation' in window) Object.defineProperty(ScreenOrientation.prototype, 'angle', { value: 0 });
   }, answer);

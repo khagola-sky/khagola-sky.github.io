@@ -60,8 +60,11 @@ const hold = (page: Page, beta: number) => page.evaluate((b) => {
 for (const [path, width, height] of PAGES) {
   test(`fits a screen of ${String(width)}x${String(height)}${path === '/' ? '' : ' in Bengali'}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    // The test browsers on a computer have no sensors, and Safari's no such event.
-    await page.addInitScript(() => { Object.defineProperty(window, 'DeviceOrientationEvent', { value: class extends Event {} }); });
+    // The test browsers on a computer have no sensors, and not all of them pretend to a touch screen.
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'DeviceOrientationEvent', { value: class extends Event {} });
+      Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 });
+    });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.clock.install({ time: new Date('2026-12-25T21:30:00+05:30') });
     await page.goto(path);
