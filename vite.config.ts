@@ -12,6 +12,17 @@ export default defineConfig({
   },
   plugins: [
     {
+      name: 'fetch-fonts-early',
+      // Without this the browser finds the fonts of the first screen only after the styles.
+      transformIndexHtml: {
+        order: 'post',
+        handler: (_, { bundle }) =>
+          Object.keys(bundle ?? {})
+            .filter((file) => /(khagola-wordmark|sanskrit-latin-400-normal|mukta-latin-400-normal)-.*\.woff2$/.test(file))
+            .map((file) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: true, href: `/${file}` }, injectTo: 'head' as const })),
+      },
+    },
+    {
       name: 'no-csp-in-dev',
       apply: 'serve',
       // The dev server needs inline styles and a socket. `vite preview` serves the real build.

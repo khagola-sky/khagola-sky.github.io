@@ -218,15 +218,23 @@ The screen is now the sky, with one row of controls. Tap a body, star or nakshat
 
 ### Added after M4: the text's own sky
 
-Done 2026-12-25, at the owner's request. Constellations and modern star names are gone. The named stars are the 35 the text places in chapter viii, plus Dhruva, each joined by a thread to its place on the Sun's path. They stay, translucent, in daylight. Panels look like palm leaves. The site opens with verse i. 10 and the count of days since the Kali epoch, which leave at a touch or after nine seconds. Cards quote the text where it speaks of that body.
+Done 2026-12-25, at the owner's request. Constellations and modern star names are gone. The named stars are the 35 the text places in chapter viii, plus Dhruva, each joined by a thread to its place on the Sun's path. They stay, translucent, in daylight. Panels look like palm leaves. The site opens with verse i. 10 and the count of days since the Kali epoch, which leave at a touch or after a few seconds. Cards quote the text where it speaks of that body.
 
 ### Phones of every kind
 
-Done 2026-12-25, at the owner's request. The heights of the rows at the top and bottom are measured, so the card, the opening and the panels share what is left on any screen and with larger text. If frames come slowly, the sky is drawn with fewer pixels. The build is for Chrome 87, Safari 14 and Firefox 91 or later. The 3D sky needs WebGL 2, which iPhones have from iOS 15; without it the site shows its table.
+Done 2026-12-25, at the owner's request. The heights of the rows at the top and bottom are measured, so the card, the opening and the panels share what is left on any screen and with larger text. If frames come slowly, the sky is drawn with fewer pixels. The build is for Chrome 87, Safari 14 and Firefox 91 or later. The 3D sky needs only WebGL 1; without it the site shows its table.
 
 **Verified:** `tests/ui/sizes.spec.ts` checks 18 screen sizes from 240x320 to 1180x820, and three with text 30% larger. `.github/workflows/browsers.yml` runs the phone tests in the engines of Safari and Firefox on every push to a work branch.
 
 **Not verified:** any real phone, how smooth it is on one, and the old browser versions themselves, since the tests run on current ones.
+
+### Loading, and the dark leaf
+
+Done 2026-12-25, at the owner's request. Three.js gave way to `src/sky/gl.ts`, the sunrise library is fetched only for the table, and the faint stars arrive after the first picture. The starting code fell from 213 KB to 29 KB compressed. The opening is in the page itself and lasts 4.5 seconds instead of 9. With a dark theme on the device, the leaf is red on dark brown (`scripts/palm-night.py` makes its fibres).
+
+**Verified:** pictures of the sky at seven moments, drawn by the old library and by ours, differ by at most 5 levels in 255 at any point. On a simulated phone with a 4 times slower processor and 1.6 Mbit/s, the readings showed after about 1.4 seconds, against about 2.6 before.
+
+**Not verified:** the loading time on a real phone and network.
 
 ### Checklist for a real phone
 

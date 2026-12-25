@@ -255,8 +255,8 @@ test('draws only when something changes, and not at all while hidden', async ({ 
   await page.addInitScript(() => {
     const target = window as unknown as { draws: number };
     target.draws = 0;
-    const real = WebGL2RenderingContext.prototype.clear;
-    WebGL2RenderingContext.prototype.clear = function (mask) { target.draws++; real.call(this, mask); };
+    const real = WebGLRenderingContext.prototype.clear;
+    WebGLRenderingContext.prototype.clear = function (mask) { target.draws++; real.call(this, mask); };
   });
   await open(page);
   const draws = () => page.evaluate(() => (window as unknown as { draws: number }).draws);
@@ -297,6 +297,36 @@ test('names only the stars of the text, and keeps them by day', async ({ page })
   await page.locator('#daylight').click();
   await page.clock.runFor(100);
   await expect(page.locator('.label.star:visible').first()).toBeVisible();
+});
+
+test('follows the device between a light and a dark leaf', async ({ page }) => {
+  const paper = () => page.locator('#bar').evaluate((e) => getComputedStyle(e).backgroundColor);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await open(page);
+  expect(await paper()).toBe('rgb(236, 220, 182)');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  expect(await paper()).toBe('rgb(30, 18, 12)');
+});
+
+test('fetches little before the sky shows, and the sunrise library only for the table', async ({ page }) => {
+  const scripts: string[] = [];
+  let bytes = 0;
+  page.on('response', (r) => {
+    if (!r.url().endsWith('.js')) return;
+    scripts.push(r.url());
+    void r.body().then((b) => { bytes += b.length; });
+  });
+  await open(page);
+  expect(scripts.some((s) => s.includes('sunrise'))).toBe(false);
+  // Uncompressed. The site was slow to load when this was over 700 KB.
+  await expect.poll(() => bytes).toBeGreaterThan(0);
+  expect(bytes).toBeLessThan(150_000);
+  await page.locator('#table-button').click();
+  // The library arrives in real time, and the redraw after it needs the page's own clock.
+  await expect(async () => {
+    await page.clock.runFor(100);
+    await expect(page.locator('#table')).toContainText(/Sunrise \(modern\)\s*0\d:\d\d/, { timeout: 200 });
+  }).toPass({ timeout: 5000 });
 });
 
 test('respects reduced motion', async ({ page }) => {

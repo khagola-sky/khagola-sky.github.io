@@ -13,7 +13,6 @@ import {
 } from './engine/index.ts';
 import { LocationSession } from './location/session.ts';
 import type { SunTimes } from './modern/sunrise.ts';
-import { sunTimes } from './modern/sunrise.ts';
 import type { Sky, Vector } from './sky/frame.ts';
 import { direction, skyAt } from './sky/frame.ts';
 import { Look } from './sky/look.ts';
@@ -30,7 +29,6 @@ import { drawPlaceButton, setUpPlaceDialog } from './ui/place-dialog.ts';
 import { positions } from './ui/table.ts';
 import { Pace } from './ui/pace.ts';
 import { Tape } from './ui/tape.ts';
-import { TIME } from './ui/verses.ts';
 
 const DAY = 86_400_000;
 const EARLIEST = Date.UTC(1600, 0, 2);
@@ -38,7 +36,11 @@ const LATEST = Date.UTC(2400, 11, 30);
 /** While playing, one second shows half an hour. */
 const PLAY_SPEED = 1800;
 const LIVE_REFRESH_MS = 10_000;
+/** Long enough to read the verse. A touch ends it sooner. */
+const OPENING_MS = 4500;
 
+/** The leaf is dark when the device is set to a dark theme. */
+const dark = window.matchMedia('(prefers-color-scheme: dark)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const calm = () => reducedMotion.matches;
 
@@ -101,7 +103,18 @@ function setPlaying(on: boolean): void {
   refresh();
 }
 
-function currentSunTimes(): SunTimes | undefined {
+/** Works out sunrise. It comes with a library for the modern sky, so it is fetched only when the table needs it. */
+let sunTimes: typeof import('./modern/sunrise.ts').sunTimes | undefined;
+function fetchSunTimes(): void {
+  if (sunTimes) return;
+  void import('./modern/sunrise.ts').then((module) => {
+    ({ sunTimes } = module);
+    refresh();
+  });
+}
+
+function currentSunTimes(): SunTimes | undefined | 'pending' {
+  if (!sunTimes) return 'pending';
   const { latitude, longitude } = session.state.place;
   const key = `${String(latitude)},${String(longitude)}`;
   const from = sunCache?.times?.sunrise ?? 0;
@@ -124,7 +137,7 @@ function update(): void {
   const tithi = tithiAt(instant, method);
   const nakshatra = nakshatraAt(instant, method);
   scene?.setSky(sky, nakshatra.number);
-  tape.draw(instant, method);
+  tape.draw(instant, method, dark.matches);
 
   const time = `${fullDate(instant)}, ${clock(instant)} ${zone(instant)}`;
   text('tithi', tithiName(tithi.number));
@@ -135,7 +148,6 @@ function update(): void {
   text('clock', clock(instant));
   text('kali-day', `${Math.floor(ahargana(instant)).toLocaleString('en-IN')} days since the Kali Yuga began`);
   byId('day-note').hidden = !scene || daylight || sky.bodies.sun.vector[1] < -0.1;
-  const sun = currentSunTimes();
   byId('now').classList.toggle('live', live);
   tapeCanvas.setAttribute('aria-valuemin', String(EARLIEST / 60_000));
   tapeCanvas.setAttribute('aria-valuemax', String(LATEST / 60_000));
@@ -144,6 +156,8 @@ function update(): void {
   // Rising and setting take some working out, so not on every frame while time runs.
   if (chosen && (!playing || performance.now() - cardAt > 250)) drawCard(chosen);
   if (tableDialog.hasAttribute('open') || !scene) {
+    fetchSunTimes();
+    const sun = currentSunTimes();
     const table = byId(scene ? 'table' : 'fallback-table');
     // Redrawing must not take the keyboard focus away from a name in the table.
     const focused = table.contains(document.activeElement) ? document.activeElement?.textContent : undefined;
@@ -346,15 +360,13 @@ function resize(): void {
 function setUpOpening(): void {
   const opening = byId('opening');
   text('opening-day', Math.floor(ahargana(instant)).toLocaleString('en-IN'));
-  text('opening-verse', TIME.text);
-  text('opening-source', TIME.source);
   const leave = () => {
     clearTimeout(timer);
     for (const type of ['pointerdown', 'keydown', 'wheel'] as const) document.removeEventListener(type, leave);
     document.body.classList.remove('opening');
     setTimeout(() => { opening.hidden = true; }, calm() ? 0 : 900);
   };
-  const timer = setTimeout(leave, 9000);
+  const timer = setTimeout(leave, OPENING_MS);
   for (const type of ['pointerdown', 'keydown', 'wheel'] as const) document.addEventListener(type, leave, { passive: true });
 }
 
@@ -466,6 +478,9 @@ document.addEventListener('visibilitychange', () => {
   if (live) instant = Date.now();
   if (!document.hidden) refresh();
 });
+
+// Safari 13 and older have no such event here.
+if ('addEventListener' in dark) dark.addEventListener('change', refresh);
 
 const observer = new ResizeObserver(resize);
 observer.observe(byId('sky'));

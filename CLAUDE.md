@@ -24,8 +24,8 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 
 ## Stack
 
-- TypeScript, Vite and Three.js. A static site on GitHub Pages. No backend, no accounts.
-- The engine lives in `src/engine` as pure functions with no DOM or Three.js imports, tested with Vitest. `npm run check` runs the type check, lint and tests. `npm run sky` prints the engine's output, and `npm run compare` compares it with published tithi times.
+- TypeScript, Vite and WebGL 1, drawn by our own small `src/sky/gl.ts`. It replaced Three.js on 2026-12-25, because the owner found loading too slow and that library was two thirds of the code. A static site on GitHub Pages. No backend, no accounts.
+- The engine lives in `src/engine` as pure functions with no DOM or drawing imports, tested with Vitest. `npm run check` runs the type check, lint and tests. `npm run sky` prints the engine's output, and `npm run compare` compares it with published tithi times.
 - The site is served from the root of https://khagola-sky.github.io/, so the Vite base path is `/`.
 - `.github/workflows/pages.yml` runs `npm run check` and `npm run test:ui`, builds with Vite and deploys `dist/` on every push to `main`. If a check fails, nothing is published.
 - The page's Content-Security-Policy allows only files from the site itself: no inline styles or scripts, no `data:` URLs and no requests from code. Test on the built site (`npm run test:ui`), because the dev server runs without the policy.
@@ -53,7 +53,8 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 - Target phone: Samsung Galaxy F16 in Chrome. The owner's laptops have only integrated graphics. Aim for 30 fps or better on the phone. Cap device pixel ratio at 2, pause rendering when the tab is hidden, and render on demand when nothing moves.
 - Every milestone or change that touches the UI needs Playwright screenshots at 360x800, 800x360 and 1440x900. Emulation is not a real phone: say so, and give the owner a short checklist to run on theirs.
 - It must work on all phones, not only the target (owner, 2026-12-25). `tests/ui/sizes.spec.ts` checks many sizes. Before merging, wait for the "Test in Safari's and Firefox's engines" workflow to pass on the work branch.
-- The palm-leaf look stays, but calm: a plain leaf, one fine red margin rule, no wood grain, burnt edges or boxes around every item.
+- It must load fast. The first screen is in `index.html` and shows before any code. Keep the starting code small, and fetch what only one panel needs when that panel opens. A test holds the limit.
+- The palm-leaf look stays, but calm: a plain leaf, one fine red margin rule, no burnt edges or boxes around every item. It follows the device's theme: the light leaf is plain, and the dark one is red on brown with the leaf's fibres showing.
 - If WebGL is missing, show a readable table of positions. Respect prefers-reduced-motion.
 - Device-orientation "point your phone at the sky" is a later extra. Do not request sensor access in this phase.
 

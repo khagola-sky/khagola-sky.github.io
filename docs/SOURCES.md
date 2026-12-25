@@ -226,7 +226,7 @@ These are the only stars the site names. All were read on page images on 2026-12
 
 ### Verses shown on the site
 
-Quoted from Burgess, read on page images: i. 10 (p. 148), i. 25-26 (p. 156), i. 27 (p. 157), ii. 1-3 (p. 191), ii. 6-8 (p. 194), ii. 12-13 (p. 195) and xii. 43 (p. 390). The exact wording is in `src/ui/verses.ts`. Burgess notes on p. 194 that the text does not name Ketu, so its card says so.
+Quoted from Burgess, read on page images: i. 10 (p. 148), i. 25-26 (p. 156), i. 27 (p. 157), ii. 1-3 (p. 191), ii. 6-8 (p. 194), ii. 12-13 (p. 195) and xii. 43 (p. 390). The exact wording is in `src/ui/verses.ts`, and that of i. 10 in `index.html`. Burgess notes on p. 194 that the text does not name Ketu, so its card says so.
 
 For mid-December 2026 the ayanamsha rule gives 22°54′54″. The Uttaradi Math panchanga prints 22°54′55″ for the same fortnight.
 

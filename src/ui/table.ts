@@ -36,7 +36,7 @@ export function positions(
   sky: Sky,
   method: Method,
   { place }: LocationState,
-  sun: SunTimes | undefined,
+  sun: SunTimes | undefined | 'pending',
   find?: (id: GrahaId) => void,
 ): HTMLElement[] {
   const inNakshatra = (longitude: number) => nakshatraName(Math.floor(longitude / (360 / 27)) + 1);
@@ -51,6 +51,7 @@ export function positions(
     button.addEventListener('click', () => { find(id); });
     return button;
   };
+  const sunTime = (say: (times: SunTimes) => string) => (sun === 'pending' ? 'Loading' : sun ? say(sun) : 'None near this time');
   return [
     table(
       `${fullDate(instant)}, ${clock(instant)} ${zone(instant)}, from ${where}`,
@@ -65,9 +66,9 @@ export function positions(
     table('Day', [], [
       ['Tithi', `${tithiName(tithi.number)}, ends ${clockNear(tithiEnd(instant, method), instant)}`],
       ['Nakshatra', `${nakshatraName(nakshatraAt(instant, method).number)}, ends ${clockNear(nakshatraEnd(instant, method), instant)}`],
-      ['Sunrise (modern)', sun ? clockNear(sun.sunrise, instant) : 'None near this time'],
-      ['Tithi at that sunrise', sun ? tithiName(tithiAt(sun.sunrise, method).number) : 'None'],
-      ['Sunset (modern)', sun ? clockNear(sun.sunset, instant) : 'None near this time'],
+      ['Sunrise (modern)', sunTime((s) => clockNear(s.sunrise, instant))],
+      ['Tithi at that sunrise', sunTime((s) => tithiName(tithiAt(s.sunrise, method).number))],
+      ['Sunset (modern)', sunTime((s) => clockNear(s.sunset, instant))],
       ['Ayanamsha', `${degrees(sky.ayanamsha)}, by the Surya Siddhanta`],
       ['Numbers in use', method.revolutions.name],
     ]),

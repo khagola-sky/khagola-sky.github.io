@@ -1,5 +1,5 @@
 /**
- * Turns longitudes into directions in the visible sky. Pure, no Three.js.
+ * Turns longitudes into directions in the visible sky. Pure, with no drawing.
  *
  * The Surya Siddhanta gives sidereal longitudes on the ecliptic. Its own
  * ayanamsha (iii. 9-10) makes them tropical. From there to the horizon this

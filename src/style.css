@@ -24,7 +24,8 @@
 *, ::before, ::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
 [hidden] { display: none !important; }
-#loading { position: fixed; inset: 40% 24px auto; text-align: center; color: var(--muted); }
+#loading { position: fixed; inset: 40% 24px auto; text-align: center; color: var(--muted); opacity: 0; animation: appear .5s 6s forwards; }
+@keyframes appear { to { opacity: 1; } }
 /* Where the browser has no dialogs of its own. */
 dialog:not([open]) { display: none; }
 dialog[open] { display: block; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
@@ -46,14 +47,26 @@ button:active { background: var(--edge); }
 .folio {
   --ink: #2a1c12; --red: #8e2a1c; --paper: #ecdcb6;
   --ivory: var(--ink); --muted: #6a5136; --leaf: var(--red); --edge: rgb(74 48 22 / .22); --wood-raised: transparent; --vermilion: var(--red);
-  color: var(--ink); color-scheme: light; background: var(--paper);
+  --page: var(--paper); --head: var(--ink); --rule: rgb(142 42 28 / .42); --press: #6f1e13; --button: var(--red); --on-button: #fbf0d6; --warn: #8a1c0e;
+  color: var(--ink); color-scheme: light; background: var(--page);
 }
+/* With a dark theme on the device: red on a dark brown leaf, with its fibres showing. */
+@media (prefers-color-scheme: dark) {
+  .folio {
+    --ink: #e6d3b3; --red: #f07a5e; --paper: #1e120c;
+    --muted: #b79d7e; --edge: rgb(240 122 94 / .24);
+    --page: #1e120c url("./assets/palm-night.webp") 0 0 / 512px 320px; --head: var(--red); --rule: rgb(240 122 94 / .5); --press: #7c2215; --button: #a4301d; --on-button: #ffeedd; --warn: #ff9d85;
+    color-scheme: dark;
+  }
+  #bar, #card, dialog { box-shadow: 0 0 0 1px rgb(240 122 94 / .2), 0 4px 18px rgb(0 0 0 / .5); }
+}
+.folio h2, #time strong { color: var(--head); }
 #bar, #card {
-  background: linear-gradient(90deg, transparent 7px, rgb(142 42 28 / .42) 7px 8px, transparent 8px calc(100% - 8px), rgb(142 42 28 / .42) calc(100% - 8px) calc(100% - 7px), transparent calc(100% - 7px)) var(--paper);
+  background: linear-gradient(90deg, transparent 7px, var(--rule) 7px 8px, transparent 8px calc(100% - 8px), var(--rule) calc(100% - 8px) calc(100% - 7px), transparent calc(100% - 7px)), var(--page);
 }
 .deva { font-family: "Tiro Names", "Tiro Devanagari Sanskrit", "Noto Serif Devanagari", serif; }
-.folio button.main { background: var(--red); border-color: transparent; color: #fbf0d6; }
-.folio button.main:active { background: #6f1e13; }
+.folio button.main { background: var(--button); border-color: transparent; color: var(--on-button); }
+.folio button.main:active { background: var(--press); }
 .folio blockquote { border-left: 2px solid var(--red); padding-left: 10px; }
 blockquote { margin: 0; font: italic 15px/1.4 var(--display); font-style: normal; }
 blockquote cite { font: 12.5px/1.4 Mukta, sans-serif; opacity: .8; }
@@ -61,7 +74,7 @@ blockquote cite { font: 12.5px/1.4 Mukta, sans-serif; opacity: .8; }
 #opening {
   position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 10px; text-align: center;
   padding: var(--top) 20px var(--low); pointer-events: none; opacity: 0; transition: opacity .9s;
-  background: radial-gradient(closest-side at 50% 44%, rgb(4 5 14 / .78), rgb(4 5 14 / .55) 60%, rgb(4 5 14 / .35));
+  background: radial-gradient(closest-side at 50% 44%, rgb(4 5 14 / .66), rgb(4 5 14 / .40) 60%, rgb(4 5 14 / .12));
 }
 .opening #opening { opacity: 1; }
 .opening #labels, .opening #day-note { visibility: hidden; }
@@ -116,11 +129,12 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
   pointer-events: none;
 }
 #top > * { pointer-events: auto; }
-.wordmark { font: 25px/44px "Khagola Wordmark", var(--display); text-shadow: 0 1px 5px rgb(0 0 0 / .6); pointer-events: none; }
+/* On a wide screen the name stands alone at the left, and everything that can be pressed is together at the right. */
+.wordmark { margin-right: auto; padding-left: 6px; font: 38px/52px "Khagola Wordmark", var(--display); text-shadow: 0 1px 5px rgb(0 0 0 / .6); pointer-events: none; }
 #top .icon { background: rgb(26 17 11 / .72); border-color: rgb(245 234 210 / .22); }
 #place-button {
-  flex: 0 1 auto; min-width: 0; margin-right: auto; display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 10px; text-align: left;
-  background: rgb(14 12 20 / .62); border-color: rgb(236 220 182 / .34); border-radius: 26px;
+  flex: 0 1 auto; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 3px 12px 3px 10px; text-align: left;
+  background: rgb(26 17 11 / .72); border-color: rgb(245 234 210 / .22);
 }
 #place-button > span:not(.visually-hidden) { display: grid; min-width: 0; }
 #place-button svg { color: #e9c983; }
@@ -131,7 +145,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .icon > span { font-size: 11.5px; line-height: 1.2; }
 .icon { padding: 0; display: grid; place-items: center; flex: none; }
 #permission-note {
-  position: absolute; top: calc(68px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); max-width: min(420px, calc(100% - 24px));
+  position: absolute; top: calc(68px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-left)); max-width: min(420px, calc(100% - 24px));
   display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; font-size: 13px; line-height: 1.35; background: rgb(26 17 11 / .86); border-radius: 6px;
 }
 
@@ -171,7 +185,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 #card-text { display: grid; gap: 4px; font-size: 14.5px; line-height: 1.4; }
 #card-text p:last-child:not(:first-child) { color: var(--muted); font-size: 13px; }
 /* Next stays in reach when the text is longer than the card. */
-#card-tour { display: flex; align-items: center; gap: 8px; position: sticky; bottom: -14px; padding: 6px 0 14px; margin-bottom: -14px; background: var(--paper); }
+#card-tour { display: flex; align-items: center; gap: 8px; position: sticky; bottom: -14px; padding: 6px 0 14px; margin-bottom: -14px; background: var(--page); }
 #card-count { margin-right: auto; font-size: 13px; color: var(--muted); }
 #card:not([hidden]) ~ #bar #tour { visibility: hidden; }
 
@@ -209,17 +223,17 @@ th { color: var(--muted); }
 caption { text-align: left; padding-bottom: 6px; }
 table + table { margin-top: 20px; }
 
-dialog { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px; max-height: 88vh; max-height: 88dvh; color: inherit; background: #ecdcb6; border-radius: 16px 16px 0 0; }
+dialog { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px; max-height: 88vh; max-height: 88dvh; color: inherit; background: none; border-radius: 16px 16px 0 0; }
 dialog::backdrop { background: rgb(0 0 0 / .45); }
 .sheet { display: grid; gap: 12px; padding: 0 calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }
 .sheet > * { min-width: 0; }
-.sheet > header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; background: var(--paper); padding: 10px 0 8px; border-bottom: 1px solid rgb(142 42 28 / .42); z-index: 1; }
+.sheet > header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; background: var(--page); padding: 10px 0 8px; border-bottom: 1px solid var(--rule); z-index: 1; }
 .sheet .close { border: 0; margin-right: -10px; }
 .sheet h2 { font: 24px/1.2 var(--display); }
 .sheet h3 { font-size: 16px; font-weight: 600; margin-top: 8px; }
 .sheet ul { padding-left: 20px; display: grid; gap: 6px; }
 .quiet { color: var(--muted); font-size: 14px; }
-.problem { color: #8a1c0e; font-weight: 600; }
+.problem { color: var(--warn); font-weight: 600; }
 #place-current { display: flex; align-items: center; gap: 10px; }
 #place-current svg { color: var(--red); width: 26px; height: 26px; }
 #place-now { font: 18px/1.3 var(--display); }
@@ -246,7 +260,7 @@ a { color: var(--leaf); }
   .wordmark { display: none; }
   #top { gap: 0; padding-left: calc(4px + env(safe-area-inset-left)); padding-right: calc(4px + env(safe-area-inset-right)); }
   #top .icon { background: none; border-color: transparent; text-shadow: 0 0 4px rgb(0 0 0 / .8), 0 1px 3px rgb(0 0 0 / .7); }
-  #place-button { gap: 6px; padding: 4px 10px; margin-left: 4px; }
+  #place-button { gap: 6px; padding: 3px 10px; margin: 0 auto 0 4px; }
   #place-button svg { width: 20px; height: 20px; }
   #place-button .more { width: 14px; height: 14px; }
   #top .icon { min-width: 44px; }

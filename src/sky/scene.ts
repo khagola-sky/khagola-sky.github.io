@@ -1,31 +1,11 @@
-import {
-  AdditiveBlending,
-  BackSide,
-  BufferAttribute,
-  BufferGeometry,
-  Color,
-  DoubleSide,
-  Group,
-  LineSegments,
-  LinearFilter,
-  Mesh,
-  PerspectiveCamera,
-  PlaneGeometry,
-  Points,
-  Scene,
-  ShaderMaterial,
-  SphereGeometry,
-  TextureLoader,
-  Vector3,
-  WebGLRenderer,
-} from 'three';
 import milkyWayUrl from '../assets/milky-way.webp';
-import { STARS_BASE64 } from '../data/stars.ts';
-import { GRAHAS, nakshatraName, TEXT_STARS, textStarPlace } from '../engine/index.ts';
 import type { GrahaId } from '../engine/index.ts';
+import { GRAHAS, nakshatraName, TEXT_STARS, textStarPlace } from '../engine/index.ts';
 import { grahaName, nakshatraDevanagari, STAR_DEVANAGARI } from '../ui/names.ts';
 import type { Sky, Vector } from './frame.ts';
 import { STAR_NAMES, starVector, toVector } from './frame.ts';
+import type { Drawing, Shape, Turn, Uniform } from './gl.ts';
+import { aboutX, aboutZ, after, apply, Camera, inverse, Painter, scale, unit } from './gl.ts';
 import * as shaders from './shaders.ts';
 
 const RAD = Math.PI / 180;
@@ -36,9 +16,9 @@ const TRUE_RADIUS = 0.26;
 const NAMES_FROM = 0.085;
 /** They are never drawn smaller than this, so they are larger than life until you zoom in. */
 const MIN_RADIUS_PX = 15;
-const IVORY = new Color().setRGB(0.96, 0.89, 0.74);
+const IVORY: Vector = [0.96, 0.89, 0.74];
 /** The planets and nodes. Sizes are pixels at a field of view of 60°. */
-const PLANETS: readonly (readonly [id: GrahaId, size: number, tint: readonly [number, number, number], bands: number, ring: number, empty: number])[] = [
+const PLANETS: readonly (readonly [id: GrahaId, size: number, tint: Vector, bands: number, ring: number, empty: number])[] = [
   ['mercury', 5, [0.78, 0.74, 0.68], 0, 0, 0],
   ['venus', 7, [1, 0.96, 0.82], 0, 0, 0],
   ['mars', 6, [0.98, 0.48, 0.28], 0, 0, 0],
@@ -47,35 +27,36 @@ const PLANETS: readonly (readonly [id: GrahaId, size: number, tint: readonly [nu
   ['rahu', 8, [0.80, 0.52, 0.78], 0, 0, 1],
   ['ketu', 8, [0.52, 0.70, 0.78], 0, 0, 1],
 ];
-const VERMILION = new Color().setRGB(0.93, 0.36, 0.22);
+const VERMILION: Vector = [0.93, 0.36, 0.22];
+/** Where the bodies are drawn. Everything is so far off that only directions matter. */
+const FAR = 60;
 
 /** Unit vector on the sphere: longitude and latitude in degrees, z to the pole. */
-function onSphere(longitude: number, latitude: number): Vector3 {
+function onSphere(longitude: number, latitude: number): Vector {
   const c = Math.cos(latitude * RAD);
-  return new Vector3(c * Math.cos(longitude * RAD), c * Math.sin(longitude * RAD), Math.sin(latitude * RAD));
+  return [c * Math.cos(longitude * RAD), c * Math.sin(longitude * RAD), Math.sin(latitude * RAD)];
 }
 
+const numbers = (size: number, values: Iterable<number>) => [size, new Float32Array(values)] as const;
+const placed = (vectors: readonly Vector[], radius: number) => numbers(3, vectors.flatMap((v) => scale(v, radius)));
+
 /** A strip all the way round the ecliptic between two latitudes. */
-function ribbon(from: number, to: number, radius: number): BufferGeometry {
+function ribbon(from: number, to: number, radius: number): Shape {
   const positions: number[] = [];
   const places: number[] = [];
   const index: number[] = [];
   for (let i = 0; i <= 360; i++) {
     for (const latitude of [from, to]) {
-      positions.push(...onSphere(i, latitude).multiplyScalar(radius).toArray());
+      positions.push(...scale(onSphere(i, latitude), radius));
       places.push(i, latitude);
     }
     if (i < 360) index.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2);
   }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
-  geometry.setAttribute('aPlace', new BufferAttribute(new Float32Array(places), 2));
-  geometry.setIndex(index);
-  return geometry;
+  return { kind: 'triangles', corners: { position: numbers(3, positions), aPlace: numbers(2, places) }, order: new Uint16Array(index) };
 }
 
 /** Half a sphere, above (1) or below (-1) the horizon, with its rings closest at the horizon, where colours change most. */
-function dome(side: 1 | -1, radius: number): BufferGeometry {
+function dome(side: 1 | -1, radius: number): Shape {
   const [around, up] = [96, 40];
   const positions: number[] = [];
   const index: number[] = [];
@@ -90,15 +71,27 @@ function dome(side: 1 | -1, radius: number): BufferGeometry {
       if (j < up && i < around) index.push(a, a + 1, a + around + 1, a + 1, a + around + 2, a + around + 1);
     }
   }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
-  geometry.setIndex(index);
-  return geometry;
+  return { kind: 'triangles', corners: { position: numbers(3, positions) }, order: new Uint16Array(index) };
+}
+
+/** A whole sphere, seen from inside. */
+function sphere(radius: number): Shape {
+  const [around, up] = [48, 32];
+  const positions: number[] = [];
+  const index: number[] = [];
+  for (let j = 0; j <= up; j++) {
+    for (let i = 0; i <= around; i++) {
+      positions.push(...scale(onSphere((i / around) * 360, (j / up) * 180 - 90), radius));
+      const a = j * (around + 1) + i;
+      if (j < up && i < around) index.push(a, a + 1, a + around + 1, a + 1, a + around + 2, a + around + 1);
+    }
+  }
+  return { kind: 'triangles', corners: { position: numbers(3, positions) }, order: new Uint16Array(index) };
 }
 
 /** The faint stars, a quiet background to those the text names. */
-function starGeometry(): BufferGeometry {
-  const bytes = Uint8Array.from(atob(STARS_BASE64), (c) => c.charCodeAt(0));
+function faintStars(base64: string): Shape {
+  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
   const data = new DataView(bytes.buffer);
   const count = bytes.length / 6;
   const positions = new Float32Array(count * 3);
@@ -107,16 +100,20 @@ function starGeometry(): BufferGeometry {
   for (let i = 0; i < count; i++) {
     const ra = (data.getUint16(i * 6, true) / 65_536) * 360;
     const dec = (data.getInt16(i * 6 + 2, true) / 32_767) * 90;
-    onSphere(ra, dec).multiplyScalar(80).toArray(positions, i * 3);
+    positions.set(scale(onSphere(ra, dec), 80), i * 3);
     magnitudes[i] = data.getUint8(i * 6 + 4) / 30 - 2;
     colors[i] = data.getUint8(i * 6 + 5) / 80 - 0.5;
   }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(positions, 3));
-  geometry.setAttribute('aMagnitude', new BufferAttribute(magnitudes, 1));
-  geometry.setAttribute('aColor', new BufferAttribute(colors, 1));
-  return geometry;
+  return { kind: 'points', corners: { position: [3, positions], aMagnitude: [1, magnitudes], aColor: [1, colors] } };
 }
+
+const NO_STARS: Shape = { kind: 'points', corners: { position: numbers(3, []), aMagnitude: numbers(1, []), aColor: numbers(1, []) } };
+/** A square facing the eye, for discs. */
+const SQUARE: Shape = {
+  kind: 'triangles',
+  corners: { position: numbers(3, [-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), uv: numbers(2, [0, 0, 1, 0, 1, 1, 0, 1]) },
+  order: new Uint16Array([0, 1, 2, 0, 2, 3]),
+};
 
 /** Anything in the sky that can be chosen. A star is a place in STAR_NAMES, and a nakshatra counts from 0. */
 export type Target =
@@ -132,7 +129,7 @@ const TEXT_PLACES = TEXT_STARS.map((star) => {
 interface Label {
   readonly element: HTMLElement;
   /** Where it belongs in the world, updated with the sky. */
-  readonly at: Vector3;
+  at: Vector;
   readonly offsetY: number;
   shown: boolean;
 }
@@ -147,19 +144,16 @@ export interface View {
 /** Height of the row of buttons at the top, in CSS pixels. Names would be unreadable behind it. */
 const TOP_ROW = 64;
 
+interface Disc { middle: Vector; size: number }
+const WORLD: Turn = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+
 export class SkyScene {
-  private readonly renderer: WebGLRenderer;
-  private readonly scene = new Scene();
-  private readonly camera = new PerspectiveCamera(70, 1, 0.1, 200);
-  private readonly equatorial = new Group();
-  private readonly ecliptic = new Group();
-  private readonly sidereal = new Group();
-  private readonly tithi = new Group();
-  private readonly precession = new Group();
-  private readonly j2000 = new Group();
-  private readonly sun: Mesh<PlaneGeometry, ShaderMaterial>;
-  private readonly moon: Mesh<PlaneGeometry, ShaderMaterial>;
-  private readonly shared = { uSun: { value: new Vector3(0, 1, 0) }, uMoonlight: { value: 0 }, uDaylight: { value: 0 }, uExposure: { value: 1 } };
+  private readonly painter: Painter;
+  private readonly drawings: readonly Drawing[];
+  private readonly camera = new Camera();
+  /** Turnings from each set of axes to the world. */
+  private turns: Readonly<Record<'world' | 'equatorial' | 'sidereal' | 'tithi' | 'j2000', Turn>> = { world: WORLD, equatorial: WORLD, sidereal: WORLD, tithi: WORLD, j2000: WORLD };
+  private readonly shared = { uSun: { value: [0, 1, 0] } as Uniform, uMoonlight: { value: 0 }, uDaylight: { value: 0 }, uExposure: { value: 1 } };
   private readonly uniforms = {
     milkyWay: { value: 0 },
     starLimit: { value: 6 },
@@ -167,7 +161,7 @@ export class SkyScene {
     nakshatra: { value: 0 },
     elongation: { value: 0 },
     sunLow: { value: 0 },
-    moonLight: { value: new Vector3() },
+    moonLight: { value: [0, 0, 1] } as Uniform,
     night: { value: 1 },
     threads: { value: 1 },
     star: { value: -1 },
@@ -175,7 +169,8 @@ export class SkyScene {
     seen: { value: 1 },
     fade: { value: 1 },
   };
-  private readonly planets: { id: GrahaId; size: number; mesh: Mesh<PlaneGeometry, ShaderMaterial> }[];
+  /** Where each body is, and how large its square is drawn. */
+  private readonly discs = Object.fromEntries(GRAHAS.map((id): [string, Disc] => [id, { middle: [0, -FAR, 0], size: 1 }])) as Record<GrahaId, Disc>;
   private readonly marker: Label;
   private chosen: Target | undefined;
   private daylight = false;
@@ -191,125 +186,83 @@ export class SkyScene {
   private coveredLeft = 0;
   private starLimit = 0;
   private sharpness = 2;
-  private readonly sunlight = new Vector3();
+  private sunlight: Vector = [0, 1, 0];
+  private ratio = 1;
 
   /** Throws if WebGL is not available. */
   constructor(canvas: HTMLCanvasElement, labelLayer: HTMLElement, onReady: () => void) {
     // Screens this fine need no smoothing of edges, and phones draw faster without it.
-    this.renderer = new WebGLRenderer({ canvas, antialias: window.devicePixelRatio < 2, powerPreference: 'low-power' });
-    this.renderer.sortObjects = true;
+    this.painter = new Painter(canvas, window.devicePixelRatio < 2);
+    const { shared, uniforms } = this;
+    const on = (axes: keyof SkyScene['turns']) => () => this.turns[axes];
 
-    const add = (parent: Group | Scene, geometry: BufferGeometry, material: ShaderMaterial, order: number) => {
-      const mesh = new Mesh(geometry, material);
-      mesh.renderOrder = order;
-      mesh.frustumCulled = false;
-      parent.add(mesh);
-      return mesh;
-    };
-    const flat = { depthTest: false, depthWrite: false } as const;
-
-    add(this.scene, dome(1, 100), new ShaderMaterial({
-      ...flat, side: DoubleSide, uniforms: this.shared,
-      vertexShader: shaders.SKY_VERTEX, fragmentShader: shaders.DOME_FRAGMENT,
-    }), 0);
-
-    this.equatorial.matrixAutoUpdate = false;
-    this.scene.add(this.equatorial);
-    this.equatorial.add(this.ecliptic);
-    this.ecliptic.add(this.sidereal, this.precession, this.tithi);
-    this.precession.add(this.j2000);
-
-    const texture = new TextureLoader().load(milkyWayUrl, onReady);
-    texture.minFilter = LinearFilter;
-    texture.generateMipmaps = false;
-    const { uniforms } = this;
-    const milkyWay = new ShaderMaterial({
-      ...flat, side: BackSide, transparent: true, blending: AdditiveBlending,
-      uniforms: { uMap: { value: texture }, uStrength: uniforms.milkyWay },
-      vertexShader: shaders.DOME_VERTEX, fragmentShader: shaders.MILKY_WAY_FRAGMENT,
-    });
-    add(this.j2000, new SphereGeometry(90, 48, 32), milkyWay, 1);
-
-    const stars = new ShaderMaterial({
-      ...flat, transparent: true, blending: AdditiveBlending,
+    const map: Uniform = { value: null };
+    this.painter.picture(milkyWayUrl, map, onReady);
+    const faint: Drawing = {
+      shape: NO_STARS, glows: true, place: on('j2000'),
       uniforms: { uLimit: uniforms.starLimit, uScale: uniforms.starScale },
-      vertexShader: shaders.STAR_VERTEX, fragmentShader: shaders.STAR_FRAGMENT,
-    });
-    const points = new Points(starGeometry(), stars);
-    points.renderOrder = 2;
-    points.frustumCulled = false;
-    this.j2000.add(points);
-
-    // A thread from each star of the text to its place on the ecliptic.
-    const ends = TEXT_PLACES.flatMap(({ at, foot }) => {
-      const [start, middle, end] = [foot, foot.clone().add(at).normalize(), at];
-      return [start, middle, middle, end].map((v) => v.clone().multiplyScalar(69));
-    });
-    const threads = new BufferGeometry().setFromPoints(ends);
-    threads.setAttribute('aStar', new BufferAttribute(new Float32Array(TEXT_PLACES.flatMap((_, i) => [i, i, i, i])), 1));
-    const lines = new LineSegments(threads, new ShaderMaterial({
-      ...flat, transparent: true, uniforms: { uStrength: uniforms.threads, uChosen: uniforms.star, uCurrent: uniforms.moonStar },
-      vertexShader: shaders.THREAD_VERTEX, fragmentShader: shaders.THREAD_FRAGMENT,
-    }));
-    lines.renderOrder = 3;
-    lines.frustumCulled = false;
-    this.sidereal.add(lines);
-
-    const starry = new ShaderMaterial({
-      ...flat, transparent: true, uniforms: { uScale: uniforms.starScale, uSeen: uniforms.seen, uCurrent: uniforms.moonStar },
-      vertexShader: shaders.TEXT_STAR_VERTEX, fragmentShader: shaders.TEXT_STAR_FRAGMENT,
-    });
-    const starsOf = (parent: Group, places: readonly Vector3[], first: number) => {
-      const geometry = new BufferGeometry().setFromPoints(places.map((v) => v.clone().multiplyScalar(69)));
-      geometry.setAttribute('aStar', new BufferAttribute(new Float32Array(places.map((_, i) => first + i)), 1));
-      const mesh = new Points(geometry, starry);
-      mesh.renderOrder = 4;
-      mesh.frustumCulled = false;
-      parent.add(mesh);
+      vertex: shaders.STAR_VERTEX, fragment: shaders.STAR_FRAGMENT,
     };
-    starsOf(this.sidereal, TEXT_PLACES.map(({ at }) => at), 0);
-    starsOf(this.equatorial, [new Vector3(0, 0, 1)], TEXT_PLACES.length);
-
-    const nakshatras = new ShaderMaterial({
-      ...flat, side: DoubleSide, transparent: true,
-      uniforms: { uCurrent: uniforms.nakshatra, uInk: { value: IVORY }, uFade: uniforms.fade },
-      vertexShader: shaders.RIBBON_VERTEX, fragmentShader: shaders.NAKSHATRA_FRAGMENT,
+    // The sky is there without them, so they come after it.
+    void import('../data/stars.ts').then(({ STARS_BASE64 }) => {
+      faint.shape = faintStars(STARS_BASE64);
+      onReady();
     });
-    add(this.sidereal, ribbon(-1.7, 1.7, 70), nakshatras, 3);
 
-    const arc = new ShaderMaterial({
-      ...flat, side: DoubleSide, transparent: true,
-      uniforms: { uElongation: uniforms.elongation, uDone: { value: IVORY }, uNow: { value: VERMILION }, uFade: uniforms.fade },
-      vertexShader: shaders.RIBBON_VERTEX, fragmentShader: shaders.TITHI_FRAGMENT,
+    const starsOf = (axes: 'sidereal' | 'equatorial', places: readonly Vector[], first: number): Drawing => ({
+      shape: { kind: 'points', corners: { position: placed(places, 69), aStar: numbers(1, places.map((_, i) => first + i)) } },
+      place: on(axes),
+      uniforms: { uScale: uniforms.starScale, uSeen: uniforms.seen, uCurrent: uniforms.moonStar },
+      vertex: shaders.TEXT_STAR_VERTEX, fragment: shaders.TEXT_STAR_FRAGMENT,
     });
-    add(this.tithi, ribbon(-3.2, -2.85, 70), arc, 4);
-
-    const disc = (fragmentShader: string, uniforms: ShaderMaterial['uniforms'], order: number) => {
-      const mesh = new Mesh(
-        new PlaneGeometry(2, 2),
-        new ShaderMaterial({ ...flat, transparent: true, uniforms, vertexShader: shaders.DISC_VERTEX, fragmentShader }),
-      );
-      mesh.renderOrder = order;
-      mesh.frustumCulled = false;
-      this.scene.add(mesh);
-      return mesh;
-    };
-    this.sun = disc(shaders.SUN_FRAGMENT, { uLow: uniforms.sunLow, uDay: this.shared.uDaylight }, 5);
-    this.moon = disc(shaders.MOON_FRAGMENT, { uLight: uniforms.moonLight, uNight: uniforms.night }, 6);
-
-    this.planets = PLANETS.map(([id, size, tint, bands, ring, empty]) => ({
-      id, size,
-      mesh: disc(shaders.PLANET_FRAGMENT, {
-        uTint: { value: new Vector3(...tint) }, uBands: { value: bands }, uRing: { value: ring },
-        uEmpty: { value: empty }, uSeen: uniforms.seen,
-      }, empty ? 5 : 6),
+    const disc = (id: GrahaId, fragment: string, uniforms: Drawing['uniforms']): Drawing => ({
+      shape: SQUARE, place: () => this.discs[id], uniforms, vertex: shaders.DISC_VERTEX, fragment,
+    });
+    const planets = (empty: number) => PLANETS.filter((p) => p[5] === empty).map(([id, , tint, bands, ring]) => disc(id, shaders.PLANET_FRAGMENT, {
+      uTint: { value: tint }, uBands: { value: bands }, uRing: { value: ring }, uEmpty: { value: empty }, uSeen: uniforms.seen,
     }));
 
-    // The ground is see-through, so what has set can still be found below the horizon.
-    add(this.scene, dome(-1, 10), new ShaderMaterial({
-      ...flat, side: DoubleSide, transparent: true, uniforms: this.shared,
-      vertexShader: shaders.GROUND_VERTEX, fragmentShader: shaders.GROUND_FRAGMENT,
-    }), 7);
+    // From the back to the front.
+    this.drawings = [
+      { shape: dome(1, 100), place: on('world'), uniforms: { ...shared }, vertex: shaders.SKY_VERTEX, fragment: shaders.DOME_FRAGMENT },
+      {
+        shape: sphere(90), glows: true, place: on('j2000'), uniforms: { uMap: map, uStrength: uniforms.milkyWay },
+        vertex: shaders.DOME_VERTEX, fragment: shaders.MILKY_WAY_FRAGMENT,
+      },
+      faint,
+      {
+        // A thread from each star of the text to its place on the ecliptic.
+        shape: {
+          kind: 'lines',
+          corners: {
+            position: placed(TEXT_PLACES.flatMap(({ at, foot }) => {
+              const middle = unit([at[0] + foot[0], at[1] + foot[1], at[2] + foot[2]]);
+              return [foot, middle, middle, at];
+            }), 69),
+            aStar: numbers(1, TEXT_PLACES.flatMap((_, i) => [i, i, i, i])),
+          },
+        },
+        place: on('sidereal'), uniforms: { uStrength: uniforms.threads, uChosen: uniforms.star, uCurrent: uniforms.moonStar },
+        vertex: shaders.THREAD_VERTEX, fragment: shaders.THREAD_FRAGMENT,
+      },
+      {
+        shape: ribbon(-1.7, 1.7, 70), place: on('sidereal'), uniforms: { uCurrent: uniforms.nakshatra, uInk: { value: IVORY }, uFade: uniforms.fade },
+        vertex: shaders.RIBBON_VERTEX, fragment: shaders.NAKSHATRA_FRAGMENT,
+      },
+      starsOf('sidereal', TEXT_PLACES.map(({ at }) => at), 0),
+      starsOf('equatorial', [[0, 0, 1]], TEXT_PLACES.length),
+      {
+        shape: ribbon(-3.2, -2.85, 70), place: on('tithi'),
+        uniforms: { uElongation: uniforms.elongation, uDone: { value: IVORY }, uNow: { value: VERMILION }, uFade: uniforms.fade },
+        vertex: shaders.RIBBON_VERTEX, fragment: shaders.TITHI_FRAGMENT,
+      },
+      disc('sun', shaders.SUN_FRAGMENT, { uLow: uniforms.sunLow, uDay: shared.uDaylight }),
+      ...planets(1),
+      disc('moon', shaders.MOON_FRAGMENT, { uLight: uniforms.moonLight, uNight: uniforms.night }),
+      ...planets(0),
+      // The ground is see-through, so what has set can still be found below the horizon.
+      { shape: dome(-1, 10), place: on('world'), uniforms: { ...shared }, vertex: shaders.GROUND_VERTEX, fragment: shaders.GROUND_FRAGMENT },
+    ];
 
     const label = (text: string, kind: string, offsetY = 0): Label => {
       const element = document.createElement('span');
@@ -317,7 +270,7 @@ export class SkyScene {
       element.textContent = text;
       element.hidden = true;
       labelLayer.append(element);
-      return { element, at: new Vector3(), offsetY, shown: false };
+      return { element, at: [0, -1, 0], offsetY, shown: false };
     };
     this.marker = label('', 'marker');
     this.labels = {
@@ -327,7 +280,7 @@ export class SkyScene {
       })) as Record<GrahaId, Label>,
       compass: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].map((name, i) => {
         const point = label(name, i % 2 ? 'compass minor' : 'compass');
-        point.at.set(...toVector({ altitude: -1.6, azimuth: i * 45 }));
+        point.at = toVector({ altitude: -1.6, azimuth: i * 45 });
         return point;
       }),
       nakshatras: Array.from({ length: 27 }, (_, i) => label(nakshatraName(i + 1), 'nakshatra')),
@@ -356,8 +309,7 @@ export class SkyScene {
 
   /** Where something is now, as a direction from the visitor. */
   vectorOf(target: Target): Vector {
-    const at = this.labelOf(target)?.at ?? new Vector3(0, 0, -1);
-    return [at.x, at.y, at.z];
+    return this.labelOf(target)?.at ?? [0, 0, -1];
   }
 
   /** What is at a point on the screen, if anything. */
@@ -375,10 +327,10 @@ export class SkyScene {
     const star = closest(STAR_NAMES.map((_, index) => ({ target: { kind: 'star', index }, distance: near(this.labels.stars[index], 24) })));
     if (star) return star;
 
-    const ray = new Vector3((x / this.width) * 2 - 1, 1 - (y / this.height) * 2, 0.5).unproject(this.camera).normalize();
-    const onBand = this.sidereal.worldToLocal(ray.clone());
-    if (Math.abs(Math.asin(onBand.z) / RAD) < 2.4) {
-      const longitude = (Math.atan2(onBand.y, onBand.x) / RAD + 360) % 360;
+    const ray = this.camera.through((x / this.width) * 2 - 1, 1 - (y / this.height) * 2);
+    const onBand = apply(inverse(this.turns.sidereal), ray);
+    if (Math.abs(Math.asin(onBand[2]) / RAD) < 2.4) {
+      const longitude = (Math.atan2(onBand[1], onBand[0]) / RAD + 360) % 360;
       return { kind: 'nakshatra', index: Math.min(26, Math.floor(longitude / NAKSHATRA_ARC)) };
     }
     return undefined;
@@ -393,8 +345,8 @@ export class SkyScene {
   resize(width: number, height: number): void {
     this.width = width;
     this.height = height;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.sharpness));
-    this.renderer.setSize(width, height, false);
+    this.ratio = Math.min(window.devicePixelRatio, this.sharpness);
+    this.painter.resize(width * this.ratio, height * this.ratio);
   }
 
   /** Sets the most device pixels to draw for each CSS pixel. */
@@ -404,15 +356,16 @@ export class SkyScene {
   }
 
   setSky(sky: Sky, nakshatra: number): void {
-    const [e, u, s] = sky.equatorialToWorld;
-    this.equatorial.matrix.set(...e, 0, ...u, 0, ...s, 0, 0, 0, 0, 1);
-    this.ecliptic.rotation.x = sky.obliquity * RAD;
-    this.sidereal.rotation.z = sky.ayanamsha * RAD;
+    const equatorial = sky.equatorialToWorld;
+    const ecliptic = after(equatorial, aboutX(sky.obliquity));
     const { sun, moon } = sky.bodies;
-    this.tithi.rotation.z = (sun.longitude + sky.ayanamsha) * RAD;
-    this.precession.rotation.z = sky.precession * RAD;
-    this.j2000.rotation.x = -sky.obliquity * RAD;
-    this.scene.updateMatrixWorld(true);
+    this.turns = {
+      world: WORLD,
+      equatorial,
+      sidereal: after(ecliptic, aboutZ(sky.ayanamsha)),
+      tithi: after(ecliptic, aboutZ(sun.longitude + sky.ayanamsha)),
+      j2000: after(ecliptic, after(aboutZ(sky.precession), aboutX(-sky.obliquity))),
+    };
 
     const elongation = (((moon.longitude - sun.longitude) % 360) + 360) % 360;
     const illuminated = (1 - Math.cos(elongation * RAD)) / 2;
@@ -424,15 +377,12 @@ export class SkyScene {
     this.shared.uDaylight.value = this.daylight ? 1 : 0;
     // The eye opens up as the light goes.
     this.shared.uExposure.value = 20 + 40 * Math.max(0, Math.min(1, (0.12 - sunUp) / 0.3)) ** 2;
-    if (this.daylight) this.shared.uSun.value.set(...sun.vector);
-    else this.shared.uSun.value.set(0, -1, 0);
+    this.shared.uSun.value = this.daylight ? sun.vector : [0, -1, 0];
     this.shared.uMoonlight.value = moonlight;
     this.uniforms.nakshatra.value = nakshatra - 1;
     this.uniforms.elongation.value = elongation;
-    this.sunlight.set(...sun.vector);
-    this.sun.position.set(...sun.vector).multiplyScalar(60);
-    this.moon.position.set(...moon.vector).multiplyScalar(60);
-    for (const { id, mesh } of this.planets) mesh.position.set(...sky.bodies[id].vector).multiplyScalar(60);
+    this.sunlight = sun.vector;
+    for (const id of GRAHAS) this.discs[id].middle = scale(sky.bodies[id].vector, FAR);
     this.uniforms.seen.value = dark;
     this.uniforms.fade.value = 0.55 + 0.45 * dark;
     this.uniforms.threads.value = dark;
@@ -445,56 +395,47 @@ export class SkyScene {
     this.uniforms.milkyWay.value = 0.8 * dark ** 3 * (1 - 0.8 * moonlight);
 
     const { labels } = this;
-    for (const id of GRAHAS) labels.bodies[id].at.set(...sky.bodies[id].vector);
+    for (const id of GRAHAS) labels.bodies[id].at = sky.bodies[id].vector;
     labels.nakshatras.forEach((l, i) => {
-      this.sidereal.localToWorld(l.at.copy(onSphere((i + 0.5) * NAKSHATRA_ARC, 3.6)));
+      l.at = apply(this.turns.sidereal, onSphere((i + 0.5) * NAKSHATRA_ARC, 3.6));
       l.element.classList.toggle('current', i === nakshatra - 1);
     });
     labels.stars.forEach((l, i) => {
-      l.at.set(...starVector(i, sky.ayanamsha, sky));
+      l.at = starVector(i, sky.ayanamsha, sky);
       l.element.classList.toggle('current', i === this.uniforms.moonStar.value);
     });
     for (const l of [...Object.values(labels.bodies), ...labels.nakshatras, ...labels.stars]) {
-      l.element.classList.toggle('below', l.at.y < 0);
+      l.element.classList.toggle('below', l.at[1] < 0);
     }
   }
 
   render(view: View): void {
     const { camera, width, height } = this;
-    camera.fov = view.fov;
-    camera.aspect = width / height;
     // Centre the view on the part of the canvas that the panel leaves free.
-    camera.setViewOffset(width, height, -this.coveredLeft / 2, this.covered / 2, width, height);
-    const [x, y, z] = toVector(view);
-    camera.lookAt(x, y, z);
-    camera.updateMatrixWorld();
+    camera.aim(toVector(view), view.fov, width, height, -this.coveredLeft / 2, this.covered / 2);
 
     const perPixel = view.fov / height;
     this.uniforms.starScale.value =
-      this.renderer.getPixelRatio() * Math.max(1, Math.min(1.7, Math.sqrt(60 / view.fov)));
-    const radius = Math.max(TRUE_RADIUS, MIN_RADIUS_PX * perPixel) * RAD * 60;
+      this.ratio * Math.max(1, Math.min(1.7, Math.sqrt(60 / view.fov)));
+    const radius = Math.max(TRUE_RADIUS, MIN_RADIUS_PX * perPixel) * RAD * FAR;
     // The Sun's disc is a quarter of its square, and the Moon's leaves a thin margin.
-    this.sun.scale.setScalar(radius * 4);
-    this.moon.scale.setScalar(radius * 1.1);
-    for (const { size, mesh } of this.planets) {
+    this.discs.sun.size = radius * 4;
+    this.discs.moon.size = radius * 1.1;
+    for (const [id, size] of PLANETS) {
       // The planets grow as you zoom in, though never to scale.
-      mesh.scale.setScalar(size * (60 / view.fov) ** 0.7 * perPixel * RAD * 60 * shaders.PLANET_REACH);
-      mesh.quaternion.copy(camera.quaternion);
+      this.discs[id].size = size * (60 / view.fov) ** 0.7 * perPixel * RAD * FAR * shaders.PLANET_REACH;
     }
-    for (const body of [this.sun, this.moon]) body.quaternion.copy(camera.quaternion);
     // The Sun is so far off that its light falls on the Moon along the Sun's own direction.
-    this.uniforms.moonLight.value.copy(this.sunlight).transformDirection(camera.matrixWorldInverse);
+    this.uniforms.moonLight.value = apply(camera.turn, this.sunlight);
 
-    this.renderer.render(this.scene, camera);
+    this.painter.paint(this.drawings, camera);
     this.placeLabels(view);
   }
 
   /** Where a direction falls on the screen, or undefined if it is behind the viewer. */
-  private project(at: Vector3): { x: number; y: number } | undefined {
-    const point = at.clone().applyMatrix4(this.camera.matrixWorldInverse);
-    if (point.z > -0.05) return undefined;
-    point.applyMatrix4(this.camera.projectionMatrix);
-    return { x: (point.x * 0.5 + 0.5) * this.width, y: (0.5 - point.y * 0.5) * this.height };
+  private project(at: Vector): { x: number; y: number } | undefined {
+    const p = this.camera.project(at);
+    return p && { x: (p.x * 0.5 + 0.5) * this.width, y: (0.5 - p.y * 0.5) * this.height };
   }
 
   private placeLabels(view: View): void {
@@ -537,11 +478,11 @@ export class SkyScene {
       const p = this.project(l.at);
       const room = (offset: number) => !p || !taken.some((t) => Math.abs(t.x - p.x) < 58 && Math.abs(t.y - p.y - offset) < 17);
       const offset = [l.offsetY, -l.offsetY].find(room);
-      place(l, isChosen('star', i) || (l.at.y > 0 && offset !== undefined), offset);
+      place(l, isChosen('star', i) || (l.at[1] > 0 && offset !== undefined), offset);
       if (p && l.shown) taken.push({ x: p.x, y: p.y + (offset ?? l.offsetY) });
     });
     const marked = chosen && chosen.kind !== 'nakshatra' ? this.labelOf(chosen) : undefined;
-    if (marked) this.marker.at.copy(marked.at);
+    if (marked) this.marker.at = marked.at;
     place(this.marker, marked !== undefined);
   }
 }

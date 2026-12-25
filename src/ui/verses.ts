@@ -9,10 +9,7 @@ export interface Verse {
   readonly source: string;
 }
 
-export const TIME: Verse = {
-  text: 'Time is the destroyer of the worlds; another Time has for its nature to bring to pass.',
-  source: 'Surya Siddhanta i. 10',
-};
+// The verse of the opening, i. 10, is in index.html, so that it shows before any code has loaded.
 export const SWIFT: Verse = { text: 'One which moves swiftly passes through them in a short time…', source: 'i. 27' };
 export const SLOW: Verse = { text: '…one which moves slowly, in a long time.', source: 'i. 27' };
 export const REVOLUTIONS: Verse = { text: 'From the number of their revolutions is derived their daily motion…', source: 'i. 26' };

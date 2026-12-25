@@ -8,12 +8,8 @@ const MS_PER_PX = HOUR / PX_PER_HOUR;
 /** Height of the hours at the top. The two lanes share the rest. */
 const RULE = 24;
 
-const LEAF = '#ecdcb6';
-const LEAF_LATER = '#e2cd9f';
-const INK = '#2a1c12';
-const SOFT = 'rgba(43, 26, 15, 0.8)';
-const FAINT = 'rgba(43, 26, 15, 0.42)';
-const VERMILION = '#b23420';
+const DAY = { leaf: '#ecdcb6', later: '#e2cd9f', ink: '#2a1c12', name: '#2a1c12', soft: 'rgba(43, 26, 15, 0.8)', faint: 'rgba(43, 26, 15, 0.42)', mark: '#b23420' };
+const NIGHT = { leaf: '#1c110b', later: '#2a1911', ink: '#e6d3b3', name: '#f0866c', soft: 'rgba(230, 211, 179, 0.8)', faint: 'rgba(230, 211, 179, 0.36)', mark: '#ff6a47' };
 
 export type Kind = 'tithi' | 'nakshatra';
 
@@ -157,11 +153,12 @@ export class Tape {
     return this.segments;
   }
 
-  draw(instant: number, method: Method): void {
+  draw(instant: number, method: Method, dark: boolean): void {
     this.instant = instant;
     const { canvas, context: c } = this;
     const [width, height] = [canvas.clientWidth, canvas.clientHeight];
     if (width === 0) return;
+    const colors = dark ? NIGHT : DAY;
     const ratio = Math.min(window.devicePixelRatio, 2);
     if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
       canvas.width = Math.round(width * ratio);
@@ -174,7 +171,7 @@ export class Tape {
     const to = instant + middle * MS_PER_PX;
     const laneHeight = (height - RULE) / LANES.length;
 
-    c.fillStyle = LEAF;
+    c.fillStyle = colors.leaf;
     c.fillRect(0, 0, width, height);
     c.textBaseline = 'middle';
 
@@ -185,7 +182,7 @@ export class Tape {
         const [left, right] = [x(s.start), x(s.end)];
         // The two lanes are shaded in opposite steps, so that they read apart.
         if ((s.number + i) % 2 === 0) {
-          c.fillStyle = LEAF_LATER;
+          c.fillStyle = colors.later;
           c.fillRect(left, top, right - left, laneHeight);
         }
         const name = LANES[i]?.name(s.number) ?? '';
@@ -201,16 +198,16 @@ export class Tape {
         const both = nameWidth + 9 + c.measureText(times).width;
         // Keep the text in view while any good part of its segment is.
         const at = Math.max(left + 10, Math.min(Math.max(left, 0) + 10, right - 10 - both));
-        c.fillStyle = SOFT;
+        c.fillStyle = colors.soft;
         c.fillText(times, at + nameWidth + 9, top + laneHeight / 2 + 1);
-        c.fillStyle = INK;
+        c.fillStyle = colors.name;
         c.font = '17px "Tiro Devanagari Sanskrit", serif';
         c.fillText(name, at, top + laneHeight / 2);
         c.restore();
       }
-      c.fillStyle = INK;
+      c.fillStyle = colors.ink;
       for (const s of visible) c.fillRect(Math.round(x(s.end)), top, 1.5, laneHeight);
-      c.fillStyle = FAINT;
+      c.fillStyle = colors.faint;
       c.fillRect(0, top - 0.5, width, 1);
     });
 
@@ -220,14 +217,14 @@ export class Tape {
     for (let t = Math.ceil((from - HOUR - offset) / HOUR) * HOUR + offset; t <= to + HOUR; t += HOUR) {
       const hour = new Date(t).getHours();
       const major = hour % 6 === 0;
-      c.fillStyle = major ? INK : FAINT;
+      c.fillStyle = major ? colors.ink : colors.faint;
       c.fillRect(Math.round(x(t)), RULE - (major ? 6 : 4), 1, major ? 6 : 4);
       if (!major) continue;
       c.font = `${hour === 0 ? '600 ' : ''}12px Mukta, sans-serif`;
       c.fillText(hour === 0 ? day(t) : `${String(hour).padStart(2, '0')}:00`, x(t), 10);
     }
 
-    c.fillStyle = VERMILION;
+    c.fillStyle = colors.mark;
     c.fillRect(middle - 1, 0, 2, height);
     c.beginPath();
     c.moveTo(middle - 7, 0);
