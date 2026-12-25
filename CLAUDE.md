@@ -52,6 +52,8 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 - No hover-only features. Touch targets at least 44 px. Respect safe areas, dvh units and both orientations. No horizontal scroll.
 - Target phone: Samsung Galaxy F16 in Chrome. The owner's laptops have only integrated graphics. Aim for 30 fps or better on the phone. Cap device pixel ratio at 2, pause rendering when the tab is hidden, and render on demand when nothing moves.
 - Every milestone or change that touches the UI needs Playwright screenshots at 360x800, 800x360 and 1440x900. Emulation is not a real phone: say so, and give the owner a short checklist to run on theirs.
+- It must work on all phones, not only the target (owner, 2026-12-25). `tests/ui/sizes.spec.ts` checks many sizes. Before merging, wait for the "Test in Safari's and Firefox's engines" workflow to pass on the work branch.
+- The palm-leaf look stays, but calm: a plain leaf, one fine red margin rule, no wood grain, burnt edges or boxes around every item.
 - If WebGL is missing, show a readable table of positions. Respect prefers-reduced-motion.
 - Device-orientation "point your phone at the sky" is a later extra. Do not request sensor access in this phase.
 

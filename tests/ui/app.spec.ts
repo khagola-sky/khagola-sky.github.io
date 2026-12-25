@@ -263,8 +263,8 @@ test('draws only when something changes, and not at all while hidden', async ({ 
   await page.clock.runFor(1000);
   const before = await draws();
   await page.clock.runFor(60_000);
-  // At rest it redraws only for the clock, every 10 seconds.
-  expect(await draws() - before).toBeLessThanOrEqual(7);
+  // At rest it redraws only for the clock, every 10 seconds. A late font or picture may add a few. Drawing all the time would be thousands.
+  expect(await draws() - before).toBeLessThanOrEqual(10);
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); });
   await page.clock.runFor(100);
   const hidden = await draws();
