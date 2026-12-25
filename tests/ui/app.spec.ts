@@ -64,7 +64,7 @@ test('fits the screen, with targets of at least 44 px', async ({ page }) => {
   const check = async () => {
     const found = await page.evaluate(() => {
       const root = document.documentElement;
-      const small = [...document.querySelectorAll<HTMLElement>('button, summary, input:not([type=radio], #time-input), fieldset label')]
+      const small = [...document.querySelectorAll<HTMLElement>('button, summary, input:not([type=radio], [type=checkbox], #time-input), select, fieldset label')]
         .filter((e) => e.checkVisibility())
         .map((e) => ({ id: e.id || e.textContent, box: e.getBoundingClientRect() }))
         .filter(({ box }) => box.width < 44 || box.height < 44)
@@ -75,7 +75,7 @@ test('fits the screen, with targets of at least 44 px', async ({ page }) => {
     expect(found).toEqual({ small: [], wide: 0, overflow: false });
   };
   await check();
-  for (const [name, opener] of [['place', 'place-button'], ['table', 'table-button'], ['about', 'about-button']]) {
+  for (const [name, opener] of [['place', 'place-button'], ['table', 'table-button'], ['about', 'about-button'], ['panjika', 'panjika-button'], ['birth', 'birth-button']]) {
     await page.locator(`#${opener}`).click();
     await check();
     await page.locator(`#${name}-dialog .close`).click();
@@ -319,7 +319,7 @@ test('fetches little before the sky shows, and the sunrise library only for the 
     void r.body().then((b) => { bytes += b.length; });
   });
   await open(page);
-  expect(scripts.some((s) => s.includes('sunrise'))).toBe(false);
+  expect(scripts.filter((s) => /sunrise|town|bn-/.test(s))).toEqual([]);
   // Uncompressed. The site was slow to load when this was over 700 KB.
   await expect.poll(() => bytes).toBeGreaterThan(0);
   expect(bytes).toBeLessThan(150_000);

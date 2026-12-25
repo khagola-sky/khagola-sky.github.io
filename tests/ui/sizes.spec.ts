@@ -20,7 +20,7 @@ const faults = (page: Page) => page.evaluate(() => {
   };
   if (document.documentElement.scrollWidth > innerWidth) found.push('the page is wider than the screen');
   const dialog = document.querySelector('dialog[open]');
-  for (const e of (dialog ?? document).querySelectorAll<HTMLElement>('button, summary')) {
+  for (const e of (dialog ?? document).querySelectorAll<HTMLElement>('button, summary, a#language, input:not([type=checkbox], [type=radio], #time-input), select')) {
     if (!shown(e) || (!dialog && e.closest('dialog'))) continue;
     const name = e.id || e.textContent.trim();
     const box = e.getBoundingClientRect();
@@ -37,20 +37,22 @@ const faults = (page: Page) => page.evaluate(() => {
     if (across > 1 && down > 1) found.push(`${a} covers ${b}`);
   };
   for (const top of ['#place-button', '#about-button']) for (const low of ['#card', '#strip', '#bar', '#opening .big']) apart(top, low);
-  for (const [a, b] of [['#card', '#bar'], ['#readings', '#tour'], ['#opening .kali', '#bar'], ['#opening .how', '#bar']] as const) apart(a, b);
+  for (const [a, b] of [['#card', '#bar'], ['#readings', '#menu'], ['#opening .kali', '#bar'], ['#opening .how', '#bar']] as const) apart(a, b);
   const [card, next, notice] = [one('#card'), one('#tour-next'), one('#notice')];
   if (card && next && next.bottom > card.bottom + 1) found.push('Next is out of reach');
   if (!notice || notice.bottom > innerHeight + 1) found.push('the notice is cut off');
   return found;
 });
 
-for (const [width, height] of SIZES) {
-  test(`fits a screen of ${String(width)}x${String(height)}`, async ({ page }) => {
+/** Every size in English, and the narrowest, the commonest and a sideways one in Bengali, whose words are longer. */
+const PAGES = [...SIZES.map((size) => ['/', ...size] as const), ...([[240, 320], [320, 568], [360, 640], [667, 375]] as const).map((size) => ['/bn/', ...size] as const)];
+for (const [path, width, height] of PAGES) {
+  test(`fits a screen of ${String(width)}x${String(height)}${path === '/' ? '' : ' in Bengali'}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.clock.install({ time: new Date('2026-12-25T21:30:00+05:30') });
-    await page.goto('/');
-    await expect(page.locator('#clock')).toHaveText('21:30');
+    await page.goto(path);
+    await expect(page.locator('#clock')).toHaveText(path === '/' ? '21:30' : '২১:৩০');
     const check = async (state: string) => { await expect.poll(() => faults(page), { message: state }).toEqual([]); };
     await check('opening');
     await page.locator('#strip-button').click();
@@ -61,7 +63,7 @@ for (const [width, height] of SIZES) {
     await page.clock.runFor(1500);
     await check('card');
     await page.locator('#card-close').click();
-    for (const [opener, name] of [['place-button', 'place'], ['table-button', 'table'], ['about-button', 'about']] as const) {
+    for (const [opener, name] of [['place-button', 'place'], ['table-button', 'table'], ['about-button', 'about'], ['panjika-button', 'panjika'], ['birth-button', 'birth']] as const) {
       await page.locator(`#${opener}`).click();
       await check(name);
       await page.locator(`#${name}-dialog .close`).click();

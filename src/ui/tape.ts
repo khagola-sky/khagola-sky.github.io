@@ -1,12 +1,18 @@
 import type { Method } from '../engine/index.ts';
-import { nakshatraAt, nakshatraEnd, nakshatraName, tithiAt, tithiEnd, tithiName } from '../engine/index.ts';
-import { clock, day, toMinute } from './format.ts';
+import { nakshatraAt, nakshatraEnd, tithiAt, tithiEnd } from '../engine/index.ts';
+import { clock, day, offsetAt, toMinute } from './format.ts';
+import { nakshatraName, tithiName } from './names.ts';
+import { digits, t as text } from './text.ts';
 
 const HOUR = 3_600_000;
 const PX_PER_HOUR = 15;
 const MS_PER_PX = HOUR / PX_PER_HOUR;
 /** Height of the hours at the top. The two lanes share the rest. */
 const RULE = 24;
+
+// Text on a canvas does not follow the style sheet. The Bengali fonts are fetched only where Bengali is drawn.
+const DISPLAY = '17px "Tiro Devanagari Sanskrit", "Tiro Bangla", serif';
+const SMALL = '12px Mukta, "Hind Siliguri", sans-serif';
 
 const DAY = { leaf: '#ecdcb6', later: '#e2cd9f', ink: '#2a1c12', name: '#2a1c12', soft: 'rgba(43, 26, 15, 0.8)', faint: 'rgba(43, 26, 15, 0.42)', mark: '#b23420' };
 const NIGHT = { leaf: '#1c110b', later: '#2a1911', ink: '#e6d3b3', name: '#f0866c', soft: 'rgba(230, 211, 179, 0.8)', faint: 'rgba(230, 211, 179, 0.36)', mark: '#ff6a47' };
@@ -186,22 +192,22 @@ export class Tape {
           c.fillRect(left, top, right - left, laneHeight);
         }
         const name = LANES[i]?.name(s.number) ?? '';
-        const times = `${clock(toMinute(s.start))} to ${clock(toMinute(s.end))}`;
+        const times = text('{0} to {1}', clock(toMinute(s.start)), clock(toMinute(s.end)));
         c.save();
         c.beginPath();
         c.rect(left, top, right - left, laneHeight);
         c.clip();
         c.textAlign = 'left';
-        c.font = '17px "Tiro Devanagari Sanskrit", serif';
+        c.font = DISPLAY;
         const nameWidth = c.measureText(name).width;
-        c.font = '12px Mukta, sans-serif';
+        c.font = SMALL;
         const both = nameWidth + 9 + c.measureText(times).width;
         // Keep the text in view while any good part of its segment is.
         const at = Math.max(left + 10, Math.min(Math.max(left, 0) + 10, right - 10 - both));
         c.fillStyle = colors.soft;
         c.fillText(times, at + nameWidth + 9, top + laneHeight / 2 + 1);
         c.fillStyle = colors.name;
-        c.font = '17px "Tiro Devanagari Sanskrit", serif';
+        c.font = DISPLAY;
         c.fillText(name, at, top + laneHeight / 2);
         c.restore();
       }
@@ -211,17 +217,17 @@ export class Tape {
       c.fillRect(0, top - 0.5, width, 1);
     });
 
-    // Hours, in the device's time zone.
-    const offset = new Date(instant).getTimezoneOffset() * 60_000;
+    // Hours, in the time zone shown.
+    const offset = -offsetAt(instant);
     c.textAlign = 'center';
     for (let t = Math.ceil((from - HOUR - offset) / HOUR) * HOUR + offset; t <= to + HOUR; t += HOUR) {
-      const hour = new Date(t).getHours();
+      const hour = new Date(t - offset).getUTCHours();
       const major = hour % 6 === 0;
       c.fillStyle = major ? colors.ink : colors.faint;
       c.fillRect(Math.round(x(t)), RULE - (major ? 6 : 4), 1, major ? 6 : 4);
       if (!major) continue;
-      c.font = `${hour === 0 ? '600 ' : ''}12px Mukta, sans-serif`;
-      c.fillText(hour === 0 ? day(t) : `${String(hour).padStart(2, '0')}:00`, x(t), 10);
+      c.font = `${hour === 0 ? '600 ' : ''}${SMALL}`;
+      c.fillText(hour === 0 ? day(t) : digits(`${String(hour).padStart(2, '0')}:00`), x(t), 10);
     }
 
     c.fillStyle = colors.mark;

@@ -2,6 +2,8 @@
  * What two old books say of the nakshatras and tithis. Read on page images: see docs/SOURCES.md.
  * Spellings follow the rest of the site. Where a book gives nothing, there is nothing here.
  */
+import { t } from '../ui/text.ts';
+
 export interface Tradition {
   readonly deity: string;
   readonly figure: string;
@@ -9,7 +11,7 @@ export interface Tradition {
   readonly source: string;
 }
 
-const burgess = (page: string) => `From Burgess’s notes (1860), p. ${page}, not from the verses.`;
+const burgess = (page: string) => t('From Burgess’s notes (1860), p. {0}, not from the verses.', page);
 
 /** The dictionary explains the word Phalguni, but not why the nakshatra has it. */
 const PHALGUNI_SOURCE = 'The name is from Monier-Williams’s dictionary (1899), p. 718. The rest is from Burgess’s notes (1860), p. 333-334.';
@@ -47,7 +49,7 @@ const ROWS: readonly Row[] = [
   ['Pushan, the prosperer', 'A drum', '“Wealthy, abundant”', '343'],
 ];
 
-const tradition = ([deity, figure, name, page]: Row, source = burgess(page)): Tradition => ({ deity, figure, source, ...(name && { name }) });
+const tradition = ([deity, figure, name, page]: Row, source = burgess(page)): Tradition => ({ deity: t(deity), figure: t(figure), source: t(source), ...(name && { name: t(name) }) });
 
 /** Where Burgess gives nothing, one part comes from another book. */
 const SOURCES: Readonly<Record<number, string>> = {
@@ -82,6 +84,6 @@ export function tithiTradition(number: number): TithiTradition {
   const deity = number === 30 ? 'The Pitris' : LORDS[day];
   const group = GROUPS[day % 5];
   if (deity === undefined || group === undefined || number > 30) throw new RangeError('A tithi number runs from 1 to 30.');
-  const halves = number > 15 && number < 30 ? ' Bhattotpala’s commentary says the dark half has the same lords (ed. Dvivedi, 1897, p. 1163).' : '';
-  return { deity, group, source: `From the Brihat Samhita of Varahamihira, ch. 99, v. 1-2, tr. Chidambaram Iyer (1885), p. 232.${halves}` };
+  const halves = number > 15 && number < 30 ? ` ${t('Bhattotpala’s commentary says the dark half has the same lords (ed. Dvivedi, 1897, p. 1163).')}` : '';
+  return { deity: t(deity), group: t(group), source: `${t('From the Brihat Samhita of Varahamihira, ch. 99, v. 1-2, tr. Chidambaram Iyer (1885), p. 232.')}${halves}` };
 }

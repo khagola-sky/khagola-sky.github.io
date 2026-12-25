@@ -1,13 +1,14 @@
 import { ABHIJIT, nakshatraTradition } from '../data/traditions.ts';
 import type { GrahaId, Method, TextStar } from '../engine/index.ts';
-import { ahargana, BURGESS_BIJA, grahas, nakshatraName, TEXT_STARS, tithiAt, tithiName } from '../engine/index.ts';
+import { ahargana, BURGESS_BIJA, grahas, TEXT_STARS, tithiAt } from '../engine/index.ts';
 import type { Sky, Vector } from '../sky/frame.ts';
 import { direction, frameAt, nextCrossing, skyAt, STAR_NAMES, starVector } from '../sky/frame.ts';
 import type { Target } from '../sky/scene.ts';
 import type { Facts } from './facts.ts';
 import { nakshatraFacts } from './facts.ts';
 import { clockNear, degrees } from './format.ts';
-import { englishName, grahaDevanagari, grahaName, nakshatraDevanagari, STAR_DEVANAGARI } from './names.ts';
+import { englishName, grahaDevanagari, grahaName, nakshatraDevanagari, nakshatraName, starDevanagari, tithiName } from './names.ts';
+import { t, verseNumber } from './text.ts';
 import type { Verse } from './verses.ts';
 import { EIGHT_MOTIONS, FORMS, POLE_STARS, RAHU, REVATI, REVOLUTIONS, SLOW, SWIFT, WIND } from './verses.ts';
 
@@ -35,14 +36,14 @@ const ARC = 360 / 27;
 const years = (id: 'mars' | 'jupiter' | 'saturn') => (BURGESS_BIJA.sun / BURGESS_BIJA[id]).toFixed(id === 'mars' ? 1 : 0);
 
 const ABOUT: Readonly<Record<Exclude<GrahaId, 'moon'>, string>> = {
-  sun: 'The band across the sky is its path through the year.',
-  mercury: 'It never strays far from the Sun, so look for it just after sunset or before sunrise.',
-  venus: 'The brightest of the planets. It stays near the Sun, as an evening or a morning star.',
-  mars: `The reddish one. It goes round the zodiac in about ${years('mars')} years.`,
-  jupiter: `It goes round the zodiac in about ${years('jupiter')} years, so it spends about a year in each rashi.`,
-  saturn: `The slowest of the five planets. It goes round the zodiac in about ${years('saturn')} years.`,
-  rahu: 'Not a body you can see. It is the point where the Moon’s path crosses the Sun’s going north. Eclipses happen when the Sun and Moon are near it or Ketu.',
-  ketu: 'Not a body you can see. It is the point opposite Rahu, where the Moon’s path crosses the Sun’s going south. The Surya Siddhanta itself does not use the name Ketu.',
+  sun: t('The band across the sky is its path through the year.'),
+  mercury: t('It never strays far from the Sun, so look for it just after sunset or before sunrise.'),
+  venus: t('The brightest of the planets. It stays near the Sun, as an evening or a morning star.'),
+  mars: t('The reddish one. It goes round the zodiac in about {0} years.', years('mars')),
+  jupiter: t('It goes round the zodiac in about {0} years, so it spends about a year in each rashi.', years('jupiter')),
+  saturn: t('The slowest of the five planets. It goes round the zodiac in about {0} years.', years('saturn')),
+  rahu: t('Not a body you can see. It is the point where the Moon’s path crosses the Sun’s going north. Eclipses happen when the Sun and Moon are near it or Ketu.'),
+  ketu: t('Not a body you can see. It is the point opposite Rahu, where the Moon’s path crosses the Sun’s going south. The Surya Siddhanta itself does not use the name Ketu.'),
 };
 
 const VERSES: Readonly<Partial<Record<GrahaId, Verse>>> = {
@@ -52,12 +53,11 @@ const VERSES: Readonly<Partial<Record<GrahaId, Verse>>> = {
 /** Where to look, and when that changes. */
 function where(vector: Vector, heightAt: (instant: number) => number, now: number): string {
   const { altitude, azimuth } = direction(vector);
-  const point = POINTS[Math.round(azimuth / 45) % 8] ?? '';
+  const point = t(POINTS[Math.round(azimuth / 45) % 8] ?? '');
   const next = nextCrossing(heightAt, now);
-  const change = next ? ` ${next.rising ? 'Rises' : 'Sets'} at ${clockNear(next.instant, now)}.` : '';
-  if (altitude < 0) return `Below the horizon now.${change}`;
-  const height = altitude > 75 ? 'Almost overhead' : `${String(Math.round(altitude))}° up in the ${point}`;
-  return `${height}.${change}`;
+  const change = next ? ` ${next.rising ? t('Rises at {0}.', clockNear(next.instant, now)) : t('Sets at {0}.', clockNear(next.instant, now))}` : '';
+  if (altitude < 0) return `${t('Below the horizon now.')}${change}`;
+  return `${altitude > 75 ? t('Almost overhead.') : t('{0}° up in the {1}.', Math.round(altitude), point)}${change}`;
 }
 
 function graha(id: GrahaId, m: Moment): Card {
@@ -66,54 +66,59 @@ function graha(id: GrahaId, m: Moment): Card {
   const heightAt = (t: number) => skyAt(t, m.latitude, m.longitude, method).bodies[id].vector[1];
   const lines = [where(body.vector, heightAt, instant)];
 
-  let position = `In ${nakshatraName(Math.floor(body.longitude / ARC) + 1)} nakshatra`;
+  const inside = nakshatraName(Math.floor(body.longitude / ARC) + 1);
+  let position = t('In {0} nakshatra.', inside);
   let verse = VERSES[id];
   if (id !== 'sun' && id !== 'moon' && id !== 'rahu' && id !== 'ketu') {
     const later = grahas(ahargana(instant + 43_200_000), method)[id].longitude;
     if (((later - body.longitude + 540) % 360) - 180 < 0) {
-      position += ', moving backward against the stars (vakra)';
+      position = t('In {0} nakshatra, moving backward against the stars (vakra).', inside);
       verse = EIGHT_MOTIONS;
     }
   }
-  lines.push(`${position}.`);
+  lines.push(position);
 
   if (id === 'moon') {
     const elongation = body.longitude - sky.bodies.sun.longitude;
     const lit = Math.round((50 * (1 - Math.cos((elongation * Math.PI) / 180))));
-    lines.push(`${String(lit)}% lit, in the tithi ${tithiName(tithiAt(instant, method).number)}. It crosses one nakshatra in about a day.`);
+    lines.push(t('{0}% lit, in the tithi {1}. It crosses one nakshatra in about a day.', lit, tithiName(tithiAt(instant, method).number)));
   } else lines.push(ABOUT[id]);
   const node = id === 'rahu' || id === 'ketu';
-  return { title: grahaName(id), devanagari: grahaDevanagari(id), kind: node ? 'Node of the Moon' : englishName(id), lines, ...(verse && { verse }) };
+  return { title: grahaName(id), devanagari: grahaDevanagari(id), kind: node ? t('Node of the Moon') : englishName(id), lines, ...(verse && { verse }) };
 }
 
-const degreesOf = (value: number) => degrees(Math.abs(value)).replace('°00′', '°');
+const degreesOf = (value: number) => degrees(Math.abs(value)).replace(/°(00|০০)′/, '°');
 
 function placeInText({ longitude, latitude, verse }: TextStar): string {
-  const side = latitude === 0 ? 'on the Sun’s path itself' : `${degreesOf(latitude)} ${latitude > 0 ? 'north' : 'south'} of the Sun’s path`;
-  return `The Surya Siddhanta (${verse}) places it at ${degreesOf(longitude)}, ${side}.`;
+  const [at, from, away] = [verseNumber(verse), degreesOf(longitude), degreesOf(latitude)];
+  if (latitude === 0) return t('The Surya Siddhanta ({0}) places it at {1}, on the Sun’s path itself.', at, from);
+  return latitude > 0
+    ? t('The Surya Siddhanta ({0}) places it at {1}, {2} north of the Sun’s path.', at, from, away)
+    : t('The Surya Siddhanta ({0}) places it at {1}, {2} south of the Sun’s path.', at, from, away);
 }
 
 function star(index: number, m: Moment): Card {
-  const title = STAR_NAMES[index] ?? '';
+  const name = STAR_NAMES[index] ?? '';
+  const title = t(name);
   const given = TEXT_STARS[index];
   const { ayanamsha } = m.sky;
   const heightAt = (t: number) => starVector(index, ayanamsha, frameAt(t, m.latitude, m.longitude))[1];
   const up = where(starVector(index, ayanamsha, m.sky), heightAt, m.instant);
   if (!given) {
     return {
-      title, devanagari: STAR_DEVANAGARI[title] ?? '', kind: 'Pole star',
-      lines: [up, 'The whole sky turns about this point. The site puts it exactly at the pole, as the verse has it.'], verse: POLE_STARS,
+      title, devanagari: starDevanagari(name), kind: t('Pole star'),
+      lines: [up, t('The whole sky turns about this point. The site puts it exactly at the pole, as the verse has it.')], verse: POLE_STARS,
     };
   }
   const { nakshatra } = given;
-  const told = nakshatra ? nakshatraTradition(nakshatra) : title === 'Abhijit' ? ABHIJIT : undefined;
+  const told = nakshatra ? nakshatraTradition(nakshatra) : name === 'Abhijit' ? ABHIJIT : undefined;
   return {
     title,
-    devanagari: nakshatra ? nakshatraDevanagari(nakshatra) : STAR_DEVANAGARI[title] ?? '',
-    kind: nakshatra ? 'Junction star of the nakshatra' : 'Star',
-    lines: [up, placeInText(given), ...(title === 'Abhijit' ? ['A 28th nakshatra, outside the 27 equal parts.'] : [])],
+    devanagari: nakshatra ? nakshatraDevanagari(nakshatra) : starDevanagari(name),
+    kind: nakshatra ? t('Junction star of the nakshatra') : t('Star'),
+    lines: [up, placeInText(given), ...(name === 'Abhijit' ? [t('A 28th nakshatra, outside the 27 equal parts.')] : [])],
     ...(told && { facts: nakshatraFacts(told) }),
-    ...(title === 'Revati' && { verse: REVATI }),
+    ...(name === 'Revati' && { verse: REVATI }),
   };
 }
 
@@ -126,10 +131,10 @@ export function describe(target: Target, m: Moment): Card {
   return {
     title: nakshatraName(index + 1),
     devanagari: nakshatraDevanagari(index + 1),
-    kind: `Nakshatra ${String(index + 1)} of 27`,
+    kind: t('Nakshatra {0} of 27', index + 1),
     lines: [
-      `From ${degrees(index * ARC)} to ${index === 26 ? '360°00′' : degrees((index + 1) * ARC)} on the Sun’s path.`,
-      here.length > 0 ? `In it now: ${here.join(', ')}.` : 'None of the nine grahas is in it now.',
+      t('From {0} to {1} on the Sun’s path.', degrees(index * ARC), index === 26 ? '360°00′' : degrees((index + 1) * ARC)),
+      here.length > 0 ? t('In it now: {0}.', here.join(', ')) : t('None of the nine grahas is in it now.'),
     ],
     facts: nakshatraFacts(nakshatraTradition(index + 1)),
     ...(index === 26 && { verse: REVATI }),

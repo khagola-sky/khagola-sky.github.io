@@ -127,3 +127,17 @@ Each was tried on the Dubai edition in plain mode, with throwaway code. None red
 | 6 | 2026-10-17 03:46 | +33.2 | +24.8 | +13.5 | +5.0 |
 | 7 | 2026-10-18 05:52 | +32.3 | +23.9 | +12.8 | +4.4 |
 | 8 | 2026-10-19 07:49 | +29.5 | +21.1 | +11.7 | +3.4 |
+
+## Yoga, karana and the parts of the day
+
+Compared on 2026-12-25 with the daily "Surya Siddhanta" panjika for Kolkata on machinnamasta.in. It is a website, not a printed panjika, and does not name the numbers it uses. The data is in `tests/fixtures/machinnamasta.ts`. Its page for 24 December 2026 repeats the 23rd, so 17 December stands for Thursday, and 8 December 2025 for Monday.
+
+| What | Published time minus ours (bija, bhujantara) |
+|---|---|
+| Barbela, kalbela, kulikbela, kalratri, kulikratri | Within 1.5 minutes, the same parts on all seven weekdays |
+| End of a yoga | -14.0 to +7.1 minutes |
+| End of a karana | -10.6 to +10.9 minutes |
+
+So the parts of the day agree. The yoga and karana times are of the right name and order, but differ by up to 14 minutes for reasons not traced.
+
+Burgess's worked yoga for 1 January 1860, Parigha, also comes out, with its end within 15 minutes of his.

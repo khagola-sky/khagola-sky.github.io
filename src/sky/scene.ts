@@ -1,7 +1,8 @@
 import milkyWayUrl from '../assets/milky-way.webp';
 import type { GrahaId } from '../engine/index.ts';
-import { GRAHAS, nakshatraName, TEXT_STARS, textStarPlace } from '../engine/index.ts';
-import { grahaName, nakshatraDevanagari, STAR_DEVANAGARI } from '../ui/names.ts';
+import { GRAHAS, TEXT_STARS, textStarPlace } from '../engine/index.ts';
+import { grahaName, nakshatraName, starLabel } from '../ui/names.ts';
+import { t } from '../ui/text.ts';
 import type { Sky, Vector } from './frame.ts';
 import { STAR_NAMES, starVector, toVector } from './frame.ts';
 import type { Drawing, Shape, Turn, Uniform } from './gl.ts';
@@ -279,15 +280,12 @@ export class SkyScene {
         return [id, label(grahaName(id), big ? 'body' : 'body planet', big ? 30 : 21)];
       })) as Record<GrahaId, Label>,
       compass: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].map((name, i) => {
-        const point = label(name, i % 2 ? 'compass minor' : 'compass');
+        const point = label(t(name), i % 2 ? 'compass minor' : 'compass');
         point.at = toVector({ altitude: -1.6, azimuth: i * 45 });
         return point;
       }),
       nakshatras: Array.from({ length: 27 }, (_, i) => label(nakshatraName(i + 1), 'nakshatra')),
-      stars: STAR_NAMES.map((name, i) => {
-        const number = TEXT_STARS[i]?.nakshatra;
-        return label(number ? nakshatraDevanagari(number) : STAR_DEVANAGARI[name] ?? name, 'star', 17);
-      }),
+      stars: STAR_NAMES.map((name, i) => label(starLabel(name, TEXT_STARS[i]?.nakshatra), 'star', 17)),
     };
   }
 

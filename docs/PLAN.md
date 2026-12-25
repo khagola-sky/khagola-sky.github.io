@@ -10,6 +10,9 @@ Last updated 2026-12-25.
 | M3. 3D sky, time scrubber and location | Done, not yet tried on a real phone | M1. May go ahead before M2 only with the "not verified" notice on screen |
 | M4. Five planets, Rahu and Ketu, as a planetarium | Done | M1 and M3 |
 | M5. Traditional meanings of nakshatras and tithis | Done | M4 |
+| M6. Sky at a birth, the day's panjika, and Bengali | Done, Bengali not yet read by a fluent reader | M5 |
+| M7. The cosmos of Bhagavatam Canto 5 | Next. The owner has given the go-ahead | M6 |
+| M8. Point the phone at the sky | Last | M7 |
 
 Each milestone is built on a sub-branch, checked there, merged to `main` and pushed. There are no pull requests. Pushing to `main` publishes the site.
 
@@ -101,6 +104,27 @@ Later the same day, gaps were filled from other books: Svati's deity, the word P
 
 **Not verified:** the translations against the Sanskrit, apart from the verses named in SOURCES.md. Other old lists differ in places, as noted there.
 
+## M6. Sky at a birth, the day's panjika, and Bengali
+
+**Status: done 2026-12-25.** The owner asked for these three together.
+
+- **Birth sky.** Date, clock time and town, or "I don't know the time". The town sets the time zone as it was on that date. Nothing typed is stored, sent or put in the address, and it goes when the page closes.
+- **Panjika.** Sunrise, sunset, tithi, nakshatra, yoga and karana for a day, and the times kept free of good work: barbela, kalbela, kulikbela, kalratri and kulikratri.
+- **Bengali.** The whole site at https://khagola-sky.github.io/bn/. The build makes that page from `index.html` and `src/text/words-bn.ts`. A test fails if a text has no Bengali.
+
+**Verified**
+- The parts of the day, read on page images of Raghunandana's Jyotistattva, and the same on all seven weekdays in one website's panjika.
+- The rules and names of yogas and karanas, on page images of Burgess.
+- By tests on the built site: what is typed for a birth is in no storage, address or request and is gone after a reload; births in other time zones; and the layout of both languages from 240x320 to 1440x900.
+
+**Not verified**
+- The Bengali. A fluent reader should go through `src/text/words-bn.ts`, the verses first.
+- Any of it against a printed panjika. Yoga and karana ends differ by up to 14 minutes from the website compared.
+- Indian births before 1948, where the clock may have kept a local time. The site only warns.
+- A real phone.
+
+**Left out:** Amritayoga and Mahendrayoga, because no source for their rule was found.
+
 ## Risks
 
 | Risk | What we do about it |
@@ -120,7 +144,7 @@ Each has a default. Unless the owner says otherwise, the default is used when it
 
 | # | Question | Default | Needed by |
 |---|---|---|---|
-| 2 | In whose time zone are times shown? | The device's own. The Find table names it | Any time |
+| 2 | In whose time zone are times shown? | The device's own, named in the Find table. A birth uses its town's, and the panjika names the zone it shows | Any time |
 | 3 | What licence does this public repository carry? It has none now. | Leave it without one until the owner chooses | Any time |
 
 ## Settled questions
@@ -134,7 +158,7 @@ Each has a default. Unless the owner says otherwise, the default is used when it
 | How close must plain mode be in M2? | 4 minutes from the Dubai edition, without bhujantara. Met |
 | Which ayanamsha places the bodies on the visible sky? | The Surya Siddhanta's own (iii. 9-10) |
 | Is sunrise by the Surya Siddhanta or modern? | Modern, labelled as such in the table of positions |
-| What language is the interface? | English, with Sanskrit terms in Latin letters |
+| What language is the interface? | English, with Sanskrit terms in Latin letters, and Bengali at `/bn/`. Hindi was not asked for |
 
 ## M0 record
 
@@ -247,3 +271,6 @@ Open https://khagola-sky.github.io/ in Chrome on the phone.
 5. Turn the phone on its side and back. Nothing should be cut off.
 6. Tap the place, then "Use my location", then Continue. The phone should ask only now. Check the coordinates and "Read once at".
 7. Reload. It should be back at Kanchrapara.
+8. Tap **Panjika** and move a day with the arrows.
+9. Tap **Birth sky**, fill it in with the phone's keyboard open, and look at the sky. Then tap "Back to now".
+10. Tap **বাংলা**. Do the letters join properly, and does it read naturally?

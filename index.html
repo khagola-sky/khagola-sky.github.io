@@ -9,6 +9,8 @@
     <meta name="theme-color" content="#1a110b" />
     <meta name="description" content="A planetarium of the Surya Siddhanta: the Sun, Moon, planets, Rahu and Ketu among the stars, with tithi and nakshatra." />
     <title>Khagola: a planetarium of the Surya Siddhanta</title>
+    <link rel="alternate" hreflang="en" href="https://khagola-sky.github.io/" />
+    <link rel="alternate" hreflang="bn" href="https://khagola-sky.github.io/bn/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script type="module" src="/src/main.ts"></script>
   </head>
@@ -82,7 +84,12 @@
               <span><strong id="nakshatra"></strong> <span id="nakshatra-end"></span></span>
             </span>
           </button>
-          <button id="tour" class="main" type="button">Tonight</button>
+          <nav id="menu" aria-label="More to see">
+            <button id="tour" class="main" type="button">Tonight</button>
+            <button id="panjika-button" type="button" aria-haspopup="dialog">Panjika</button>
+            <button id="birth-button" type="button" aria-haspopup="dialog">Birth sky</button>
+            <a id="language" href="/bn/" lang="bn" hreflang="bn">বাংলা</a>
+          </nav>
         </div>
         <p id="notice">Not verified against a printed panjika. Do not use for vrata or parana.</p>
       </section>
@@ -125,6 +132,73 @@
       </div>
     </dialog>
 
+    <dialog id="panjika-dialog" aria-labelledby="panjika-title">
+      <div class="sheet folio">
+        <header><h2 id="panjika-title">Panjika for the day</h2><button class="close icon" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button></header>
+        <div id="panjika-pick">
+          <button id="panjika-back" type="button" aria-label="The day before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg></button>
+          <input id="panjika-date" type="date" aria-label="Date" min="1600-01-02" max="2400-12-30" />
+          <button id="panjika-forward" type="button" aria-label="The day after"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6" /></svg></button>
+        </div>
+        <div id="panjika"></div>
+        <p class="quiet">Not verified against a printed panjika. Do not use for vrata or parana.</p>
+        <details>
+          <summary>What these mean, and where they come from</summary>
+          <ul>
+            <li><b>Tithi:</b> the Moon gains 12° on the Sun.</li>
+            <li><b>Nakshatra:</b> the part of the Sun’s path, one of 27, that the Moon is in.</li>
+            <li><b>Yoga:</b> the longitudes of the Sun and Moon added up, in 27 equal parts. It is not a posture or an exercise.</li>
+            <li><b>Karana:</b> half a tithi.</li>
+            <li><b>Barbela and Kalbela:</b> the day from sunrise to sunset is cut into 8 equal parts. The weekday decides which of them are these. <b>Kalratri</b> is the same for the night.</li>
+            <li><b>Kulikbela and Kulikratri:</b> the same, with the day or the night cut into 15.</li>
+          </ul>
+          <p class="quiet">Tithi, nakshatra, yoga and karana are reckoned by the Surya Siddhanta, ii. 64-69. Where that text puts the karana Naga before Chatushpada, panjikas in use have them the other way round.</p>
+          <p class="quiet">Barbela, Kalbela, Kalratri and the Kuliks are not in the Surya Siddhanta. Their rules are from the Jyotistattva of Raghunandana, p. 579-580 of the Smrititattva, volume 1 (ed. Jivananda Vidyasagara, Calcutta, 1895), which calls them unfit for good work.</p>
+          <p class="quiet">Sunrise and sunset are modern, when the upper edge of the Sun meets a flat horizon. A panjika that reckons them in another way will differ by a few minutes.</p>
+          <p class="quiet">Amritayoga and Mahendrayoga are left out, because no book with their rule has been found yet.</p>
+        </details>
+      </div>
+    </dialog>
+
+    <dialog id="birth-dialog" aria-labelledby="birth-title">
+      <div class="sheet folio">
+        <header><h2 id="birth-title">The sky at a birth</h2><button class="close icon" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button></header>
+        <p>See the sky as it stood when you, or anyone, was born, with its tithi and nakshatra.</p>
+        <p class="quiet">No name is asked. What you type is not saved or sent, and is gone when you close or reload the page.</p>
+        <form id="birth-form" novalidate autocomplete="off">
+          <fieldset>
+            <legend>Date</legend>
+            <div class="date">
+              <label class="field">Day<input id="birth-day" inputmode="numeric" maxlength="2" autocomplete="off" /></label>
+              <label class="field">Month<select id="birth-month" autocomplete="off"><option value="0"></option></select></label>
+              <label class="field">Year<input id="birth-year" inputmode="numeric" maxlength="4" autocomplete="off" /></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Time</legend>
+            <label class="field">By the clock at that place<input id="birth-time" type="time" autocomplete="off" /></label>
+            <label><input id="birth-time-unknown" type="checkbox" autocomplete="off" />I don’t know the time</label>
+            <p id="birth-time-note" class="quiet" hidden>That is fine. You will see what changed during that day.</p>
+          </fieldset>
+          <fieldset>
+            <legend>Place</legend>
+            <label class="field">Town or city<input id="birth-place" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" /></label>
+            <p id="birth-picked" class="quiet" hidden></p>
+            <div id="birth-places" aria-live="polite"></div>
+            <details id="birth-typed">
+              <summary>Not listed? Type latitude and longitude</summary>
+              <label class="field">Latitude, north is positive<input id="birth-latitude" inputmode="text" autocomplete="off" placeholder="22.96" /></label>
+              <label class="field">Longitude, east is positive<input id="birth-longitude" inputmode="text" autocomplete="off" placeholder="88.43" /></label>
+              <label class="field">Time zone<select id="birth-zone" autocomplete="off"></select></label>
+            </details>
+          </fieldset>
+          <p id="birth-old" class="quiet" hidden>Before 1948 some places here kept clocks of their own, such as Calcutta time. This page goes by the standard zone, so a time from then can be off by up to about an hour.</p>
+          <p id="birth-problem" class="problem" role="alert" hidden></p>
+          <div class="row"><button id="birth-show" class="main" type="submit">Show this sky</button><button id="birth-clear" type="button">Clear</button></div>
+        </form>
+      </div>
+    </dialog>
+
     <dialog id="meaning-dialog" aria-labelledby="meaning-title">
       <div class="sheet folio">
         <header><h2><span id="meaning-deva" class="deva" lang="sa"></span> <span id="meaning-title"></span></h2><button class="close icon" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button></header>
@@ -164,6 +238,7 @@
           <li>Drag to look around, pinch to zoom, and tap anything to learn what it is. Tap an empty part of the sky to clear the screen, and again to bring the controls back.</li>
           <li><b>The stars with names are those the Surya Siddhanta places itself</b>, in its eighth chapter: the junction star of each nakshatra, Abhijit, and seven more such as Agastya. A thread joins each to its place on the Sun’s path. Dhruva stands at the pole. They stay, translucent, by day.</li>
           <li>The faint stars and the Milky Way behind them are only a background. They come from a modern catalogue, have no names here, and show at night.</li>
+          <li><b>Panjika</b> lists the day’s tithi, nakshatra, yoga and karana, with Barbela, Kalbela and the like. <b>Birth sky</b> turns the sky to any date, time and town.</li>
           <li><b>Tonight</b> takes you round the Moon, planets and stars that are up after dark.</li>
           <li>Tap the time to open the time strip. It shows the tithis, with the Moon’s nakshatras below them.</li>
           <li>As in a planetarium, the sky is dark even by day. The sun button at the top switches daylight on.</li>
@@ -177,10 +252,11 @@
           <li>The Sun, Moon and planets are drawn far larger than life. Rahu and Ketu are points, drawn as rings.</li>
           <li>Rising and setting times leave out the bending of light by the air, which shifts them by a few minutes.</li>
           <li>The deities and symbols of the nakshatras are from Burgess’s notes, and those of the tithis from the Brihat Samhita. Each panel names its page. Other books can differ.</li>
+          <li>Barbela, Kalbela and the like are from Raghunandana’s Jyotistattva. The Panjika panel names the page.</li>
           <li>The verses are from Burgess’s translation. The days of the Kali Yuga are counted from midnight at Ujjain.</li>
         </ul>
         <h3>Privacy</h3>
-        <p>This site uses no analytics, trackers or accounts, and sends nothing you enter anywhere. Your location is read only when you ask, is kept only in this tab, and is dropped when you leave the page. GitHub hosts the site, so GitHub can see visitors’ IP addresses.</p>
+        <p>This site uses no analytics, trackers or accounts, and sends nothing you enter anywhere. A birth date, time and place stay in this tab and go when you leave the page. Your location is read only when you ask, is kept only in this tab, and is dropped when you leave the page. GitHub hosts the site, so GitHub can see visitors’ IP addresses.</p>
         <h3>Sources</h3>
         <p>Every number and its verse is listed in the <a href="https://github.com/khagola-sky/khagola-sky.github.io/blob/main/docs/SOURCES.md" rel="noreferrer">sources</a>. The <a href="https://github.com/khagola-sky/khagola-sky.github.io/blob/main/docs/VERIFICATION.md" rel="noreferrer">comparison with published tithi times</a> shows how close the results come. Stars, fonts, city coordinates and software are credited in the <a href="/licences.txt">licences</a>.</p>
       </div>

@@ -334,6 +334,46 @@ Varahamihira, *The Brihat Samhita*, translated by N. Chidambaram Iyer, Part II, 
 - Putting the new-moon day in the group Purna, as a 15th day, is a reading too.
 - The verses do not explain the group names. This is one book's list, and others may differ.
 
+## Yoga, karana and rashi
+
+Read on page images of Burgess, 1860, on 2026-12-25.
+
+| What | Rule | Where |
+|---|---|---|
+| Yoga | The Sun's and Moon's true longitudes added together, 13°20′ to each of the 27 yogas | ii. 65; names on p. 236 |
+| Karana | Half a tithi, 6° of the Moon's distance from the Sun. Four are fixed and come once a month, seven repeat eight times | ii. 67-69; table on p. 237 |
+| Rashi | 30° each. Names of the twelve signs | p. 181 |
+
+The text counts the fixed karanas from the second half of the 14th dark tithi as Shakuni, Naga, Chatushpada, Kinstughna. Panjikas now in use put Chatushpada before Naga. The site follows them, and says so where the karana is explained.
+
+## Parts of the day
+
+These rules are not in the Surya Siddhanta. They are in Raghunandana's *Jyotistattva*, printed in *Smrititattva*, vol. 1, ed. Jivananda Vidyasagara, Calcutta 1895, pp. 579-580. Read on page images on 2026-12-25: archive.org item `smrititattvaraghunandabhattacharyavolume1jivanandavidyasagara1895lq_202003_873_Z`, images `n582` and `n583`.
+
+The day runs from sunrise to sunset and the night from sunset to the next sunrise. Each is cut into equal parts. The table gives the marked parts, counted from 1.
+
+| Name | Cut into | Sun | Mon | Tue | Wed | Thu | Fri | Sat |
+|---|---|---|---|---|---|---|---|---|
+| Barbela | 8, day | 4 | 7 | 2 | 5 | 8 | 3 | 6 |
+| Kalbela | 8, day | 5 | 2 | 6 | 3 | 7 | 4 | 1, 8 |
+| Kulikbela | 15, day | 14 | 12 | 10 | 8 | 6 | 4 | 2 |
+| Kalratri | 8, night | 6 | 4 | 2 | 7 | 5 | 3 | 1, 8 |
+| Kulikratri | 15, night | 13 | 11 | 9 | 7 | 5 | 3 | 1 |
+
+A website's daily panjika marks the same parts on all seven weekdays: see [VERIFICATION.md](VERIFICATION.md#yoga-karana-and-the-parts-of-the-day).
+
+**Left out:** Amritayoga and Mahendrayoga. No book giving their rule was found. The times published for them differ between two days of the same weekday, so the weekday alone does not decide them. Add them only with a source.
+
+Sunrise and sunset are modern, from `astronomy-engine`, as elsewhere on the site.
+
+## Towns for a birth
+
+`src/data/towns.ts` holds 7,634 towns from GeoNames (`cities15000`, CC BY 4.0), each with its time zone. `scripts/towns.py` makes it. The browser's own time zone data gives the clock offset on the date of birth. Before 1948 some Indian cities kept their own time, such as Calcutta time, which that data does not record town by town. The site warns of this and does not correct for it.
+
+## Bengali text
+
+The Bengali is our own translation, in `src/text/words-bn.ts`. Verses are translated from Burgess's English, not from the Sanskrit, and the site says so. Names of tithis, nakshatras, yogas and karanas are the Sanskrit names in Bengali letters.
+
 ## Modern astronomy
 
 [`astronomy-engine`](https://www.npmjs.com/package/astronomy-engine) on npm, MIT licence. Version 2.1.19 reproduced the prototype's modern column to the minute.

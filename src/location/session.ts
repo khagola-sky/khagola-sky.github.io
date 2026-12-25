@@ -8,10 +8,12 @@ export interface Place {
   readonly latitude: number;
   readonly longitude: number;
   readonly source: 'default' | 'chosen' | 'device';
+  /** The time zone kept there, where it is known. */
+  readonly zone?: string;
 }
 
 /** Where every visit starts. */
-export const HOME: Place = { name: 'Kanchrapara', latitude: 22.96, longitude: 88.43, source: 'default' };
+export const HOME: Place = { name: 'Kanchrapara', latitude: 22.96, longitude: 88.43, source: 'default', zone: 'Asia/Kolkata' };
 
 export type Problem = 'refused' | 'timeout' | 'unavailable' | 'unsupported';
 
@@ -69,10 +71,10 @@ export class LocationSession {
   }
 
   /** Uses a place the visitor typed or picked, and drops any reading. */
-  choose(name: string, latitude: number, longitude: number): void {
+  choose(name: string, latitude: number, longitude: number, zone?: string): void {
     if (!(Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180)) throw new RangeError('No such place.');
     this.attempt++;
-    this.set({ ...START, place: { name, latitude: round(latitude), longitude: round(longitude), source: 'chosen' } });
+    this.set({ ...START, place: { name, latitude: round(latitude), longitude: round(longitude), source: 'chosen', ...(zone && { zone }) } });
   }
 
   /** Drops everything and returns to the first place. An answer still on its way is ignored. */

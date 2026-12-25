@@ -1,3 +1,4 @@
+import { t } from './text.ts';
 import type { TithiTradition, Tradition } from '../data/traditions.ts';
 
 /** Short labelled lines, with the book they come from. */
@@ -7,12 +8,12 @@ export interface Facts {
 }
 
 export const nakshatraFacts = ({ deity, figure, name, source }: Tradition): Facts => ({
-  rows: [['Deity', deity], ['Symbol', figure], ...(name ? [['Name', name] as const] : [])],
+  rows: [[t('Deity'), deity], [t('Symbol'), figure], ...(name ? [[t('Name'), name] as const] : [])],
   source,
 });
 
 export const tithiFacts = ({ deity, group, source }: TithiTradition): Facts => ({
-  rows: [['Deity', deity], ['Group', group]],
+  rows: [[t('Deity'), deity], [t('Group'), group]],
   source,
 });
 

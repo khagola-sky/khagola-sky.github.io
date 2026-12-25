@@ -5,13 +5,12 @@ import {
   DEFAULT_METHOD,
   nakshatraAt,
   nakshatraEnd,
-  nakshatraName,
   REVOLUTION_SETS,
   tithiAt,
   tithiEnd,
-  tithiName,
 } from './engine/index.ts';
-import { LocationSession } from './location/session.ts';
+import type { Place } from './location/session.ts';
+import { HOME, LocationSession } from './location/session.ts';
 import type { SunTimes } from './modern/sunrise.ts';
 import type { Sky, Vector } from './sky/frame.ts';
 import { direction, skyAt } from './sky/frame.ts';
@@ -19,16 +18,22 @@ import { Look } from './sky/look.ts';
 import type { Target } from './sky/scene.ts';
 import { SkyScene } from './sky/scene.ts';
 import { darkTime, stops } from './sky/tonight.ts';
+import { birthCard } from './ui/birth-card.ts';
+import type { Birth } from './ui/birth-dialog.ts';
+import { setUpBirthDialog } from './ui/birth-dialog.ts';
 import { describe } from './ui/card.ts';
 import { byId } from './ui/dom.ts';
-import { clock, fullDate, shortDate, toInput, untilClock, zone } from './ui/format.ts';
+import { clock, count, fromInput, fullDate, inZone, shortDate, showZone, toInput, untilClock, zone } from './ui/format.ts';
 import { closeDialog, showDialog } from './ui/dialog.ts';
 import { showFacts } from './ui/facts.ts';
 import { meaning } from './ui/meaning.ts';
+import { nakshatraName, tithiName } from './ui/names.ts';
+import { panjikaDay } from './ui/panjika.ts';
 import { drawPlaceButton, setUpPlaceDialog } from './ui/place-dialog.ts';
 import { positions } from './ui/table.ts';
 import { Pace } from './ui/pace.ts';
 import { Tape } from './ui/tape.ts';
+import { bengali, t, verseNumber } from './ui/text.ts';
 
 const DAY = 86_400_000;
 const EARLIEST = Date.UTC(1600, 0, 2);
@@ -58,6 +63,10 @@ let scene: SkyScene | undefined;
 let chosen: Target | undefined;
 let tour: { readonly targets: readonly Target[]; at: number } | undefined;
 let daylight = false;
+/** The birth whose sky is shown, if any, and the place to go back to after it. */
+let birth: { readonly of: Birth; readonly place: Place; readonly before: Place; sun: SunTimes | undefined } | undefined;
+/** Whether the card tells of the birth, and not of the thing chosen. */
+let telling = false;
 /** Pixels of the sky hidden at the bottom and at the left. They follow the panel smoothly. */
 let covered: readonly [below: number, left: number] = [0, 0];
 let coverTo = covered;
@@ -68,8 +77,11 @@ let sunCache: { key: string; times: SunTimes | undefined; until: number } | unde
 const view = byId('view', HTMLCanvasElement);
 const tapeCanvas = byId('tape', HTMLCanvasElement);
 const tableDialog = byId('table-dialog');
+const panjikaDialog = byId('panjika-dialog');
 
 const session = new LocationSession('geolocation' in navigator ? navigator.geolocation : undefined, Date.now, () => {
+  // Another place ends the birth's own time zone. The time stays.
+  if (birth && session.state.place !== birth.place) endBirth();
   drawPlaceButton(session);
   drawPlace();
   refresh();
@@ -98,7 +110,7 @@ function setPlaying(on: boolean): void {
   playing = on;
   playedAt = performance.now();
   byId('play').setAttribute('aria-pressed', String(on));
-  byId('play-label').textContent = on ? 'Pause' : 'Play';
+  byId('play-label').textContent = on ? t('Pause') : t('Play');
   if (on) live = false;
   refresh();
 }
@@ -141,20 +153,26 @@ function update(): void {
 
   const time = `${fullDate(instant)}, ${clock(instant)} ${zone(instant)}`;
   text('tithi', tithiName(tithi.number));
-  text('tithi-end', `until ${untilClock(tithiEnd(instant, method), instant)}`);
+  text('tithi-end', t('until {0}', untilClock(tithiEnd(instant, method), instant)));
   text('nakshatra', nakshatraName(nakshatra.number));
-  text('nakshatra-end', `until ${untilClock(nakshatraEnd(instant, method), instant)}`);
+  text('nakshatra-end', t('until {0}', untilClock(nakshatraEnd(instant, method), instant)));
   text('date', shortDate(instant));
   text('clock', clock(instant));
-  text('kali-day', `${Math.floor(ahargana(instant)).toLocaleString('en-IN')} days since the Kali Yuga began`);
+  text('kali-day', t('{0} days since the Kali Yuga began', count(ahargana(instant))));
   byId('day-note').hidden = !scene || daylight || sky.bodies.sun.vector[1] < -0.1;
   byId('now').classList.toggle('live', live);
   tapeCanvas.setAttribute('aria-valuemin', String(EARLIEST / 60_000));
   tapeCanvas.setAttribute('aria-valuemax', String(LATEST / 60_000));
   tapeCanvas.setAttribute('aria-valuenow', String(Math.round(instant / 60_000)));
-  tapeCanvas.setAttribute('aria-valuetext', `${time}, tithi ${tithiName(tithi.number)}, nakshatra ${nakshatraName(nakshatra.number)}`);
+  tapeCanvas.setAttribute('aria-valuetext', t('{0}, tithi {1}, nakshatra {2}', time, tithiName(tithi.number), nakshatraName(nakshatra.number)));
   // Rising and setting take some working out, so not on every frame while time runs.
   if (chosen && (!playing || performance.now() - cardAt > 250)) drawCard(chosen);
+  if (panjikaDialog.hasAttribute('open')) {
+    fetchSunTimes();
+    const { date, content } = panjikaDay(place, currentSunTimes(), method);
+    byId('panjika').replaceChildren(...content);
+    if (date) byId('panjika-date', HTMLInputElement).value = date;
+  }
   if (tableDialog.hasAttribute('open') || !scene) {
     fetchSunTimes();
     const sun = currentSunTimes();
@@ -205,28 +223,35 @@ let cardAt = 0;
 function drawCard(target: Target): void {
   cardAt = performance.now();
   const { latitude, longitude } = session.state.place;
-  const { title, devanagari, kind, lines, facts, verse } = describe(target, { instant, sky, method, latitude, longitude });
+  if (telling && birth && !birth.sun) {
+    fetchSunTimes();
+    birth.sun = sunTimes?.(birth.of.instant, birth.place.latitude, birth.place.longitude);
+  }
+  const { title, devanagari, kind, lines, facts, verse } = telling && birth
+    ? birthCard(birth.of, method, birth.sun)
+    : describe(target, { instant, sky, method, latitude, longitude });
   text('card-title', title);
   text('card-deva', devanagari);
   showFacts(byId('card-facts'), facts);
   byId('card-verse').hidden = !verse;
   text('verse-text', verse?.text ?? '');
-  text('verse-source', verse ? `Surya Siddhanta ${verse.source}` : '');
+  text('verse-source', verse ? t('Surya Siddhanta {0}, tr. Burgess', verseNumber(verse.source)) : '');
   text('card-kind', kind);
   if (byId('card-text').innerText !== lines.join('\n')) {
     byId('card-text').replaceChildren(...lines.map((line) => Object.assign(document.createElement('p'), { textContent: line })));
   }
   byId('card-tour').hidden = !tour;
   if (tour) {
-    text('card-count', `${String(tour.at + 1)} of ${String(tour.targets.length)}`);
+    text('card-count', t('{0} of {1}', tour.at + 1, tour.targets.length));
     byId('tour-back').hidden = tour.at === 0;
-    text('tour-next', tour.at === tour.targets.length - 1 ? 'Done' : 'Next');
+    text('tour-next', tour.at === tour.targets.length - 1 ? t('Done') : t('Next'));
   }
 }
 
 /** Shows the card for something in the sky, or puts the card away. */
-function choose(target: Target | undefined): void {
+function choose(target: Target | undefined, ofBirth = false): void {
   chosen = target;
+  telling = ofBirth;
   cardAt = -Infinity;
   scene?.choose(target);
   byId('card').hidden = !target;
@@ -247,6 +272,32 @@ function find(id: GrahaId): void {
   const target: Target = { kind: 'graha', id };
   choose(target);
   faceTarget(target, Math.min(look.fov, 60));
+}
+
+function endBirth(): void {
+  birth = undefined;
+  showZone(undefined);
+  if (telling) choose(undefined);
+}
+
+/** Turns the sky to a birth: its time, its place and that place's clocks. */
+function showBirth(of: Birth): void {
+  const { place } = session.state;
+  // A reading of the visitor's own location is dropped here, as whenever another place is chosen.
+  const before = birth?.before ?? (place.source === 'device' ? HOME : place);
+  birth = undefined;
+  tape.stop();
+  if (playing) setPlaying(false);
+  session.choose(of.place.name, of.place.latitude, of.place.longitude, of.place.zone);
+  birth = { of, place: session.state.place, before, sun: undefined };
+  showZone(of.place.zone);
+  tour = undefined;
+  setTime(of.instant);
+  // The sky at that time is needed to face the Moon.
+  stale = false;
+  update();
+  choose({ kind: 'graha', id: 'moon' }, true);
+  faceTarget({ kind: 'graha', id: 'moon' }, wideView());
 }
 
 function openStrip(on: boolean): void {
@@ -359,7 +410,7 @@ function resize(): void {
 /** The opening words leave by themselves, or at the first touch of anything. */
 function setUpOpening(): void {
   const opening = byId('opening');
-  text('opening-day', Math.floor(ahargana(instant)).toLocaleString('en-IN'));
+  text('opening-day', count(ahargana(instant)));
   const leave = () => {
     clearTimeout(timer);
     for (const type of ['pointerdown', 'keydown', 'wheel'] as const) document.removeEventListener(type, leave);
@@ -419,7 +470,15 @@ byId('tour-back').addEventListener('click', () => { visit((tour?.at ?? 1) - 1); 
 byId('card-close').addEventListener('click', () => { choose(undefined); });
 byId('day-back').addEventListener('click', () => { jump(instant - DAY); });
 byId('day-forward').addEventListener('click', () => { jump(instant + DAY); });
-byId('now').addEventListener('click', () => { jump(undefined); });
+byId('now').addEventListener('click', () => {
+  if (birth) {
+    const { name, latitude, longitude, zone: kept, source } = birth.before;
+    endBirth();
+    if (source === 'default') session.forget();
+    else session.choose(name, latitude, longitude, kept);
+  }
+  jump(undefined);
+});
 byId('play').addEventListener('click', () => {
   tape.stop();
   setPlaying(!playing);
@@ -435,8 +494,29 @@ byId('time-button').addEventListener('click', () => {
   }
 });
 timeInput.addEventListener('change', () => {
-  const chosen = new Date(timeInput.value).getTime();
+  const chosen = fromInput(timeInput.value.slice(0, 16));
   if (Number.isFinite(chosen)) jump(chosen);
+});
+
+setUpBirthDialog(showBirth);
+// A page restored later must not come back with somebody's birth in it.
+window.addEventListener('pagehide', () => {
+  if (live) return;
+  choose(undefined);
+  jump(undefined);
+});
+
+byId('panjika-button').addEventListener('click', () => {
+  showDialog(panjikaDialog);
+  refresh();
+});
+byId('panjika-back').addEventListener('click', () => { jump(instant - DAY); });
+byId('panjika-forward').addEventListener('click', () => { jump(instant + DAY); });
+const panjikaDate = byId('panjika-date', HTMLInputElement);
+panjikaDate.addEventListener('change', () => {
+  // Noon is inside the panjika's day of that date, whatever the season.
+  const noon = inZone(session.state.place.zone, () => fromInput(`${panjikaDate.value}T12:00`));
+  if (Number.isFinite(noon)) jump(noon);
 });
 
 const aboutDialog = byId('about-dialog');
@@ -464,7 +544,7 @@ for (const set of REVOLUTION_SETS) {
     method = { ...method, revolutions: set };
     refresh();
   });
-  label.append(radio, set.name);
+  label.append(radio, t(set.name));
   byId('method').append(label);
 }
 
@@ -491,7 +571,8 @@ for (const part of byId('opening').children) observer.observe(part);
 observer.observe(byId('card'));
 // The tape is drawn on a canvas, which does not redraw itself when its fonts arrive.
 byId('loading').hidden = true;
-void Promise.all(['18px "Tiro Devanagari Sanskrit"', '12px Mukta', '600 12px Mukta'].map((f) => document.fonts.load(f))).then(refresh);
+const FONTS = bengali ? ['17px "Tiro Bangla"', '12px "Hind Siliguri"'] : ['18px "Tiro Devanagari Sanskrit"', '12px Mukta', '600 12px Mukta'];
+void Promise.all(FONTS.map((f) => document.fonts.load(f, bengali ? 'বাংলা' : undefined))).then(refresh);
 
 update();
 resize();
