@@ -296,6 +296,10 @@ A "Lock to motion" button stands over the sky on touch devices. Locked, the view
 
 **Not verified:** any real phone, so whether north is right, how steady it is and how smooth. How an iPhone's heading behaves when held up is not documented, so ours follows it only while the phone is held low. After 2029 the magnetic model needs its next edition. On a 240x320 screen there is no room for the button.
 
+### Sharpness, 2026-12-25
+
+The owner found the drawing blocky, most likely while locked to motion. On a slow phone the sky was drawn with fewer and fewer pixels, down to a third of what the screen has, and never went back up. Now it never goes to less than half, tries again once drawing is quick, does not count the slow first frames, and draws at full sharpness whenever the sky stands still. **Verified** in unit tests and on a simulated phone. **Not verified:** that this is what the owner saw, and how smooth it is on their phone, since more pixels take more work.
+
 ### Checklist for a real phone
 
 For the lock to motion, outdoors and away from metal: tap "Lock to motion" and turn round. The sky should turn with you and not against you, "N" should stand in the north, and tilting up should show what is overhead. If north is off, move the phone in a figure of eight, or slide sideways. Turn the phone on its side, then tap "Unlock".

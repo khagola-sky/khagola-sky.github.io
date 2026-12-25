@@ -9,7 +9,7 @@ const RAD = Math.PI / 180;
 const SILENT_MS = 4000;
 const NORTH_MS = 800;
 /** Turns smaller than this are not worth drawing. */
-const STILL = 0.02;
+const STILL = 0.04;
 
 const dot = (a: Vector, b: Vector) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const clamp = (x: number) => Math.max(-1, Math.min(1, x));

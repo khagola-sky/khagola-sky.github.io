@@ -34,7 +34,7 @@ import { nakshatraName, tithiName } from './ui/names.ts';
 import { panjikaDay } from './ui/panjika.ts';
 import { drawPlaceButton, setUpPlaceDialog } from './ui/place-dialog.ts';
 import { positions } from './ui/table.ts';
-import { Pace } from './ui/pace.ts';
+import { Pace, SETTLED } from './ui/pace.ts';
 import { Tape } from './ui/tape.ts';
 import { bengali, t, verseNumber } from './ui/text.ts';
 
@@ -75,6 +75,7 @@ let covered: readonly [below: number, left: number] = [0, 0];
 let coverTo = covered;
 let coveredAt = 0;
 const pace = new Pace();
+let settling: ReturnType<typeof setTimeout> | undefined;
 let sunCache: { key: string; times: SunTimes | undefined; until: number } | undefined;
 
 const view = byId('view', HTMLCanvasElement);
@@ -193,6 +194,8 @@ function update(): void {
 
 function frame(now: number): void {
   scheduled = false;
+  clearTimeout(settling);
+  if (pace.begin(now)) scene?.setSharpness(pace.limit);
   let more = false;
   if (playing) {
     // With reduced motion the time moves in steps, twice a second.
@@ -225,6 +228,14 @@ function frame(now: number): void {
     more = true;
   }
   if (more) schedule();
+  // Once nothing moves, whatever was drawn with fewer pixels is drawn again with all of them.
+  else {
+    settling = setTimeout(() => {
+      if (!pace.settle()) return;
+      scene?.setSharpness(pace.limit);
+      schedule();
+    }, SETTLED);
+  }
 }
 
 let cardAt = 0;
