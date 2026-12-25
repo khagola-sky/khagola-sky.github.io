@@ -1,6 +1,7 @@
 {
   // The engine must compile with no DOM and no Node types, so it stays free of both.
+  // Node also runs it directly for the command line, which rules out some syntax.
   "extends": "./tsconfig.json",
-  "compilerOptions": { "types": [] },
+  "compilerOptions": { "types": [], "lib": ["ES2023"], "erasableSyntaxOnly": true },
   "include": ["src/engine"]
 }

@@ -7,7 +7,7 @@ Last updated 2026-12-25.
 | M0. Plan and sources | Done | Nothing |
 | M1. Engine for Sun and Moon | Done | M0 |
 | M2. Check against published tithi end times | Done, with differences of up to 3.4 minutes unexplained | M1 |
-| M3. 3D sky, time scrubber and location | Not started | M1. May go ahead before M2 only with the "not verified" notice on screen |
+| M3. 3D sky, time scrubber and location | Done, not yet tried on a real phone | M1. May go ahead before M2 only with the "not verified" notice on screen |
 | M4. Five planets, Rahu and Ketu | Not started | M1 and M3 |
 | M5. Modern astronomy overlay | Not started | M3. M4 too, for the planets |
 
@@ -114,15 +114,22 @@ Each has a default. Unless the owner says otherwise, the default is used when it
 
 | # | Question | Default | Needed by |
 |---|---|---|---|
-| 1 | Is the Sun's apogee fixed at 77°16′, or computed from its revolutions? | Compute it. With 387 revolutions in a kalpa it comes to about 77°18′ for 2026, so tithi times barely move | M1 |
-| 2 | Which meridian is Ujjain? One degree of longitude moves every time by 4 minutes. | 75.77° E, the value used in the M0 recomputation. Burgess gives 75°47′, 3 seconds of time away | M1 |
-| 3 | Is bhujantara (the correction for the Sun's equation of centre) applied when the site opens? | Not applied, until the owner decides. It is a switch in the engine. M2 recommends applying it, because the text prescribes it (ii. 46). See [VERIFICATION.md](VERIFICATION.md) | M3 |
-| 4 | Which bija set is active when the site opens? | The set in SOURCES.md, named on screen, with plain SS selectable | M1 |
-| 5 | How close must plain mode be in M2? | List every difference over 1 minute. Treat anything over 4 minutes from the Dubai edition as a failure | M2 |
-| 6 | Which ayanamsha places SS longitudes on the visible sky? | The SS's own rule (iii. 9-10, now sourced; 22°55′ in December 2026), labelled on screen | M3 |
-| 7 | Is sunrise computed by the SS or by modern astronomy? It decides which tithi rules a day. | Modern, labelled as such, with SS sunrise considered later | M3 |
-| 8 | What language is the interface? | English, with Sanskrit terms in Latin letters | M3 |
-| 9 | What licence does this public repository carry? It has none now. | Leave it without one until the owner chooses | Any time |
+| 1 | How is the Moon's distance from the ecliptic handled? | Add it in M4, together with the node (ii. 56-57) | M4 |
+| 2 | In whose time zone are times shown? | The device's own, named beside the time | Any time |
+| 3 | What licence does this public repository carry? It has none now. | Leave it without one until the owner chooses | Any time |
+
+## Settled questions
+
+| Question | Answer |
+|---|---|
+| Is bhujantara applied? | Yes. The owner asked on 2026-12-25 for what the text itself prescribes (ii. 46) |
+| Which numbers are active when the site opens? | The bija set in SOURCES.md, with the plain numbers selectable. The bija is a later correction and not part of the verses |
+| Is the Sun's apogee fixed or computed? | Computed from 387 revolutions in a kalpa |
+| Which meridian is Ujjain? | 75.77° E |
+| How close must plain mode be in M2? | 4 minutes from the Dubai edition, without bhujantara. Met |
+| Which ayanamsha places the bodies on the visible sky? | The Surya Siddhanta's own (iii. 9-10) |
+| Is sunrise by the Surya Siddhanta or modern? | Modern, labelled as such in the table of positions |
+| What language is the interface? | English, with Sanskrit terms in Latin letters |
 
 ## M0 record
 
@@ -149,7 +156,7 @@ Each has a default. Unless the owner says otherwise, the default is used when it
 
 ## M1 record
 
-Built with the defaults for open questions 1 to 4: the Sun's apogee computed from its revolutions, Ujjain at 75.77° E, no bhujantara, and the bija set active with plain SS selectable.
+Built with the plan's defaults at the time: the Sun's apogee computed from its revolutions, Ujjain at 75.77° E, no bhujantara, and the bija set active with plain SS selectable.
 
 **Verified**
 - All ten SS times in the prototype table come out within 1 minute, in both modes.
@@ -174,3 +181,28 @@ The full comparison is in [VERIFICATION.md](VERIFICATION.md).
 - Bija mode. The six October times suggest that it is close to what some almanacs use, but they come from news reports.
 - Whether bhujantara belongs in the calculation that Bengal's panjikas use.
 - Nakshatra end times. No published times were compared.
+
+## M3 record
+
+**Verified, in an emulated browser**
+- Location rules 1 to 8, 10 and 11, by tests on the built site. The deploy runs these tests first and publishes nothing if one fails.
+- Layout at 360x800, 800x360 and 1440x900: nothing overflows, and every control is at least 44 px.
+- Drag, tape, keys, play, the table without WebGL, and drawing only when something changes.
+- The horizon and the turning of the sky, against `astronomy-engine`, within 0.05°.
+- The ayanamsha, against the value the Uttaradi Math panchanga prints for December 2026, within 5″.
+
+**Not verified**
+- A real phone. Emulation does not show the frame rate, how pinching feels, or how the phone's own location prompt behaves.
+- Agreement with the visible sky. By calculation, in 2026 and 2027 the longitudes differ from modern ones by up to 2.0° for the Sun and 4.9° for the Moon. The Moon is also drawn on the ecliptic, which can add up to 5°.
+
+### Checklist for a real phone
+
+Open https://khagola-sky.github.io/ in Chrome on the phone.
+
+1. The first line reads "Ujjain: your location is not in use", and the phone does not ask for location.
+2. Drag the sky and pinch to zoom. Is it smooth?
+3. Flick the tape at the bottom, and tap Play. Is it smooth?
+4. Tap the sky once. The panel should shrink, and come back with another tap.
+5. Turn the phone on its side and back. Nothing should be cut off.
+6. Tap the place, then "Use my location", then Continue. The phone should ask only now. Check the coordinates and "Read once at".
+7. Reload. It should be back at Ujjain.

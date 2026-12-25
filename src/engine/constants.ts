@@ -30,6 +30,9 @@ export const UJJAIN_LONGITUDE = 75.77;
 /** Longitude of the Moon's apogee at the Kali epoch, in degrees. */
 export const MOON_APOGEE_AT_KALI = 90;
 
+/** Revolutions of the equinoctial point's libration in a mahayuga (iii. 9). */
+export const LIBRATION_REVOLUTIONS = 600;
+
 /** Radius of the sine table, in minutes of arc. */
 export const RADIUS = 3438;
 

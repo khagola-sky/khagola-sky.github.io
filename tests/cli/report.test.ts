@@ -11,8 +11,8 @@ describe('command-line report', () => {
   });
 
   it('says whether bhujantara is applied', () => {
-    expect(report([], NOW)).toMatch(/Bhujantara +not applied/);
-    expect(report(['--bhujantara'], NOW)).toMatch(/Bhujantara +applied/);
+    expect(report([], NOW)).toMatch(/Bhujantara +applied/);
+    expect(report(['--no-bhujantara'], NOW)).toMatch(/Bhujantara +not applied/);
   });
 
   it('reads --at with its zone and lists the tithis asked for', () => {

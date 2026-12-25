@@ -27,8 +27,8 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 - TypeScript, Vite and Three.js. A static site on GitHub Pages. No backend, no accounts.
 - The engine lives in `src/engine` as pure functions with no DOM or Three.js imports, tested with Vitest. `npm run check` runs the type check, lint and tests. `npm run sky` prints the engine's output, and `npm run compare` compares it with published tithi times.
 - The site is served from the root of https://khagola-sky.github.io/, so the Vite base path is `/`.
-- `.github/workflows/pages.yml` deploys the `public/` folder on every push to `main`, and a placeholder page is live. Leave both alone until M3.
-- At M3, change that workflow to build with Vite and deploy `dist/`. Remove `public/index.html` in the same change: Vite copies `public/` into `dist/`, so the placeholder would clash with the built page.
+- `.github/workflows/pages.yml` runs `npm run check` and `npm run test:ui`, builds with Vite and deploys `dist/` on every push to `main`. If a check fails, nothing is published.
+- The page's Content-Security-Policy allows only files from the site itself: no inline styles or scripts, no `data:` URLs and no requests from code. Test on the built site (`npm run test:ui`), because the dev server runs without the policy.
 - The modern overlay uses the `astronomy-engine` npm package, bundled with the site.
 
 ## Location and privacy (hard requirements)
@@ -68,4 +68,4 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 
 ## Definition of done
 
-Type check, lint, unit tests, production build and mobile screenshots all pass, and the report says plainly what remains unproven. Before M3 there is no page to build or photograph, so only the checks that exist apply.
+Type check, lint, unit tests, production build and mobile screenshots all pass, and the report says plainly what remains unproven.

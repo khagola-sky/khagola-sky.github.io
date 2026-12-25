@@ -163,6 +163,18 @@ Apsides and nodes: i. 41-44, p. 170, and the table on p. 171. Greatest latitudes
 | Ayanamsha | 600 revolutions in a mahayuga; reduce the angle to its distance from 0° or 180°, then × 3 ÷ 10. It swings up to 27° each way, at 54″ a year | iii. 9-10, p. 243; note p. 244 | Verified. Burgess calls the passage "awkward and confused" and discusses other readings |
 | Obliquity | 24° (sine 1397′) | ii. 28, p. 201 | Verified |
 
+The site adds the ayanamsha to the sidereal longitude. It is positive now, and negative in the first half of the swing after the Kali epoch. The sign for that earlier half follows from the swing being continuous, and was not read in a verse.
+
+What the site draws by modern astronomy, not by the Surya Siddhanta:
+
+| Item | Source |
+|---|---|
+| Sidereal time, obliquity (23.44°) and precession of the stars | Standard formulas from the J2000 epoch, in `src/sky/frame.ts`. Sidereal time and the horizon are checked against `astronomy-engine` |
+| Sunrise and sunset | `astronomy-engine` |
+| 5,044 stars to magnitude 6, with names of the brightest | [d3-celestial](https://github.com/ofrohn/d3-celestial) 0.7.35, BSD licence, from the XHIP catalogue (VizieR V/137D) |
+| Milky Way | Outlines in d3-celestial, blurred |
+| City coordinates | [GeoNames](https://www.geonames.org), CC BY 4.0, rounded to 2 decimals |
+
 For mid-December 2026 the ayanamsha rule gives 22°54′54″. The Uttaradi Math panchanga prints 22°54′55″ for the same fortnight.
 
 ## Panjika data for M2

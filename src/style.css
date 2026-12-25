@@ -1,0 +1,169 @@
+@font-face { font-family: "Tiro Devanagari Sanskrit"; src: url("@fontsource/tiro-devanagari-sanskrit/files/tiro-devanagari-sanskrit-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: Mukta; src: url("@fontsource/mukta/files/mukta-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Mukta; src: url("@fontsource/mukta/files/mukta-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Khagola Wordmark"; src: url("./assets/khagola-wordmark.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  --wood: #1a110b;
+  --wood-raised: #2a1d13;
+  --edge: #4b3725;
+  --leaf: #dcc391;
+  --ivory: #f5ead2;
+  --muted: #c3b091;
+  --vermilion: #ef7a5c;
+  --display: "Tiro Devanagari Sanskrit", "Noto Serif", serif;
+  color-scheme: dark;
+  font: 400 16px/1.45 Mukta, "Noto Sans", system-ui, sans-serif;
+  color: var(--ivory);
+  background: var(--wood);
+}
+*, ::before, ::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+[hidden] { display: none !important; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+h2, h3, p, ul, fieldset { margin: 0; }
+
+button, select, input {
+  font: inherit; color: inherit; min-height: 44px; min-width: 44px;
+  border: 1px solid var(--edge); border-radius: 6px; background: var(--wood-raised);
+}
+button { padding: 0 14px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:active { background: var(--edge); }
+:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
+canvas:focus-visible { outline-offset: -3px; }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+#app { position: fixed; inset: 0; height: 100dvh; }
+#sky { position: absolute; inset: 0; }
+#view { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#view:active { cursor: grabbing; }
+#labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+
+.label { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; text-shadow: 0 0 4px rgb(0 0 0 / .75), 0 1px 2px rgb(0 0 0 / .6); }
+.label.body { font: 17px/1 var(--display); }
+.label.nakshatra { font-size: 13px; line-height: 1; opacity: .72; }
+.label.nakshatra.current { opacity: 1; font-weight: 600; }
+.label.star { font-size: 12px; line-height: 1; color: #cfd8ee; opacity: .75; }
+.label.compass { font-weight: 600; font-size: 16px; line-height: 1; color: var(--leaf); }
+.label.compass.minor { font-weight: 400; font-size: 13px; opacity: .8; }
+.label.below { opacity: .5; }
+
+#top {
+  position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));
+  pointer-events: none;
+}
+#top > * { pointer-events: auto; }
+.wordmark { font: 25px/44px "Khagola Wordmark", var(--display); text-shadow: 0 1px 5px rgb(0 0 0 / .6); pointer-events: none; }
+#top button, #finders button { background: rgb(26 17 11 / .72); border-color: rgb(245 234 210 / .22); }
+#place-button { flex: 0 1 auto; min-width: 0; margin-right: auto; padding: 4px 12px; font-size: 14px; line-height: 1.2; text-align: left; }
+.icon { padding: 0; display: grid; place-items: center; flex: none; }
+#permission-note {
+  position: absolute; top: calc(60px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); max-width: min(420px, calc(100% - 24px));
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; font-size: 13px; line-height: 1.35; background: rgb(26 17 11 / .86); border-radius: 6px;
+}
+
+#panel {
+  position: absolute; inset: auto 0 0; background: var(--wood); border-top: 1px solid var(--edge);
+  padding: 10px 0 calc(8px + env(safe-area-inset-bottom));
+  display: grid; gap: 6px;
+}
+#panel > :not(#tape) { margin-inline: calc(12px + env(safe-area-inset-left)) calc(12px + env(safe-area-inset-right)); }
+#finders { position: absolute; bottom: 100%; left: 0; right: 0; padding-bottom: 10px; display: flex; justify-content: space-between; pointer-events: none; }
+#finders button { pointer-events: auto; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 14px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.dot.sun { background: #ffd27a; }
+.dot.moon { background: linear-gradient(90deg, #6c6b70 50%, #f1eee4 50%); }
+
+#readings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#readings > div { display: grid; min-width: 0; line-height: 1.25; }
+#readings strong { font: 20px/1.25 var(--display); overflow-wrap: anywhere; }
+#tithi-end, #nakshatra-end { font-size: 13px; color: var(--muted); }
+
+#when { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; line-height: 1.25; }
+#time-button { padding: 0; border: 0; background: none; font-weight: 600; text-align: left; text-decoration: underline; text-decoration-color: var(--muted); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+#time-input { position: absolute; left: 0; bottom: 0; width: 200px; opacity: 0; pointer-events: none; }
+#time-button { flex: none; }
+#day-tithi { color: var(--muted); text-align: right; }
+
+#tape { display: block; width: 100%; height: 74px; touch-action: none; cursor: ew-resize; }
+#transport { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#transport button { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 6px; }
+#full-sky .when-full, #full-sky[aria-pressed="true"] .when-small { display: none; }
+#full-sky[aria-pressed="true"] .when-full { display: inline; }
+.full-sky :is(#top, #find-sun, #find-moon, #readings, #when, #transport, #method-line) { display: none; }
+.full-sky #finders { justify-content: flex-end; }
+.full-sky #panel { grid-template-columns: 1fr; padding-top: 0; }
+.full-sky #panel > #notice { grid-area: auto; }
+#play .when-playing, #play[aria-pressed="true"] .when-paused { display: none; }
+#play[aria-pressed="true"] .when-playing { display: inline; }
+#now.live { border-color: var(--vermilion); color: var(--vermilion); }
+#notice { font-size: 12.5px; line-height: 1.3; color: var(--leaf); }
+#method-line { font-size: 12px; line-height: 1.3; color: var(--muted); margin-top: -5px !important; }
+
+#fallback { position: absolute; inset: 0; overflow: auto; padding: calc(68px + env(safe-area-inset-top)) 16px 60vh; }
+#fallback p { margin-bottom: 12px; max-width: 60ch; }
+table { border-collapse: collapse; width: 100%; max-width: 640px; }
+th, td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--edge); vertical-align: top; font-weight: 400; }
+th { color: var(--muted); }
+caption { text-align: left; padding-bottom: 6px; }
+table + table { margin-top: 20px; }
+
+dialog { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px; max-height: 88dvh; color: inherit; background: var(--wood); border-top: 1px solid var(--edge); border-radius: 12px 12px 0 0; }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+.sheet { display: grid; gap: 12px; padding: 0 calc(16px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
+.sheet > * { min-width: 0; }
+.sheet > header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; background: var(--wood); padding: 10px 0 6px; }
+.sheet h2 { font: 24px/1.2 var(--display); }
+.sheet h3 { font-size: 16px; font-weight: 600; margin-top: 8px; }
+.sheet ul { padding-left: 20px; display: grid; gap: 6px; }
+.quiet { color: var(--muted); font-size: 14px; }
+.problem { color: #ffb29d; }
+#place-actions, .row { display: flex; flex-wrap: wrap; gap: 8px; }
+#consent { display: grid; gap: 10px; padding: 12px 14px 14px; border: 1px solid var(--edge); border-radius: 8px; }
+#consent h3 { margin: 0; }
+.main { background: var(--leaf); color: #2b1a0f; border-color: var(--leaf); font-weight: 600; }
+.main:active { background: #c8ab72; }
+.field { display: grid; gap: 4px; }
+.field > * { width: 100%; padding: 0 12px; }
+#manual { display: grid; gap: 12px; }
+fieldset { border: 1px solid var(--edge); border-radius: 8px; padding: 4px 12px 8px; min-width: 0; }
+fieldset label { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+fieldset input { min-width: 20px; width: 20px; min-height: 20px; height: 20px; accent-color: var(--leaf); }
+a { color: var(--leaf); }
+
+/* Phones on their side: everything on fewer, shorter lines. */
+@media (max-height: 520px) and (orientation: landscape) {
+  #panel { gap: 6px; padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); grid-template-columns: 1.4fr 1fr; }
+  #panel > * { grid-column: 1 / -1; }
+  #readings { grid-column: 1; }
+  #readings strong { font-size: 17px; }
+  #tithi-end, #nakshatra-end { font-size: 13px; }
+  #when { grid-column: 2; font-size: 13px; line-height: 1.2; justify-content: flex-end; }
+  #when, #readings { align-self: center; }
+  #day-tithi { display: none; }
+  #transport { grid-column: 2; grid-row: 3; gap: 6px; }
+  #transport button { font-size: 14px; }
+  #tape { height: 68px; }
+  #notice, #method-line { grid-column: 1; font-size: 12px; margin-top: 0 !important; }
+  #notice { grid-row: 3; align-self: center; }
+  #method-line { display: none; }
+  dialog { max-height: 96dvh; }
+}
+@media (min-width: 900px) and (min-height: 521px) {
+  #panel { grid-template-columns: auto 1fr auto; column-gap: 40px; align-items: center; padding-top: 14px; }
+  #panel > :not(#tape) { margin-inline: 0; }
+  #tape, #notice { grid-column: 1 / -1; }
+  #panel > #readings { margin-left: 24px; grid-template-columns: auto auto; column-gap: 40px; }
+  #panel > #transport { margin-right: 24px; grid-column: 3; grid-template-columns: repeat(4, 88px); }
+  #when { grid-column: 2; font-size: 14px; }
+  #tithi-end, #nakshatra-end { font-size: 14px; }
+  #tape { height: 78px; order: 1; }
+  #panel > #notice { order: 2; margin-inline: 24px; }
+  #panel > #method-line { order: 3; margin-inline: 24px; grid-column: 1 / -1; }
+  #finders { justify-content: center; gap: 12px; }
+  dialog { margin: auto; border: 1px solid var(--edge); border-radius: 12px; }
+}
+@media (hover: hover) {
+  button:hover { border-color: var(--leaf); }
+}

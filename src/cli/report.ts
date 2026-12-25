@@ -1,7 +1,7 @@
 import { parseArgs } from 'node:util';
 import {
   ahargana,
-  BURGESS_BIJA,
+  DEFAULT_METHOD,
   longitudes,
   nakshatraAt,
   nakshatraEnd,
@@ -14,8 +14,8 @@ import {
 
 const USAGE = `Usage: npm run sky -- [options]
   --at <time>      ISO time with a zone, such as 2026-12-25T06:00+05:30 (default: now)
-  --bija <set>     ${REVOLUTION_SETS.map((s) => s.id).join(' or ')} (default: ${BURGESS_BIJA.id})
-  --bhujantara     apply the correction in verse ii. 46 (default: not applied)
+  --bija <set>     ${REVOLUTION_SETS.map((s) => s.id).join(' or ')} (default: ${DEFAULT_METHOD.revolutions.id})
+  --no-bhujantara  leave out the correction in verse ii. 46
   --tithis <n>     how many tithi end times to list, 1 to 60 (default: 5)
   --help           show this text`;
 
@@ -44,10 +44,11 @@ function parseTime(text: string): number {
 export function report(args: string[], now: number): string {
   const { values } = parseArgs({
     args,
+    allowNegative: true,
     options: {
       at: { type: 'string' },
-      bija: { type: 'string', default: BURGESS_BIJA.id },
-      bhujantara: { type: 'boolean', default: false },
+      bija: { type: 'string', default: DEFAULT_METHOD.revolutions.id },
+      bhujantara: { type: 'boolean', default: DEFAULT_METHOD.bhujantara },
       tithis: { type: 'string', default: '5' },
       help: { type: 'boolean', default: false },
     },

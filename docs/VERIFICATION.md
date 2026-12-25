@@ -4,7 +4,7 @@ Done 2026-12-25. Run it again with `npm run compare`.
 
 ## Result
 
-- **Plain mode agrees with a published Surya Siddhanta panchanga.** All 30 tithi end times are within 3.4 minutes of the Dubai edition of the Uttaradi Math panchanga, and 20 of them are within 1 minute. This is without bhujantara. It meets the limit of 4 minutes set in PLAN.md.
+- **Plain mode agrees with a published Surya Siddhanta panchanga.** All 30 tithi end times are within 3.4 minutes of the Dubai edition of the Uttaradi Math panchanga, and 20 of them are within 1 minute. This is without bhujantara, which the site does apply. It meets the limit of 4 minutes set in PLAN.md.
 - **The last few minutes are unexplained.** Ten of the 30 differ by more than the 1 minute that rounding could cause. No cause was found.
 - **Bija mode is not verified.** Six times quoted in news reports run a steady 12 to 14 minutes later than bija mode, or 3 to 5 minutes later with bhujantara. Six second-hand times cannot prove a method.
 - **The notice stays:** "Not verified against a printed panjika. Do not use for vrata or parana."
@@ -27,7 +27,7 @@ Differences are the published time minus the calculated time, in minutes. The so
 
 **The October times look like a bija calculation.** They keep a steady distance from bija mode, within 2 minutes, while their distance from plain mode changes by 24. They do not show which almanac's method it is.
 
-**Bhujantara is an open choice.** The Surya Siddhanta prescribes it (ii. 46). The October times fit much better with it. The Uttaradi Math times fit better without it: with it, the largest Dubai difference grows from 3.4 to 6.8 minutes. The two almanacs may simply differ in this step.
+**Bhujantara is applied on the site.** The owner decided on 2026-12-25 to follow what the text prescribes. The Surya Siddhanta prescribes it (ii. 46). The October times fit much better with it. The Uttaradi Math times fit better without it: with it, the largest Dubai difference grows from 3.4 to 6.8 minutes. The two almanacs may simply differ in this step.
 
 ## Causes that were tried
 

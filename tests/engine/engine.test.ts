@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ahargana,
+  ayanamsha,
   BURGESS_BIJA,
   longitudes,
   nakshatraAt,
@@ -139,6 +140,24 @@ describe("Burgess's worked examples for 1 January 1860", () => {
     expect(arcseconds(place.sunApogee, dms(2, 17, 17, 24))).toBeLessThan(2);
     expect(arcseconds(place.sun, dms(8, 18, 15))).toBeLessThan(60);
     expect(arcseconds(place.moon, dms(11, 17, 39))).toBeLessThan(60);
+  });
+});
+
+describe('ayanamsha', () => {
+  const at = (date: string) => ayanamsha(ahargana(Date.parse(date)));
+
+  it('matches the value the Uttaradi Math panchanga prints for mid-December 2026', () => {
+    // 22°54′55″, docs/SOURCES.md, "Visible sky".
+    expect(Math.abs(at('2026-12-16T00:00Z') - (22 + 54 / 60 + 55 / 3600)) * 3600).toBeLessThan(5);
+  });
+
+  it('is zero in 499 CE, grows by 54″ a year, and never passes 27°', () => {
+    expect(at('0499-03-21T00:00Z')).toBeCloseTo(0, 1);
+    expect((at('2026-01-01T00:00Z') - at('1926-01-01T00:00Z')) * 36).toBeCloseTo(54, 1);
+    for (let year = 0; year < 7200; year += 50) {
+      expect(Math.abs(ayanamsha(year * 365.2587565))).toBeLessThanOrEqual(27);
+    }
+    expect(ayanamsha(1800 * 365.2587565)).toBeCloseTo(-27, 3);
   });
 });
 
