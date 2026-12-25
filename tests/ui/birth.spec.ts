@@ -217,7 +217,7 @@ test('the Bengali page is in Bengali throughout', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
   await expect(page.locator('#tithi')).toHaveText('কৃষ্ণা দ্বিতীয়া');
   await expect(page.locator('#tithi-end')).toHaveText('রাত ৩:০৪ পর্যন্ত');
-  await expect(page.locator('#notice')).toContainText('ছাপা পঞ্জিকার সঙ্গে মেলানো হয়নি');
+  await expect(page.locator('#notice')).toContainText('ছাপা পঞ্জিকার সঙ্গে মিলিয়ে দেখা হয়নি');
   /** Words left in Latin letters, apart from names that have no other form. */
   const latin = async (selector: string) => {
     const text = await page.locator(selector).innerText();
