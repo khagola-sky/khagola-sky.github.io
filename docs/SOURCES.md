@@ -174,6 +174,7 @@ What the site draws by modern astronomy, not by the Surya Siddhanta:
 | Sidereal time, obliquity (23.44°) and precession of the stars | Standard formulas from the J2000 epoch, in `src/sky/frame.ts`. Sidereal time and the horizon are checked against `astronomy-engine` |
 | Sunrise and sunset | `astronomy-engine` |
 | 5,044 stars to magnitude 6, with names of the brightest, and the lines and names of the constellations | [d3-celestial](https://github.com/ofrohn/d3-celestial) 0.7.35, BSD licence, from the XHIP catalogue (VizieR V/137D) |
+| Daylight and dusk | Sunlight scattered once by gas, haze and ozone, in `src/sky/shaders.ts`, from the height of the Sun. The amounts are textbook-style values adjusted by eye, with a rough stand-in for light scattered more than once, so the colours are a likeness and not a measurement |
 | Milky Way | Outlines in d3-celestial, blurred |
 | City coordinates | [GeoNames](https://www.geonames.org), CC BY 4.0, rounded to 2 decimals |
 

@@ -7,51 +7,136 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
-export const DOME_FRAGMENT = /* glsl */ `
+/**
+ * Daylight: sunlight scattered once by the air, worked out along each line of
+ * sight at the corners of the dome and blended between them. The air is thin
+ * gas (Rayleigh), a little haze (Mie) and ozone, with values for a very clear
+ * day, and twice the usual ozone, which keeps dusk blue. Lengths are in kilometres.
+ */
+const AIR = /* glsl */ `
 uniform vec3 uSun;
+uniform float uDaylight;
+varying vec3 vDirection;
+varying vec3 vGas;
+varying vec3 vHaze;
+
+const float EARTH = 6360.0;
+const float TOP = 6440.0;
+const vec3 GAS = vec3(5.8e-3, 13.5e-3, 33.1e-3);
+const float HAZE = 1.8e-3;
+const vec3 OZONE = vec3(1.3e-3, 3.76e-3, 0.17e-3);
+
+float exitAt(vec3 p, vec3 d) {
+  float b = dot(p, d);
+  return -b + sqrt(max(0.0, b * b - dot(p, p) + TOP * TOP));
+}
+/** Density of gas, haze and ozone at a height. */
+vec3 air(float h) {
+  return vec3(exp(-h / 8.0), exp(-h / 1.2), max(0.0, 1.0 - abs(h - 25.0) / 15.0));
+}
+vec3 thinning(vec3 depth) {
+  return exp(-(GAS * depth.x + HAZE * 1.1 * depth.y + OZONE * depth.z));
+}
+void scatter(vec3 d) {
+  vGas = vec3(0.0);
+  vHaze = vec3(0.0);
+  if (uDaylight < 0.5) return;
+  vec3 eye = vec3(0.0, EARTH + 0.2, 0.0);
+  float far = exitAt(eye, d);
+  vec3 depth = vec3(0.0);
+  float before = 0.0;
+  for (int i = 1; i <= 20; i++) {
+    // Short steps near the eye, where the air is thickest.
+    float t = far * pow(float(i) / 20.0, 2.0);
+    float stride = t - before;
+    vec3 p = eye + d * (before + stride * 0.5);
+    before = t;
+    vec3 here = air(length(p) - EARTH) * stride;
+    depth += here;
+    // Nothing reaches air that is in the shadow of the Earth. The edge of the shadow is softened.
+    float along = dot(p, uSun);
+    float clear = along > 0.0 ? 1.0 : smoothstep(EARTH - 12.0, EARTH + 6.0, sqrt(max(0.0, dot(p, p) - along * along)));
+    if (clear <= 0.0) continue;
+    float reach = exitAt(p, uSun) / 8.0;
+    vec3 inward = vec3(0.0);
+    for (int j = 0; j < 8; j++) inward += air(max(0.0, length(p + uSun * reach * (float(j) + 0.5)) - EARTH)) * reach;
+    vec3 light = thinning(depth + inward) * clear;
+    vGas += light * here.x;
+    vHaze += light * here.y;
+  }
+  // Light scattered more than once is mostly blue and fills the shadows. This share is a rough stand-in for it.
+  vGas = (vGas + 0.10 * depth.x * thinning(depth * 0.5 + vec3(1.0, 0.2, 25.0) * (1.5 - uSun.y)) * smoothstep(-0.16, 0.25, uSun.y)) * GAS;
+  vHaze *= HAZE;
+}`;
+
+export const SKY_VERTEX = /* glsl */ `${AIR}
+void main() {
+  vDirection = position;
+  scatter(normalize(vec3(position.x, max(position.y, 0.001), position.z)));
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+/** The ground needs the colour of the sky at the horizon above it, for its haze. */
+export const GROUND_VERTEX = /* glsl */ `${AIR}
+void main() {
+  vDirection = position;
+  scatter(normalize(vec3(position.x, 0.03 * length(position.xz) + 0.001, position.z)));
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const TONE = /* glsl */ `
+uniform vec3 uSun;
+uniform float uDaylight;
+uniform float uExposure;
 uniform float uMoonlight;
 varying vec3 vDirection;
+varying vec3 vGas;
+varying vec3 vHaze;
 
 float noise(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
+/** Light scattered toward the eye, given the cosine of the angle from the Sun. */
+vec3 scattered(float c) {
+  float gas = 0.0597 * (1.0 + c * c);
+  float g = 0.78;
+  float haze = 0.1194 * (1.0 - g * g) * (1.0 + c * c) / ((2.0 + g * g) * pow(1.0 + g * g - 2.0 * g * c, 1.5));
+  return vGas * gas + vHaze * haze;
+}
+vec3 tone(vec3 light) {
+  return pow(1.0 - exp(-light * uExposure), vec3(1.0 / 2.2));
+}`;
+
+export const DOME_FRAGMENT = /* glsl */ `${TONE}
 void main() {
   vec3 d = normalize(vDirection);
-  float up = max(d.y, 0.0);
-  float s = uSun.y;
-  float day = smoothstep(-0.10, 0.22, s);
-  float dusk = smoothstep(-0.31, -0.02, s);
-  float low = pow(1.0 - up, 3.0);
-
+  float low = pow(1.0 - max(d.y, 0.0), 3.0);
   vec3 night = mix(vec3(0.016, 0.022, 0.060), vec3(0.045, 0.060, 0.115), low);
   night += uMoonlight * mix(vec3(0.020, 0.032, 0.070), vec3(0.045, 0.060, 0.095), low);
-  vec3 half_light = mix(vec3(0.075, 0.115, 0.27), vec3(0.30, 0.31, 0.42), low);
-  vec3 bright = mix(vec3(0.115, 0.30, 0.60), vec3(0.56, 0.74, 0.86), low);
-  vec3 color = mix(mix(night, half_light, dusk), bright, day);
-
-  // The glow of a low Sun, strongest on its own side of the horizon.
-  float side = dot(normalize(d.xz + 1e-5), normalize(uSun.xz + 1e-5)) * 0.5 + 0.5;
-  float lowSun = exp(-pow((s + 0.02) / 0.15, 2.0));
-  color = mix(color, vec3(0.93, 0.42, 0.20), lowSun * pow(side, 4.0) * exp(-up * 6.5) * 0.85);
-  color = mix(color, vec3(0.95, 0.70, 0.45), lowSun * pow(side, 8.0) * exp(-up * 2.6) * 0.35);
-
-  float near = max(dot(d, uSun), 0.0);
-  color += vec3(1.0, 0.86, 0.62) * (pow(near, 90.0) * 0.35 + pow(near, 10.0) * 0.10) * smoothstep(-0.05, 0.05, s);
-
+  vec3 day = tone(scattered(dot(d, uSun)));
+  // Screen, so that dusk fades into night with no step.
+  vec3 color = 1.0 - (1.0 - night) * (1.0 - day);
   color += (noise(gl_FragCoord.xy) - 0.5) / 255.0;
   gl_FragColor = vec4(color, 1.0);
 }`;
 
-export const GROUND_FRAGMENT = /* glsl */ `
-uniform vec3 uSun;
-uniform float uMoonlight;
-varying vec3 vDirection;
+export const GROUND_FRAGMENT = /* glsl */ `${TONE}
 void main() {
   vec3 d = normalize(vDirection);
-  float day = smoothstep(-0.16, 0.25, uSun.y);
   float far = pow(1.0 + d.y, 5.0);
   vec3 dark = mix(vec3(0.034, 0.026, 0.022), vec3(0.070, 0.058, 0.052), far) * (1.0 + uMoonlight);
-  vec3 lit = mix(vec3(0.165, 0.130, 0.095), vec3(0.36, 0.33, 0.27), far);
-  gl_FragColor = vec4(mix(dark, lit, day), mix(0.66, 0.80, day));
+  if (uDaylight < 0.5) {
+    gl_FragColor = vec4(dark, 0.66);
+    return;
+  }
+  // By day the land fades into the colour of the air in front of it.
+  vec3 flatDirection = normalize(vec3(d.x, 0.03, d.z));
+  vec3 air = tone(scattered(dot(flatDirection, uSun)));
+  float sun = smoothstep(-0.10, 0.45, uSun.y);
+  vec3 land = mix(dark, vec3(0.300, 0.300, 0.245), sun);
+  float haze = exp(d.y * 7.0);
+  vec3 color = mix(land, air, haze * 0.88);
+  color += (noise(gl_FragCoord.xy) - 0.5) / 255.0;
+  gl_FragColor = vec4(color, mix(0.80, 1.0, haze));
 }`;
 
 export const STAR_VERTEX = /* glsl */ `
@@ -105,6 +190,7 @@ void main() {
 export const NAKSHATRA_FRAGMENT = /* glsl */ `
 uniform float uCurrent;
 uniform vec3 uInk;
+uniform float uFade;
 varying vec2 vPlace;
 const float ARC = 13.3333333;
 float line(float distance, float width, float w) {
@@ -117,13 +203,14 @@ void main() {
   float a = line(vPlace.y, 0.04, w.y) * 0.55;
   a = max(a, line(edge, 0.05, w.x) * 0.65);
   a = max(a, abs(index - uCurrent) < 0.5 ? 0.18 : 0.025);
-  gl_FragColor = vec4(uInk, a);
+  gl_FragColor = vec4(uInk, a * uFade);
 }`;
 
 export const TITHI_FRAGMENT = /* glsl */ `
 uniform float uElongation;
 uniform vec3 uDone;
 uniform vec3 uNow;
+uniform float uFade;
 varying vec2 vPlace;
 void main() {
   float w = max(fwidth(vPlace.x), 1e-4);
@@ -131,7 +218,7 @@ void main() {
   float step12 = mod(vPlace.x, 12.0);
   float gap = smoothstep(0.35, 0.35 + w, step12) * (1.0 - smoothstep(11.65 - w, 11.65, step12));
   bool now = vPlace.x >= floor(uElongation / 12.0) * 12.0;
-  gl_FragColor = vec4(now ? uNow : uDone, inside * gap * (now ? 0.95 : 0.40));
+  gl_FragColor = vec4(now ? uNow : uDone, inside * gap * (now ? 0.95 : 0.40 * uFade));
 }`;
 
 /** Constellation figures. The chosen one is brighter. */
@@ -160,6 +247,7 @@ void main() {
 
 export const SUN_FRAGMENT = /* glsl */ `
 uniform float uLow;
+uniform float uDay;
 varying vec2 vUv;
 void main() {
   // The disc fills the middle quarter of the square, and the glow fills the rest.
@@ -168,7 +256,12 @@ void main() {
   float disc = 1.0 - smoothstep(1.0 - w, 1.0 + w, r);
   float glow = pow(max(0.0, 1.0 - r / 4.0), 3.0) * 0.75;
   vec3 color = mix(vec3(1.0, 0.95, 0.80), vec3(1.0, 0.66, 0.32), uLow);
-  gl_FragColor = vec4(color, max(disc, glow));
+  // In a bright sky the disc is lost in its own glare, except when low.
+  float dazzle = uDay * (1.0 - uLow);
+  float glare = min(1.0, exp(-max(0.0, r - 0.75) * 1.5) + 0.35 * glow) * (1.0 - smoothstep(3.0, 4.0, r));
+  color = mix(color, vec3(1.0, 0.84, 0.54), uDay * uLow * disc);
+  color = mix(color, vec3(1.0, 0.985, 0.95), dazzle);
+  gl_FragColor = vec4(color, mix(max(disc, glow), glare, dazzle));
 }`;
 
 /** The Moon's lit part follows from the direction of the Sun, so its phase is the computed one. */
@@ -217,5 +310,5 @@ void main() {
   solid = max(solid, ring * 0.9);
 
   float rim = smoothstep(0.80 - w, 0.80 + w, r) * disc;
-  gl_FragColor = uEmpty > 0.5 ? vec4(mix(vec3(0.01), uTint, rim), disc * mix(0.72, 1.0, rim)) : vec4(color, solid * uSeen);
+  gl_FragColor = uEmpty > 0.5 ? vec4(mix(vec3(0.01), uTint, rim), disc * mix(0.72, 1.0, rim)) : vec4(mix(vec3(1.0), color, uSeen), mix(disc * 0.75, solid, uSeen));
 }`;

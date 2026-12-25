@@ -76,6 +76,28 @@ function ribbon(from: number, to: number, radius: number): BufferGeometry {
   return geometry;
 }
 
+/** Half a sphere, above (1) or below (-1) the horizon, with its rings closest at the horizon, where colours change most. */
+function dome(side: 1 | -1, radius: number): BufferGeometry {
+  const [around, up] = [96, 40];
+  const positions: number[] = [];
+  const index: number[] = [];
+  for (let j = 0; j <= up; j++) {
+    const altitude = side * (Math.PI / 2) * (j / up) ** 2;
+    for (let i = 0; i <= around; i++) {
+      const azimuth = (i / around) * 2 * Math.PI;
+      positions.push(
+        radius * Math.cos(altitude) * Math.sin(azimuth), radius * Math.sin(altitude), radius * Math.cos(altitude) * Math.cos(azimuth),
+      );
+      const a = j * (around + 1) + i;
+      if (j < up && i < around) index.push(a, a + 1, a + around + 1, a + 1, a + around + 2, a + around + 1);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+  geometry.setIndex(index);
+  return geometry;
+}
+
 function starGeometry(): BufferGeometry {
   const bytes = Uint8Array.from(atob(STARS_BASE64), (c) => c.charCodeAt(0));
   const data = new DataView(bytes.buffer);
@@ -137,7 +159,7 @@ export class SkyScene {
   private readonly j2000 = new Group();
   private readonly sun: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly moon: Mesh<PlaneGeometry, ShaderMaterial>;
-  private readonly shared = { uSun: { value: new Vector3(0, 1, 0) }, uMoonlight: { value: 0 } };
+  private readonly shared = { uSun: { value: new Vector3(0, 1, 0) }, uMoonlight: { value: 0 }, uDaylight: { value: 0 }, uExposure: { value: 1 } };
   private readonly uniforms = {
     milkyWay: { value: 0 },
     starLimit: { value: 6 },
@@ -150,6 +172,7 @@ export class SkyScene {
     figures: { value: 1 },
     figure: { value: -1 },
     seen: { value: 1 },
+    fade: { value: 1 },
   };
   private readonly planets: { id: GrahaId; size: number; mesh: Mesh<PlaneGeometry, ShaderMaterial> }[];
   private readonly marker: Label;
@@ -183,9 +206,9 @@ export class SkyScene {
     };
     const flat = { depthTest: false, depthWrite: false } as const;
 
-    add(this.scene, new SphereGeometry(100, 48, 32), new ShaderMaterial({
-      ...flat, side: BackSide, uniforms: this.shared,
-      vertexShader: shaders.DOME_VERTEX, fragmentShader: shaders.DOME_FRAGMENT,
+    add(this.scene, dome(1, 100), new ShaderMaterial({
+      ...flat, side: DoubleSide, uniforms: this.shared,
+      vertexShader: shaders.SKY_VERTEX, fragmentShader: shaders.DOME_FRAGMENT,
     }), 0);
 
     this.equatorial.matrixAutoUpdate = false;
@@ -227,14 +250,14 @@ export class SkyScene {
 
     const nakshatras = new ShaderMaterial({
       ...flat, side: DoubleSide, transparent: true,
-      uniforms: { uCurrent: uniforms.nakshatra, uInk: { value: IVORY } },
+      uniforms: { uCurrent: uniforms.nakshatra, uInk: { value: IVORY }, uFade: uniforms.fade },
       vertexShader: shaders.RIBBON_VERTEX, fragmentShader: shaders.NAKSHATRA_FRAGMENT,
     });
     add(this.sidereal, ribbon(-1.7, 1.7, 70), nakshatras, 3);
 
     const arc = new ShaderMaterial({
       ...flat, side: DoubleSide, transparent: true,
-      uniforms: { uElongation: uniforms.elongation, uDone: { value: IVORY }, uNow: { value: VERMILION } },
+      uniforms: { uElongation: uniforms.elongation, uDone: { value: IVORY }, uNow: { value: VERMILION }, uFade: uniforms.fade },
       vertexShader: shaders.RIBBON_VERTEX, fragmentShader: shaders.TITHI_FRAGMENT,
     });
     add(this.tithi, ribbon(-3.2, -2.85, 70), arc, 4);
@@ -249,7 +272,7 @@ export class SkyScene {
       this.scene.add(mesh);
       return mesh;
     };
-    this.sun = disc(shaders.SUN_FRAGMENT, { uLow: uniforms.sunLow }, 5);
+    this.sun = disc(shaders.SUN_FRAGMENT, { uLow: uniforms.sunLow, uDay: this.shared.uDaylight }, 5);
     this.moon = disc(shaders.MOON_FRAGMENT, { uLight: uniforms.moonLight, uNight: uniforms.night }, 6);
 
     this.planets = PLANETS.map(([id, size, tint, bands, ring, empty]) => ({
@@ -261,9 +284,9 @@ export class SkyScene {
     }));
 
     // The ground is see-through, so what has set can still be found below the horizon.
-    add(this.scene, new SphereGeometry(10, 64, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new ShaderMaterial({
-      ...flat, side: BackSide, transparent: true, uniforms: this.shared,
-      vertexShader: shaders.DOME_VERTEX, fragmentShader: shaders.GROUND_FRAGMENT,
+    add(this.scene, dome(-1, 10), new ShaderMaterial({
+      ...flat, side: DoubleSide, transparent: true, uniforms: this.shared,
+      vertexShader: shaders.GROUND_VERTEX, fragmentShader: shaders.GROUND_FRAGMENT,
     }), 7);
 
     const label = (text: string, kind: string, offsetY = 0): Label => {
@@ -376,6 +399,9 @@ export class SkyScene {
     const dark = Math.max(0, Math.min(1, (-sunUp - 0.02) / 0.28));
     const moonlight = illuminated * Math.max(0, Math.min(1, moon.vector[1] * 3)) * dark * (this.daylight ? 1 : 0.4);
 
+    this.shared.uDaylight.value = this.daylight ? 1 : 0;
+    // The eye opens up as the light goes.
+    this.shared.uExposure.value = 20 + 40 * Math.max(0, Math.min(1, (0.12 - sunUp) / 0.3)) ** 2;
     if (this.daylight) this.shared.uSun.value.set(...sun.vector);
     else this.shared.uSun.value.set(0, -1, 0);
     this.shared.uMoonlight.value = moonlight;
@@ -385,7 +411,8 @@ export class SkyScene {
     this.sun.position.set(...sun.vector).multiplyScalar(60);
     this.moon.position.set(...moon.vector).multiplyScalar(60);
     for (const { id, mesh } of this.planets) mesh.position.set(...sky.bodies[id].vector).multiplyScalar(60);
-    this.uniforms.seen.value = 0.25 + 0.75 * dark;
+    this.uniforms.seen.value = dark;
+    this.uniforms.fade.value = 0.55 + 0.45 * dark;
     this.uniforms.figures.value = dark ** 2;
     this.uniforms.sunLow.value = Math.max(0, 1 - Math.abs(sun.vector[1]) / 0.25);
     this.uniforms.night.value = dark;

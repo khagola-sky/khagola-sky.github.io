@@ -196,7 +196,7 @@ The full comparison is in [VERIFICATION.md](VERIFICATION.md).
 
 ## M4 record
 
-The screen is now the sky, with one row of controls. Tap a body, star, constellation or nakshatra to read about it. **Tonight** goes round what is up after dark. The time strip opens from the time. Stars show by day unless daylight is switched on.
+The screen is now the sky, with one row of controls. Tap a body, star, constellation or nakshatra to read about it. **Tonight** goes round what is up after dark. The time strip opens from the time. Stars show by day unless daylight is switched on. The owner found the first daylight view tacky, so it was rebuilt the same day with colours calculated from scattering.
 
 **Verified**
 - Mean places of the five planets and the node on 1 January 1860, against Burgess's printed ones, within 2″, plain and with bija.
