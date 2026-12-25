@@ -50,16 +50,16 @@ The first plan was 30 days from a printed bija-corrected panjika. The owner has 
 
 For tithis, bija changes only one number, the Moon's apogee. A pass in plain mode therefore tests most of the calculation but leaves that number unproven.
 
-**Before the 30 tithis become test data,** check their dates and time zones against the PDF pages. They were read as extracted text, and no dates sit beside the tithis. What is known so far is in [SOURCES.md](SOURCES.md#panjika-data-for-m2).
+**The 30 tithis are ready to use as test data.** Their times, dates and time zones were checked on the rendered PDF pages on 2026-12-25. Details are in [SOURCES.md](SOURCES.md#panjika-data-for-m2).
 
 **Files:** `tests/fixtures/` (the 30 tithis and the six times, each with its source), `tests/panjika/`, `docs/VERIFICATION.md`.
 
 **Done when**
-- The dates and time zones have been checked against the pages.
+- The dates and time zones have been checked against the pages (done 2026-12-25).
 - The results are written up, with every difference listed.
 - Any plain-mode difference beyond the panchanga's own rounding has been traced to a cause. If it cannot be, stop and report that.
 
-**What to expect.** The prototype method differs from the Dubai edition by up to 3.5 minutes, and from the London edition by up to 8.8. The two editions disagree with each other by 6 and 9 minutes on tithis 4 and 13. The six October times run a steady 12 to 14 minutes later than bija mode, for a reason not yet known.
+**What to expect.** The prototype method differs from the Dubai edition by up to 3.5 minutes, and from the London edition by up to 8.8. The two editions disagree with each other by 6 and 9 minutes on tithis 4 and 13. The six October times run a steady 12 to 14 minutes later than bija mode. Applying bhujantara (verse ii. 46) cuts that to between 3 and 5 minutes; the rest is not explained.
 
 ## M3. 3D sky, time scrubber and location
 
@@ -81,8 +81,8 @@ Adds the sighra correction and the Moon's node.
 **Files:** `src/engine/` (sighra correction, planets, node), `src/sky/`, `tests/engine/`, `docs/SOURCES.md`.
 
 **Done when**
-- The planets' epicycles, apsides and nodes are sourced in SOURCES.md.
-- The order of the manda and sighra steps is sourced to its verses.
+- The planets' epicycles, apsides and nodes are sourced in SOURCES.md (done 2026-12-25).
+- The order of the manda and sighra steps is sourced to its verses (done 2026-12-25). The latitude rule still needs its verses.
 - The five planets are compared with an independent calculation, because M2 tests only the Sun and Moon.
 
 ## M5. Modern astronomy overlay
@@ -99,9 +99,9 @@ Shows the differences in degrees and in tithi end times.
 
 | Risk | What we do about it |
 |---|---|
-| A constant is wrong. No constant has been checked against page images yet. | Mark each as unverified in SOURCES.md. A match with the prototype does not count, since it uses the same numbers. |
+| A constant is wrong. Those from Burgess were read on page images on 2026-12-25, but a value can be printed correctly and still not be what a panjika uses. | Test the engine against Burgess's worked examples in SOURCES.md, then against M2. A match with the prototype does not count, since it uses the same numbers. |
 | The bija set is not the one Bengal's panjikas use. Sets differ between traditions. | Keep sets as named data and show the active one. Do not say it matches a panjika. |
-| The M2 data is itself wrong or misdated. | Check the PDF pages before use. |
+| The M2 data is itself wrong. The dates are checked, but the two editions disagree by 6 and 9 minutes on two tithis. | Compare with both editions and list every difference. |
 | A mistake goes live, since there is no review step. | Run all checks on the sub-branch. From M3, the workflow should run tests before deploying. |
 | The placeholder overwrites or clashes with the real page. | Remove `public/index.html` in the change that switches the workflow. |
 | SS positions look wrong in the real sky because the zodiacs differ. | Document the ayanamsha and label the view. |
@@ -115,11 +115,11 @@ Each has a default. Unless the owner says otherwise, the default is used when it
 | # | Question | Default | Needed by |
 |---|---|---|---|
 | 1 | Is the Sun's apogee fixed at 77°16′, or computed from its revolutions? | Compute it. With 387 revolutions in a kalpa it comes to about 77°18′ for 2026, so tithi times barely move | M1 |
-| 2 | Which meridian is Ujjain? One degree of longitude moves every time by 4 minutes. | 75.77° E, the value used in the M0 recomputation | M1 |
-| 3 | Is bhujantara (the correction for the Sun's equation of centre) applied? | Leave it out, as the prototype does, and test it in M2 as a possible cause of any difference | M1 |
+| 2 | Which meridian is Ujjain? One degree of longitude moves every time by 4 minutes. | 75.77° E, the value used in the M0 recomputation. Burgess gives 75°47′, 3 seconds of time away | M1 |
+| 3 | Is bhujantara (the correction for the Sun's equation of centre) applied? | Leave it out, as the prototype does, and test it in M2. The text does prescribe it (ii. 46), and it explains most of the October offset, so expect to revisit this | M1 |
 | 4 | Which bija set is active when the site opens? | The set in SOURCES.md, named on screen, with plain SS selectable | M1 |
 | 5 | How close must plain mode be in M2? | List every difference over 1 minute. Treat anything over 4 minutes from the Dubai edition as a failure | M2 |
-| 6 | Which ayanamsha places SS longitudes on the visible sky? | The SS's own rule from chapter 3, once sourced, labelled on screen | M3 |
+| 6 | Which ayanamsha places SS longitudes on the visible sky? | The SS's own rule (iii. 9-10, now sourced; 22°55′ in December 2026), labelled on screen | M3 |
 | 7 | Is sunrise computed by the SS or by modern astronomy? It decides which tithi rules a day. | Modern, labelled as such, with SS sunrise considered later | M3 |
 | 8 | What language is the interface? | English, with Sanskrit terms in Latin letters | M3 |
 | 9 | What licence does this public repository carry? It has none now. | Leave it without one until the owner chooses | Any time |
@@ -131,7 +131,19 @@ Each has a default. Unless the owner says otherwise, the default is used when it
 - The plain-mode differences from both Uttaradi Math editions were recomputed and match the figures above.
 - All the bija corrections leave the starting positions at the Kali epoch unchanged, as described in SOURCES.md.
 
+**Not verified in M0**
+- No constant had been read on a page image, and the 30 tithis had not been checked on the PDF pages. Both were done afterwards, as recorded below.
+
+## Source checks, 2026-12-25
+
+**Verified**
+- The constants and rules marked verified in SOURCES.md were read on page images of the 1860 printing. No number differed from what was listed.
+- Burgess's worked positions for 1 January 1860 were recomputed from those values: mean places within 2″ for all nine bodies, plain and with bija; the true Sun and Moon within 1′.
+- All 30 Uttaradi Math tithis, in both editions, were read on the rendered pages. Times and dates match the data file. The time zones are GST and GMT.
+
 **Not verified**
-- No constant or verse has been read on a page image of Burgess. The scans could not be opened, and the text versions that could be read stop before the relevant verses.
-- The dates and time zones of the 30 tithis have not been checked on the PDF pages.
-- The cause of the 12 to 14 minute offset in the October times is not known.
+- Which bija set Bengal's panjikas use. Burgess credits this one to Bentley.
+- Sengupta's statement about the Makaranda tables, read only as OCR text.
+- The latitude rule, ii. 56-57, needed for M4.
+- The last 3 to 5 minutes of the October offset.
+- The October times themselves, which come from news reports.

@@ -2,87 +2,134 @@
 
 Last updated 2026-12-25.
 
-**No constant here is verified yet.** "Verified" means that someone has read the value on a page image of the source. Text produced by OCR does not count, because it has digit errors.
+"Verified" means that the value was read on a page image of the source, not in OCR text. All values below marked verified were read on 2026-12-25 on the scan named under "Main source".
 
 | Status | Meaning |
 |---|---|
 | Verified | Read on a page image, with page number recorded |
-| Unverified, two readings | Two separate texts give the same value. Neither was read on a page image |
-| Unverified | One reading, or only the project brief |
+| Calculated | Follows from verified values |
+| Unverified | Not read on a page image |
+
+A verified value is what Burgess printed. That does not make it right in the sky, or the value a given panjika uses.
 
 ## Main source
 
-Ebenezer Burgess, "Translation of the Sûrya-Siddhânta, a Text-Book of Hindu Astronomy; with Notes, and an Appendix", *Journal of the American Oriental Society*, 1860. Public domain. Cited below as **Burgess**.
+Ebenezer Burgess, "Translation of the Sûrya-Siddhânta, a Text-Book of Hindu Astronomy; with Notes, and an Appendix", *Journal of the American Oriental Society*, vol. 6, 1860. Public domain. Cited below as **Burgess**, by printed page.
 
-Scans for checking:
-- [Google Books, 1860](https://books.google.com/books?id=jpE7AAAAcAAJ)
-- [archive.org, 1935 University of Calcutta reprint](https://archive.org/details/SuryaSiddhantaTranslation/surya_siddhanta_english?view=theater), edited by Phanindralal Gangooly, with an introduction by Prabodhchandra Sengupta
+Scan used for checking: [archive.org, jstor-592174](https://archive.org/details/jstor-592174). In its PDF, the PDF page is the printed page minus 139.
 
-Other readings used here:
-- **Sengupta**: the introduction to the 1935 reprint, read as [OCR text](https://ia800705.us.archive.org/1/items/SuryaSiddhantaTranslation/surya_siddhanta_english_text.pdf).
-- **siddhanta-yantra**: a [modern software project](https://github.com/vermasoumya/siddhanta-yantra). It is a second reading, not an authority.
-- **Brief**: the project brief, whose values came from search extracts and OCR of Burgess.
+Other readings:
+- **Sengupta**: the introduction to the [1935 University of Calcutta reprint](https://archive.org/details/SuryaSiddhantaTranslation/surya_siddhanta_english?view=theater), read as OCR text only.
+- **siddhanta-yantra**: a [modern software project](https://github.com/vermasoumya/siddhanta-yantra). Not an authority.
+- **Brief**: the project brief.
 
-Verse numbers for chapter 1 revolutions and apsides are confirmed by the reprint's table of contents (29-33 and 41-44). Other verse numbers are where the value is expected and need checking.
+**Result of the check:** every number listed here before the check matched the page. The changes are verse numbers, the attribution of the bija set, and rules that had not been listed, above all ii. 46.
 
 ## Time
 
-| Constant | Value | Where | Status |
+| Constant | Value | Where in Burgess | Status |
 |---|---|---|---|
-| Civil days in a mahayuga | 1,57,79,17,828 | Burgess ch. 1, about v. 37 | Unverified, two readings (Brief, Sengupta) |
-| Solar years in a mahayuga | 43,20,000 | Burgess ch. 1, v. 29-33 | Unverified, two readings (Brief, Sengupta) |
-| Kali epoch | Mean midnight at Ujjain, 17/18 February 3102 BCE (Julian), JD 588465.5 in local mean time | Burgess notes to ch. 1, verse to be found | Unverified, two readings (Brief, siddhanta-yantra) |
-| Longitude of Ujjain | 75.77° E | Modern map value. No source recorded yet | Unverified |
+| Civil days in a mahayuga | 1,57,79,17,828 | i. 37, p. 169 | Verified |
+| Solar years in a mahayuga | 43,20,000 | i. 29, p. 159; table p. 169 | Verified |
+| Intercalary months, omitted lunar days, lunar days in a mahayuga | 15,93,336; 2,50,82,252; 1,60,30,00,080 | i. 37-38, p. 169 | Verified |
+| Years from end of creation to end of the last Golden Age | 1,95,37,20,000 | i. 47, p. 173; worked p. 156 | Verified |
+| Years from end of creation to the Kali epoch | 1,95,58,80,000 | The line above plus 12,96,000 and 8,64,000, p. 173 | Calculated |
+| Kali epoch | Midnight on the meridian of Ujjain, 17/18 February 3102 BCE, "at the end of the 588,465th and beginning of the 588,466th day" of the Julian Period: JD 588465.5 in local time | Note to i. 29-34, p. 161 | Verified |
+| Days from the Kali epoch to midnight starting 1 January 1860 | 18,11,945 | Note to i. 53, p. 178 | Verified. Agrees with JD 588465.5 |
+| Longitude of Ujjain | 75.77° E | Modern map value. Burgess gives 5h 3m 8s east of Greenwich, which is 75°47′ (p. 186) | Unverified as a modern value. The two differ by about 3 seconds of time |
 
 ## Revolutions in a mahayuga
 
-Source for the plain values: Burgess ch. 1, v. 29-33. Source for the bija values: the table in Burgess's notes to v. 29-34, according to the Brief.
+Plain values: i. 29-33, p. 159, in words, and the table on p. 161. Bija values: table on p. 164, which prints both the change and the corrected number.
 
 | Body | Plain | With bija | Change | Status |
 |---|---|---|---|---|
-| Sun | 43,20,000 | 43,20,000 | 0 | Unverified, two readings |
-| Moon | 5,77,53,336 | 5,77,53,336 | 0 | Unverified, two readings |
-| Moon's apogee | 4,88,203 | 4,88,199 | -4 | Unverified, two readings (note 1) |
-| Moon's node (retrograde) | 2,32,238 | 2,32,242 | +4 | Unverified, two readings |
-| Mercury (sighra) | 1,79,37,060 | 1,79,37,044 | -16 | Unverified, two readings (note 2) |
-| Venus (sighra) | 70,22,376 | 70,22,364 | -12 | Unverified, two readings |
-| Mars | 22,96,832 | 22,96,832 | 0 | Unverified, two readings |
-| Jupiter | 3,64,220 | 3,64,212 | -8 | Unverified, two readings |
-| Saturn | 1,46,568 | 1,46,580 | +12 | Unverified, two readings (note 1) |
+| Sun | 43,20,000 | 43,20,000 | 0 | Verified |
+| Moon | 5,77,53,336 | 5,77,53,336 | 0 | Verified |
+| Moon's apogee | 4,88,203 | 4,88,199 | -4 | Verified |
+| Moon's node (retrograde) | 2,32,238 | 2,32,242 | +4 | Verified |
+| Mercury (sighra) | 1,79,37,060 | 1,79,37,044 | -16 | Verified |
+| Venus (sighra) | 70,22,376 | 70,22,364 | -12 | Verified |
+| Mars | 22,96,832 | 22,96,832 | 0 | Verified |
+| Jupiter | 3,64,220 | 3,64,212 | -8 | Verified |
+| Saturn | 1,46,568 | 1,46,580 | +12 | Verified |
 
-The two readings are the Brief and Sengupta. Both may go back to the same table, so their agreement is weak evidence.
+**Mercury is -16 in Burgess.** The brief says one modern project has +16. That project has not been identified. Burgess's own corrected position of Mercury for 1860 (below) comes out only with -16.
 
-1. The OCR of Sengupta garbles two numbers. It gives 488,190 for the Moon's apogee with bija and 146,508 for plain Saturn. In both rows the printed change (-4 and +12) supports the value in the table above.
-2. The brief says that one modern project gives Mercury as +16. That project has not been identified here.
+**Whose bija is this?** Burgess takes the set from Bentley ("Hind. Ast., p. 179"), and reports Bentley's view that it was first applied "about the beginning of the sixteenth century" (pp. 163-164). From the planets' errors he himself gets a mean date of 1541. He does not name the Makaranda on those pages. Sengupta, in OCR text, says that Dikshita credits the corrections to the author of the Makaranda tables. So call this set **"Bija from Burgess (1860), after Bentley"**. Nothing found so far shows that it is the set Bengal's panjikas use.
 
-**Whose bija is this?** Sengupta writes: "According to Dīkṣita these new corrections were introduced by the author of the Makaranda tables." Until that is checked, call this set "Makaranda, as reported by Sengupta". Nothing found so far shows that it is the set Bengal's panjikas use.
+## Starting positions
 
-**A consistency check, by calculation.** Every change is a multiple of 4. Counting 1,95,58,80,000 years from the end of creation to the Kali epoch (a figure still to be sourced), both sets then give the same starting positions: the Sun, Moon and planets at 0°, the Moon's apogee at 90° and its node at 180°. A misread digit such as 488,190 would break this. It supports the numbers but does not prove them.
+| Constant | Value | Where in Burgess | Status |
+|---|---|---|---|
+| Sun, Moon and planets at the Kali epoch | 0° | Note to i. 57-58, p. 181 | Verified |
+| Moon's apogee at the Kali epoch | 90° ("the first of Cancer") | Note to i. 57-58, p. 181 | Verified |
+| Moon's node at the Kali epoch | 180° ("the first of Libra") | Note to i. 57-58, p. 181 | Verified |
+
+The verse itself (i. 58, p. 180) puts the Moon's apogee at the first of Capricorn, 270°. That is for the end of the Golden Age, not the Kali epoch.
 
 ## Sun and Moon corrections (M1)
 
-| Constant | Value | Where | Status |
+| Constant | Value | Where in Burgess | Status |
 |---|---|---|---|
-| Moon's apogee at the Kali epoch | 90° | Calculated, as above | Unverified |
-| Sun's apogee, prototype | 77°16′, fixed | Brief | Unverified |
-| Sun's apogee, revolutions in a kalpa | 387 | Burgess ch. 1, v. 41-44 | Unverified. From general knowledge of the text, not read in a source for M0. Gives 77°8′ at the Kali epoch and about 77°18′ in 2026 |
-| Manda epicycle, Sun | 14° at even quadrants, 13°40′ at odd | Burgess ch. 2, about v. 34 | Unverified, two readings (Brief, siddhanta-yantra) |
-| Manda epicycle, Moon | 32° at even quadrants, 31°40′ at odd | Burgess ch. 2, about v. 34 | Unverified, two readings (Brief, siddhanta-yantra) |
-| Radius | 3438′ | Burgess ch. 2 | Unverified, two readings (siddhanta-yantra, Wikipedia) |
-| Sine table, 24 steps of 3°45′ | 225, 449, 671, 890, 1105, 1315, 1520, 1719, 1910, 2093, 2267, 2431, 2585, 2728, 2859, 2978, 3084, 3177, 3256, 3321, 3372, 3409, 3431, 3438 | Burgess ch. 2, about v. 17-22 | Unverified. Read in [Wikipedia](https://en.wikipedia.org/wiki/Surya_Siddhanta), which cites Burgess |
+| Sun's apogee, revolutions in a kalpa | 387 | i. 41, p. 170 | Verified |
+| Sun's apogee at the Kali epoch | 77°7′48″ | Table p. 171 | Verified. Recomputed from 387 and 1,95,58,80,000 years |
+| Sun's apogee in 1860 | 77°17′24″ | Worked example p. 210 | Verified. The prototype's fixed 77°16′ is not a figure from the text |
+| Manda epicycle, Sun | 14° at even quadrants, 13°40′ at odd | ii. 34, p. 205; table p. 206 | Verified |
+| Manda epicycle, Moon | 32° at even quadrants, 31°40′ at odd | ii. 34, p. 205; table p. 206 | Verified |
+| Radius | 3438′ | ii. 22, p. 196 | Verified |
+| Sine table, 24 steps of 3°45′ | 225, 449, 671, 890, 1105, 1315, 1520, 1719, 1910, 2093, 2267, 2431, 2585, 2728, 2859, 2978, 3084, 3177, 3256, 3321, 3372, 3409, 3431, 3438 | ii. 17-22, p. 196, in words; table p. 197 | Verified |
 
-Formulas still to be cited to their verses: ahargana, mean longitude, sine by interpolation, the epicycle's change between quadrants, and the manda correction.
+| Rule | Where in Burgess | Status |
+|---|---|---|
+| Ahargana from years, months and tithis | i. 45-51, pp. 172-174; worked p. 175 | Verified |
+| Mean longitude: days × revolutions ÷ civil days | i. 53, p. 178 | Verified |
+| Counting may start from any epoch | i. 56, p. 180 | Verified |
+| Correction for a place east or west of the prime meridian | i. 60-61, p. 184 | Verified |
+| Anomaly (kendra) = apsis minus planet; which arc gives the sine | ii. 29-30, p. 202 | Verified |
+| Sine of an arc, and arc of a sine, by linear interpolation | ii. 31-33, p. 204 | Verified |
+| Epicycle between quadrants: difference × sine ÷ radius, applied to the even value | ii. 38, p. 205 | Verified |
+| Manda correction: epicycle × sine ÷ 360, then take the arc | ii. 39, p. 206 | Verified |
+| The Sun and Moon need the manda correction only | ii. 43, p. 214 | Verified |
+| Sign: add when the anomaly is 0° to 180°, subtract from 180° to 360° | ii. 45, p. 215 | Verified |
+| **Bhujantara**: true daily motion × the Sun's equation ÷ 21,600′, applied in the same direction as the Sun's equation | ii. 46, p. 220; note p. 221 | Verified |
+
+**Bhujantara is part of the text, and the prototype leaves it out.** The note on p. 221 explains it as the part of the difference between mean and apparent time that comes from the Sun's equation. Its effect on tithi end times is measured under "Panjika data for M2".
+
+## Worked examples to test against
+
+Burgess's own results, read on the page images. Recomputing from the values above gives the same figures within 2″ for all nine bodies in both sets, and within 1′ for the true places.
+
+**Mean places, 1 January 1860, midnight at Ujjain** (p. 178; signs, degrees, minutes, seconds; 18,11,945 days from the Kali epoch):
+
+| Body | Plain | With bija |
+|---|---|---|
+| Sun | 8s 17° 48′ 7″ | same |
+| Mercury (sighra) | 4s 15° 13′ 8″ | 4s 8° 36′ 16″ |
+| Venus (sighra) | 10s 21° 8′ 59″ | 10s 16° 11′ 22″ |
+| Mars | 5s 24° 17′ 36″ | same |
+| Jupiter | 2s 26° 0′ 7″ | 2s 22° 41′ 41″ |
+| Saturn | 3s 20° 11′ 12″ | 3s 25° 8′ 50″ |
+| Moon | 11s 15° 23′ 24″ | same |
+| Moon's apogee | 10s 9° 42′ 26″ | 10s 8° 3′ 13″ |
+| Moon's node | 9s 24° 26′ 4″ | 9s 22° 46′ 51″ |
+
+**True places, same date, midnight at Washington**, 10h 11m 19s later, plain, without bhujantara (pp. 209-210): Moon's equation -3°20′, true Moon 11s 17° 39′; Sun's equation +2′, true Sun 8s 18° 15′.
 
 ## Tithi and nakshatra (M1)
 
-| Definition | Value | Where | Status |
+| Definition | Value | Where in Burgess | Status |
 |---|---|---|---|
-| Tithi | Moon minus Sun, 12° each | Burgess ch. 2, verse to be found | Unverified |
-| Nakshatra | 13°20′ each | Burgess ch. 2, verse to be found | Unverified |
+| Nakshatra | 800′ (13°20′) each, from the longitude not corrected for precession | ii. 64 and note, p. 235 | Verified |
+| Tithi | 720′ (12°) each | ii. 64, p. 235 | Verified |
+| Tithi from Moon minus Sun | Difference ÷ 720′ | ii. 66, p. 236 | Verified |
+| Yoga | Sun plus Moon ÷ 800′ | ii. 65, p. 235 | Verified |
+
+ii. 66 finds the end time by dividing by the difference of the two daily motions, which assumes steady motion. An engine that solves for the exact instant will differ slightly from a panjika that uses this shortcut.
 
 ## Planets (M4)
 
-From siddhanta-yantra only. **All unverified.** Expected in Burgess ch. 2, about v. 34-37.
+Epicycles: ii. 35-37, p. 205, in words, and the table on p. 206. **All verified.**
 
 | Body | Manda, even / odd | Sighra, even / odd |
 |---|---|---|
@@ -92,11 +139,32 @@ From siddhanta-yantra only. **All unverified.** Expected in Burgess ch. 2, about
 | Venus | 12° / 11° | 262° / 260° |
 | Saturn | 49° / 48° | 39° / 40° |
 
-Still to be sourced: the planets' apsides and nodes (Burgess ch. 1, v. 41-44), their latitudes, and the order in which the manda and sighra corrections are applied.
+Apsides and nodes: i. 41-44, p. 170, and the table on p. 171. Greatest latitudes: i. 68-70, table on p. 189. **All verified.**
+
+| Body | Apsis, revolutions in a kalpa | Node, revolutions in a kalpa (retrograde) | Latitude |
+|---|---|---|---|
+| Moon | see above | see above | 4°30′ |
+| Mars | 204 | 214 | 1°30′ |
+| Mercury | 368 | 488 | 2° |
+| Jupiter | 900 | 174 | 1° |
+| Venus | 535 | 903 | 2° |
+| Saturn | 39 | 662 | 2° |
+
+| Rule | Where in Burgess | Status |
+|---|---|---|
+| Sighra correction, with the variable hypotenuse | ii. 40-42, p. 211 | Verified |
+| Order of the four steps: half the sighra equation, half the manda, then the whole manda applied to the original mean place, then the whole sighra | ii. 43-44, pp. 214-215 | Verified. The verse is terse; the order given is Burgess's reading of it, following the commentary |
+
+Still to be sourced: how latitude is computed from the node (ii. 56-57).
 
 ## Visible sky (M3)
 
-Still to be sourced: the ayanamsha rule (expected in Burgess ch. 3), and the obliquity.
+| Item | Value | Where in Burgess | Status |
+|---|---|---|---|
+| Ayanamsha | 600 revolutions in a mahayuga; reduce the angle to its distance from 0° or 180°, then × 3 ÷ 10. It swings up to 27° each way, at 54″ a year | iii. 9-10, p. 243; note p. 244 | Verified. Burgess calls the passage "awkward and confused" and discusses other readings |
+| Obliquity | 24° (sine 1397′) | ii. 28, p. 201 | Verified |
+
+For mid-December 2026 the ayanamsha rule gives 22°54′54″. The Uttaradi Math panchanga prints 22°54′55″ for the same fortnight.
 
 ## Panjika data for M2
 
@@ -104,13 +172,16 @@ Still to be sourced: the ayanamsha rule (expected in Burgess ch. 3), and the obl
 
 PDF almanacs: [Dubai edition](https://dvaitavedanta.com/wp-content/uploads/2026/01/2026-2027-Dubai.pdf) and [London edition](https://dvaitavedanta.com/wp-content/uploads/2026/01/2026-2027-London.pdf). Stated method: "Soorya Siddhantha, Chandramana Panchangam". Bija is not mentioned in the text read.
 
-**Status: unverified.** Read as extracted text, not on the pages.
+**Status: read on the rendered pages, 2026-12-25.** The month grid is on page 10 of each PDF. All 30 times, dates and conversions to IST match the project's data file, in both editions.
 
-| | What the text shows | Still to check |
-|---|---|---|
-| Dates | None are printed beside the tithis. They were assigned from the unbroken order of tithis and weekdays. Separate dated entries for auspicious times agree: both editions give tithi 5 on Monday 14 December 2026, and London also gives it on Sunday 13 December | The other days |
-| Time zone, Dubai | "Time is reported in GST" (UTC+4). An earlier reading also found a note naming Indian Standard Time | Which note applies |
-| Time zone, London | Taken as GMT, which fits the Dubai times. The text says "Central Standard Time", which looks like leftover wording | The page itself |
+| | What the pages show |
+|---|---|
+| Dates | A civil date and weekday are printed in the box above every tithi. Hours above 24 run past midnight into the next day |
+| Time zone, Dubai | GST (UTC+4). The page header and the statement on page 16 say so. A small note in the page's top left corner says "Indian Std. Time" and is wrong |
+| Time zone, London | GMT. The page header, a corner note and page 16 all say "Central Standard Time", which is wrong |
+| How the zones were settled | Both pages print when the Sun enters Dhanus by the Surya Siddhanta: 17:58 (Dubai) and 13:57 (London) on 16 December. Calculated here: 18:00 GST and 14:00 GMT. This uses only the Sun, so it does not depend on the tithi times being tested |
+| Tithis 4 and 13 | The two editions really do print times 6 and 9 minutes apart: 31:51 London and 11:45 Dubai, 30:58 London and 10:49 Dubai. These are not reading errors |
+| Bija | Not mentioned on the month pages |
 
 ### October 2026 times quoted in the news
 
@@ -126,6 +197,19 @@ All in IST, for a rough comparison only.
 | Shukla Ashtami | 2026-10-19 07:49:15 | [Asianet Newsable](https://newsable.asianetnews.com/gallery/lifestyle/durga-puja-2026-when-is-sandhi-puja-check-gupta-press-bisuddha-siddhanta-exact-timings-5dwnbbp) |
 
 The others are attributed to the Gupta Press panjika. The almanac itself has not been seen.
+
+### What bhujantara does to the comparison
+
+Throwaway calculation, 2026-12-25. Minutes, published time minus calculated time, with the Sun's apogee computed from 387 revolutions.
+
+| Data | Without ii. 46 | With ii. 46 |
+|---|---|---|
+| Six October times, bija | +11.7 to +13.7 | +3.4 to +5.2 |
+| Six October times, plain | +9.3 to +33.2 | +0.6 to +24.8 |
+| 30 Uttaradi tithis, Dubai, plain | -3.4 to +3.3 | -6.8 to +1.9 |
+| 30 Uttaradi tithis, London, plain | -4.4 to +8.9 | -7.8 to +7.2 |
+
+So this step would account for roughly 8 to 9 of the unexplained 12 to 14 minutes in October. About 4 minutes stay unexplained. The Uttaradi times fit slightly better without it, but there the step is worth under 4 minutes, so they cannot settle the question. Six times quoted in the news are too few to prove it.
 
 ## Modern positions (M5)
 
