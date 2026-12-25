@@ -157,6 +157,11 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 #play .when-playing, #play[aria-pressed="true"] .when-paused { display: none; }
 #play[aria-pressed="true"] .when-playing { display: inline; }
 #meaning-text { display: grid; gap: 10px; }
+.facts { border-block: 1px solid var(--edge); padding: 8px 0; }
+.facts dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; }
+.facts dt { color: var(--red); font-size: 13px; line-height: 22px; }
+.facts dd { margin: 0; font: 16.5px/22px var(--display); }
+.facts p { margin-top: 6px; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
 
 .clear :is(#top, #now, #bar, #labels .nakshatra:not(.current)) { display: none; }
 .clear #panel { background: none; }

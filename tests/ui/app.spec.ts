@@ -130,16 +130,17 @@ test('tapping the strip explains a tithi or nakshatra, without moving the time',
   const box = await page.locator('#tape').boundingBox();
   if (!box) throw new Error('No tape');
   const lanes = [
-    ['Krishna Dvitiya', 0.5, 'Fri 25 Dec, 05:25', 'Sat 26 Dec, 03:04', 'from 192° to 204° ahead of the Sun'],
-    ['Punarvasu', 0.8, 'Fri 25 Dec, 04:', 'Sat 26 Dec, 02:44', 'from 80°00′ to 93°20′'],
+    ['Krishna Dvitiya', 0.5, 'Fri 25 Dec, 05:25', 'Sat 26 Dec, 03:04', 'from 192° to 204° ahead of the Sun', 'Vidhata'],
+    ['Punarvasu', 0.8, 'Fri 25 Dec, 04:', 'Sat 26 Dec, 02:44', 'from 80°00′ to 93°20′', 'Aditi, mother of the Adityas'],
   ] as const;
-  for (const [title, down, from, to, text] of lanes) {
+  for (const [title, down, from, to, text, deity] of lanes) {
     await page.mouse.click(box.x + box.width / 2 + 20, box.y + box.height * down);
     const dialog = page.locator('#meaning-dialog');
     await expect(page.locator('#meaning-title')).toHaveText(title);
     await expect(page.locator('#meaning-from')).toContainText(from);
     await expect(page.locator('#meaning-to')).toHaveText(to);
     await expect(dialog).toContainText(text);
+    await expect(page.locator('#meaning-facts')).toContainText(deity);
     await expect(dialog).toContainText(NOTICE);
     await dialog.getByRole('button', { name: 'Close' }).click();
   }

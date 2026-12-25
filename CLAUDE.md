@@ -4,7 +4,7 @@ Read this first, then `docs/PLAN.md` for status and open questions, and `docs/SO
 
 ## What it is
 
-A free public website. It opens on a 3D sky. The visitor sees where the Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu are now, computed by the bija-corrected Surya Siddhanta (SS). They can scrub time, watch tithi and nakshatra change, and overlay modern astronomy to see where the two differ. The substance is the point: every effect must come from a computed value.
+A free public website. It opens on a 3D sky. The visitor sees where the Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu are now, computed by the bija-corrected Surya Siddhanta (SS). They can scrub time, watch tithi and nakshatra change, and read what each one means. The owner dropped the modern astronomy overlay on 2026-12-25. The substance is the point: every effect must come from a computed value.
 
 Not now, and not to be built or scaffolded without the owner's go-ahead:
 
@@ -29,7 +29,7 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 - The site is served from the root of https://khagola-sky.github.io/, so the Vite base path is `/`.
 - `.github/workflows/pages.yml` runs `npm run check` and `npm run test:ui`, builds with Vite and deploys `dist/` on every push to `main`. If a check fails, nothing is published.
 - The page's Content-Security-Policy allows only files from the site itself: no inline styles or scripts, no `data:` URLs and no requests from code. Test on the built site (`npm run test:ui`), because the dev server runs without the policy.
-- The modern overlay uses the `astronomy-engine` npm package, bundled with the site.
+- Sunrise and sunset use the `astronomy-engine` npm package, bundled with the site.
 
 ## Location and privacy (hard requirements)
 

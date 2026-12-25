@@ -1,8 +1,11 @@
+import { ABHIJIT, nakshatraTradition } from '../data/traditions.ts';
 import type { GrahaId, Method, TextStar } from '../engine/index.ts';
 import { ahargana, BURGESS_BIJA, grahas, nakshatraName, TEXT_STARS, tithiAt, tithiName } from '../engine/index.ts';
 import type { Sky, Vector } from '../sky/frame.ts';
 import { direction, frameAt, nextCrossing, skyAt, STAR_NAMES, starVector } from '../sky/frame.ts';
 import type { Target } from '../sky/scene.ts';
+import type { Facts } from './facts.ts';
+import { nakshatraFacts } from './facts.ts';
 import { clockNear, degrees } from './format.ts';
 import { englishName, grahaDevanagari, grahaName, nakshatraDevanagari, STAR_DEVANAGARI } from './names.ts';
 import type { Verse } from './verses.ts';
@@ -13,6 +16,7 @@ export interface Card {
   readonly devanagari: string;
   readonly kind: string;
   readonly lines: readonly string[];
+  readonly facts?: Facts;
   readonly verse?: Verse;
 }
 
@@ -102,11 +106,13 @@ function star(index: number, m: Moment): Card {
     };
   }
   const { nakshatra } = given;
+  const told = nakshatra ? nakshatraTradition(nakshatra) : title === 'Abhijit' ? ABHIJIT : undefined;
   return {
     title,
     devanagari: nakshatra ? nakshatraDevanagari(nakshatra) : STAR_DEVANAGARI[title] ?? '',
     kind: nakshatra ? 'Junction star of the nakshatra' : 'Star',
     lines: [up, placeInText(given), ...(title === 'Abhijit' ? ['A 28th nakshatra, outside the 27 equal parts.'] : [])],
+    ...(told && { facts: nakshatraFacts(told) }),
     ...(title === 'Revati' && { verse: REVATI }),
   };
 }
@@ -125,6 +131,7 @@ export function describe(target: Target, m: Moment): Card {
       `From ${degrees(index * ARC)} to ${index === 26 ? '360°00′' : degrees((index + 1) * ARC)} on the Sun’s path.`,
       here.length > 0 ? `In it now: ${here.join(', ')}.` : 'None of the nine grahas is in it now.',
     ],
+    facts: nakshatraFacts(nakshatraTradition(index + 1)),
     ...(index === 26 && { verse: REVATI }),
   };
 }

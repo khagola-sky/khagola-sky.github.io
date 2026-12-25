@@ -9,7 +9,7 @@ Last updated 2026-12-25.
 | M2. Check against published tithi end times | Done, with differences of up to 3.4 minutes unexplained | M1 |
 | M3. 3D sky, time scrubber and location | Done, not yet tried on a real phone | M1. May go ahead before M2 only with the "not verified" notice on screen |
 | M4. Five planets, Rahu and Ketu, as a planetarium | Done | M1 and M3 |
-| M5. Modern astronomy overlay | Not started | M3. M4 too, for the planets |
+| M5. Traditional meanings of nakshatras and tithis | Done | M4 |
 
 Each milestone is built on a sub-branch, checked there, merged to `main` and pushed. There are no pull requests. Pushing to `main` publishes the site.
 
@@ -77,23 +77,27 @@ A mobile-first sky with the Sun, Moon, horizon and time scrubber, plus the full 
 ### Added after M3
 
 - Done 2026-12-25: the time strip shows the Moon's nakshatras as well as the tithis, each with its start and end. Tapping one says what it measures.
-- Not started: the traditional meaning of each nakshatra and tithi, such as its presiding deity and symbol. **First find and cite a source for each,** since nothing on the site may be written from memory. For the nakshatras, start with Burgess's chapter 8 and its notes, on page images.
+- The traditional meaning of each nakshatra and tithi is now M5.
 
 ## M4. Five planets, Rahu and Ketu, as a planetarium
 
 **Status: done 2026-12-25.** The owner asked for the site to be a planetarium, so M4 was built as one: see the M4 record.
 
-## M5. Modern astronomy overlay
+## M5. Traditional meanings of nakshatras and tithis
 
-Shows the differences in degrees and in tithi end times.
+This replaces the modern astronomy overlay, which the owner dropped on 2026-12-25: they want the Surya Siddhanta's own sky.
 
-On 2026-12-25 the owner asked for the Surya Siddhanta's own sky and "not modern stuff", so the modern difference was taken off the cards. **Ask whether this milestone is still wanted before starting it.**
+**Status: done 2026-12-25.**
 
-**Files:** `src/modern/` (a wrapper around `astronomy-engine`), `src/sky/`, `src/ui/`, `tests/modern/`.
+Tapping a nakshatra, its star or a tithi tells what tradition says of it, such as its presiding deity and symbol.
 
 **Done when**
-- Both sets of positions are visible and labelled, with the difference as a number.
-- The sidereal and tropical zodiacs are kept apart, and the ayanamsha is stated on screen.
+- Every meaning shown has a book, verse and page in SOURCES.md, read on a page image. What no source gives is left out.
+- Places where the source is unsure, or two sources differ, are recorded.
+
+**Verified:** Burgess's notes for all 28 nakshatras and the Brihat Samhita's lists for the tithis, read on page images. A test holds the order of the lists.
+
+**Not verified:** the Sanskrit behind either translation, and other traditions' lists. The dark-half tithis use the book's list for days 1 to 14, which is this site's reading.
 
 ## Risks
 

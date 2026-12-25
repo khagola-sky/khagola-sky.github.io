@@ -275,6 +275,62 @@ Throwaway calculation, 2026-12-25. Minutes, published time minus calculated time
 
 So this step would account for roughly 8 to 9 of the unexplained 12 to 14 minutes in October. About 4 minutes stay unexplained. The Uttaradi times fit slightly better without it, but there the step is worth under 4 minutes, so they cannot settle the question. Six times quoted in the news are too few to prove it.
 
-## Modern positions (M5)
+## Traditional meanings (M5)
+
+All read on page images on 2026-12-25. The site's wording, in `src/data/traditions.ts`, is shortened and uses the site's spellings.
+
+### Nakshatras
+
+From Burgess's note to viii. 2-9, not from the verses. For the deities he cites the Taittiriya-Sanhita, the Taittiriya-Brahmana, the Muhurta-Cintamani and Colebrooke (p. 326). An empty meaning is one he could not give.
+
+| No. | Name | Deity | Figure | Meaning of the name | Page | Doubts and variants |
+|---|---|---|---|---|---|---|
+| 1 | Açvinî | The Açvins | A horse's head | "the two horsemen, or Açvins" (the older dual form of the name) | 327 | Later authorities give 3 stars. |
+| 2 | Bharaṇî | Yama, "the ruler of the world of departed spirits" | The yoni ("pudendum muliebre") | From the root bhar, "carry"; an older form, apabharaṇî, is "bearer away" | 328 |  |
+| 3 | Kṛttikâ | Agni, "the god of fire" | A razor (more usual); a flame (some) | Uncertain: "the appellative meaning of the word is doubtful"; may be from the root kart, "cut" | 328 | Meaning of the name is doubtful. Two figures are given. |
+| 4 | Rohiṇî | Prajâpati, "the lord of created beings" | A wain (wagon); a temple (some) | "ruddy", from the hue of its principal star | 329 | Two figures are given. |
+| 5 | Mṛgaçîrsha | Soma, "or the moon" | An antelope's head | "antelope's head" | 329 | He could not discover the reason for the name. |
+| 6 | Ârdrâ | Rudra, "the storm-god" | A gem | "moist" | 330 | He thinks the name has a meteorological ground, "which we have not traced out". |
+| 7 | Punarvasu | Aditi, "the mother of the Âdityas" | A house (with the count of four stars) | From punar, "again", and vasu, "good, brilliant" | 330-331 | Some assign 4 stars. "The reason of the designation is not apparent." |
+| 8 | Pushya | Bṛhaspati, "the priest and teacher of the gods" | A crescent; an arrow | From the root push, "nourish, thrive"; also called tishya, "auspicious", and sidhya, "prosperous" | 331 | Two figures are given. The Khaṇḍa-Kaṭaka seems to give 1 star. |
+| 9 | Âçleshâ | The serpents (sarpâs) | A wheel | "entwiner, embracer" | 332 | The Khaṇḍa-Kaṭaka gives 6 stars. |
+| 10 | Maghâ | The Fathers (pitaras), "or manes of the departed" | A house | "mighty" | 332 | 5 according to most authorities; the Khaṇḍa-Kaṭaka gives 6. |
+| 11 | Pûrva-Phalgunî | Bhaga, one of the Âdityas | A couch or bed | (not given) | 333-334 | Meaning unknown to him: the word also names a kind of fig-tree. "Pûrva" is "former". The deities of the two Phalgunîs are given as Bhaga and Aryaman, "or Aryaman and Bhaga". |
+| 12 | Uttara-Phalgunî | Aryaman, one of the Âdityas | A couch or bed | (not given) | 333-334 | Meaning unknown to him, as for Pûrva-Phalgunî. "Uttara" is "latter". Deity order also given the other way round. The Çâkalya gives 5 stars. |
+| 13 | Hasta | Savitar, "the sun" | A hand | "hand" | 334 |  |
+| 14 | Citrâ | Tvashṭar, "the shaper, artificer" | A pearl; a lamp | "brilliant" | 334 | Two figures are given. On p. 341 he says the Tâittirîya-Sanhitâ gives Indra as deity, "perhaps mere blundering". |
+| 15 | Svâtî | (not given) | A coral bead, gem, or pearl | "the word is said to mean 'sword'" | 335 | Burgess names no deity in this note. He reports the meaning without vouching for it. The Tâittirîya-Brâhmaṇa calls it nishṭyâ, "outcast". |
+| 16 | Viçâkhâ | Indra and Agni (indrâgnî) | A decorated gateway (toraṇa); "festoon" according to Jones and Colebrooke | "having spreading branches" | 335-336 | Later authorities give 4 stars. He finds the star group itself more doubtful than any other. |
+| 17 | Anurâdhâ | Mitra, "friend", one of the Âdityas | A row (bali or vali); "a row of oblations" according to Colebrooke | "success" | 336 | All authorities other than the Çâkalya and this text give 4 stars. He is unsure how to translate the figure. |
+| 18 | Jyeshṭhâ | Indra, "the god of the clear sky" | A ring, or ear-ring | "oldest" | 336-337 |  |
+| 19 | Mûla | Nirṛti, "calamity" | A lion's tail | "root" | 337-338 | Others count 11 stars, and one source 2. The Tâittirîya-Sanhitâ makes the Fathers (pitaras) the deity. |
+| 20 | Pûrva-Ashâḍhâ | The waters (âpas) | A bed or couch; or an elephant's tusk | "unsubdued" | 338-339 | Authorities differ on which of the two Ashâḍhâs is the bed and which the tusk. Some assign 4 stars. "Pûrva" is "former". |
+| 21 | Uttara-Ashâḍhâ | The collective gods (viçve devâs) | A bed or couch; or an elephant's tusk | "unsubdued" | 338-339 | As for Pûrva-Ashâḍhâ. "Uttara" is "latter". |
+| 22 | Abhijit | Brahma | A triangle, or the triangular nut of the çṛngâṭa, an aquatic plant | "conquering" | 339 |  |
+| 23 | Çravaṇa | Vishṇu | Three footsteps, for the three steps of Vishṇu; a trident in the Çâkalya | "hearing, ear", from the root çru, "hear" | 340 | Two figures are given. He suggests it may first have been figured as an ear. |
+| 24 | Çravishṭhâ | The Vasus, "bright, good" | A drum or tabor | Probably "most famous"; also called dhanishṭhâ, from dhanin, "wealthy" | 340 | The meaning is given as probable. The Çâkalya and Khaṇḍa-Kaṭaka give 5 stars. |
+| 25 | Çatabhishaj | Varuṇa, "the chief of the Âdityas, but later the god of the waters" | A circle | "having a hundred physicians" | 341 | He says the hundred is not an exact number. The Tâittirîya-Sanhitâ alone gives Indra as deity. |
+| 26 | Pûrva-Bhâdrapadâ | Aja ekapât, the "one-footed goat" | A couch or bed; or a two-faced figure | From bhadra, "beautiful, happy", and pada, "foot" | 341-343 | Authorities differ on which Bhâdrapadâ is the bed and which the two-faced figure (or twins). "Pûrva" is "former". |
+| 27 | Uttara-Bhâdrapadâ | Ahi budhnya, the "bottom-snake" | Twins or a two-faced figure; or a couch or bed | From bhadra, "beautiful, happy", and pada, "foot" | 341-343 | As for Pûrva-Bhâdrapadâ. "Uttara" is "latter". |
+| 28 | Revatî | Pûshan, "the prosperer", one of the Âdityas | A drum or tabor | "wealthy, abundant" | 343 | He says it would be vain to try to point out the 32 stars. |
+
+- Svati's deity, Vayu, is from the Brihat Samhita, chapter LI (98), p. 229, in the edition below.
+- That chapter gives Prajapati for Mula, where Burgess gives Nirriti. The site shows Burgess's. The Sanskrit was not checked.
+- Star counts differ between the two books for 12 nakshatras, so the site shows none.
+- The site's names Dhanishta and Shatabhisha are Burgess's Çravishṭhâ and Çatabhishaj.
+
+### Tithis
+
+Varahamihira, *The Brihat Samhita*, translated by N. Chidambaram Iyer, Part II, Madras, 1885 ([scan](https://archive.org/details/b29353130), PDF page 466), chapter LII (99), v. 1-2, p. 232:
+
+> 1. The lords of the 15 lunar days are respectivey (1) Brahma, (2) Vidhata, (3) Hari, (4) Yama, (5) Moon, (6) Subramanya, (7) Indra, (8) Vasu, (9) Sarpa, (10) Dharma, (11) Siva, (12) Savita, (13) Manmatta (14) Kali and (15) Viswadeva.
+
+> 2. The New-Moon day is sacred to the Pitris. A person shall commence works suited to the Devas presiding over particular lunar days. The 1st, 6th and 11th lunar days are known as Nanda; the 2nd, 7th, and 12th lunar days are known as Bhadra; the 3rd, 8th and 13th lunar days are known as Vijaya; the 4th, 9th, and 14th lunar days are known as Rikta and the 5th, 10th and 15th lunar days are known as Poorna.
+
+- The verses do not separate the two halves of the month. Using lords 1 to 14 for tithis 16 to 29 is this site's reading, and the panel says so.
+- Putting the new-moon day in the group Purna, as a 15th day, is a reading too.
+- The verses do not explain the group names. This is one book's list, and others may differ.
+
+## Modern astronomy
 
 [`astronomy-engine`](https://www.npmjs.com/package/astronomy-engine) on npm, MIT licence. Version 2.1.19 reproduced the prototype's modern column to the minute.

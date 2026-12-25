@@ -1,0 +1,81 @@
+/**
+ * What two old books say of the nakshatras and tithis. Read on page images: see docs/SOURCES.md.
+ * Spellings follow the rest of the site. Where a book gives nothing, there is nothing here.
+ */
+export interface Tradition {
+  readonly deity: string;
+  readonly figure: string;
+  readonly name?: string;
+  readonly source: string;
+}
+
+const burgess = (page: string) => `From Burgess’s notes (1860), p. ${page}, not from the verses.`;
+
+type Row = readonly [deity: string, figure: string, name: string, page: string];
+
+const ROWS: readonly Row[] = [
+  ['The Ashvins', 'A horse’s head', '“The two horsemen”', '327'],
+  ['Yama, ruler of the world of departed spirits', 'The yoni', 'From bhar, “carry”. An older form means “bearer away”', '328'],
+  ['Agni, god of fire', 'A razor, or a flame', 'Doubtful. Perhaps from kart, “cut”', '328'],
+  ['Prajapati, lord of created beings', 'A wagon, or a temple', '“Ruddy”, from the colour of its chief star', '329'],
+  ['Soma, the Moon', 'An antelope’s head', '“Antelope’s head”', '329'],
+  ['Rudra, the storm-god', 'A gem', '“Moist”', '330'],
+  ['Aditi, mother of the Adityas', 'A house', 'From punar, “again”, and vasu, “good, brilliant”', '330-331'],
+  ['Brihaspati, priest and teacher of the gods', 'A crescent, or an arrow', 'From push, “nourish, thrive”', '331'],
+  ['The serpents (sarpas)', 'A wheel', '“Entwiner, embracer”', '332'],
+  ['The Fathers (pitris)', 'A house', '“Mighty”', '332'],
+  ['Bhaga, one of the Adityas', 'A couch or bed', '', '333-334'],
+  ['Aryaman, one of the Adityas', 'A couch or bed', '', '333-334'],
+  ['Savitar, the Sun', 'A hand', '“Hand”', '334'],
+  ['Tvashtar, the shaper', 'A pearl, or a lamp', '“Brilliant”', '334'],
+  ['Vayu', 'A coral bead, gem or pearl', 'Said to mean “sword”', '335'],
+  ['Indra and Agni', 'A decorated gateway (torana)', '“Having spreading branches”', '335-336'],
+  ['Mitra, one of the Adityas', 'A row, perhaps of oblations', '“Success”', '336'],
+  ['Indra, god of the clear sky', 'A ring, or an ear-ring', '“Oldest”', '336-337'],
+  ['Nirriti, “calamity”', 'A lion’s tail', '“Root”', '337-338'],
+  ['The waters (apas)', 'A bed or couch, or an elephant’s tusk', '“Former”, and “unsubdued”', '338-339'],
+  ['The collective gods (vishve devas)', 'A bed or couch, or an elephant’s tusk', '“Latter”, and “unsubdued”', '338-339'],
+  ['Vishnu', 'Three footsteps, for the three steps of Vishnu', '“Hearing, ear”', '340'],
+  ['The Vasus', 'A drum', 'From dhanin, “wealthy”', '340'],
+  ['Varuna, god of the waters', 'A circle', '“Having a hundred physicians”', '341'],
+  ['Aja Ekapat, the “one-footed goat”', 'A couch or bed, or a two-faced figure', '“Former”, with bhadra, “beautiful, happy”, and pada, “foot”', '341-343'],
+  ['Ahi Budhnya, the “bottom-snake”', 'Twins or a two-faced figure, or a couch or bed', '“Latter”, with bhadra, “beautiful, happy”, and pada, “foot”', '341-343'],
+  ['Pushan, the prosperer', 'A drum', '“Wealthy, abundant”', '343'],
+];
+
+const tradition = ([deity, figure, name, page]: Row, source = burgess(page)): Tradition => ({ deity, figure, source, ...(name && { name }) });
+
+/** Burgess names no deity for Svati, so its deity comes from the Brihat Samhita. */
+const SVATI = 15;
+
+export function nakshatraTradition(number: number): Tradition {
+  const row = ROWS[number - 1];
+  if (!row) throw new RangeError('A nakshatra number runs from 1 to 27.');
+  return number === SVATI
+    ? tradition(row, 'The deity is from the Brihat Samhita, ch. 98, tr. Chidambaram Iyer (1885), p. 229. The rest is from Burgess’s notes (1860), p. 335.')
+    : tradition(row);
+}
+
+export const ABHIJIT: Tradition = tradition(['Brahma', 'A triangle', '“Conquering”', '339']);
+
+const LORDS = [
+  'Brahma', 'Vidhata', 'Hari', 'Yama', 'The Moon', 'Subrahmanya', 'Indra', 'The Vasus',
+  'The serpents (sarpas)', 'Dharma', 'Shiva', 'Savitar', 'Manmatha', 'Kali', 'The Vishvedevas',
+] as const;
+const GROUPS = ['Nanda', 'Bhadra', 'Vijaya', 'Rikta', 'Purna'] as const;
+
+export interface TithiTradition {
+  readonly deity: string;
+  readonly group: string;
+  readonly source: string;
+}
+
+/** Tithis are numbered 1 to 30. The book numbers the days 1 to 15 and sets only the new-moon day apart. */
+export function tithiTradition(number: number): TithiTradition {
+  const day = (number - 1) % 15;
+  const deity = number === 30 ? 'The Pitris' : LORDS[day];
+  const group = GROUPS[day % 5];
+  if (deity === undefined || group === undefined || number > 30) throw new RangeError('A tithi number runs from 1 to 30.');
+  const halves = number > 15 && number < 30 ? ' It lists 15 days without naming the dark half, so using its list here is this site’s reading.' : '';
+  return { deity, group, source: `From the Brihat Samhita of Varahamihira, ch. 99, v. 1-2, tr. Chidambaram Iyer (1885), p. 232.${halves}` };
+}

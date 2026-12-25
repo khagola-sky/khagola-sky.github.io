@@ -23,6 +23,7 @@ import { darkTime, stops } from './sky/tonight.ts';
 import { describe } from './ui/card.ts';
 import { byId } from './ui/dom.ts';
 import { clock, fullDate, shortDate, toInput, untilClock, zone } from './ui/format.ts';
+import { showFacts } from './ui/facts.ts';
 import { meaning } from './ui/meaning.ts';
 import { placeLabel, setUpPlaceDialog } from './ui/place-dialog.ts';
 import { positions } from './ui/table.ts';
@@ -183,9 +184,10 @@ let cardAt = 0;
 function drawCard(target: Target): void {
   cardAt = performance.now();
   const { latitude, longitude } = session.state.place;
-  const { title, devanagari, kind, lines, verse } = describe(target, { instant, sky, method, latitude, longitude });
+  const { title, devanagari, kind, lines, facts, verse } = describe(target, { instant, sky, method, latitude, longitude });
   text('card-title', title);
   text('card-deva', devanagari);
+  showFacts(byId('card-facts'), facts);
   byId('card-verse').hidden = !verse;
   text('verse-text', verse?.text ?? '');
   text('verse-source', verse ? `Surya Siddhanta ${verse.source}` : '');
@@ -276,9 +278,10 @@ const tape = new Tape(tapeCanvas, calm, {
     setTime(to);
   },
   chosen: (segment) => {
-    const { title, devanagari, from, to, length, text: lines } = meaning(segment);
+    const { title, devanagari, facts, from, to, length, text: lines } = meaning(segment);
     text('meaning-title', title);
     text('meaning-deva', devanagari);
+    showFacts(byId('meaning-facts'), facts);
     text('meaning-from', from);
     text('meaning-to', to);
     text('meaning-length', length);
