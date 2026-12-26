@@ -24,7 +24,7 @@ const MOST = 9_000_000;
 /** From KHR_parallel_shader_compile. */
 const COMPLETION_STATUS = 0x91b1;
 /** A browser that never says it is ready is asked to finish at once. */
-const PATIENCE_MS = 5000;
+const PATIENCE_MS = 20_000;
 
 interface Ready { readonly program: WebGLProgram; readonly places: Map<string, WebGLUniformLocation | null> }
 interface Kit { readonly draw: Ready; readonly show: Ready; readonly sheet: WebGLTexture; readonly into: WebGLFramebuffer }
@@ -35,6 +35,8 @@ export class Plate {
   private parallel = false;
   private begun = 0;
   private checked = false;
+  /** Whether a picture has been seen to come out. */
+  private proved = false;
   /** The hidden sheet, in points, and how many of them there are to a pixel of the page. */
   private wide = 0;
   private high = 0;
@@ -138,12 +140,18 @@ export class Plate {
     this.row = 0;
   }
 
-  /** Draws the whole picture at once, with this many points to a pixel of the page. */
+  /** Draws the whole picture at once, with this many points to a pixel of the page. Throws if nothing comes out, which some graphics say only then. */
   quick(values: Values, detail: number): void {
     const share = Math.min(1, detail / this.ratio);
     const [w, h] = [Math.max(1, Math.round(this.wide * share)), Math.max(1, Math.round(this.high * share))];
     this.row = 0;
     this.work(values, w, h);
+    if (!this.proved && !this.gl.isContextLost()) {
+      const point = new Uint8Array(4);
+      this.gl.readPixels(w >> 1, h >> 1, 1, 1, this.gl.RGBA, this.gl.UNSIGNED_BYTE, point);
+      if (point[3] !== 255) throw new Error('The world could not be drawn');
+      this.proved = true;
+    }
     this.show(w, h);
   }
 

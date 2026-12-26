@@ -173,6 +173,22 @@ export class Cosmos {
     this.ground.hidden = true;
   }
 
+  /** Whether the graphics are ready, or were found not to work here. */
+  private made(plate: Plate): boolean {
+    try {
+      return plate.ready();
+    } catch {
+      this.fail();
+      return true;
+    }
+  }
+
+  /** The graphics said yes and then drew nothing. Then the words are all there is. */
+  private fail(): void {
+    this.noPicture();
+    this.slim(false);
+  }
+
   enter(): void {
     clearTimeout(this.leaving);
     this.root.hidden = false;
@@ -334,7 +350,7 @@ export class Cosmos {
   private readonly frame = (now: number): void => {
     this.scheduled = false;
     if (!this.open) return;
-    if (this.plate && !this.plate.ready()) {
+    if (this.plate && !this.made(this.plate)) {
       this.request();
       return;
     }
@@ -400,7 +416,14 @@ export class Cosmos {
     if (!this.plate) return;
     // The gold of the last places covers everything, so nothing is worked out behind it.
     this.rough = this.eye.scenes.vaikuntha < 1;
-    if (this.rough) this.plate.quick(this.values(), this.detail.of(this.dots));
+    if (this.rough) {
+      try {
+        this.plate.quick(this.values(), this.detail.of(this.dots));
+      } catch {
+        this.fail();
+        return;
+      }
+    }
     this.drawing.draw(this.sun(), this.card);
   }
 

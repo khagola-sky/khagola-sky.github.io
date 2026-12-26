@@ -36,3 +36,19 @@ jobs:
       - run: sudo apt-get install -y libegl-mesa0 libgl1-mesa-dri libglx-mesa0
         if: matrix.engine == 'firefox'
       - run: xvfb-run -a npx playwright test --trace off --max-failures=6 --project=${{ matrix.project }}
+
+  # Browsers in Windows draw through Direct3D, which refuses some shaders without a word.
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      ALL_ENGINES: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install firefox
+      - run: npx playwright test cosmos --trace off --workers=2 --project=laptop --project=firefox -g "every view really comes out"

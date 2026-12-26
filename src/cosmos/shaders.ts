@@ -30,13 +30,13 @@ const WALLS: readonly (readonly [axis: 'x' | 'y', at: number, colour: Colour])[]
   ['y', RANGES.near, [0.16, 0.30, 0.56]], ['y', RANGES.middle, [0.84, 0.84, 0.80]], ['y', RANGES.far, [0.46, 0.36, 0.30]],
   ['x', -RANGES.near, [0.52, 0.44, 0.24]], ['x', RANGES.near, [0.54, 0.38, 0.30]],
 ];
-const walls = WALLS.map(([axis, at, colour]) => `wall(o.${axis}, d.${axis}, ${n(at)}, ${axis === 'x' ? 'true' : 'false'}, ${axis === 'x' ? n(RANGES.near - RANGES.half) : `sqrt(${n(JAMBUDVIPA * JAMBUDVIPA - at * at)})`}, ${n(RANGES.height)}, ${vec(colour)}, o, d, best, colour);`).join('\n    ');
+const walls = WALLS.map(([axis, at, colour]) => `wall(o.${axis}, d.${axis}, ${n(at)}, ${axis === 'x' ? 'true' : 'false'}, ${axis === 'x' ? n(RANGES.near - RANGES.half) : `sqrt(${n(JAMBUDVIPA * JAMBUDVIPA - at * at)})`}, ${n(RANGES.height)}, ${vec(colour)}, o, d, best, stood, stone);`).join('\n    ');
 
 /** Kailasa stands on the south, next to Meru, white as Shiva's own mountain is always told. The colours of the other seven are ours. */
 const low = ([-1, 1] as const).flatMap((side) => (['y', 'x'] as const).flatMap((axis) => [GIRDLE.near, GIRDLE.far].map((off) => {
   const kailasa = axis === 'y' && side < 0 && off === GIRDLE.near;
   const colour: Colour = kailasa ? [0.93, 0.96, 1.0] : off === GIRDLE.near ? [0.70, 0.52, 0.34] : [0.50, 0.44, 0.52];
-  return `wall(o.${axis}, d.${axis}, ${n(side * off)}, ${axis === 'x' ? 'true' : 'false'}, ${n(GIRDLE.length / 2)}, ${n(GIRDLE.height)}, ${vec(colour)}, o, d, best, colour);`;
+  return `wall(o.${axis}, d.${axis}, ${n(side * off)}, ${axis === 'x' ? 'true' : 'false'}, ${n(GIRDLE.length / 2)}, ${n(GIRDLE.height)}, ${vec(colour)}, o, d, best, stood, stone);`;
 }))).join('\n    ');
 
 /** The light of each world in the open globe, from Patala up. The colours are ours. */
@@ -120,23 +120,30 @@ float peaks(float along, float pixel) {
   return 0.50 + 0.32 * abs(2.0 * noise(vec2(along * 0.33, 3.0)) - 1.0) + 0.18 * mix(0.45, abs(2.0 * noise(vec2(along * 1.3, 9.0)) - 1.0), fine);
 }
 
-void wall(float from, float by, float at, bool acrossX, float reach, float height, vec3 tint, vec3 o, vec3 d, inout float best, inout vec3 colour) {
+/** Finds whether a wall of mountains stands nearest so far. Its place is kept as: how far along it, where the wall is, how high it is, and its top there. */
+void wall(float from, float by, float at, bool acrossX, float reach, float height, vec3 tint, vec3 o, vec3 d, inout float best, inout vec4 stood, inout vec3 stone) {
   float side = from < at ? -1.0 : 1.0;
   float t = (at + side * ${n(RANGES.half)} - from) / by;
-  if (t <= 0.0 || t >= best) return;
   vec3 p = o + d * t;
   float along = acrossX ? p.y : p.x;
-  if (abs(along) > reach) return;
-  // The low mountains have peaks as close together as they are high.
-  float close_ = height < 5.0 ? 2.2 : 1.0;
-  float top = height * peaks(along * close_ + at * 3.0, t * uPixel * close_) * smoothstep(0.0, 3.0, reach - abs(along));
-  if (p.z < 0.0 || p.z > top) return;
-  float up = p.z / height;
-  float folds = rough(vec2(along * 1.6 * close_ + p.z * 0.5, p.z * 0.35 * close_ + at));
-  vec3 stone = tint * (0.34 + 0.75 * folds) * (0.55 + 0.75 * up);
-  stone = mix(stone, tint * 1.12, smoothstep(0.55, 0.95, p.z / top + folds * 0.35) * 0.6);
-  best = t;
-  colour = stone * mix(0.62, 1.05, dayAt(p.xy));
+  if (t > 0.0 && t < best && abs(along) < reach && p.z >= 0.0 && p.z < height * 1.05) {
+    // The low mountains have peaks as close together as they are high.
+    float close_ = height < 5.0 ? 2.2 : 1.0;
+    float top = height * peaks(along * close_ + at * 3.0, t * uPixel * close_) * smoothstep(0.0, 3.0, reach - abs(along));
+    if (p.z <= top) {
+      best = t;
+      stood = vec4(along, at, height, top);
+      stone = tint;
+    }
+  }
+}
+/** The stone of the wall that was nearest. Worked out once, not for every wall. */
+vec3 rock(vec4 stood, vec3 tint, vec3 p) {
+  float close_ = stood.z < 5.0 ? 2.2 : 1.0;
+  float folds = rough(vec2(stood.x * 1.6 * close_ + p.z * 0.5, p.z * 0.35 * close_ + stood.y));
+  vec3 stone = tint * (0.34 + 0.75 * folds) * (0.55 + 0.75 * p.z / stood.z);
+  stone = mix(stone, tint * 1.12, smoothstep(0.55, 0.95, p.z / stood.w + folds * 0.35) * 0.6);
+  return stone * mix(0.62, 1.05, dayAt(p.xy));
 }
 
 /** Where a line meets a cone standing on the axis, whose half-width is a + b z. Gives both places. */
@@ -466,10 +473,13 @@ vec3 world(vec3 o, vec3 d) {
       colour = mix(colour, vec3(1.0, 0.86, 0.52), line(length(top) - ${n(MERU.top)}, 0.3, pixel));
     }
     if (!below) {
+    vec4 stood = vec4(0.0);
+    vec3 stone = vec3(0.0);
     ${walls}
     if (uFar < 260.0) {
     ${low}
     }
+    if (stood.z > 0.0) colour = rock(stood, stone, o + d * best);
     } else {
       under(o, d, best, colour);
       // The coils of Ananta, under them all.

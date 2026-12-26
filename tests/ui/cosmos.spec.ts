@@ -71,6 +71,35 @@ test('draws the world, and tells of what is tapped', async ({ page }) => {
   expect(shot.length).toBeGreaterThan(8000);
 });
 
+test('every view really comes out of the graphics', async ({ page }) => {
+  // Some graphics take a shader, report nothing and draw nothing. Windows did so with the open globe.
+  await page.addInitScript(() => {
+    const seen = window as unknown as { drawn: number; blank: number };
+    seen.drawn = seen.blank = 0;
+    const { drawArrays } = WebGLRenderingContext.prototype;
+    WebGLRenderingContext.prototype.drawArrays = function (...what) {
+      drawArrays.apply(this, what);
+      if ((this.canvas as HTMLCanvasElement).id !== 'cosmos-ground' || !this.getParameter(this.FRAMEBUFFER_BINDING)) return;
+      const point = new Uint8Array(4);
+      const [, , width = 0, height = 0] = this.getParameter(this.VIEWPORT) as Int32Array;
+      this.readPixels(width >> 1, height >> 1, 1, 1, this.RGBA, this.UNSIGNED_BYTE, point);
+      if (this.getError() === 0 && point[3] === 255) seen.drawn++;
+      else seen.blank++;
+    };
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('#cosmos-button').click();
+  const drawn = () => page.evaluate(() => (window as unknown as { drawn: number }).drawn);
+  await expect.poll(drawn, { timeout: 60_000 }).toBeGreaterThan(0);
+  for (const world of ['bharata', 'meru', 'sun', 'lokaloka', 'mahar', 'patala', 'eggs', 'vishnu', 'shell']) {
+    const before = await drawn();
+    await go(page, world);
+    await expect.poll(drawn, { message: world }).toBeGreaterThan(before);
+  }
+  expect(await page.evaluate(() => (window as unknown as { blank: number }).blank)).toBe(0);
+});
+
 test('lets a day pass, and brings the Sun back to its hour', async ({ page }) => {
   await open(page);
   await expect(page.locator('#cosmos-day')).toBeHidden();

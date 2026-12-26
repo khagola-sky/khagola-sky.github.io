@@ -1,10 +1,11 @@
 import { defineConfig } from '@playwright/test';
 
+/** Software drawing, so that the sky renders on machines without a graphics card. Windows draws through Direct3D, as visitors' laptops do, which refuses some shaders that others take. */
+const drawing = process.platform === 'win32' ? ['--ignore-gpu-blocklist', '--use-angle=d3d11'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 const chrome = {
   // GitHub's runners come with Chrome, so CI needs no browser download.
   ...(process.env['CI'] ? { channel: 'chrome' } : {}),
-  // Software drawing, so that the sky renders on machines without a graphics card, and a made-up camera.
-  launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
+  launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', ...drawing] },
 };
 const phone = { viewport: { width: 360, height: 800 }, hasTouch: true };
 

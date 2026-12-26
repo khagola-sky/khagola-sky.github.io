@@ -7,7 +7,7 @@ const discs = (by) => cut(FRAGMENT, LOOP, END, by);
 const body = loop.slice(LOOP.length, -1);
 const pairs = (s) => s.replace(/for \(int k = 0; k < 2; k\+\+\) \{([\s\S]*?)\n      \}/g, (_, b) => [0, 1].map((k) => `{ int k = ${k};${b.replace(/ break;/g, '')}\n }`).join('\n'));
 const stub = (s, name, type) => { const a = s.search(new RegExp(type + ' ' + name + '\\(')); const o = s.indexOf('{', a); const z = s.indexOf('\n}', o); if (a < 0) throw new Error(name); return s.slice(0, o) + '{ ' + (type === 'vec3' ? 'return vec3(0.3);' : '') + s.slice(z + 1); };
-const V = { fixed: FRAGMENT, noEggs: stub(FRAGMENT, 'eggs', 'vec3'), noLokaloka: stub(FRAGMENT, 'lokaloka', 'vec3'), noWall: stub(FRAGMENT, 'wall', 'void'), noDisc: stub(FRAGMENT, 'loka', 'void'), noGround: stub(FRAGMENT, 'ground', 'vec3'), noPairs: pairs(FRAGMENT) };
+const V = { fixed: FRAGMENT };
 const start = () =>  chromium.launch({ channel: process.env.CI ? 'chrome' : undefined, args: process.env.CI ? ['--ignore-gpu-blocklist', '--use-angle=d3d11'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 for (const [name, source] of Object.entries(V)) {
   const b = await start();
