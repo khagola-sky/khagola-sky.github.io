@@ -81,8 +81,9 @@ test('every view really comes out of the graphics', async ({ page }) => {
       drawArrays.apply(this, what);
       if ((this.canvas as HTMLCanvasElement).id !== 'cosmos-ground' || !this.getParameter(this.FRAMEBUFFER_BINDING)) return;
       const point = new Uint8Array(4);
-      const [, , width = 0, height = 0] = this.getParameter(this.VIEWPORT) as Int32Array;
-      this.readPixels(width >> 1, height >> 1, 1, 1, this.RGBA, this.UNSIGNED_BYTE, point);
+      // The middle of what was drawn: the whole picture, or one strip of it.
+      const [, low = 0, width = 0, height = 0] = this.getParameter(this.isEnabled(this.SCISSOR_TEST) ? this.SCISSOR_BOX : this.VIEWPORT) as Int32Array;
+      this.readPixels(width >> 1, low + (height >> 1), 1, 1, this.RGBA, this.UNSIGNED_BYTE, point);
       if (this.getError() === 0 && point[3] === 255) seen.drawn++;
       else seen.blank++;
     };
