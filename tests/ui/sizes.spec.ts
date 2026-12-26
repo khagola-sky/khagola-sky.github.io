@@ -114,6 +114,10 @@ for (const [path, width, height] of PAGES) {
     }
     await page.locator('#cosmos-button').click();
     await expect(page.locator('#cosmos')).toBeVisible();
+    await check('cosmos, the globe');
+    await page.locator('#cosmos-all').click();
+    await check('cosmos, all worlds');
+    await page.locator('#cosmos-list-dialog [data-world=bharata]').click();
     // Those with a painting, the longest title, or, with the Sun, one more button.
     const looked: Record<number, string> = { 2: 'Kailasa', 5: 'Jambudvipa', 9: 'the Sun', 13: 'the worlds above', 16: 'Vishnu', 17: 'Vaikuntha', 18: 'Shivaloka' };
     for (let stop = 1; stop <= 18; stop++) {

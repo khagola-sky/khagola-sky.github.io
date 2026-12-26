@@ -25,13 +25,25 @@
   background: linear-gradient(90deg, transparent 7px, var(--rule) 7px 8px, transparent 8px calc(100% - 8px), var(--rule) calc(100% - 8px) calc(100% - 7px), transparent calc(100% - 7px)), var(--page);
 }
 #cosmos-card h2 { font: 22px/1.2 var(--display); }
+#cosmos-head { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; }
+#cosmos-fold { margin: -5px -10px 0 0; border: 0; background: none; }
+#cosmos-hint { flex: none; font-size: 13px; line-height: 1.35; color: var(--muted); margin: 0 0 6px; }
+/* Folded, the card keeps its title and the way in and out, and leaves the rest of the screen to the view. */
+#cosmos.slim :is(#cosmos-verse, #cosmos-words) { display: none; }
+#cosmos.slim #cosmos-head { align-items: center; margin-bottom: 4px; }
+#cosmos.slim #cosmos-fold { margin-block: 0; }
+#cosmos.slim #cosmos-card { padding-block: 4px 8px; }
+#cosmos.slim #cosmos-card h2 { font-size: 17px; cursor: pointer; padding-block: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #cosmos-verse { font-size: 13px; color: var(--red); }
 #cosmos-words { flex: 0 1 auto; min-height: 0; overflow: auto; display: grid; gap: 5px; margin: 5px 0 8px; font-size: 14.5px; line-height: 1.42; -webkit-overflow-scrolling: touch; }
 #cosmos-words p + p { font-size: 13px; color: var(--muted); }
 #cosmos-steps { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #cosmos-steps button:disabled { opacity: .35; }
 #cosmos-steps button { padding: 0 12px; font-size: 14.5px; }
-#cosmos-count { font-size: 13px; color: var(--muted); text-align: center; }
+#cosmos-steps #cosmos-all { display: grid; justify-items: center; align-content: center; line-height: 1.2; padding: 0 10px; }
+#cosmos-count { font-size: 11.5px; color: var(--muted); }
+.worlds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 6px; }
+.worlds button { text-align: left; padding: 4px 12px; font-size: 15px; }
 /* A tap on an empty place leaves only the view and the way back. */
 #cosmos.clear :is(#cosmos-low, #cosmos-measures, #cosmos-what span) { display: none; }
 #cosmos-measures-dialog table { font-size: 14.5px; }
@@ -43,7 +55,7 @@
   #cosmos-card h2 { font-size: 19px; }
   #cosmos-what strong { font-size: 14px; }
   #cosmos-what span { font-size: 11px; }
-  #cosmos-steps button, #cosmos-top > button { font-size: 13px; padding-inline: 8px; }
+  #cosmos-steps button, #cosmos-steps #cosmos-all, #cosmos-top > button { font-size: 13px; padding-inline: 8px; }
 }
 @media (max-height: 520px) {
   #cosmos-what span { font-size: 11.5px; }
@@ -67,6 +79,7 @@
   #cosmos-what strong { font-size: 14px; }
   #cosmos-what span { font-size: 11px; line-height: 1.25; }
   #cosmos-card h2 { font-size: 20px; }
+  #cosmos.slim #cosmos-low { width: min(40vw, 310px); }
   #cosmos-top { column-gap: 6px; }
   #cosmos-top > button { white-space: nowrap; }
 }
@@ -76,4 +89,13 @@
   #cosmos-what { grid-area: auto; }
   #cosmos-top > #cosmos-measures { justify-self: end; }
 }
+/* On the smallest screens the words come first, and the day's button waits until the card is folded. */
+@media (max-height: 330px) {
+  #cosmos:not(.slim) #cosmos-day { display: none; }
+  #cosmos #cosmos-card h2 { font-size: 16px; }
+  #cosmos-verse { font-size: 12px; line-height: 1.25; }
+  #cosmos-words { margin-block: 3px 4px; }
+  #cosmos-card { padding-block: 5px; }
+}
+@media (max-width: 300px) and (max-height: 400px) { #cosmos:not(.slim) #cosmos-card { max-height: calc(100vh - 112px); max-height: calc(100dvh - 112px); } }
 @media (prefers-reduced-motion: reduce) { #cosmos { transition: none; } }

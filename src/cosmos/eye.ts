@@ -102,12 +102,12 @@ export class Eye {
     return t > 0 && Number.isFinite(t) ? { x: from[0] + (d[0] ?? 0) * t, y: from[1] + (d[1] ?? 0) * t } : undefined;
   }
 
-  /** What there is to see from here. It hangs on where the eye is alone, so that fingers and buttons lead to the same views. */
+  /** What there is to see from here. `above` is the open globe with its fourteen worlds. It hangs on where the eye is alone, so that fingers and buttons lead to the same views. */
   get scenes(): Scenes {
     const { far } = this;
     const [x, y, z] = this.place;
     return {
-      above: between(far, 180_000, 260_000) * (1 - between(far, 1_300_000, 2_000_000)),
+      above: between(far, 180_000, 260_000) * (1 - between(far, 1_700_000, 2_600_000)),
       kailasa: 1 - between(Math.hypot(x + 2, y + GIRDLE.near, z - 3), 16, 26),
       vishnu: between(far, 7_000_000, 10_500_000),
       vaikuntha: between(far, 24_000_000, 36_000_000),
@@ -122,9 +122,11 @@ export class Eye {
   get cut(): number {
     const [x, y, z] = this.place;
     const away = Math.hypot(x, y, z);
-    if (away <= REACH) return 0;
+    // The globe is open from every side.
+    const { above } = this.scenes;
+    if (away <= REACH || above === 1) return above;
     const least = Math.min(48, (Math.atan(SLOPE) - Math.asin(REACH / away)) / RAD);
-    return 1 - between(Math.asin(z / away) / RAD, least, least + 1.5);
+    return Math.max(above, 1 - between(Math.asin(z / away) / RAD, least, least + 1.5));
   }
 
   /** Whether the eye is inside Meru. */
@@ -141,9 +143,7 @@ export class Eye {
       // Going in from above leads to the cities on top of Meru.
       return at[2] < 0 || far > 300 || Math.hypot(at[0], at[1]) < 5 ? [0, 0, (MERU.height + 1.5) * (1 - between(far, 45, 300))] : undefined;
     }
-    // Far out, half way up to the worlds above. From under the earth, lower, so that the names there have room.
-    const up = between(far, 180_000, 300_000) * (1 - between(far, 550_000, 900_000));
-    return [0, 0, up * (180_000 * between(high, -8, 3) - 60_000)];
+    return [0, 0, 0];
   }
 
   private lean(share: number): void {
@@ -163,8 +163,8 @@ export class Eye {
     this.move(() => {
       this.round = (this.round + dx * 0.32 + 360) % 360;
       this.high = clamp(this.high + dy * 0.28, -88, 88);
-      // Only where a turn brings something else into view: the worlds below, or those far above.
-      if (this.far > 180_000 || (this.far <= 1500 && (this.high < 0 || this.at[2] < 0))) this.lean(Math.min(1, Math.abs(dy) / 90));
+      // Only where a turn brings the worlds below into view.
+      if (this.far <= 1500 && (this.high < 0 || this.at[2] < 0)) this.lean(Math.min(1, Math.abs(dy) / 90));
     });
   }
 

@@ -153,7 +153,9 @@ It is a view of its own, opened by **Cosmos** or by zooming out past the widest 
 
 **Settled:** Lokaloka is a mountain 12.5 crore wide and high. The owner chose it on 2026-12-25.
 
-**Moving by hand (2026-12-26):** the owner could not pinch past the other eggs, turn down to Patala, or see the upper worlds from every side. What is shown now depends on where the eye is, not on which button was pressed, so a pinch goes all the way to Shivaloka and the card follows. A drag turns right round the earth. The near side of Lokaloka is cut open when the eye comes down beside it. Far out, names for Svarga and the lower worlds hang at Meru and lead to them, because at that scale they are too small to see. Tested with simulated touches in Chrome, not on the owner's phone.
+**Moving by hand (2026-12-26):** the owner could not pinch past the other eggs, turn down to Patala, or see the upper worlds from every side. What is shown now depends on where the eye is, not on which button was pressed, so a pinch goes all the way to Shivaloka and the card follows. A drag turns right round the earth. The near side of Lokaloka is cut open when the eye comes down beside it. From middle distances, names for Svarga and the lower worlds hang at Meru and lead to them, because at that scale they are too small to see. Tested with simulated touches in Chrome, not on the owner's phone.
+
+**The open globe (2026-12-26):** the owner found the lower worlds too tiny to notice, and the shells hard to make out. The cosmos now opens on the whole egg, cut open: seven wrappings outside, the seven upper and seven lower worlds inside, equally large and evenly set, with Ananta and the water beneath. Even spacing is not the texts' own, so the cards say so and **Measures** has the true distances. **All worlds** lists every one, to go straight to it. The card closes, stays closed on the way, and gives way as soon as a hand moves the view.
 
 **Blocky drawing (2026-12-25):** a slow phone drew the cosmos with fewer pixels and never went back. Now it does so only while the picture moves. Not confirmed on the owner's phone.
 

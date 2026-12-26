@@ -6,8 +6,8 @@ import { Gallery } from './art.ts';
 import type { Painting } from './art.ts';
 import type { Eye } from './eye.ts';
 import { between, PAST } from './eye.ts';
-import { LIGHT_NAMES, LOWER_NAMES, RING_NAMES, UPPER_NAMES } from './names.ts';
-import { ANANTA_DEPTH, BRAHMA_CITY, GIRDLE, GOLD, heightOf, LIGHTS, LOKALOKA, LOWER, LOWER_STEP, MANASOTTARA, MERU, RINGS, SECOND_AXLE, SHELL, UPPER, UPPER_REACH } from './measures.ts';
+import { LIGHT_NAMES, LOWER_NAMES, RING_NAMES, WORLD_NAMES } from './names.ts';
+import { ANANTA_DEPTH, BRAHMA_CITY, FOURTEEN, GIRDLE, GLOBE, GOLD, heightOf, LIGHTS, LOKALOKA, LOWER, LOWER_STEP, MANASOTTARA, MERU, RINGS, SECOND_AXLE, SHELL, WRAPPINGS } from './measures.ts';
 
 const RAD = Math.PI / 180;
 /** A place on a round, by its bearing clockwise from the north. */
@@ -27,7 +27,6 @@ const FIXED: readonly Name[] = [
   { id: 'bharata', text: t('Himalaya'), at: [13, -40, 11], from: 45, to: 330 },
   { id: 'manasottara', text: t('Manasottara'), at: around(222, MANASOTTARA), from: 24_000, to: 110_000 },
   { id: 'gold', text: t('The golden land'), at: around(150, (GOLD.inner + GOLD.outer) / 2), from: 50_000, to: 330_000, lead: true },
-  { id: 'dark', text: t('The land without light'), at: around(180, (LOKALOKA.outer + SHELL) / 2), from: 420_000, to: 1_200_000 },
 ];
 /** The cities of the four guardians on Manasottara (5.21.7). */
 const CITIES: readonly (readonly [string, number])[] = [[t('Indra’s city'), 90], [t('Yama’s city'), 180], [t('Varuna’s city'), 270], [t('Soma’s city'), 0]];
@@ -77,8 +76,8 @@ export class Drawing {
     if (far > 1_500_000) this.gallery.get('vishnu');
     if (far < 160 && eye.place[2] > MERU.height) this.cities(names);
     if (kailasa > 0) this.stand('shiva', [-2, -GIRDLE.near, 5], 5, kailasa);
-    if (above > 0 && !under) this.upper(above, names);
-    if (far > 1500 && far < 2_000_000) this.signs(names);
+    if (above > 0) this.globe(above, names, chosen);
+    else if (far > 1500 && far < 180_000) this.signs(names);
     if (under) {
       if (far <= 1500) this.below(names);
     } else {
@@ -90,11 +89,10 @@ export class Drawing {
         const at = ring.id === 'jambu' ? around(eye.round + 100, 50) : around(eye.round + (far < 700 ? 75 : ring.sea ? 180 : 0), (ring.inner + ring.outer) / 2);
         names.push({ id: ring.id, text: RING_NAMES[ring.id], at, from: 0, to: 120_000 });
       }
-      if (far > 90_000 && far < 700_000) names.push({ id: 'lokaloka', text: t('Lokaloka'), at: around(eye.round + (above > 0 ? 235 : 180), (LOKALOKA.inner + LOKALOKA.outer) / 2, LOKALOKA.height * 0.94), from: 0, to: 700_000, lead: true });
-      if (far > 420_000) names.push({ id: 'shell', text: far > 1_500_000 ? t('Our own egg') : t('The shell of the egg'), at: [0, 0, far > 1_500_000 ? -SHELL * 1.75 : SHELL * 0.98], from: 0, to: 9e9 });
+      if (far > 90_000 && above === 0 && far < 700_000) names.push({ id: 'lokaloka', text: t('Lokaloka'), at: around(eye.round + 180, (LOKALOKA.inner + LOKALOKA.outer) / 2, LOKALOKA.height * 0.94), from: 0, to: 700_000, lead: true });
+      if (far > 2_600_000) names.push({ id: 'shell', text: t('Our own egg'), at: [0, 0, -SHELL * 1.75], from: 0, to: 9e9 });
     }
-    // The upper worlds stand over the golden land, and need the room.
-    this.names(names.filter((name) => far >= name.from && far < name.to && !(above > 0 && name.id === 'gold')), chosen);
+    this.names(names.filter((name) => far >= name.from && far < name.to && !(above > 0 && (name.id === 'gold' || name.id === 'manasottara'))), chosen);
   }
 
   /** Whether Meru stands between the eye and a place. */
@@ -367,13 +365,29 @@ export class Drawing {
     pen.restore();
   }
 
-  /** The thread from Dhruva up through the upper worlds, and their names beside them. */
-  private upper(alpha: number, names: Name[]): void {
-    const top = UPPER.at(-1)?.height ?? 0;
-    this.path([[0, 0, heightOf('dhruva')], [0, 0, top]], '#ffe9b8', 1.2, 0.45 * alpha);
-    this.spark([0, 0, top], 3, '#fff6df', alpha, 9);
-    if (alpha > 0.6) for (const { id, height } of UPPER) names.push({ id, text: UPPER_NAMES[id], at: around(this.eye.round + (id === 'jana' ? 90 : -90), UPPER_REACH, height), from: 0, to: 1_200_000, lead: true, beside: id === 'jana' ? -8 : 8 });
-    this.stand('brahma', [0, 0, top + UPPER_REACH * 0.62], UPPER_REACH * 1.25, alpha);
+  /** The names of the open globe, the thread its worlds hang on, Brahma at the top and Ananta at the foot. */
+  private globe(alpha: number, names: Name[], chosen: CardId | undefined): void {
+    const { eye } = this;
+    const top = FOURTEEN.at(-1)?.height ?? 0;
+    this.path([[0, 0, -GLOBE.ananta], [0, 0, top]], '#ffe9b8', 1.2, 0.35 * alpha);
+    this.spark([0, 0, top], 3, '#fff6df', alpha, 7);
+    this.stand('brahma', [0, 0, top + GLOBE.reach * 0.6], GLOBE.reach * 1.2, alpha);
+    if (alpha > 0.6) {
+      this.hoods([0, 0, -GLOBE.ananta], 900);
+      const picked = FOURTEEN.find(({ id }) => id === chosen);
+      if (picked) this.path(Array.from({ length: 73 }, (_, i) => around(i * 5, GLOBE.reach * 1.04, picked.height)), '#ffd98a', 2.4, 0.95);
+      // To the right and the left by turns, so that each has room for a finger.
+      const beside = (i: number) => ({ at: (height: number) => around(eye.round + (i % 2 ? -90 : 90), GLOBE.reach, height), beside: i % 2 ? 9 : -9 });
+      FOURTEEN.forEach(({ id, height }, i) => {
+        const side = beside(i);
+        const leads = id === 'bhur' ? 'islands' : id === 'svarga' ? 'svarga' : i < 7 ? 'under' : undefined;
+        names.push({ id, text: WORLD_NAMES[id], at: side.at(height), beside: side.beside, from: 0, to: 9e9, lead: true, ...(leads ? { leads } : {}) });
+      });
+      names.push({ id: 'ananta', text: t('Ananta'), at: beside(1).at(-GLOBE.ananta), beside: 9, from: 0, to: 9e9, lead: true, leads: 'under' });
+      names.push({ id: 'wrappings', text: t('Seven wrappings'), at: [0, 0, SHELL * (1 + WRAPPINGS * GLOBE.wrap)], rise: 13, from: 0, to: 9e9, lead: true });
+      names.push({ id: 'waters', text: t('Water'), at: around(eye.round - 90, SHELL * 0.2, -(GLOBE.water + SHELL) / 2), from: 0, to: 9e9 });
+      names.push({ id: 'lokaloka', text: t('Lokaloka'), at: around(eye.round - 90, (LOKALOKA.inner + LOKALOKA.outer) / 2 + 26_000, LOKALOKA.height * 0.32), from: 0, to: 9e9 });
+    }
   }
 
   /** From far out Svarga and the lower worlds are too small to see. Their names hang over and under Meru, and lead to them. */
@@ -406,17 +420,23 @@ export class Drawing {
     });
   }
 
-  /** The names of the lower worlds, and the hoods of Ananta. */
+  /** The names of the lower worlds, and Ananta under them. */
   private below(names: Name[]): void {
-    const { pen, eye } = this;
+    const { eye } = this;
     // On a narrow screen the names stand inside the edge of each world.
     const side = eye.round - 90;
     LOWER.forEach((id, i) => { names.push({ id, text: LOWER_NAMES[id], at: around(side, 25, -(i + 1) * LOWER_STEP), from: 0, to: 9e9, lead: true }); });
     names.push({ id: 'ananta', text: t('Ananta'), at: around(side, 25, -ANANTA_DEPTH + 9), from: 0, to: 9e9, lead: true });
     names.push({ id: 'jambu', text: t('Jambudvipa'), at: around(side, 25, 0), from: 0, to: 9e9, lead: true });
-    const seat = eye.project([0, 0, -ANANTA_DEPTH]);
+    this.hoods([0, 0, -ANANTA_DEPTH], 1);
+  }
+
+  /** The hoods of Ananta, in three rows. */
+  private hoods(at: Vector, scale: number): void {
+    const { pen, eye } = this;
+    const seat = eye.project(at);
     if (!seat) return;
-    const unit = (1 / seat.far / eye.lens[1]) * eye.screen.height * 0.5;
+    const unit = (scale / seat.far / eye.lens[1]) * eye.screen.height * 0.5;
     // Hoods in three rows, the farthest first, each with its gem.
     for (const [count, reach, size] of [[15, 25, 4.6], [11, 19, 4.8], [7, 13, 5.2]] as const) {
       const heads = Array.from({ length: count }, (_, i) => {

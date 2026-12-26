@@ -2,7 +2,8 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { undrawn } from './undrawn.ts';
 
-async function open(page: Page, path = '/', drawn = false): Promise<void> {
+/** Opens the cosmos and goes to the first stop, or stays at the globe with which it opens. */
+async function open(page: Page, path = '/', drawn = false, first = 'bharata'): Promise<void> {
   if (!drawn) await undrawn(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // 21:30 in India is 21:54 by the Sun's mean round at Kanchrapara.
@@ -10,13 +11,21 @@ async function open(page: Page, path = '/', drawn = false): Promise<void> {
   await page.goto(path);
   await page.locator('#cosmos-button').click();
   await expect(page.locator('#cosmos')).toBeVisible();
+  if (first) await go(page, first);
+}
+
+/** Goes to a world by the list of them all. */
+async function go(page: Page, world: string): Promise<void> {
+  await page.locator('#cosmos-all').click();
+  await page.locator(`#cosmos-list-dialog [data-world=${world}]`).click();
+  await expect(page.locator('#cosmos-list-dialog')).toBeHidden();
 }
 
 test('leaves the sky for the world of Canto 5 and comes back', async ({ page }) => {
-  await open(page);
+  await open(page, '/', false, '');
   await expect(page.locator('#cosmos-what')).toContainText('Srimad Bhagavatam');
   await expect(page.locator('#cosmos-what')).toContainText('not the sky of the Surya Siddhanta');
-  await expect(page.locator('#cosmos-title')).toHaveText('Bharata, where we stand');
+  await expect(page.locator('#cosmos-title')).toHaveText('Our universe, cut open');
   await expect(page.locator('#cosmos-back')).toBeFocused();
   await page.locator('#cosmos-back').click();
   await page.clock.runFor(1000);
@@ -126,7 +135,7 @@ test('fetches the old paintings only on the way to them', async ({ page }) => {
   page.on('response', (r) => { if (r.ok()) asked.push(r.url()); });
   await open(page);
   await page.clock.runFor(500);
-  expect(asked.filter((url) => /(brahma|shiva|vishnu|vaikuntha)-/.test(url))).toEqual([]);
+  expect(asked.filter((url) => /(shiva|vishnu|vaikuntha)-/.test(url))).toEqual([]);
   for (let i = 1; i < 17; i++) {
     await page.locator('#cosmos-further').click();
     await page.clock.runFor(500);
@@ -159,43 +168,66 @@ test('a pinch goes on past the multiverse to the last view, and back', async ({ 
   const title = page.locator('#cosmos-title');
   const met: string[] = [];
   for (let i = 0; i < 9; i++) {
-    await pinch(90, 60);
+    await pinch(80, 53);
     const now = await title.innerText();
     if (met.at(-1) !== now) met.push(now);
   }
   expect(met.slice(-3)).toEqual(['Vishnu, past all the eggs', 'Vaikuntha, his own place', 'Shivaloka, beside Vaikuntha']);
   const back: string[] = [];
   for (let i = 0; i < 9; i++) {
-    await pinch(60, 90);
+    await pinch(53, 80);
     back.push(await title.innerText());
   }
   expect(back).toEqual(expect.arrayContaining(['Vaikuntha, his own place', 'Vishnu, past all the eggs', 'Eggs without number']));
 });
 
-test('a drag leads under the earth, and a name there leads to it', async ({ page }) => {
-  await open(page);
-  for (let i = 1; i < 14; i++) await page.locator('#cosmos-further').click();
-  await expect(page.locator('#cosmos-title')).toHaveText('The egg of the world');
-  const box = await page.locator('#cosmos-names').boundingBox();
-  if (!box) throw new Error('Nothing on screen');
-  const beside = box.width > box.height && box.height < 520;
-  const x = box.width * (beside ? 0.7 : 0.5);
-  await page.mouse.move(x, box.height * 0.6);
-  await page.mouse.down();
-  await page.mouse.move(x, box.height * 0.6 - 250, { steps: 12 });
-  await page.mouse.up();
-  await page.clock.runFor(200);
-  // Looking up from beneath, nothing but the names of the lower worlds hangs under the middle.
-  const [top, low] = [await page.locator('#cosmos-top').boundingBox(), await page.locator('#cosmos-low').boundingBox()];
-  const title = page.locator('#cosmos-title');
-  const middle = beside ? ((low?.x ?? 0) + (low?.width ?? 0) + box.width) / 2 : box.width / 2;
-  const bottom = beside ? box.height : low?.y ?? 0;
-  for (let y = (top?.height ?? 0) + 20; y < bottom - 6 && await title.innerText() === 'The egg of the world'; y += 9) {
-    await page.mouse.click(middle + 22, y);
-    await page.clock.runFor(50);
-    // A tap on nothing puts the card away, and the next brings it back.
-    await page.mouse.click(middle + 22, y);
+test('opens on the globe, where a name of a lower world leads to it', async ({ page }) => {
+  await open(page, '/', false, '');
+  await page.clock.runFor(1000);
+  await expect(page.locator('#cosmos-count')).toHaveText('14 of 18');
+  const [box, top, low] = [await page.locator('#cosmos-names').boundingBox(), await page.locator('#cosmos-top').boundingBox(), await page.locator('#cosmos-low').boundingBox()];
+  if (!box || !top || !low) throw new Error('Nothing on screen');
+  const bottom = low.width < box.width * 0.8 && box.height <= 520 ? box.height : low.y;
+  for (let y = (top.height + bottom) / 2 + 30; y < bottom - 6 && await page.locator('#cosmos-count').innerText() === '14 of 18'; y += 7) {
+    await page.mouse.click(box.width / 2 + 45, y);
     await page.clock.runFor(50);
   }
   await expect(page.locator('#cosmos-count')).toHaveText('6 of 18');
+  await expect(page.locator('#cosmos-words')).toBeVisible();
+});
+
+test('the card can be closed, stays closed on the way, and gives way to a moving hand', async ({ page }) => {
+  await open(page);
+  const words = page.locator('#cosmos-words');
+  await expect(words).toBeVisible();
+  await page.locator('#cosmos-fold').click();
+  await expect(words).toBeHidden();
+  await page.locator('#cosmos-further').click();
+  await expect(page.locator('#cosmos-title')).toHaveText('Kailasa, the home of Shiva');
+  await expect(words).toBeHidden();
+  await page.locator('#cosmos-title').click();
+  await expect(words).toBeVisible();
+  const box = await page.locator('#cosmos-names').boundingBox();
+  if (!box) throw new Error('Nothing on screen');
+  const [x, y] = [box.width * 0.75, box.height * 0.4];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 40, y, { steps: 4 });
+  await page.mouse.up();
+  await expect(words).toBeHidden();
+});
+
+test('the list leads straight to every world', async ({ page }) => {
+  await open(page);
+  await page.locator('#cosmos-all').click();
+  const ids = await page.locator('#cosmos-list-dialog [data-world]').evaluateAll((all) => all.map((e) => e.getAttribute('data-world') ?? ''));
+  expect(ids).toHaveLength(29);
+  await page.locator('#cosmos-list-dialog .close').click();
+  const titles = new Set<string>();
+  for (const id of ids) {
+    await go(page, id);
+    titles.add(await page.locator('#cosmos-title').innerText());
+    await expect(page.locator('#cosmos-words')).toBeVisible();
+  }
+  expect(titles.size).toBe(ids.length);
 });

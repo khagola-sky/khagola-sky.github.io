@@ -8,7 +8,7 @@ import type { LightId, LOWER, Ring, UPPER } from './measures.ts';
 
 export type CardId =
   | Ring['id'] | Exclude<LightId, 'sun'> | (typeof LOWER)[number] | (typeof UPPER)[number]['id']
-  | 'bharata' | 'lands' | 'meru' | 'under' | 'doubling' | 'islands' | 'sun' | 'ladder' | 'gold' | 'lokaloka' | 'shell' | 'manasottara' | 'ananta' | 'dark' | 'above' | 'eggs' | 'kailasa' | 'svarga' | 'vishnu' | 'vaikuntha' | 'shivaloka';
+  | 'bharata' | 'lands' | 'meru' | 'under' | 'doubling' | 'islands' | 'sun' | 'ladder' | 'gold' | 'lokaloka' | 'shell' | 'manasottara' | 'ananta' | 'dark' | 'above' | 'eggs' | 'kailasa' | 'svarga' | 'vishnu' | 'vaikuntha' | 'shivaloka' | 'wrappings' | 'waters' | 'bhur' | 'bhuvar';
 
 export interface Card {
   readonly title: string;
@@ -24,7 +24,7 @@ export interface Card {
 
 const COLOURS = t('The colours of the lands are ours. The text does not give them.');
 const BRAHMA = t('Painting of Brahma: Chamba, about 1700. Cleveland Museum of Art.');
-const HEIGHTS = t('The height is from the Vishnu Purana. The width and look are ours.');
+const HEIGHTS = t('The height is from the Vishnu Purana. In the drawing the worlds are set evenly, and the width and look are ours.');
 const ABOVE = t('The text gives heights, not places round the circle, so all are drawn above the Sun.');
 
 export const CARDS: Readonly<Record<CardId, Card>> = {
@@ -68,7 +68,7 @@ export const CARDS: Readonly<Record<CardId, Card>> = {
   under: {
     title: t('Beneath the earth'),
     text: t('Seven worlds lie one under another, 10 thousand yojanas apart. The text calls them heavens in the hollows, finer than heaven itself. No sun reaches them. The gems on the serpents’ hoods give light. Below them all is Ananta, who holds up the earth on one of his thousand heads, where it looks like a mustard seed.'),
-    note: t('How wide they are is read in different ways. They are drawn as wide as Jambudvipa. From far out they are too small to see, so only their names hang there.'),
+    note: t('How wide they are is read in different ways. They are drawn as wide as Jambudvipa. From farther out, in the open globe, they are drawn farther apart than they are, so that each can be seen.'),
     verse: '24.7-13, 25.1-2',
   },
   atala: { title: t('Atala'), text: t('The first world below. Bala, son of Maya, lives here, the maker of ninety-six kinds of magic.'), verse: '24.16' },
@@ -154,7 +154,7 @@ export const CARDS: Readonly<Record<CardId, Card>> = {
   above: {
     title: t('The worlds above'),
     text: t('There are fourteen worlds: seven beneath the ground, and seven from the earth up. Bhurloka is the earth. Bhuvarloka is the air as far as the Sun, and Svarloka goes from the Sun to Dhruva. High over Dhruva stand Maharloka, Janaloka, Tapoloka and, highest of all, Brahmaloka, which is also called Satyaloka.'),
-    note: t('The Bhagavatam names these worlds. Their heights are from the Vishnu Purana. Neither says how wide the upper four are, so their width and look are ours.'),
+    note: t('The Bhagavatam names these worlds. Their heights are from the Vishnu Purana. Here they are set evenly, so that each can be seen. The true distances are under Measures. How wide the upper four are is not told.'),
     art: BRAHMA,
     source: t('Srimad Bhagavatam {0}; Vishnu Purana {1}', '2.5.36-39', '2.7'),
   },
@@ -164,11 +164,15 @@ export const CARDS: Readonly<Record<CardId, Card>> = {
   satya: { title: t('Brahmaloka, the world of Brahma'), text: t('Twelve crore yojanas above Tapoloka, and the last world below the shell. It is also called Satyaloka. There is no grief here, no age, death or fear. The only pain is pity, for those below who do not know the way.'), note: HEIGHTS, art: BRAHMA, source: t('Srimad Bhagavatam {0}; Vishnu Purana {1}', '2.2.26-27, 2.5.39', '2.7') },
   dark: { title: t('The land without light'), text: t('Beyond Lokaloka no sun has ever shone. Past it, they say, is the pure way of the masters of yoga.'), verse: '20.37, 20.42' },
   shell: {
-    title: t('The egg of the world'),
-    text: t('The whole of it lies inside an egg, 50 crore yojanas across. All the islands, the seas and the Sun’s road are the small bright eye in the middle, ringed by Lokaloka and the dark.'),
-    note: t('One crore is 100 lakh. The round shape follows from the verse, which puts the shell 25 crore yojanas from the Sun, in the middle.'),
-    verse: '20.38, 20.42-44',
+    title: t('Our universe, cut open'),
+    text: t('Our universe is a closed egg, 50 crore yojanas across. Here it is cut open. The earth lies across the middle. Seven worlds stand from the earth up, and seven beneath it, down to Ananta. Water lies at the bottom, and seven layers wrap it all round.'),
+    note: t('So that you can see them all, the worlds are set evenly here. By the texts the upper ones are crores of yojanas apart, and the lower ones only 10 thousand. The true distances are under Measures.'),
+    verse: '20.38, 20.42-44, 26.5, 26.38',
   },
+  wrappings: { title: t('The seven wrappings'), text: t('Seven layers go round our universe, one outside another: earth, water, fire, air, space, the sense of self, and the great principle. Each is ten times as thick as the one inside it.'), note: t('The colours are ours, and all seven are drawn equally thick. By the text the outermost would be a million times as thick as the innermost.'), source: t('Srimad Bhagavatam {0}', '3.11.40-41, 6.16.37') },
+  waters: { title: t('The water beneath'), text: t('Water lies beneath the earth, at the bottom of the egg. Between the two, on the south, are the home of the Pitris and the realm of Yama, who judges the dead.'), note: t('How deep the water is, and how far below Ananta, is not told.'), verse: '26.5-6' },
+  bhur: { title: t('Bhurloka, the earth'), text: t('The earth itself: Jambudvipa with Bharata in it, and round it seas and islands by turns, as far as the golden land and Lokaloka. All of it is one round, with Meru in the middle.'), source: t('Srimad Bhagavatam {0}; Vishnu Purana {1}', '2.5.38, 5.16-20', '2.7') },
+  bhuvar: { title: t('Bhuvarloka, the air'), text: t('The air between the earth and the Sun. High in it, below Rahu, live the Siddhas, the Charanas and the Vidyadharas. Lower down, as far as the wind blows and the clouds reach, Yakshas, Rakshasas and ghosts roam.'), note: t('It fills all the space up to the Sun. The disc only marks its place.'), source: t('Srimad Bhagavatam {0}; Vishnu Purana {1}', '5.24.4-6', '2.7') },
   eggs: {
     title: t('Eggs without number'),
     text: t('Seven wrappings go round our egg: earth, water, fire, air, space, the sense of self and the great principle. Each is ten times as thick as the one inside it. Yet the whole of it is like an atom, among crores upon crores of other eggs.'),

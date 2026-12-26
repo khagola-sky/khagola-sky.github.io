@@ -446,6 +446,9 @@ Canto 5 stops at Dhruva and the shell, so these come from other cantos and from 
 | Satyaloka free of grief, age and death, but for pity | | Bhagavatam 2.2.26-27 | Sanskrit only |
 | Seven wrappings from earth on, each ten times the last | | Bhagavatam 6.16.37, 3.11.40-41 | Sanskrit only. Wilson 214 has the same tenfold growth |
 | Crores of other eggs, like atoms | | Bhagavatam 3.11.41, 6.16.37 | Sanskrit only |
+| The egg told of as fourteenfold in the Puranas | | Bhagavatam 5.26.38 | Sanskrit only |
+| Bhuvarloka: Siddhas, Charanas and Vidyadharas below Rahu, then Yakshas and ghosts as far as the wind blows | | Bhagavatam 5.24.4-6 | Sanskrit only |
+| Water under the earth, with the Pitris and Yama's realm above it, on the south | depth not told | Bhagavatam 5.26.5-6 | Sanskrit only |
 | The highest place of Vishnu, without time or maya | | Bhagavatam 3.11.42, 2.9.10 | Sanskrit only |
 
 **Calculated:** Meru to Manasottara is 157.5 lakh, to the last shore 253.5 lakh, to Lokaloka 411 lakh. Vishvanatha gives the same sums. The Sun's place on its round is the hour by its mean motion at the longitude in use: noon in Bharata when it stands in the south.
@@ -497,11 +500,13 @@ Canto 5 stops at Dhruva and the shell, so these come from other cantos and from 
 
 ### What is ours in the drawing
 
+In the open globe: the cut, the even spacing of the fourteen worlds and their equal width, the discs that mark Bhuvarloka and Svarloka (which are whole spaces, not places), the colours of the worlds and wrappings, the equal thickness of the wrappings, and the depths of Ananta and the water.
+
 The cut through Lokaloka, seen from low down. The ladder of names under Meru from far out, whose spacing is not to scale.
 
 The towers of the cities on Meru, the colours of its eight low mountains, white for Kailasa included, the place and size of the paintings, and the specks of light round Vishnu.
 
-The width and lotus look of the upper worlds. The size, number and places of the other eggs, and their look. The wrappings are thin rings, not to scale.
+The width and lotus look of the upper worlds. The size, number and places of the other eggs, and their look.
 
 The colours of the lands and most seas, the shapes of peaks, the cross-section of Lokaloka, the straight course of the seven walls in each island, the places of the lights round their circle (all are above the Sun), the even spacing of the nakshatras, and the number of Ananta's heads. Lines, lights, names and Ananta are larger than scale. The four mountains that prop up Meru, with their trees and lakes (5.16.11-25), are not drawn.
 

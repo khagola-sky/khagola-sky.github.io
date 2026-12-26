@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Eye } from '../../src/cosmos/eye.ts';
-import { MERU, UPPER } from '../../src/cosmos/measures.ts';
+import { FOURTEEN, MERU } from '../../src/cosmos/measures.ts';
 import { nearestStop, STOPS } from '../../src/cosmos/stops.ts';
 
 const SCREEN = { width: 360, height: 800, top: 100, low: 300, left: 0 };
@@ -48,21 +48,24 @@ describe('the eye, moved by hand', () => {
     }
   });
 
-  it('cuts Lokaloka open only when the eye would be in or behind it', () => {
-    for (const { card } of STOPS.slice(0, stop('eggs'))) expect(at(card).cut, card).toBe(0);
-    const eye = at('above');
+  it('cuts Lokaloka open in the globe, and elsewhere only when the eye would be in or behind it', () => {
+    for (const { card } of STOPS.slice(0, stop('eggs'))) expect(at(card).cut, card).toBe(card === 'above' || card === 'shell' ? 1 : 0);
+    const eye = at('gold');
     drag(eye, -140);
     expect(eye.high).toBeGreaterThan(0);
     expect(eye.cut).toBe(1);
   });
 
-  it('keeps the highest and lowest of the worlds above on the screen when it comes down beside them', () => {
-    const eye = at('above');
-    drag(eye, -160);
-    for (const height of [0, UPPER.at(-1)?.height ?? 0]) {
-      const y = eye.project([0, 0, height])?.y ?? 0;
-      expect(y).toBeGreaterThan(SCREEN.top);
-      expect(y).toBeLessThan(SCREEN.height - SCREEN.low);
+  it('keeps all fourteen worlds on the screen, each clear of the next, however the globe is tilted', () => {
+    for (const tilt of [-100, 0, 70]) {
+      const eye = at('shell');
+      eye.screen = { ...SCREEN, low: 160 };
+      drag(eye, tilt);
+      const places = FOURTEEN.map(({ height }) => eye.project([0, 0, height])?.y ?? 0);
+      expect(Math.min(...places)).toBeGreaterThan(SCREEN.top);
+      expect(Math.max(...places)).toBeLessThan(SCREEN.height - SCREEN.low);
+      // Names stand to the left and the right by turns, so two on one side are two steps apart.
+      places.slice(2).forEach((y, i) => { expect((places[i] ?? 0) - y).toBeGreaterThan(20); });
     }
   });
 

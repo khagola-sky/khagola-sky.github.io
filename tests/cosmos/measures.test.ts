@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANANTA_DEPTH, GOLD, heightOf, hoursAt, LIGHTS, LOKALOKA, MANASOTTARA, RANGES, MERU, JAMBUDVIPA, RINGS, SECOND_AXLE, SHELL, sunBearing, UPPER, UPPER_REACH } from '../../src/cosmos/measures.ts';
+import { ANANTA_DEPTH, FOURTEEN, GOLD, heightOf, hoursAt, LIGHTS, LOKALOKA, MANASOTTARA, RANGES, MERU, JAMBUDVIPA, RINGS, SECOND_AXLE, SHELL, sunBearing, UPPER, GLOBE } from '../../src/cosmos/measures.ts';
 
 /** Lakhs of yojanas. */
 const lakh = (n: number) => n * 100;
@@ -43,7 +43,7 @@ describe('the measures of Canto 5', () => {
     const heights = [heightOf('dhruva'), ...UPPER.map((u) => u.height)];
     expect(UPPER.map((u) => u.id)).toEqual(['mahar', 'jana', 'tapas', 'satya']);
     expect(heights.slice(1).map((h, i) => h - (heights[i] ?? 0))).toEqual([1, 2, 8, 12].map((crore) => lakh(100 * crore)));
-    expect(Math.hypot(heights.at(-1) ?? 0, UPPER_REACH)).toBeLessThan(SHELL);
+    expect(Math.hypot(heights.at(-1) ?? 0, GLOBE.reach)).toBeLessThan(SHELL);
   });
 
   it('lets the second axle reach Dhruva from the first', () => {
@@ -62,5 +62,13 @@ describe('the measures of Canto 5', () => {
     expect([6, 12, 18, 0].map(sunBearing)).toEqual([90, 180, 270, 0]);
     expect(hoursAt(Date.UTC(2026, 11, 25, 6), 90)).toBe(12);
     expect(hoursAt(Date.UTC(2026, 11, 25, 6), -150)).toBe(20);
+  });
+
+  it('sets seven worlds from the earth up and seven beneath it inside the open globe', () => {
+    expect(FOURTEEN).toHaveLength(14);
+    expect(FOURTEEN[7]).toEqual({ id: 'bhur', height: 0 });
+    for (const { height } of FOURTEEN) expect(Math.hypot(height, GLOBE.reach)).toBeLessThan(SHELL);
+    expect(GLOBE.ananta).toBeGreaterThan(7 * GLOBE.down);
+    expect(GLOBE.water).toBeLessThan(SHELL);
   });
 });

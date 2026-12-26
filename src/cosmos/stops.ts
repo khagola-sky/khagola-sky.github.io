@@ -4,7 +4,7 @@ import type { CardId } from './cards.ts';
 import { around } from './drawing.ts';
 import type { Eye, Screen, Stand } from './eye.ts';
 import { PAST, toFit } from './eye.ts';
-import { ANANTA_DEPTH, GIRDLE, GOLD, heightOf, MANASOTTARA, MERU, RINGS, SHELL, UPPER } from './measures.ts';
+import { ANANTA_DEPTH, GIRDLE, GOLD, heightOf, MANASOTTARA, MERU, RINGS, SHELL } from './measures.ts';
 
 export interface Stop { readonly card: CardId; readonly stand: (screen: Screen, sun: number) => Stand; /** Whether the Sun's round is worth watching from here. */ readonly sun?: boolean }
 
@@ -34,9 +34,9 @@ export const STOPS: readonly Stop[] = [
   flat('gold', GOLD.outer * 0.98, 180, 48, true),
   // From within, over the lands, with the wall standing up behind them.
   { card: 'lokaloka', stand: (screen) => ({ at: [0, 20_000, 19_000], round: 180, high: 14, far: toFit(26_000, { ...screen, width: Math.max(screen.width, 700) }) }) },
-  // High enough for the eye to see over Lokaloka, whose crest hides the lower of these worlds from the side.
-  { card: 'above', stand: (screen) => ({ at: [0, 0, (UPPER.at(-1)?.height ?? 0) * 0.6], round: 180, high: 50, far: toFit(140_000, screen) }) },
-  flat('shell', SHELL * 1.04, 176, 57),
+  // The upper half of the open globe, and then the whole of it with its wrappings.
+  { card: 'above', stand: (screen) => ({ at: [0, 0, 104_000], round: 180, high: 13, far: Math.max(270_000, toFit(136_000, screen)) }) },
+  { card: 'shell', stand: (screen) => ({ at: MIDDLE, round: 176, high: 13, far: Math.min(1_600_000, toFit(SHELL * 1.35, screen)) }) },
   { card: 'eggs', stand: (screen) => ({ at: MIDDLE, round: 205, high: 22, far: Math.min(6_000_000, toFit(1_300_000, screen)) }) },
   past('vishnu'),
   past('vaikuntha'),

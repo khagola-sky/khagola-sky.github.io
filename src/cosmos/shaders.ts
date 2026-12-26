@@ -4,8 +4,8 @@
  * and it stays sharp from a mountain in Bharata out to the shell of the egg.
  * Every length comes from measures.ts. The colours are ours, save the gold.
  */
-import type { Colour, Ring } from './measures.ts';
-import { ANANTA_DEPTH, BRAHMA_CITY, GIRDLE, GOLD, JAMBUDVIPA, LOKALOKA, LOWER, LOWER_STEP, MANASOTTARA, MERU, RANGES, RINGS, SHELL, UPPER, UPPER_REACH, WRAPPINGS } from './measures.ts';
+import type { Colour, Ring, WorldId } from './measures.ts';
+import { ANANTA_DEPTH, BRAHMA_CITY, FOURTEEN, GIRDLE, GLOBE, GOLD, JAMBUDVIPA, LOKALOKA, LOWER, LOWER_STEP, MANASOTTARA, MERU, RANGES, RINGS, SHELL, WRAPPINGS } from './measures.ts';
 
 const n = (value: number) => value.toFixed(4);
 const vec = (c: Colour) => `vec3(${c.map(n).join(', ')})`;
@@ -39,13 +39,17 @@ const low = ([-1, 1] as const).flatMap((side) => (['y', 'x'] as const).flatMap((
   return `wall(o.${axis}, d.${axis}, ${n(side * off)}, ${axis === 'x' ? 'true' : 'false'}, ${n(GIRDLE.length / 2)}, ${n(GIRDLE.height)}, ${vec(colour)}, o, d, best, colour);`;
 }))).join('\n    ');
 
-/** The upper worlds from the highest down, as the eye above them meets them, and the light of each. */
-const UPPER_LIGHT: Readonly<Record<(typeof UPPER)[number]['id'], Colour>> = { satya: [1.0, 0.93, 0.76], tapas: [0.70, 0.82, 1.0], jana: [0.98, 0.66, 0.60], mahar: [1.0, 0.70, 0.30] };
-const above = [...UPPER].reverse().map(({ id, height }) => `loka(${n(height)}, ${vec(UPPER_LIGHT[id])}, o, d, best, seen, clear_);`).join('\n  ');
+/** The light of each world in the open globe, from Patala up. The colours are ours. */
+const WORLD_LIGHT: Readonly<Record<WorldId, Colour>> = {
+  patala: [0.86, 0.22, 0.34], rasatala: [0.72, 0.26, 0.62], mahatala: [0.44, 0.34, 0.82], talatala: [0.24, 0.50, 0.88], sutala: [0.18, 0.68, 0.72], vitala: [0.26, 0.72, 0.44], atala: [0.62, 0.70, 0.28],
+  bhur: [0, 0, 0], bhuvar: [0.56, 0.80, 0.92], svarga: [1.0, 0.76, 0.22], mahar: [1.0, 0.60, 0.26], jana: [0.98, 0.62, 0.62], tapas: [0.70, 0.80, 1.0], satya: [1.0, 0.94, 0.80],
+};
+const worldLight = FOURTEEN.map(({ id }, i) => `if (i < ${n(i + 0.5)}) return ${vec(WORLD_LIGHT[id])};`).join('\n  ');
 
 /** Earth, water, fire, air, space, the sense of self and the great principle, from the inside out. */
 const WRAPPING_COLOURS: readonly Colour[] = [[0.62, 0.40, 0.20], [0.20, 0.52, 0.80], [0.95, 0.40, 0.12], [0.62, 0.80, 0.74], [0.46, 0.42, 0.85], [0.80, 0.42, 0.66], [1.0, 0.86, 0.50]];
-const wrappings = WRAPPING_COLOURS.slice(0, WRAPPINGS).map((c, i) => `glow += ${vec(c)} * line(x - ${n(1.07 + i * 0.055)}, 0.006, pixel);`).join('\n  ');
+const layers = WRAPPING_COLOURS.map((c, i) => `if (x < ${n(i + 1)}) return ${vec(c)};`).join('\n  ');
+const wrappings = WRAPPING_COLOURS.slice(0, WRAPPINGS).map((c, i) => `glow += ${vec(c)} * line(x - ${n(1 + (i + 0.5) * GLOBE.wrap)}, 0.006, pixel);`).join('\n  ');
 
 export const VERTEX = /* glsl */ `
 varying vec2 vAt;
@@ -64,8 +68,8 @@ uniform vec3 uSun;
 uniform float uPixel;
 uniform float uFar;
 uniform float uAside;
-/** How far the upper worlds have come into view, from 0 to 1. */
-uniform float uAbove;
+/** How far the globe has opened, from 0 to 1. */
+uniform float uOpen;
 /** How far the eggs have given way to what lies past them. */
 uniform float uPast;
 /** How far the near half of Lokaloka is cut away, from the top down. */
@@ -241,14 +245,25 @@ void under(vec3 o, vec3 d, inout float best, inout vec3 colour) {
   colour = behind + colour * clear_;
 }
 
-/** One of the upper worlds: a lotus of light, seen through. */
+/** The colour of a world of the globe, counted from Patala. */
+vec3 worldLight(float i) {
+  ${worldLight}
+  return vec3(1.0);
+}
+/** The colour of a wrapping, counted from the innermost. */
+vec3 layer(float x) {
+  ${layers}
+  return vec3(0.0);
+}
+
+/** One of the fourteen worlds: a lotus of light, seen through. */
 void loka(float height, vec3 light, vec3 o, vec3 d, float best, inout vec3 seen, inout float clear_) {
   float t = (height - o.z) / d.z;
   if (t <= 0.0 || t >= best) return;
   vec2 p = (o + d * t).xy;
-  float w = length(p) / ${n(UPPER_REACH)};
+  float w = length(p) / ${n(GLOBE.reach)};
   if (w > 1.0) return;
-  float pixel = t * uPixel / max(0.15, abs(d.z)) / ${n(UPPER_REACH)};
+  float pixel = t * uPixel / max(0.15, abs(d.z)) / ${n(GLOBE.reach)};
   float row = floor(w * 4.0);
   float turn = atan(p.x, p.y) / 6.2831853 + 0.5;
   // Rows of petals, twice as many in each as in the one inside it.
@@ -258,7 +273,7 @@ void loka(float height, vec3 light, vec3 o, vec3 d, float best, inout vec3 seen,
   float edge = line(tip / 4.0, 0.003, pixel);
   float heart = exp(-w * w * 26.0);
   float rim = line(1.0 - w, 0.008, pixel);
-  float cover = clamp(0.34 + 0.30 * heart + 0.35 * edge + 0.6 * rim, 0.0, 1.0) * uAbove;
+  float cover = clamp(0.34 + 0.30 * heart + 0.35 * edge + 0.6 * rim, 0.0, 1.0) * uOpen;
   seen += light * (petal + 0.45 * edge + 0.9 * heart + 0.5 * rim) * cover * clear_;
   clear_ *= 1.0 - cover;
 }
@@ -321,6 +336,11 @@ void main() {
   float tGround = -o.z / d.z;
   vec3 colour = mix(vec3(0.030, 0.022, 0.034), vec3(0.075, 0.045, 0.040), exp(-abs(d.z) * 5.0));
 
+  // The half of the globe towards the eye is taken away. What is left ends at the upright plane through its middle.
+  vec2 facing = vec2(uRight.y, -uRight.x);
+  float tCut = -dot(o.xy, facing) / (dot(d.xy, facing) + 1.0e-6);
+  vec3 atCut = o + d * tCut;
+
   // The shell of the egg: its far wall behind everything, and a thin rim in front when seen from outside.
   float b = dot(o, d) / uFar;
   float c = (dot(o / uFar, o / uFar) - ${n(SHELL)} * ${n(SHELL)} / uFar / uFar);
@@ -337,12 +357,57 @@ void main() {
     } else colour = mix(colour, vec3(0.012, 0.009, 0.012), smoothstep(120000.0, 400000.0, uFar));
   }
 
+  if (uOpen > 0.0) {
+    rim *= 1.0 - uOpen;
+    const float OUT = ${n(1 + WRAPPINGS * GLOBE.wrap)};
+    float outside = dot(o / uFar, o / uFar) - ${n(SHELL)} * ${n(SHELL)} / uFar / uFar * OUT * OUT;
+    float meets = b * b - outside;
+    vec3 globe = vec3(0.012, 0.009, 0.012);
+    if (meets > 0.0) {
+      float first = (-b - sqrt(meets)) * uFar;
+      vec3 p = (o + d * first) / ${n(SHELL)};
+      float x = length(atCut) / ${n(SHELL)};
+      if (first > 0.0 && dot(p.xy, facing) < 0.0) {
+        // Over or under the edge, the outside of the half that is left.
+        globe = layer(${n(WRAPPINGS - 0.5)}) * (0.30 + 0.35 * rough(p.xy * 5.0 + p.z)) * (0.55 + 0.45 * abs(p.z));
+        best = first;
+      } else if (tCut > 0.0 && x < OUT) {
+        float pixel = tCut * uPixel / ${n(SHELL)};
+        if (x > 1.0) {
+          float at = (x - 1.0) / ${n(GLOBE.wrap)};
+          float turn = atan(atCut.x * facing.y - atCut.y * facing.x, atCut.z) / 6.2831853 + 0.5;
+          globe = layer(at) * (0.50 + 0.38 * roughRound(turn, 60.0, at * 2.0));
+          globe *= 1.0 - 0.6 * line(abs(fract(at + 0.5) - 0.5) * ${n(GLOBE.wrap)}, 0.0012, pixel);
+          best = tCut;
+        } else {
+          // The hollow inside, lighter towards the worlds in its middle.
+          vec3 wallAt = (o + d * (sqrt(max(h, 0.0)) - b) * uFar) / ${n(SHELL)};
+          float bands = rough(vec2(atan(wallAt.x, wallAt.y) * 5.0, wallAt.z * 9.0));
+          vec3 air = wallAt.z > 0.0 ? vec3(0.17, 0.115, 0.075) : vec3(0.095, 0.060, 0.085);
+          globe = air * (0.55 + 0.6 * bands) * (1.15 - 0.75 * x * x);
+          globe += vec3(0.95, 0.72, 0.38) * line(1.0 - x, 0.004, pixel) * 0.8;
+          float waves = 0.75 + 0.25 * sin(atCut.z / 900.0 + 3.0 * noise(atCut.xy / 9000.0));
+          if (atCut.z < ${n(-GLOBE.water)}) { globe = vec3(0.05, 0.20, 0.33) * waves; best = tCut; }
+          else {
+            float t = (${n(-GLOBE.water)} - o.z) / d.z;
+            vec3 q = o + d * t;
+            if (t > 0.0 && dot(q.xy, facing) < 0.0 && length(q) < ${n(SHELL)}) { globe = vec3(0.10, 0.33, 0.46) * (0.7 + 0.5 * noise(q.xy / 7000.0)); best = t; }
+          }
+          // The earth cut through, a plate across the middle.
+          if (atCut.z < 0.0 && atCut.z > -max(2600.0, tCut * uPixel * 1.5)) { globe = vec3(0.46, 0.29, 0.14); best = tCut; }
+        }
+      }
+    }
+    colour = mix(colour, globe, uOpen);
+  }
+
   bool below = o.z < 0.0;
-  if (tGround > 0.0) {
+  if (tGround > 0.0 && tGround < best) {
     vec2 p = (o + d * tGround).xy;
     float r = length(p);
     float pixel = tGround * uPixel * mix(1.0, 1.0 / max(abs(d.z), 0.02), abs(dot(normalize(d.xy + 1.0e-6), p / max(r, 1.0e-3))));
-    if (r < ${n(SHELL)}) {
+    // In the open globe the near half of the dark is gone, and the lands stand free.
+    if (r < ${n(SHELL)} && (dot(p, facing) < 0.0 || r < mix(${n(SHELL)}, ${n(GOLD.outer)}, uOpen))) {
       best = tGround;
       if (below) colour = mix(colour, vec3(0.17, 0.10, 0.070) * (0.4 + 0.8 * rough(p * 0.10)), exp(-r / max(210.0, uFar * 0.3)));
       else colour = ground(p, r, pixel, d);
@@ -425,21 +490,20 @@ void main() {
       for (int k = 0; k < 2; k++) {
         float t = k == 0 ? at.x : at.y;
         vec3 p = o + d * t;
-        if (t > 0.0 && t < best && p.z > 0.0 && p.z < (dot(p.xy, o.xy) > 0.0 ? front : CREST)) { best = t; colour = lokaloka(p, true); break; }
+        if (t > 0.0 && t < best && p.z > 0.0 && p.z < (dot(p.xy, facing) > 0.0 ? front : CREST)) { best = t; colour = lokaloka(p, true); break; }
       }
     }
     if (cone(o, d, ${n(LOKALOKA.outer)}, -K, at)) {
       for (int k = 0; k < 2; k++) {
         float t = k == 0 ? at.x : at.y;
         vec3 p = o + d * t;
-        if (t > 0.0 && t < best && p.z > 0.0 && p.z < (dot(p.xy, o.xy) > 0.0 ? front : CREST)) { best = t; colour = lokaloka(p, false); break; }
+        if (t > 0.0 && t < best && p.z > 0.0 && p.z < (dot(p.xy, facing) > 0.0 ? front : CREST)) { best = t; colour = lokaloka(p, false); break; }
       }
     }
     if (uCut > 0.0) {
       // Where it is cut, across the middle, its stone shows in layers.
-      vec2 facing = normalize(o.xy + 1.0e-5);
-      float t = -dot(o.xy, facing) / dot(d.xy, facing);
-      vec3 p = o + d * t;
+      float t = tCut;
+      vec3 p = atCut;
       float along = dot(p.xy, vec2(-facing.y, facing.x));
       float up = p.z / CREST;
       float inside = (1.0 - up) * ${n((LOKALOKA.outer - LOKALOKA.inner) / 2)} - abs(abs(along) - ${n((LOKALOKA.outer + LOKALOKA.inner) / 2)});
@@ -450,15 +514,20 @@ void main() {
       }
     }
   }
-  if (uAbove > 0.0 && !below) {
+  if (uOpen > 0.0) {
     vec3 seen = vec3(0.0);
     float clear_ = 1.0;
-    ${above}
+    // The nearest first, whichever way the eye looks.
+    for (int k = 0; k < ${String(FOURTEEN.length)}; k++) {
+      float i = d.z < 0.0 ? ${n(FOURTEEN.length - 1)} - float(k) : float(k);
+      float height = (i - 7.0) * (i < 7.0 ? ${n(GLOBE.down)} : ${n(GLOBE.up)});
+      if (abs(i - 7.0) > 0.5) loka(height, worldLight(i), o, d, best, seen, clear_);
+    }
     colour = seen + colour * clear_;
   }
   colour = mix(colour, vec3(0.86, 0.60, 0.30), rim * 0.75);
-  if (uFar > 900000.0) {
-    float beyond = smoothstep(900000.0, 2200000.0, uFar);
+  if (uFar > 1700000.0) {
+    float beyond = smoothstep(1700000.0, 2800000.0, uFar);
     colour = mix(colour, eggs(o, d) * (1.0 - 0.75 * uPast), beyond);
   }
   // A little noise, so that dark slopes do not show bands.

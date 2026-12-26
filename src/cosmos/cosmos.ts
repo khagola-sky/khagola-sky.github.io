@@ -11,9 +11,10 @@ import { bengali, t } from '../ui/text.ts';
 import type { CardId } from './cards.ts';
 import { CARDS } from './cards.ts';
 import { Drawing } from './drawing.ts';
-import type { Stand } from './eye.ts';
+import type { Screen, Stand } from './eye.ts';
 import { Eye } from './eye.ts';
 import { GOLD, hoursAt, JAMBUDVIPA, LOKALOKA, RINGS, SHELL, sunBearing } from './measures.ts';
+import { LIST } from './list.ts';
 import { FRAGMENT, VERTEX } from './shaders.ts';
 import { nearestStop, STOPS } from './stops.ts';
 import { measures } from './table.ts';
@@ -61,12 +62,17 @@ export class Cosmos {
   private readonly verse = make('p', 'cosmos-verse');
   private readonly words = make('div', 'cosmos-words', { tabindex: '-1' });
   private readonly count = make('span', 'cosmos-count');
+  private readonly all = make('button', 'cosmos-all', { type: 'button', 'aria-haspopup': 'dialog' }, make('span', '', {}, t('All worlds')), this.count);
+  private readonly list: HTMLDialogElement;
   private readonly nearer = make('button', 'cosmos-nearer', { type: 'button' }, t('Zoom in'));
   private readonly further = make('button', 'cosmos-further', { type: 'button', class: 'main' }, t('Zoom out'));
   private readonly dayName = make('span', '');
   private readonly day = make('button', 'cosmos-day', { type: 'button', 'aria-pressed': 'false' }, icon('M8 5.5v13l10-6.5z'), this.dayName);
   private readonly top: HTMLElement;
   private readonly low: HTMLElement;
+  /** Closes the card down to its title, or opens it again. */
+  private readonly fold = make('button', 'cosmos-fold', { type: 'button', class: 'icon' });
+  private readonly hint = make('p', 'cosmos-hint', {}, t('Tap a name to read about it. Drag to turn. Pinch to go in or out.'));
   private readonly root: HTMLElement;
   private readonly dialog: HTMLDialogElement;
 
@@ -74,8 +80,8 @@ export class Cosmos {
   private readonly drawing: Drawing;
   private readonly uniforms = {
     uEye: { value: [0, 0, 0] }, uRight: { value: [1, 0, 0] }, uUp: { value: [0, 0, 1] }, uBack: { value: [0, 1, 0] },
-    uLens: { value: [1, 1, 0] }, uSun: { value: [0, 1, 0] }, uPixel: { value: 0 }, uFar: { value: 1 }, uAside: { value: 0 }, uAbove: { value: 0 }, uPast: { value: 0 }, uCut: { value: 0 },
-  } satisfies Record<string, Uniform> as Record<'uEye' | 'uRight' | 'uUp' | 'uBack' | 'uLens' | 'uSun' | 'uPixel' | 'uFar' | 'uAside' | 'uAbove' | 'uPast' | 'uCut', Uniform>;
+    uLens: { value: [1, 1, 0] }, uSun: { value: [0, 1, 0] }, uPixel: { value: 0 }, uFar: { value: 1 }, uAside: { value: 0 }, uOpen: { value: 0 }, uPast: { value: 0 }, uCut: { value: 0 },
+  } satisfies Record<string, Uniform> as Record<'uEye' | 'uRight' | 'uUp' | 'uBack' | 'uLens' | 'uSun' | 'uPixel' | 'uFar' | 'uAside' | 'uOpen' | 'uPast' | 'uCut', Uniform>;
   private readonly camera = new Camera();
   private readonly shape = { kind: 'triangles', corners: { position: [3, new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0])] } } as const;
 
@@ -96,6 +102,10 @@ export class Cosmos {
   private leaving: ReturnType<typeof setTimeout> | undefined;
   /** Whether the visitor has moved the eye since the last stop. */
   private strayed = false;
+  /** Whether the card is closed down to its title. It stays so until the visitor asks for words again. */
+  private folded = false;
+  /** What the bars and the card leave free. The eye's own idea of it follows smoothly. */
+  private room: Screen = { width: 1, height: 1, top: 0, low: 0, left: 0 };
 
   constructor(private readonly host: Host) {
     this.top = make('header', 'cosmos-top', {},
@@ -103,17 +113,25 @@ export class Cosmos {
       make('p', 'cosmos-what', {}, make('strong', '', {}, t('Srimad Bhagavatam')), make('span', '', {}, t('Another picture of the world, not the sky of the Surya Siddhanta'))),
       make('button', 'cosmos-measures', { type: 'button', 'aria-haspopup': 'dialog' }, t('Measures')));
     const card = make('article', 'cosmos-card', { class: 'folio' },
-      make('div', '', { 'aria-live': 'polite' }, this.title, this.verse), this.words,
-      make('footer', 'cosmos-steps', {}, this.nearer, this.count, this.further));
+      make('div', 'cosmos-head', {}, make('div', '', { 'aria-live': 'polite' }, this.title, this.verse), this.fold), this.hint, this.words,
+      make('footer', 'cosmos-steps', {}, this.nearer, this.all, this.further));
     this.low = make('div', 'cosmos-low', {}, this.day, card);
     this.root = make('section', 'cosmos', { class: 'away', 'aria-label': t('The world of Srimad Bhagavatam') }, this.ground, this.sheet, this.top, this.low);
     this.root.hidden = true;
-    const close = make('button', '', { type: 'button', class: 'close icon', 'aria-label': t('Close') }, icon('M6.5 6.5l11 11M17.5 6.5l-11 11'));
-    this.dialog = make('dialog', 'cosmos-measures-dialog', { 'aria-labelledby': 'cosmos-measures-title' },
-      make('div', '', { class: 'sheet folio' }, make('header', '', {}, make('h2', 'cosmos-measures-title', {}, t('The measures of the world')), close), ...measures()));
-    document.body.append(this.root, this.dialog);
-    close.addEventListener('click', () => { closeDialog(this.dialog); });
-    this.dialog.addEventListener('click', (e) => { if (e.target === this.dialog) closeDialog(this.dialog); });
+    this.dialog = this.sheetOf('cosmos-measures', t('The measures of the world'), measures());
+    this.list = this.sheetOf('cosmos-list', t('All worlds, from the highest down'), LIST.flatMap(({ title, entries }) => [
+      make('h3', '', {}, title),
+      make('div', '', { class: 'worlds' }, ...entries.map(({ id, text, stop }) => {
+        const button = make('button', '', { type: 'button', 'data-world': id }, text);
+        button.addEventListener('click', () => {
+          closeDialog(this.list);
+          this.reach(id, stop);
+        });
+        return button;
+      })),
+    ]));
+    document.body.append(this.root, this.dialog, this.list);
+    this.all.addEventListener('click', () => { showDialog(this.list); });
     this.top.querySelector('#cosmos-measures')?.addEventListener('click', () => { showDialog(this.dialog); });
 
     const style = getComputedStyle(document.documentElement);
@@ -125,6 +143,8 @@ export class Cosmos {
       this.noPicture();
     }
     this.back.addEventListener('click', () => { this.leave(); });
+    this.fold.addEventListener('click', () => { this.slim(!this.folded); });
+    this.title.addEventListener('click', () => { if (this.folded) this.slim(false); });
     this.nearer.addEventListener('click', () => { this.visit(this.at - (this.strayed && this.eye.far > this.stand().far * 1.15 ? 0 : 1)); });
     this.further.addEventListener('click', () => { this.visit(this.at + 1); });
     this.day.addEventListener('click', () => { this.pass(this.passing === undefined); });
@@ -136,10 +156,19 @@ export class Cosmos {
       this.schedule();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.open && !this.dialog.hasAttribute('open')) this.leave();
+      if (e.key === 'Escape' && this.open && !this.dialog.hasAttribute('open') && !this.list.hasAttribute('open')) this.leave();
     });
     const faces = bengali ? ['17px "Tiro Bangla"', '14px "Hind Siliguri"'] : ['17px "Tiro Devanagari Sanskrit"', '14px Mukta'];
     void Promise.all(faces.map((face) => document.fonts.load(face, bengali ? 'বাংলা' : undefined))).then(() => { this.schedule(); });
+  }
+
+  private sheetOf(id: string, title: string, content: readonly HTMLElement[]): HTMLDialogElement {
+    const close = make('button', '', { type: 'button', class: 'close icon', 'aria-label': t('Close') }, icon('M6.5 6.5l11 11M17.5 6.5l-11 11'));
+    const dialog = make('dialog', `${id}-dialog`, { 'aria-labelledby': `${id}-title` },
+      make('div', '', { class: 'sheet folio' }, make('header', '', {}, make('h2', `${id}-title`, {}, title), close), ...content));
+    close.addEventListener('click', () => { closeDialog(dialog); });
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) closeDialog(dialog); });
+    return dialog;
   }
 
   /** Without WebGL the measures and the journey's words still tell it. */
@@ -156,11 +185,16 @@ export class Cosmos {
     this.ahead = 0;
     this.pass(false);
     this.resize();
-    // It opens low over Bharata and rises to the first stop.
-    this.at = 0;
-    this.show('bharata');
+    // It opens low over Bharata and draws back until the whole globe is in view, with every world in its place.
+    this.at = STOPS.findIndex(({ card }) => card === 'shell');
+    this.hint.hidden = false;
+    this.show('shell');
+    // Without a picture the words are all there is.
+    this.slim(this.painter !== undefined);
+    this.resize();
+    this.eye.screen = this.room;
     this.eye.go({ at: [0, -46, 4], round: 180, high: 3, far: 46 }, true, 0);
-    this.go(2600);
+    this.go(4200);
     this.resize();
     // The styles must know the starting state before it changes.
     void this.root.offsetWidth;
@@ -184,7 +218,7 @@ export class Cosmos {
   private stand(): Stand {
     const stop = STOPS[this.at];
     if (!stop) throw new Error('No such stop');
-    return stop.stand(this.eye.screen, this.sun());
+    return stop.stand(this.room, this.sun());
   }
 
   /** Once the fingers rest, the card tells of what they have led to. */
@@ -216,6 +250,27 @@ export class Cosmos {
     this.go();
   }
 
+  /** Goes to the stop that shows a world, and tells of that world. */
+  private reach(id: CardId, stop: CardId): void {
+    this.visit(STOPS.findIndex(({ card }) => card === stop));
+    if (id !== stop) this.show(id);
+    // Whoever picks a world wants to read of it. Its card may leave more or less room.
+    this.slim(false);
+    this.go();
+  }
+
+  /** Folds the card down to its title, or opens it. */
+  private slim(folded: boolean): void {
+    this.folded = folded;
+    this.root.classList.toggle('slim', folded);
+    this.root.classList.remove('clear');
+    this.fold.setAttribute('aria-expanded', String(!folded));
+    this.fold.setAttribute('aria-label', folded ? t('Read about this') : t('Close'));
+    this.fold.replaceChildren(icon(folded ? 'M6 15l6-6 6 6' : 'M6.5 6.5l11 11M17.5 6.5l-11 11'));
+    if (!folded) this.hint.hidden = true;
+    this.resize();
+  }
+
   private show(id: CardId): void {
     this.card = id;
     const { title, text, note, verse = '', source, art } = CARDS[id];
@@ -241,10 +296,14 @@ export class Cosmos {
     if (!this.open) return;
     const { clientWidth: width, clientHeight: height } = this.root;
     const beside = this.low.offsetTop > 0 && this.low.offsetWidth < width * 0.8 && height <= 520;
-    this.eye.screen = {
+    const { screen } = this.eye;
+    // Folded and sideways, the card is only a small thing in the corner.
+    this.room = {
       width, height, top: this.top.offsetHeight,
-      low: beside ? 0 : this.low.offsetHeight, left: beside ? this.low.offsetWidth : 0,
+      low: beside ? 0 : this.low.offsetHeight, left: beside && !this.folded ? this.low.offsetWidth : 0,
     };
+    const turned = screen.width !== width || screen.height !== height;
+    this.eye.screen = turned || this.host.calm() ? this.room : { ...this.room, low: screen.low, left: screen.left };
     this.drawing.resize(Math.min(window.devicePixelRatio, 2));
     this.schedule();
   };
@@ -289,6 +348,7 @@ export class Cosmos {
     this.scheduled = false;
     if (!this.open) return;
     let more = this.eye.step(now);
+    more = this.settleIn() || more;
     let changed = more || this.stale;
     this.stale = false;
     if (this.passing !== undefined) {
@@ -322,6 +382,16 @@ export class Cosmos {
     if (more) this.request();
   };
 
+  /** Lets the view slide into the room there is. Returns whether it is still sliding. */
+  private settleIn(): boolean {
+    const { screen } = this.eye;
+    const { low, left } = this.room;
+    if (screen.low === low && screen.left === left) return false;
+    const near = (from: number, to: number) => (Math.abs(to - from) < 1 ? to : from + (to - from) * 0.16);
+    this.eye.screen = { ...this.room, low: near(screen.low, low), left: near(screen.left, left) };
+    return true;
+  }
+
   private paint(): void {
     const { eye, uniforms: u } = this;
     const sun = this.sun();
@@ -335,7 +405,7 @@ export class Cosmos {
       u.uAside.value = eye.aside;
       u.uPixel.value = eye.pixel;
       u.uFar.value = eye.far;
-      u.uAbove.value = eye.scenes.above;
+      u.uOpen.value = eye.scenes.above;
       u.uPast.value = eye.scenes.vishnu;
       u.uCut.value = eye.cut;
       u.uSun.value = [Math.sin((sun * Math.PI) / 180), Math.cos((sun * Math.PI) / 180), 0];
@@ -352,7 +422,7 @@ export class Cosmos {
 
   /** The land or sea at a place on the screen. */
   private lying(x: number, y: number): CardId | undefined {
-    if (this.eye.place[2] < 0 || this.eye.far > 2_000_000) return undefined;
+    if (this.eye.place[2] < 0 || this.eye.far > 180_000) return undefined;
     const at = this.eye.ground(x, y);
     if (!at) return undefined;
     const r = Math.hypot(at.x, at.y);
@@ -371,6 +441,9 @@ export class Cosmos {
     let tap: { x: number; y: number; time: number } | undefined;
     const moved = () => {
       this.strayed = true;
+      // Whoever looks around wants the view, not the words.
+      if (!this.folded) this.slim(true);
+      this.hint.hidden = true;
       this.schedule();
     };
     let resting: ReturnType<typeof setTimeout> | undefined;
@@ -410,9 +483,11 @@ export class Cosmos {
         const box = sheet.getBoundingClientRect();
         const found = this.root.classList.contains('clear') ? undefined : this.find(e.clientX - box.left, e.clientY - box.top);
         if (found?.leads) {
-          this.visit(STOPS.findIndex(({ card }) => card === found.leads));
+          this.reach(found.id, found.leads);
+        } else if (found) {
           this.show(found.id);
-        } else if (found && found.id !== this.card) this.show(found.id);
+          this.slim(false);
+        } else if (!this.folded) this.slim(true);
         else this.root.classList.toggle('clear');
         this.resize();
       });

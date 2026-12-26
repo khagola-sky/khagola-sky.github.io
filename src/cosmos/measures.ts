@@ -77,8 +77,17 @@ export const heightOf = (id: LightId) => LIGHTS.find((l) => l.id === id)?.height
 export const UPPER = ([['mahar', 10_000], ['jana', 20_000], ['tapas', 80_000], ['satya', 120_000]] as const).map(([id], i, all) => ({
   id, height: heightOf('dhruva') + all.slice(0, i + 1).reduce((sum, [, step]) => sum + step, 0),
 }));
-/** Their width is not told. They are drawn as wide as the lands that have light. */
-export const UPPER_REACH = GOLD.outer;
+
+/**
+ * The open globe, from far out. By the texts the upper worlds are crores of yojanas apart and the lower ones
+ * 10 thousand, less than a hair's breadth on the screen. So there, and only there, the fourteen are set evenly
+ * above and below the earth. They are drawn as wide as the lands that have light. The true distances are above.
+ */
+export const GLOBE = { reach: GOLD.outer, up: 33_000, down: 25_000, ananta: 203_000, /** Water lies under the earth (5.26.5), how deep is not told. */ water: 221_000, /** How thick each of the seven wrappings is drawn, as a part of the shell's half-width. */ wrap: 0.035 } as const;
+/** The worlds of the globe from the lowest up, with the height at which each is drawn. */
+export const FOURTEEN: readonly { readonly id: WorldId; readonly height: number }[] = (['patala', 'rasatala', 'mahatala', 'talatala', 'sutala', 'vitala', 'atala', 'bhur', 'bhuvar', 'svarga', 'mahar', 'jana', 'tapas', 'satya'] as const)
+  .map((id, i) => ({ id, height: (i - 7) * (i < 7 ? GLOBE.down : GLOBE.up) }));
+export type WorldId = 'patala' | 'rasatala' | 'mahatala' | 'talatala' | 'sutala' | 'vitala' | 'atala' | 'bhur' | 'bhuvar' | 'svarga' | 'mahar' | 'jana' | 'tapas' | 'satya';
 
 /** The seven wrappings of the egg, from earth to the great principle (6.16.37). Each is ten times as thick as the last, so they are drawn as rings. */
 export const WRAPPINGS = 7;
