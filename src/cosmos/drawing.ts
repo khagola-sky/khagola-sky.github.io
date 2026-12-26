@@ -49,8 +49,10 @@ export class Drawing {
   }
 
   resize(ratio: number): void {
-    this.canvas.width = Math.round(this.eye.screen.width * ratio);
-    this.canvas.height = Math.round(this.eye.screen.height * ratio);
+    const [width, height] = [Math.round(this.eye.screen.width * ratio), Math.round(this.eye.screen.height * ratio)];
+    if (this.canvas.width === width && this.canvas.height === height) return;
+    this.canvas.width = width;
+    this.canvas.height = height;
     this.pen.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
 

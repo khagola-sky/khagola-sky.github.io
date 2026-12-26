@@ -3,19 +3,18 @@
  * It is fetched only when opened. Nothing in it is reckoned by the Surya Siddhanta.
  */
 import './cosmos.css';
-import type { Uniform } from '../sky/gl.ts';
-import { Camera, Painter } from '../sky/gl.ts';
 import { closeDialog, showDialog } from '../ui/dialog.ts';
-import { Pace } from '../ui/pace.ts';
 import { bengali, t } from '../ui/text.ts';
 import type { CardId } from './cards.ts';
 import { CARDS } from './cards.ts';
+import { Detail } from './detail.ts';
 import { Drawing } from './drawing.ts';
 import type { Screen, Stand } from './eye.ts';
 import { Eye } from './eye.ts';
 import { GOLD, hoursAt, JAMBUDVIPA, LOKALOKA, RINGS, SHELL, sunBearing } from './measures.ts';
 import { LIST } from './list.ts';
-import { FRAGMENT, VERTEX } from './shaders.ts';
+import type { Values } from './plate.ts';
+import { Plate } from './plate.ts';
 import { nearestStop, STOPS } from './stops.ts';
 import { measures } from './table.ts';
 
@@ -51,7 +50,7 @@ function icon(path: string): SVGElement {
 
 export class Cosmos {
   private readonly eye = new Eye();
-  private readonly pace = new Pace();
+  private readonly detail = new Detail();
   private readonly ground = make('canvas', 'cosmos-ground', { 'aria-hidden': 'true' });
   private readonly sheet = make('canvas', 'cosmos-names', {
     tabindex: '0', role: 'img',
@@ -76,14 +75,8 @@ export class Cosmos {
   private readonly root: HTMLElement;
   private readonly dialog: HTMLDialogElement;
 
-  private painter: Painter | undefined;
+  private plate: Plate | undefined;
   private readonly drawing: Drawing;
-  private readonly uniforms = {
-    uEye: { value: [0, 0, 0] }, uRight: { value: [1, 0, 0] }, uUp: { value: [0, 0, 1] }, uBack: { value: [0, 1, 0] },
-    uLens: { value: [1, 1, 0] }, uSun: { value: [0, 1, 0] }, uPixel: { value: 0 }, uFar: { value: 1 }, uAside: { value: 0 }, uOpen: { value: 0 }, uPast: { value: 0 }, uCut: { value: 0 },
-  } satisfies Record<string, Uniform> as Record<'uEye' | 'uRight' | 'uUp' | 'uBack' | 'uLens' | 'uSun' | 'uPixel' | 'uFar' | 'uAside' | 'uOpen' | 'uPast' | 'uCut', Uniform>;
-  private readonly camera = new Camera();
-  private readonly shape = { kind: 'triangles', corners: { position: [3, new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0])] } } as const;
 
   private at = 0;
   private card: CardId = 'bharata';
@@ -91,11 +84,15 @@ export class Cosmos {
   private scheduled = false;
   private stale = true;
   private settling: ReturnType<typeof setTimeout> | undefined;
-  /** Whether the next frame is the one drawn with all the pixels. */
-  private sharp = false;
-  /** Frames in a row that came quickly enough to spare. */
-  private quick = 0;
-  private last = 0;
+  /** Whether what is on the screen was drawn in a hurry. */
+  private rough = false;
+  /** Whether the sharp picture is being drawn, a strip each frame. */
+  private sharpening = false;
+  /** Whether the way in is still to begin, once the graphics are ready. */
+  private opening = false;
+  /** When the picture was last drawn in a movement that goes on, and when a finger last moved it. */
+  private drawn: number | undefined;
+  private touched = -Infinity;
   /** How far the passing day has gone ahead of the clock, in milliseconds, and when it last moved. */
   private ahead = 0;
   private passing: number | undefined;
@@ -137,8 +134,7 @@ export class Cosmos {
     const style = getComputedStyle(document.documentElement);
     this.drawing = new Drawing(this.sheet, this.eye, { display: style.getPropertyValue('--display'), text: style.getPropertyValue('--text') }, () => { this.schedule(); });
     try {
-      this.painter = new Painter(this.ground, false);
-      this.ground.addEventListener('webglcontextrestored', () => { this.schedule(); });
+      this.plate = new Plate(this.ground, () => { this.schedule(); });
     } catch {
       this.noPicture();
     }
@@ -173,7 +169,7 @@ export class Cosmos {
 
   /** Without WebGL the measures and the journey's words still tell it. */
   private noPicture(): void {
-    this.painter = undefined;
+    this.plate = undefined;
     this.ground.hidden = true;
   }
 
@@ -190,11 +186,11 @@ export class Cosmos {
     this.hint.hidden = false;
     this.show('shell');
     // Without a picture the words are all there is.
-    this.slim(this.painter !== undefined);
+    this.slim(this.plate !== undefined);
     this.resize();
     this.eye.screen = this.room;
     this.eye.go({ at: [0, -46, 4], round: 180, high: 3, far: 46 }, true, 0);
-    this.go(4200);
+    this.opening = true;
     this.resize();
     // The styles must know the starting state before it changes.
     void this.root.offsetWidth;
@@ -235,7 +231,7 @@ export class Cosmos {
   }
 
   private go(length?: number): void {
-    this.strayed = false;
+    this.strayed = this.opening = false;
     this.eye.go(this.stand(), this.host.calm(), performance.now(), length);
     this.schedule();
   }
@@ -281,7 +277,7 @@ export class Cosmos {
     this.count.textContent = t('{0} of {1}', this.at + 1, STOPS.length);
     this.nearer.disabled = this.at === 0;
     this.further.disabled = this.at === STOPS.length - 1;
-    this.day.hidden = !STOPS[this.at]?.sun || !this.painter;
+    this.day.hidden = !STOPS[this.at]?.sun || !this.plate;
     this.root.classList.remove('clear');
   }
 
@@ -303,36 +299,28 @@ export class Cosmos {
     };
     const turned = screen.width !== width || screen.height !== height;
     this.eye.screen = turned || this.host.calm() ? this.room : { ...this.room, low: screen.low, left: screen.left };
-    this.drawing.resize(Math.min(window.devicePixelRatio, 2));
+    this.drawing.resize(this.dots);
+    this.plate?.resize(width, height, this.dots);
     this.schedule();
   };
 
-  /**
-   * While the picture moves, a slow phone draws it with fewer pixels. Standing still it is drawn once more
-   * with all of them, or on a plain screen that is quick enough with twice as many, to smooth the edges.
-   */
-  private size(still: boolean): boolean {
-    const { width, height } = this.eye.screen;
-    const full = Math.min(window.devicePixelRatio, 2);
-    const ratio = still ? (this.quick >= 20 ? 2 : full) : Math.min(full, this.pace.limit);
-    if (this.ground.width === Math.floor(width * ratio) && this.ground.height === Math.floor(height * ratio)) return false;
-    this.painter?.resize(width * ratio, height * ratio);
-    return true;
+  /** Pixels of the screen used for each of the page. */
+  private get dots(): number {
+    return Math.min(window.devicePixelRatio, 2);
   }
 
+  /** Once nothing moves, the picture is drawn once more with all its pixels. */
   private settle(): void {
     clearTimeout(this.settling);
     this.settling = setTimeout(() => {
-      if (!this.open || !this.painter || !this.size(true)) return;
-      this.sharp = true;
-      this.stale = true;
+      if (!this.open || !this.plate) return;
+      this.sharpening = true;
       this.request();
-    }, 160);
+    }, 120);
   }
 
   /** Asks for the picture to be drawn afresh. */
   private schedule(): void {
-    this.sharp = false;
     this.stale = true;
     this.request();
   }
@@ -346,7 +334,14 @@ export class Cosmos {
   private readonly frame = (now: number): void => {
     this.scheduled = false;
     if (!this.open) return;
+    if (this.plate && !this.plate.ready()) {
+      this.request();
+      return;
+    }
+    if (this.opening) this.go(4200);
+    const drifting = this.eye.drifting;
     let more = this.eye.step(now);
+    if (drifting && !this.eye.drifting) this.follow();
     more = this.settleIn() || more;
     let changed = more || this.stale;
     this.stale = false;
@@ -364,21 +359,21 @@ export class Cosmos {
       }
       more = true;
     }
-    const gap = now - this.last;
-    this.last = now;
-    if (gap < 24) this.quick++;
-    else if (gap < 400) this.quick = 0;
-    if (more) this.sharp = false;
+    // Between two moves of a finger the frames go on, so that the time each takes is known.
+    more ||= now - this.touched < 100;
+    if (this.drawn !== undefined) this.detail.took(now - this.drawn, this.dots);
+    this.drawn = undefined;
     if (changed) {
-      if (!this.sharp) this.size(false);
+      clearTimeout(this.settling);
+      this.sharpening = false;
       this.paint();
-      if (!this.sharp && !more) this.settle();
+      if (more) this.drawn = now;
     }
-    if (this.pace.frame(now, more, window.devicePixelRatio)) {
-      this.resize();
-      more = true;
-    }
-    if (more) this.request();
+    if (this.sharpening && !more) {
+      this.sharpening = this.plate?.strip(this.values()) ?? false;
+      this.rough = this.sharpening;
+    } else if (!more && this.rough) this.settle();
+    if (more || this.sharpening) this.request();
   };
 
   /** Lets the view slide into the room there is. Returns whether it is still sliding. */
@@ -391,26 +386,22 @@ export class Cosmos {
     return true;
   }
 
+  private values(): Values {
+    const { eye } = this;
+    const { back, right, up } = eye.axes;
+    const sun = (this.sun() * Math.PI) / 180;
+    return {
+      uEye: eye.place, uBack: back, uRight: right, uUp: up, uLens: eye.lens, uAside: eye.aside, uPixel: eye.pixel, uFar: eye.far,
+      uOpen: eye.scenes.above, uPast: eye.scenes.vishnu, uCut: eye.cut, uSun: [Math.sin(sun), Math.cos(sun), 0],
+    };
+  }
+
   private paint(): void {
-    const { eye, uniforms: u } = this;
-    const sun = this.sun();
-    if (this.painter) {
-      const { back, right, up } = eye.axes;
-      u.uEye.value = eye.place;
-      u.uBack.value = back;
-      u.uRight.value = right;
-      u.uUp.value = up;
-      u.uLens.value = eye.lens;
-      u.uAside.value = eye.aside;
-      u.uPixel.value = eye.pixel;
-      u.uFar.value = eye.far;
-      u.uOpen.value = eye.scenes.above;
-      u.uPast.value = eye.scenes.vishnu;
-      u.uCut.value = eye.cut;
-      u.uSun.value = [Math.sin((sun * Math.PI) / 180), Math.cos((sun * Math.PI) / 180), 0];
-      this.painter.paint([{ shape: this.shape, vertex: VERTEX, fragment: FRAGMENT, uniforms: u, place: () => ({ middle: [0, 0, 0], size: 1 }) }], this.camera);
-      this.drawing.draw(sun, this.card);
-    }
+    if (!this.plate) return;
+    // The gold of the last places covers everything, so nothing is worked out behind it.
+    this.rough = this.eye.scenes.vaikuntha < 1;
+    if (this.rough) this.plate.quick(this.values(), this.detail.of(this.dots));
+    this.drawing.draw(this.sun(), this.card);
   }
 
   /** What stands at a place on the screen. */
@@ -438,8 +429,12 @@ export class Cosmos {
     const { sheet, eye } = this;
     const fingers = new Map<number, { x: number; y: number }>();
     let tap: { x: number; y: number; time: number } | undefined;
+    /** The last moves of the fingers, from which the view runs on. */
+    let trail: { time: number; x: number; y: number; out: number }[] = [];
     const moved = () => {
       this.strayed = true;
+      this.opening = false;
+      this.touched = performance.now();
       // Whoever looks around wants the view, not the words.
       if (!this.folded) this.slim(true);
       this.hint.hidden = true;
@@ -454,6 +449,8 @@ export class Cosmos {
     sheet.addEventListener('pointerdown', (e) => {
       tap = fingers.size === 0 ? { x: e.clientX, y: e.clientY, time: e.timeStamp } : undefined;
       sheet.setPointerCapture(e.pointerId);
+      eye.hold();
+      trail = [];
       fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     });
     sheet.addEventListener('pointermove', (e) => {
@@ -464,12 +461,16 @@ export class Cosmos {
       const other = [...fingers].find(([id]) => id !== e.pointerId)?.[1];
       fingers.set(e.pointerId, after);
       const share = other ? 0.5 : 1;
-      eye.turn((after.x - before.x) * share, (after.y - before.y) * share);
+      const [x, y] = [(after.x - before.x) * share, (after.y - before.y) * share];
+      let out = 0;
+      eye.turn(x, y);
       if (other) {
         const span = (p: { x: number; y: number }) => Math.max(20, Math.hypot(p.x - other.x, p.y - other.y));
         // The islands double again and again, so a pinch reaches further here than in the sky.
-        eye.zoom((span(before) / span(after)) ** 2);
+        out = 2 * Math.log(span(before) / span(after));
+        eye.zoom(Math.exp(out));
       }
+      trail = [...trail.filter(({ time }) => e.timeStamp - time < 90), { time: e.timeStamp, x, y, out }];
       moved();
     });
     for (const type of ['pointerup', 'pointercancel'] as const) {
@@ -477,7 +478,16 @@ export class Cosmos {
         fingers.delete(e.pointerId);
         const still = tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 8 && e.timeStamp - tap.time < 350;
         tap = undefined;
-        if (!still && fingers.size === 0) this.follow();
+        if (!still && fingers.size === 0) {
+          const [first, last] = [trail[0], trail.at(-1)];
+          if (first && last && last.time > first.time && e.timeStamp - last.time < 60 && !this.host.calm()) {
+            const each = (of: 'x' | 'y' | 'out') => trail.slice(1).reduce((sum, one) => sum + one[of], 0) / (last.time - first.time);
+            eye.fling(each('x'), each('y'), each('out'), performance.now());
+          }
+          // The card waits until the view has come to rest.
+          if (eye.drifting) this.request();
+          else this.follow();
+        }
         if (!still || type !== 'pointerup') return;
         const box = sheet.getBoundingClientRect();
         const found = this.root.classList.contains('clear') ? undefined : this.find(e.clientX - box.left, e.clientY - box.top);

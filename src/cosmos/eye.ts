@@ -8,6 +8,8 @@ const RAD = Math.PI / 180;
 export const HALF_VIEW = 21 * RAD;
 const NEAREST = 11;
 const FARTHEST = 160_000_000;
+/** In this many milliseconds a view that runs on loses two thirds of its speed. */
+const SLOWING = 240;
 
 const clamp = (x: number, low: number, high: number) => Math.max(low, Math.min(high, x));
 
@@ -47,6 +49,8 @@ export class Eye {
   high = 20;
   far = 200;
   screen: Screen = { width: 1, height: 1, top: 0, low: 0, left: 0 };
+  /** How the view still runs on after the fingers left it, for each millisecond: round, up and out. */
+  private drift: { x: number; y: number; out: number; at: number } | undefined;
   private glide: { from: Stand; to: Stand; start: number; length: number } | undefined;
 
   /** Towards the eye, to its right, and up. */
@@ -153,7 +157,7 @@ export class Eye {
 
   /** Moves by hand, but not into Meru. */
   private move(act: () => void): void {
-    this.glide = undefined;
+    this.glide = this.drift = undefined;
     const { at, high, far, buried } = this;
     act();
     if (this.buried && !buried) Object.assign(this, { at, high, far });
@@ -175,7 +179,37 @@ export class Eye {
     });
   }
 
+  /** Lets the view run on as the fingers last moved it, slower and slower. */
+  fling(x: number, y: number, out: number, now: number): void {
+    const cap = (v: number, most: number) => clamp(v, -most, most);
+    if (Math.hypot(x, y) > 0.06 || Math.abs(out) > 0.0004) this.drift = { x: cap(x, 2.5), y: cap(y, 2.5), out: cap(out, 0.006), at: now };
+  }
+
+  /** A finger put down holds the view still. */
+  hold(): void {
+    this.drift = undefined;
+  }
+
+  get drifting(): boolean {
+    return this.drift !== undefined;
+  }
+
+  private run(now: number): boolean {
+    const { drift } = this;
+    if (!drift) return false;
+    const passed = clamp(now - drift.at, 0, 100);
+    const left = Math.exp(-passed / SLOWING);
+    const run = SLOWING * (1 - left);
+    if (drift.out) this.zoom(Math.exp(drift.out * run));
+    this.turn(drift.x * run, drift.y * run);
+    const [x, y, out] = [drift.x * left, drift.y * left, drift.out * left];
+    // Turning by hand ends a drift, so it is set again here while there is any left.
+    this.drift = Math.hypot(x, y) > 0.015 || Math.abs(out) > 0.0001 ? { x, y, out, at: Math.max(now, drift.at) } : undefined;
+    return true;
+  }
+
   go(to: Stand, calm: boolean, now: number, length = 1900): void {
+    this.drift = undefined;
     if (calm) {
       this.glide = undefined;
       Object.assign(this, to);
@@ -186,7 +220,7 @@ export class Eye {
 
   /** Moves on. Returns whether there is more to come. */
   step(now: number): boolean {
-    if (!this.glide) return false;
+    if (!this.glide) return this.run(now);
     const { from, to, start, length } = this.glide;
     const t = clamp((now - start) / length, 0, 1);
     const eased = t * t * t * (t * (t * 6 - 15) + 10);

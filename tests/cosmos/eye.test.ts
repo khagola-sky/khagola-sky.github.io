@@ -79,4 +79,31 @@ describe('the eye, moved by hand', () => {
       if (z > 0 && z < MERU.height) expect(Math.hypot(x, y)).toBeGreaterThan(MERU.foot);
     }
   });
+
+  it('runs on after a swipe, slows to a stop, and is held by a finger', () => {
+    const swipe = () => {
+      const eye = at('shell');
+      eye.fling(0.8, 0, 0, 0);
+      return eye;
+    };
+    const eye = swipe();
+    const [from, far] = [eye.round, eye.far];
+    let [steps, last] = [0, from];
+    const turns: number[] = [];
+    for (let now = 11; eye.step(now) && steps < 500; now += 11, steps++) {
+      turns.push(eye.round - last);
+      last = eye.round;
+    }
+    expect(eye.drifting).toBe(false);
+    expect(steps).toBeLessThan(150);
+    expect(eye.round - from).toBeGreaterThan(20);
+    expect(eye.far).toBe(far);
+    for (const [i, turn] of turns.entries()) if (i > 1) expect(turn).toBeLessThanOrEqual((turns[i - 1] ?? 0) + 1e-9);
+    const held = swipe();
+    held.step(11);
+    held.hold();
+    const { round } = held;
+    expect(held.step(22)).toBe(false);
+    expect(held.round).toBe(round);
+  });
 });

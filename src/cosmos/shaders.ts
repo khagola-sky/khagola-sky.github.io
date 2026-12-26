@@ -296,7 +296,9 @@ vec3 eggs(vec3 o, vec3 d) {
   vec3 by = abs(1.0 / (d + 1.0e-6));
   vec3 next = (way * (cell - p) + way * 0.5 + 0.5) * by;
   vec3 seen = vec3(0.0);
-  for (int k = 0; k < 26; k++) {
+  for (int k = 0; k < 22; k++) {
+    // Farther than this they have faded out.
+    if (min(next.x, min(next.y, next.z)) > 10.5) break;
     float away = dot(cell, cell);
     bool ours = away < 0.5;
     if (ours || (away > 3.5 && hash(cell.xz + cell.y * 11.3 + 5.0) < 0.5)) {
@@ -306,7 +308,7 @@ vec3 eggs(vec3 o, vec3 d) {
       float off = length(to - d * along);
       if (along > 0.4 && off < R * 1.6) {
         float x = off / R;
-        float dim = ours ? 1.5 : exp(-along * 0.15) * smoothstep(0.4, 1.2, along);
+        float dim = ours ? 1.5 : exp(-along * 0.15) * smoothstep(0.4, 1.2, along) * (1.0 - smoothstep(7.0, 10.0, along));
         if (x < 1.0) {
           float deep = sqrt(1.0 - x * x);
           vec3 wallAt = (d * (along + deep * R) - to) / R;
@@ -316,7 +318,7 @@ vec3 eggs(vec3 o, vec3 d) {
           float r = length(earth);
           c += (vec3(1.0, 0.72, 0.30) * exp(-r * r * 45.0) * 1.2 + vec3(0.30, 0.17, 0.08) * smoothstep(0.17, 0.2, r) * (1.0 - smoothstep(0.5, 0.7, r))) * step(r, 1.0);
           c += vec3(0.86, 0.60, 0.30) * pow(1.0 - deep, 2.5) * 0.75;
-          return seen + c * dim;
+          return seen + c * dim + (ours ? 0.0 : smoothstep(7.0, 10.0, along)) * vec3(0.016, 0.012, 0.022);
         }
         seen += wrapped(x, along * uPixel / R) * dim * (1.0 - smoothstep(1.45, 1.6, x));
       }
@@ -328,9 +330,8 @@ vec3 eggs(vec3 o, vec3 d) {
   return seen + vec3(0.016, 0.012, 0.022);
 }
 
-void main() {
-  vec3 d = normalize(uRight * (vAt.x - uAside) * uLens.x + uUp * (vAt.y - uLens.z) * uLens.y - uBack);
-  vec3 o = uEye;
+/** Our own universe, seen along a line from the eye. */
+vec3 world(vec3 o, vec3 d) {
   float best = FARTHEST;
   // Worked out before any choice, so that neighbouring points agree on it.
   float tGround = -o.z / d.z;
@@ -528,11 +529,15 @@ void main() {
     }
     colour = seen + colour * clear_;
   }
-  colour = mix(colour, vec3(0.86, 0.60, 0.30), rim * 0.75);
-  if (uFar > 1700000.0) {
-    float beyond = smoothstep(1700000.0, 2800000.0, uFar);
-    colour = mix(colour, eggs(o, d) * (1.0 - 0.75 * uPast), beyond);
-  }
+  return mix(colour, vec3(0.86, 0.60, 0.30), rim * 0.75);
+}
+
+void main() {
+  vec3 d = normalize(uRight * (vAt.x - uAside) * uLens.x + uUp * (vAt.y - uLens.z) * uLens.y - uBack);
+  // Our universe gives way to the many. Only what is seen of the two is worked out.
+  float beyond = smoothstep(1700000.0, 2800000.0, uFar);
+  vec3 colour = beyond < 1.0 ? world(uEye, d) : vec3(0.0);
+  if (beyond > 0.0) colour = mix(colour, eggs(uEye, d) * (1.0 - 0.75 * uPast), beyond);
   // A little noise, so that dark slopes do not show bands.
   gl_FragColor = vec4(colour + (hash(gl_FragCoord.xy) - 0.5) / 160.0, 1.0);
 }`;

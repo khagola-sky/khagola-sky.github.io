@@ -82,12 +82,23 @@ test('lets a day pass, and brings the Sun back to its hour', async ({ page }) =>
 });
 
 test('draws with all the pixels of the screen once it stands still', async ({ page }) => {
+  // How wide each picture is worked out, before it is laid on the screen.
+  await page.addInitScript(() => {
+    const shown = window as unknown as { worked: number };
+    const { viewport } = WebGLRenderingContext.prototype;
+    WebGLRenderingContext.prototype.viewport = function (x, y, width, height) {
+      if ((this.canvas as HTMLCanvasElement).id === 'cosmos-ground' && this.getParameter(this.FRAMEBUFFER_BINDING)) shown.worked = width;
+      viewport.call(this, x, y, width, height);
+    };
+  });
   await open(page, '/', true);
   await page.locator('#cosmos-further').click();
-  await page.clock.runFor(1000);
   // However slow the machine, a picture at rest is not left with fewer pixels than the screen has.
-  const [pixels, needed] = await page.locator('#cosmos-ground').evaluate((e: HTMLCanvasElement) => [e.width, Math.floor(e.clientWidth * Math.min(devicePixelRatio, 2))]);
-  expect(pixels).toBeGreaterThanOrEqual(needed ?? Infinity);
+  await expect(async () => {
+    await page.clock.runFor(500);
+    const [worked, needed] = await page.locator('#cosmos-ground').evaluate((e: HTMLCanvasElement) => [(window as unknown as { worked: number }).worked, Math.floor(e.clientWidth * Math.min(devicePixelRatio, 2))]);
+    expect(worked).toBeGreaterThanOrEqual(needed ?? Infinity);
+  }).toPass({ timeout: 60_000 });
 });
 
 test('lists every measure', async ({ page }) => {
