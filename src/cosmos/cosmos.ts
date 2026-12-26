@@ -27,6 +27,7 @@ export interface Host {
 }
 
 const DAY = 86_400_000;
+const TIP = t('Tap a name to read about it. Drag to turn. Pinch to go in or out.');
 /** While a day passes, one second shows two hours. */
 const PLAY_SPEED = 7200;
 
@@ -71,7 +72,7 @@ export class Cosmos {
   private readonly low: HTMLElement;
   /** Closes the card down to its title, or opens it again. */
   private readonly fold = make('button', 'cosmos-fold', { type: 'button', class: 'icon' });
-  private readonly hint = make('p', 'cosmos-hint', {}, t('Tap a name to read about it. Drag to turn. Pinch to go in or out.'));
+  private readonly hint = make('p', 'cosmos-hint');
   private readonly root: HTMLElement;
   private readonly dialog: HTMLDialogElement;
 
@@ -90,6 +91,8 @@ export class Cosmos {
   private sharpening = false;
   /** Whether the way in is still to begin, once the graphics are ready. */
   private opening = false;
+  /** Frames let by before the graphics were asked for. */
+  private waited = 0;
   /** When the picture was last drawn in a movement that goes on, and when a finger last moved it. */
   private drawn: number | undefined;
   private touched = -Infinity;
@@ -175,8 +178,12 @@ export class Cosmos {
 
   /** Whether the graphics are ready, or were found not to work here. */
   private made(plate: Plate): boolean {
+    // Some browsers hold the page still while they make them ready, so the words that say so are let through first.
+    if (this.waited++ < 3) return false;
     try {
-      return plate.ready();
+      const ready = plate.ready();
+      if (ready) this.hint.textContent = TIP;
+      return ready;
     } catch {
       this.fail();
       return true;
@@ -185,6 +192,7 @@ export class Cosmos {
 
   /** The graphics said yes and then drew nothing. Then the words are all there is. */
   private fail(): void {
+    this.hint.textContent = '';
     this.noPicture();
     this.slim(false);
   }
@@ -200,6 +208,7 @@ export class Cosmos {
     // It opens low over Bharata and draws back until the whole globe is in view, with every world in its place.
     this.at = STOPS.findIndex(({ card }) => card === 'shell');
     this.hint.hidden = false;
+    if (this.waited === 0) this.hint.textContent = t('Getting the picture ready. The first time can take a few seconds.');
     this.show('shell');
     // Without a picture the words are all there is.
     this.slim(this.plate !== undefined);

@@ -498,6 +498,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   'The seven lower worlds': 'নীচের সাত লোক',
   'On the earth': 'পৃথিবীতে',
   'Other universes': 'অন্য সব ব্রহ্মাণ্ড',
+  'Getting the picture ready. The first time can take a few seconds.': 'ছবিটা তৈরি হচ্ছে। প্রথমবার কয়েক সেকেন্ড লাগতে পারে।',
   'Tap a name to read about it. Drag to turn. Pinch to go in or out.': 'নাম টিপলে তার কথা পড়তে পারবেন। আঙুল টেনে ঘুরিয়ে দেখুন। দু’আঙুলে কাছে বা দূরে যান।', 'Read about this': 'এর কথা পড়ুন',
   'Our own egg': 'আমাদের ব্রহ্মাণ্ড',
   'Srimad Bhagavatam {0}': 'শ্রীমদ্ভাগবত {0}', 'Srimad Bhagavatam {0}; Vishnu Purana {1}': 'শ্রীমদ্ভাগবত {0}; বিষ্ণুপুরাণ {1}',
