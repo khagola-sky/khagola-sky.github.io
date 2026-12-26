@@ -297,10 +297,9 @@ export class Cosmos {
     const { clientWidth: width, clientHeight: height } = this.root;
     const beside = this.low.offsetTop > 0 && this.low.offsetWidth < width * 0.8 && height <= 520;
     const { screen } = this.eye;
-    // Folded and sideways, the card is only a small thing in the corner.
     this.room = {
       width, height, top: this.top.offsetHeight,
-      low: beside ? 0 : this.low.offsetHeight, left: beside && !this.folded ? this.low.offsetWidth : 0,
+      low: beside ? 0 : this.low.offsetHeight, left: beside ? this.low.offsetWidth : 0,
     };
     const turned = screen.width !== width || screen.height !== height;
     this.eye.screen = turned || this.host.calm() ? this.room : { ...this.room, low: screen.low, left: screen.left };

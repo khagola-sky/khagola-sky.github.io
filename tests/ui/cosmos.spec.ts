@@ -187,9 +187,11 @@ test('opens on the globe, where a name of a lower world leads to it', async ({ p
   await expect(page.locator('#cosmos-count')).toHaveText('14 of 18');
   const [box, top, low] = [await page.locator('#cosmos-names').boundingBox(), await page.locator('#cosmos-top').boundingBox(), await page.locator('#cosmos-low').boundingBox()];
   if (!box || !top || !low) throw new Error('Nothing on screen');
-  const bottom = low.width < box.width * 0.8 && box.height <= 520 ? box.height : low.y;
+  // Sideways, the card stands at the left and the globe in the room beside it.
+  const beside = low.width < box.width * 0.8 && box.height <= 520;
+  const [bottom, middle] = beside ? [box.height, (box.width + low.width) / 2] : [low.y, box.width / 2];
   for (let y = (top.height + bottom) / 2 + 30; y < bottom - 6 && await page.locator('#cosmos-count').innerText() === '14 of 18'; y += 7) {
-    await page.mouse.click(box.width / 2 + 45, y);
+    await page.mouse.click(middle + 45, y);
     await page.clock.runFor(50);
   }
   await expect(page.locator('#cosmos-count')).toHaveText('6 of 18');

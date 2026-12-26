@@ -79,7 +79,8 @@
   #cosmos-what strong { font-size: 14px; }
   #cosmos-what span { font-size: 11px; line-height: 1.25; }
   #cosmos-card h2 { font-size: 20px; }
-  #cosmos.slim #cosmos-low { width: min(40vw, 310px); }
+  #cosmos.slim #cosmos-low { width: min(44vw, 340px); }
+  #cosmos.slim #cosmos-card button { white-space: nowrap; padding-inline: 10px; }
   #cosmos-top { column-gap: 6px; }
   #cosmos-top > button { white-space: nowrap; }
 }
