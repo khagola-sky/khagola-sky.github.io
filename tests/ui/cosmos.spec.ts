@@ -141,8 +141,8 @@ test('is in Bengali on the Bengali page', async ({ page }) => {
   await expect(page.locator('#cosmos-verse')).toHaveText('শ্রীমদ্ভাগবত ৫.১৬.৮-৯, ৫.১৭.১১');
 });
 
-test('a pinch goes on past the multiverse to the last view, and back', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'Fingers only');
+test('a pinch goes on past the multiverse to the last view, and back', async ({ page, isMobile, browserName }) => {
+  test.skip(!isMobile || browserName !== 'chromium', 'Only Chrome lets a test put two fingers down');
   await open(page);
   for (let i = 1; i < 15; i++) await page.locator('#cosmos-further').click();
   await expect(page.locator('#cosmos-title')).toHaveText('Eggs without number');
