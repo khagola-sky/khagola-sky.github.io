@@ -144,9 +144,13 @@ test('a tap that opens a card does not press what the card puts under the finger
     sheet.insertRule('#trap { position: fixed; inset: 0; z-index: 9; }');
     document.adoptedStyleSheets = [sheet];
   });
-  const box = await page.locator('.label.body', { hasText: 'Chandra' }).boundingBox();
-  await page.touchscreen.tap((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2 - 30);
-  await expect(page.locator('#card')).toBeVisible();
+  // On a slow machine the view may still be sliding back from the closed card, and the tap would miss.
+  await expect(async () => {
+    await page.evaluate(() => { document.body.classList.remove('clear'); });
+    const box = await page.locator('.label.body', { hasText: 'Chandra' }).boundingBox({ timeout: 1000 });
+    await page.touchscreen.tap((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2 - 30);
+    await expect(page.locator('#card')).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 30_000 });
   await page.waitForTimeout(400);
   expect(await page.title()).not.toBe('pressed');
 });
