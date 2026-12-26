@@ -75,8 +75,9 @@ test('fits the screen, with targets of at least 44 px', async ({ page }) => {
     expect(found).toEqual({ small: [], wide: 0, overflow: false });
   };
   await check();
-  for (const [name, opener] of [['place', 'place-button'], ['table', 'table-button'], ['about', 'about-button'], ['panjika', 'panjika-button'], ['birth', 'birth-button']]) {
+  for (const [name, opener] of [['place', 'place-button'], ['table', 'table-button'], ['about', 'about-button'], ['panjika', 'panjika-button'], ['birth', 'birth-button'], ['coming', 'coming-button'], ['share', 'share-button']]) {
     await page.locator(`#${opener}`).click();
+    await expect(page.locator(`#${name}-dialog`)).toBeVisible();
     await check();
     await page.locator(`#${name}-dialog .close`).click();
   }

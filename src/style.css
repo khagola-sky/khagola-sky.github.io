@@ -192,6 +192,11 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 /* What there is to see, by name, under the time. */
 #menu { display: grid; grid-template-columns: repeat(5, minmax(0, auto)); gap: 5px; }
 #menu > * { display: grid; place-items: center; min-width: 0; min-height: 44px; padding: 0 3px; font-size: 14.5px; line-height: 1.15; text-align: center; text-decoration: none; }
+/* The next day people wait for, on a line of its own above the rest. */
+#menu > #coming-button { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 10px; text-align: left; }
+#coming-button b { flex: none; font-weight: 600; }
+#coming-next { flex: 1; min-width: 0; font-size: 13.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#coming-button svg { width: 18px; height: 18px; color: var(--red); }
 #language { color: inherit; border: 1px solid var(--edge); border-radius: 8px; touch-action: manipulation; }
 #language:lang(bn) { font-family: "Bangla Word", "Tiro Bangla", "Noto Sans Bengali", sans-serif; }
 #notice { font-size: 11.5px; line-height: 1.3; text-align: center; color: var(--muted); }
@@ -201,7 +206,8 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 #card > header { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
 #card h2 { font: 24px/1.15 var(--display); }
 #card-kind { font-size: 13px; color: var(--leaf); }
-#card-close { margin: -8px -10px 0 0; border: 0; background: none; }
+#card > header > div { flex: 1; min-width: 0; }
+#card > header .icon { margin: -8px -10px 0 0; border: 0; background: none; }
 #card-text { display: grid; gap: 4px; font-size: 14.5px; line-height: 1.4; }
 #card-text p:last-child:not(:first-child) { color: var(--muted); font-size: 13px; }
 /* Next stays in reach when the text is longer than the card. */
@@ -224,6 +230,13 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .scant #motion-note:not([hidden]) ~ #motion-buttons #camera-button[aria-pressed="false"] { display: none; }
 #motion-buttons button { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 14px 0 11px; border-radius: 22px; font-size: 14px; }
 #motion-buttons svg { color: #e9c983; }
+@media (max-width: 480px) {
+  /* Three do not fit side by side with all their words. */
+  #motion-buttons #share-button { padding: 0; justify-content: center; }
+  #share-button span { display: none; }
+}
+/* An open card has a button of its own for this, and the lock to motion needs the room. */
+#card:not([hidden]) ~ #motion #share-button, #motion-note:not([hidden]) ~ #motion-buttons #share-button, .through #share-button, .through #card-share { display: none; }
 #motion-buttons [aria-pressed="true"] { border-color: #e9c983; }
 #motion-note { min-width: 0; max-height: var(--room); overflow: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-right: auto; padding: 8px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.35; }
 #motion-text { flex: 1 1 0; min-width: 7em; }
@@ -308,6 +321,21 @@ summary { padding: 11px 0; line-height: 22px; color: var(--red); cursor: pointer
 #panjika-pick button { padding: 0; display: grid; place-items: center; }
 #panjika-pick #panjika-date { min-width: 0; padding: 4px 8px; line-height: 1.3; }
 #panjika-date span + span { font-size: 14px; color: var(--red); }
+#coming-list { display: grid; border-top: 1px solid var(--edge); }
+#coming-list button { display: flex; align-items: flex-start; gap: 12px; padding: 9px 2px; border: 0; border-bottom: 1px solid var(--edge); border-radius: 0; text-align: left; line-height: 1.35; }
+#coming-list button > span:not(.far) { flex: 1; min-width: 0; display: grid; }
+#coming-list svg { width: 28px; height: 28px; margin-top: 1px; color: var(--red); stroke-width: 1.2; }
+#coming-list .lit { fill: currentColor; stroke: none; }
+#coming-list strong { font: 19px/1.25 var(--display); color: var(--head); }
+#coming-list b { font-weight: 600; font-size: 15px; }
+#coming-list small { font-size: 13px; color: var(--muted); }
+#coming-list .far { flex: none; font-size: 13px; line-height: 24px; color: var(--red); }
+#coming-dialog details > * + * { margin-top: 10px; }
+#share-picture { justify-self: center; width: auto; max-width: 100%; height: auto; max-height: 58vh; max-height: 58dvh; aspect-ratio: 4 / 5; border-radius: 6px; background: var(--wood); }
+#share-details { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+#share-details input { width: 20px; height: 20px; min-width: 20px; min-height: 20px; accent-color: var(--red); }
+#share-dialog .row button { flex: 1; }
+button:disabled { opacity: .5; }
 /* Two ways to do one thing, side by side. The one in use is underlined. */
 .choice { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--edge); }
 .choice button { min-width: 0; padding: 4px; border: 0; border-radius: 0; color: var(--muted); line-height: 1.2; }
@@ -370,6 +398,9 @@ a { color: var(--leaf); }
     max-height: calc(100vh - var(--top) - var(--low) - 4px); max-height: calc(100dvh - var(--top) - var(--low) - 4px);
   }
   #panel > #card:not([hidden]) ~ #motion { left: calc(12px + env(safe-area-inset-left) + min(56vw, 450px)); }
+  #menu > #coming-button { display: grid; flex: 1 1 auto; padding: 0 5px; text-align: center; }
+  #coming-button b { font-weight: 400; }
+  #coming-button :is(svg, #coming-next) { display: none; }
   /* No room for three beside the card. */
   #card:not([hidden]) ~ #motion #camera-button[aria-pressed="false"] { display: none; }
   #card > header > div { display: flex; align-items: baseline; gap: 10px; }

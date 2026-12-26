@@ -22,10 +22,12 @@ import { SkyScene } from './sky/scene.ts';
 import { darkTime, stops } from './sky/tonight.ts';
 import { birthCard } from './ui/birth-card.ts';
 import type { Birth } from './ui/birth-dialog.ts';
+import type { Card } from './ui/card.ts';
 import { setUpBirthDialog } from './ui/birth-dialog.ts';
 import { describe } from './ui/card.ts';
 import { byId } from './ui/dom.ts';
 import { bengaliDateText, civilDay, clock, count, fullDate, inZone, minutesOf, onDay, shortDate, showZone, untilClock, zone } from './ui/format.ts';
+import type { ComingUp } from './ui/coming.ts';
 import { closeDialog, showDialog } from './ui/dialog.ts';
 import { showFacts } from './ui/facts.ts';
 import { meaning } from './ui/meaning.ts';
@@ -36,6 +38,7 @@ import { panjikaDay } from './ui/panjika.ts';
 import { drawPlaceButton, setUpPlaceDialog } from './ui/place-dialog.ts';
 import { positions } from './ui/table.ts';
 import { Pace, SETTLED } from './ui/pace.ts';
+import type { SharePicture } from './ui/share.ts';
 import { Tape } from './ui/tape.ts';
 import { bengali, t, verseNumber } from './ui/text.ts';
 
@@ -69,8 +72,10 @@ let tour: { readonly targets: readonly Target[]; at: number } | undefined;
 let daylight = false;
 /** The birth whose sky is shown, if any, and the place to go back to after it. */
 let birth: { readonly of: Birth; readonly place: Place; readonly before: Place; sun: SunTimes | undefined } | undefined;
-/** Whether the card tells of the birth, and not of the thing chosen. */
-let telling = false;
+/** What the card tells of instead of the thing chosen: the birth, or a day that is coming. */
+let telling: 'birth' | (() => Card) | undefined;
+/** Fetched once the sky is there. */
+let coming: ComingUp | undefined;
 /** Pixels of the sky hidden at the bottom and at the left. They follow the panel smoothly. */
 let covered: readonly [below: number, left: number] = [0, 0];
 let coverTo = covered;
@@ -174,6 +179,7 @@ function update(): void {
   tapeCanvas.setAttribute('aria-valuemax', String(LATEST / 60_000));
   tapeCanvas.setAttribute('aria-valuenow', String(Math.round(instant / 60_000)));
   tapeCanvas.setAttribute('aria-valuetext', t('{0}, tithi {1}, nakshatra {2}', time, tithiName(tithi.number), nakshatraName(nakshatra.number)));
+  coming?.draw();
   // Rising and setting take some working out, so not on every frame while time runs.
   if (chosen && (!playing || performance.now() - cardAt > 250)) drawCard(chosen);
   if (panjikaDialog.hasAttribute('open')) {
@@ -246,12 +252,12 @@ let cardAt = 0;
 function drawCard(target: Target): void {
   cardAt = performance.now();
   const { latitude, longitude } = session.state.place;
-  if (telling && birth && !birth.sun) {
+  if (telling === 'birth' && birth && !birth.sun) {
     fetchSunTimes();
     birth.sun = sunTimes?.(birth.of.instant, birth.place.latitude, birth.place.longitude);
   }
-  const { title, devanagari, kind, lines, facts, verse } = telling && birth
-    ? birthCard(birth.of, method, birth.sun)
+  const { title, devanagari, kind, lines, facts, verse } = typeof telling === 'function' ? telling()
+    : telling && birth ? birthCard(birth.of, method, birth.sun)
     : describe(target, { instant, sky, method, latitude, longitude });
   text('card-title', title);
   text('card-deva', devanagari);
@@ -272,9 +278,9 @@ function drawCard(target: Target): void {
 }
 
 /** Shows the card for something in the sky, or puts the card away. */
-function choose(target: Target | undefined, ofBirth = false): void {
+function choose(target: Target | undefined, tell?: typeof telling): void {
   chosen = target;
-  telling = ofBirth;
+  telling = tell;
   cardAt = -Infinity;
   scene?.choose(target);
   byId('card').hidden = !target;
@@ -300,7 +306,7 @@ function find(id: GrahaId): void {
 function endBirth(): void {
   birth = undefined;
   showZone(undefined);
-  if (telling) choose(undefined);
+  if (telling === 'birth') choose(undefined);
 }
 
 /** Turns the sky to a birth: its time, its place and that place's clocks. */
@@ -319,8 +325,29 @@ function showBirth(of: Birth): void {
   // The sky at that time is needed to face the Moon.
   stale = false;
   update();
-  choose({ kind: 'graha', id: 'moon' }, true);
+  choose({ kind: 'graha', id: 'moon' }, 'birth');
   faceTarget({ kind: 'graha', id: 'moon' }, wideView());
+}
+
+/** Goes back to the place and the clocks from before a birth was shown. */
+function leaveBirth(): void {
+  if (!birth) return;
+  const { name, latitude, longitude, zone: kept, source } = birth.before;
+  endBirth();
+  if (source === 'default') session.forget();
+  else session.choose(name, latitude, longitude, kept);
+}
+
+/** Turns the sky to a day that is coming. */
+function showComing(at: number, id: 'sun' | 'moon', card: () => Card): void {
+  leaveBirth();
+  tour = undefined;
+  jump(at);
+  // The sky at that time is needed to face it.
+  stale = false;
+  update();
+  choose({ kind: 'graha', id }, card);
+  faceTarget({ kind: 'graha', id }, wideView());
 }
 
 function openStrip(on: boolean): void {
@@ -540,12 +567,8 @@ byId('card-close').addEventListener('click', () => { choose(undefined); });
 byId('day-back').addEventListener('click', () => { jump(instant - DAY); });
 byId('day-forward').addEventListener('click', () => { jump(instant + DAY); });
 byId('now').addEventListener('click', () => {
-  if (birth) {
-    const { name, latitude, longitude, zone: kept, source } = birth.before;
-    endBirth();
-    if (source === 'default') session.forget();
-    else session.choose(name, latitude, longitude, kept);
-  }
+  leaveBirth();
+  if (telling) choose(undefined);
   jump(undefined);
 });
 byId('play').addEventListener('click', () => {
@@ -593,6 +616,40 @@ byId('panjika-date').addEventListener('click', () => {
     }, clockChanged);
   });
 });
+
+byId('coming-button').addEventListener('click', () => { void fetchComing().then(({ open }) => { open(); }).catch(() => undefined); });
+function fetchComing(): Promise<ComingUp> {
+  return import('./ui/coming.ts').then(({ setUpComing }) => (coming ??= setUpComing({
+    // A birth is somewhere else and long ago, so what is coming is told for the place before it.
+    place: () => birth?.before ?? session.state.place,
+    method: () => method,
+    show: showComing,
+  })));
+}
+
+/** The picture to share is made by code that comes when it is first asked for. */
+let share: SharePicture | undefined;
+for (const id of ['share-button', 'card-share']) {
+  byId(id).hidden = !scene;
+  byId(id).addEventListener('click', () => {
+    if (!scene) return;
+    const drawn = scene;
+    void import('./ui/share.ts').then(({ setUpShare }) => {
+      share ??= setUpShare({
+        scene: drawn,
+        look,
+        shown: () => ({ instant, method, place: session.state.place, birth: birth?.of, title: typeof telling === 'function' ? telling().title : undefined }),
+        redraw: () => {
+          drawn.setSky(sky, nakshatraAt(instant, method).number);
+          drawn.render(look);
+        },
+      });
+      share.open();
+    }).catch(() => {
+      // Without a connection it cannot be fetched. The button stays, to try again.
+    });
+  });
+}
 
 /** The world of the Bhagavatam is a view of its own, fetched when it is first opened. */
 let cosmos: Cosmos | undefined;
@@ -692,3 +749,5 @@ covered = coverTo;
 scene?.cover(...covered);
 firstLook();
 if (scene) setUpOpening();
+// What is coming is written on its button once the first screen is there.
+void fetchComing().then(refresh).catch(() => undefined);
