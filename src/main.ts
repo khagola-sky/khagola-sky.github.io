@@ -423,7 +423,9 @@ function shareRoom(screen: number): void {
     return offsetHeight > 0 ? offsetHeight + 8 : 0;
   };
   const top = byId('place-button').offsetTop + byId('place-button').offsetHeight + 8;
-  const low = heightOf('bar') + heightOf('notice') + heightOf('now');
+  // On Android the panel also stands clear of the phone's own buttons, which some browsers lay over the page. Its last 8 px are counted with the notice.
+  const phone = Math.max(0, parseFloat(getComputedStyle(byId('panel')).paddingBottom) - 8);
+  const low = heightOf('bar') + heightOf('notice') + heightOf('now') + phone;
   const card = byId('card');
   const beside = getComputedStyle(card).position === 'absolute';
   const opened = heightOf('strip') + (card.hidden ? 0 : LEAST_CARD);
@@ -733,7 +735,8 @@ if ('addEventListener' in dark) dark.addEventListener('change', refresh);
 
 const observer = new ResizeObserver(resize);
 observer.observe(byId('sky'));
-observer.observe(byId('panel'));
+// Its padding changes with the phone's own buttons, which leaves the content as it was.
+observer.observe(byId('panel'), { box: 'border-box' });
 observer.observe(byId('top'));
 observer.observe(byId('bar'));
 for (const part of byId('opening').children) observer.observe(part);

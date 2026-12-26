@@ -11,7 +11,7 @@
 :root {
   /* Heights of the row at the top and of what stands at the bottom, as measured by main.ts. They grow with the visitor's text size. */
   --top: 66px;
-  --low: 100px;
+  --low: calc(196px + env(safe-area-inset-bottom));
   --wood: #1a110b;
   --wood-raised: #2a1d13;
   --edge: #4b3725;
@@ -94,7 +94,8 @@ blockquote cite { font: 12.5px/1.4 var(--text); opacity: .8; }
 #opening .kali { font-size: 14.5px; color: #cdb98f; }
 #opening .how { margin-top: 10px; font-size: 14.5px; max-width: 17em; }
 #opening .kali b { font: 21px/1.2 var(--display); color: #f0a184; }
-@media (max-height: 620px) {
+@media (max-height: 520px) and (orientation: landscape) { :root { --low: 112px; } }
+@media (max-height: 700px) {
   #opening { gap: 4px; }
   #opening .big { font-size: 58px; line-height: 1.15; }
   #opening .name { font-size: 17px; }

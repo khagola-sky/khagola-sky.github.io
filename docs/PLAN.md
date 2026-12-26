@@ -185,6 +185,8 @@ Which day a tithi is set against follows a printed rule: see [SOURCES.md](SOURCE
 - Sharing from a real phone, and how WhatsApp shows the picture with its link. Browsers inside other apps may not be able to save or share. A 240x320 screen has no room for the Coming up button.
 - The Bengali, by a fluent reader.
 
+**The opening behind the panel (2026-12-26):** on the owner's phone the panel covered the opening's last line. Their browser draws behind Android's buttons, and the room this takes was not counted, so the taller panel reached the words. It is counted now, and the opening is set smaller on pages under 700 px high. **Verified** in Chrome with the same page size and made-up buttons, in both languages. **Not verified:** the phone itself.
+
 ## Risks
 
 | Risk | What we do about it |

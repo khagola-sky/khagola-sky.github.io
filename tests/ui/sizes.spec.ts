@@ -140,6 +140,31 @@ for (const [path, width, height] of PAGES) {
   });
 }
 
+/** The page's area on phones whose browser draws behind the system's buttons, with the height of those buttons. */
+const BEHIND_BUTTONS = [[360, 641, 48], [360, 560, 48], [320, 568, 48], [412, 780, 24], [384, 700, 48], [740, 360, 24]] as const;
+
+for (const path of ['/', '/bn/']) {
+  test(`fits above the phone's own buttons${path === '/' ? '' : ' in Bengali'}`, async ({ page }, { project }) => {
+    test.skip(project.use.browserName !== undefined && project.use.browserName !== 'chromium', 'Set through a Chrome feature');
+    await undrawn(page);
+    const chrome = await page.context().newCDPSession(page);
+    for (const [width, height, bottom] of BEHIND_BUTTONS) {
+      const state = `${String(width)}x${String(height)}`;
+      await page.setViewportSize({ width, height });
+      await chrome.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom } });
+      await page.goto(path);
+      await expect(page.locator('#coming-next')).not.toBeEmpty();
+      expect(await page.locator('#panel').evaluate((e) => parseFloat(getComputedStyle(e).paddingBottom))).toBe(bottom + 8);
+      await expect(page.locator('body')).toHaveClass(/opening/);
+      expect(await faults(page), state).toEqual([]);
+      // How to begin is told on every upright phone but the smallest.
+      if (height > 600) await expect(page.locator('#opening .how')).toBeVisible();
+      await page.locator('#tour').click();
+      await expect.poll(() => faults(page), { message: `${state}, card` }).toEqual([]);
+    }
+  });
+}
+
 test('fits when the visitor has made all text larger', async ({ page }, { project }) => {
   test.skip(project.use.browserName !== undefined && project.use.browserName !== 'chromium', 'Set through a Chrome feature');
   await page.addInitScript(() => {
