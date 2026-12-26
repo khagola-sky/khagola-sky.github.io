@@ -72,6 +72,8 @@ test('draws the world, and tells of what is tapped', async ({ page }) => {
 });
 
 test('every view really comes out of the graphics', async ({ page }) => {
+  // Nine whole views at the size of a laptop, drawn without a graphics card. GitHub's slowest machines need more than the usual time.
+  test.slow();
   // Some graphics take a shader, report nothing and draw nothing. Windows did so with the open globe.
   await page.addInitScript(() => {
     const seen = window as unknown as { drawn: number; blank: number };

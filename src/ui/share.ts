@@ -259,6 +259,7 @@ export function setUpShare({ scene, look, shown, redraw }: Host): SharePicture {
     file = undefined;
     canvas.width = 0;
     canvas.removeAttribute('aria-label');
+    for (const button of [send, save]) button.setAttribute('disabled', '');
     if (dialog.hasAttribute('open')) closeDialog(dialog);
   });
 

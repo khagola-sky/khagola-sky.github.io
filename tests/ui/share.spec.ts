@@ -108,8 +108,14 @@ test('shares tonight’s sky as a picture, and puts the page’s own sky back', 
   expect(problems).toEqual([]);
 });
 
-test('saves a picture of the size it promises', async ({ page }) => {
+test('saves a picture of the size it promises, and not before it is ready', async ({ page }) => {
+  // A slow connection: the code that makes the picture comes late.
+  await page.route(/assets\/share-/, async (route) => {
+    await new Promise((done) => { setTimeout(done, 600); });
+    await route.continue();
+  });
   await open(page);
+  await expect(page.locator('#share-save')).toBeDisabled();
   await page.locator('#share-button').click();
   await ready(page);
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#share-save').click()]);
