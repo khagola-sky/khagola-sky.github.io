@@ -10,12 +10,12 @@ import { Pace } from '../ui/pace.ts';
 import { bengali, t } from '../ui/text.ts';
 import type { CardId } from './cards.ts';
 import { CARDS } from './cards.ts';
-import type { Scenes } from './drawing.ts';
 import { Drawing } from './drawing.ts';
+import type { Stand } from './eye.ts';
 import { Eye } from './eye.ts';
 import { GOLD, hoursAt, JAMBUDVIPA, LOKALOKA, RINGS, SHELL, sunBearing } from './measures.ts';
 import { FRAGMENT, VERTEX } from './shaders.ts';
-import { STOPS } from './stops.ts';
+import { nearestStop, STOPS } from './stops.ts';
 import { measures } from './table.ts';
 
 export interface Host {
@@ -27,7 +27,6 @@ export interface Host {
 }
 
 const DAY = 86_400_000;
-const SCENES = ['above', 'kailasa', 'vishnu', 'vaikuntha', 'shivaloka'] as const;
 /** While a day passes, one second shows two hours. */
 const PLAY_SPEED = 7200;
 
@@ -75,8 +74,8 @@ export class Cosmos {
   private readonly drawing: Drawing;
   private readonly uniforms = {
     uEye: { value: [0, 0, 0] }, uRight: { value: [1, 0, 0] }, uUp: { value: [0, 0, 1] }, uBack: { value: [0, 1, 0] },
-    uLens: { value: [1, 1, 0] }, uSun: { value: [0, 1, 0] }, uPixel: { value: 0 }, uFar: { value: 1 }, uAside: { value: 0 }, uAbove: { value: 0 }, uPast: { value: 0 },
-  } satisfies Record<string, Uniform> as Record<'uEye' | 'uRight' | 'uUp' | 'uBack' | 'uLens' | 'uSun' | 'uPixel' | 'uFar' | 'uAside' | 'uAbove' | 'uPast', Uniform>;
+    uLens: { value: [1, 1, 0] }, uSun: { value: [0, 1, 0] }, uPixel: { value: 0 }, uFar: { value: 1 }, uAside: { value: 0 }, uAbove: { value: 0 }, uPast: { value: 0 }, uCut: { value: 0 },
+  } satisfies Record<string, Uniform> as Record<'uEye' | 'uRight' | 'uUp' | 'uBack' | 'uLens' | 'uSun' | 'uPixel' | 'uFar' | 'uAside' | 'uAbove' | 'uPast' | 'uCut', Uniform>;
   private readonly camera = new Camera();
   private readonly shape = { kind: 'triangles', corners: { position: [3, new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0])] } } as const;
 
@@ -91,7 +90,6 @@ export class Cosmos {
   /** Frames in a row that came quickly enough to spare. */
   private quick = 0;
   private last = 0;
-  private readonly scenes: { -readonly [K in keyof Scenes]: number } = { above: 0, kailasa: 0, vishnu: 0, vaikuntha: 0, shivaloka: 0 };
   /** How far the passing day has gone ahead of the clock, in milliseconds, and when it last moved. */
   private ahead = 0;
   private passing: number | undefined;
@@ -127,7 +125,7 @@ export class Cosmos {
       this.noPicture();
     }
     this.back.addEventListener('click', () => { this.leave(); });
-    this.nearer.addEventListener('click', () => { this.visit(this.at - (this.strayed ? 0 : 1)); });
+    this.nearer.addEventListener('click', () => { this.visit(this.at - (this.strayed && this.eye.far > this.stand().far * 1.15 ? 0 : 1)); });
     this.further.addEventListener('click', () => { this.visit(this.at + 1); });
     this.day.addEventListener('click', () => { this.pass(this.passing === undefined); });
     this.listen();
@@ -160,7 +158,6 @@ export class Cosmos {
     this.resize();
     // It opens low over Bharata and rises to the first stop.
     this.at = 0;
-    for (const name of SCENES) this.scenes[name] = 0;
     this.show('bharata');
     this.eye.go({ at: [0, -46, 4], round: 180, high: 3, far: 46 }, true, 0);
     this.go(2600);
@@ -184,11 +181,28 @@ export class Cosmos {
     return sunBearing(hoursAt(this.host.instant() + this.ahead, this.host.longitude()));
   }
 
-  private go(length?: number): void {
+  private stand(): Stand {
     const stop = STOPS[this.at];
-    if (!stop) return;
+    if (!stop) throw new Error('No such stop');
+    return stop.stand(this.eye.screen, this.sun());
+  }
+
+  /** Once the fingers rest, the card tells of what they have led to. */
+  private follow(): void {
+    const at = nearestStop(this.eye, this.sun(), this.at);
+    if (!this.open || at === this.at) return;
+    this.at = at;
+    const clear = this.root.classList.contains('clear');
+    if (!STOPS[at]?.sun) this.pass(false);
+    this.show(STOPS[at]?.card ?? 'bharata');
+    // Someone who has put the card away to look around does not want it back.
+    this.root.classList.toggle('clear', clear);
+    this.resize();
+  }
+
+  private go(length?: number): void {
     this.strayed = false;
-    this.eye.go(stop.stand(this.eye.screen, this.sun()), this.host.calm(), performance.now(), length);
+    this.eye.go(this.stand(), this.host.calm(), performance.now(), length);
     this.schedule();
   }
 
@@ -277,14 +291,6 @@ export class Cosmos {
     let more = this.eye.step(now);
     let changed = more || this.stale;
     this.stale = false;
-    for (const name of SCENES) {
-      const aim = STOPS[this.at]?.card === name ? 1 : 0;
-      const seen = this.scenes[name];
-      if (seen === aim) continue;
-      this.scenes[name] = this.host.calm() ? aim : aim ? Math.min(1, seen + 0.02) : Math.max(0, seen - 0.03);
-      changed = true;
-      more ||= this.scenes[name] !== aim;
-    }
     if (this.passing !== undefined) {
       const elapsed = now - this.passing;
       // With reduced motion the Sun moves in steps, twice a second.
@@ -329,19 +335,24 @@ export class Cosmos {
       u.uAside.value = eye.aside;
       u.uPixel.value = eye.pixel;
       u.uFar.value = eye.far;
-      u.uAbove.value = this.scenes.above;
-      u.uPast.value = Math.max(this.scenes.vishnu, this.scenes.vaikuntha, this.scenes.shivaloka);
+      u.uAbove.value = eye.scenes.above;
+      u.uPast.value = eye.scenes.vishnu;
+      u.uCut.value = eye.cut;
       u.uSun.value = [Math.sin((sun * Math.PI) / 180), Math.cos((sun * Math.PI) / 180), 0];
       this.painter.paint([{ shape: this.shape, vertex: VERTEX, fragment: FRAGMENT, uniforms: u, place: () => ({ middle: [0, 0, 0], size: 1 }) }], this.camera);
-      this.drawing.draw(sun, this.card, this.scenes);
+      this.drawing.draw(sun, this.card);
     }
   }
 
   /** What stands at a place on the screen. */
-  private find(x: number, y: number): CardId | undefined {
-    const named = this.drawing.shown.find((s) => x > s.left - 6 && x < s.right + 6 && y > s.top - 11 && y < s.bottom + 11);
-    if (named) return named.id;
-    if (this.eye.place[2] < 0) return undefined;
+  private find(x: number, y: number): { id: CardId; leads?: CardId | undefined } | undefined {
+    const id = this.lying(x, y);
+    return this.drawing.shown.find((s) => x > s.left - 6 && x < s.right + 6 && y > s.top - 11 && y < s.bottom + 11) ?? (id && { id });
+  }
+
+  /** The land or sea at a place on the screen. */
+  private lying(x: number, y: number): CardId | undefined {
+    if (this.eye.place[2] < 0 || this.eye.far > 2_000_000) return undefined;
     const at = this.eye.ground(x, y);
     if (!at) return undefined;
     const r = Math.hypot(at.x, at.y);
@@ -361,6 +372,12 @@ export class Cosmos {
     const moved = () => {
       this.strayed = true;
       this.schedule();
+    };
+    let resting: ReturnType<typeof setTimeout> | undefined;
+    /** Wheels and keys do not say when they are done. */
+    const rested = () => {
+      clearTimeout(resting);
+      resting = setTimeout(() => { this.follow(); }, 350);
     };
     sheet.addEventListener('pointerdown', (e) => {
       tap = fingers.size === 0 ? { x: e.clientX, y: e.clientY, time: e.timeStamp } : undefined;
@@ -388,10 +405,14 @@ export class Cosmos {
         fingers.delete(e.pointerId);
         const still = tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 8 && e.timeStamp - tap.time < 350;
         tap = undefined;
+        if (!still && fingers.size === 0) this.follow();
         if (!still || type !== 'pointerup') return;
         const box = sheet.getBoundingClientRect();
         const found = this.root.classList.contains('clear') ? undefined : this.find(e.clientX - box.left, e.clientY - box.top);
-        if (found && found !== this.card) this.show(found);
+        if (found?.leads) {
+          this.visit(STOPS.findIndex(({ card }) => card === found.leads));
+          this.show(found.id);
+        } else if (found && found.id !== this.card) this.show(found.id);
         else this.root.classList.toggle('clear');
         this.resize();
       });
@@ -400,6 +421,7 @@ export class Cosmos {
       e.preventDefault();
       eye.zoom(Math.exp(Math.max(-100, Math.min(100, e.deltaY)) * 0.004));
       moved();
+      rested();
     }, { passive: false });
     sheet.addEventListener('keydown', (e) => {
       const moves: Record<string, () => void> = {
@@ -412,6 +434,7 @@ export class Cosmos {
       e.preventDefault();
       act();
       moved();
+      rested();
     });
   }
 }

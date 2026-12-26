@@ -140,3 +140,62 @@ test('is in Bengali on the Bengali page', async ({ page }) => {
   await expect(page.locator('#cosmos-count')).toHaveText('১৮টির মধ্যে ১ নম্বর');
   await expect(page.locator('#cosmos-verse')).toHaveText('শ্রীমদ্ভাগবত ৫.১৬.৮-৯, ৫.১৭.১১');
 });
+
+test('a pinch goes on past the multiverse to the last view, and back', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Fingers only');
+  await open(page);
+  for (let i = 1; i < 15; i++) await page.locator('#cosmos-further').click();
+  await expect(page.locator('#cosmos-title')).toHaveText('Eggs without number');
+  const touch = await page.context().newCDPSession(page);
+  const { width = 0, height = 0 } = page.viewportSize() ?? {};
+  const [x, y] = width > height ? [width * 0.7, height * 0.5] : [width / 2, height * 0.35];
+  const pinch = async (from: number, to: number) => {
+    const fingers = (apart: number) => [{ x: x - apart, y, id: 1 }, { x: x + apart, y, id: 2 }];
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(from) });
+    for (let i = 1; i <= 8; i++) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(from + ((to - from) * i) / 8) });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.clock.runFor(100);
+  };
+  const title = page.locator('#cosmos-title');
+  const met: string[] = [];
+  for (let i = 0; i < 9; i++) {
+    await pinch(90, 60);
+    const now = await title.innerText();
+    if (met.at(-1) !== now) met.push(now);
+  }
+  expect(met.slice(-3)).toEqual(['Vishnu, past all the eggs', 'Vaikuntha, his own place', 'Shivaloka, beside Vaikuntha']);
+  const back: string[] = [];
+  for (let i = 0; i < 9; i++) {
+    await pinch(60, 90);
+    back.push(await title.innerText());
+  }
+  expect(back).toEqual(expect.arrayContaining(['Vaikuntha, his own place', 'Vishnu, past all the eggs', 'Eggs without number']));
+});
+
+test('a drag leads under the earth, and a name there leads to it', async ({ page }) => {
+  await open(page);
+  for (let i = 1; i < 14; i++) await page.locator('#cosmos-further').click();
+  await expect(page.locator('#cosmos-title')).toHaveText('The egg of the world');
+  const box = await page.locator('#cosmos-names').boundingBox();
+  if (!box) throw new Error('Nothing on screen');
+  const beside = box.width > box.height && box.height < 520;
+  const x = box.width * (beside ? 0.7 : 0.5);
+  await page.mouse.move(x, box.height * 0.6);
+  await page.mouse.down();
+  await page.mouse.move(x, box.height * 0.6 - 250, { steps: 12 });
+  await page.mouse.up();
+  await page.clock.runFor(200);
+  // Looking up from beneath, nothing but the names of the lower worlds hangs under the middle.
+  const [top, low] = [await page.locator('#cosmos-top').boundingBox(), await page.locator('#cosmos-low').boundingBox()];
+  const title = page.locator('#cosmos-title');
+  const middle = beside ? ((low?.x ?? 0) + (low?.width ?? 0) + box.width) / 2 : box.width / 2;
+  const bottom = beside ? box.height : low?.y ?? 0;
+  for (let y = (top?.height ?? 0) + 20; y < bottom - 6 && await title.innerText() === 'The egg of the world'; y += 9) {
+    await page.mouse.click(middle + 22, y);
+    await page.clock.runFor(50);
+    // A tap on nothing puts the card away, and the next brings it back.
+    await page.mouse.click(middle + 22, y);
+    await page.clock.runFor(50);
+  }
+  await expect(page.locator('#cosmos-count')).toHaveText('6 of 18');
+});

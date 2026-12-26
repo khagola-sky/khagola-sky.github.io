@@ -497,6 +497,8 @@ Canto 5 stops at Dhruva and the shell, so these come from other cantos and from 
 
 ### What is ours in the drawing
 
+The cut through Lokaloka, seen from low down. The ladder of names under Meru from far out, whose spacing is not to scale.
+
 The towers of the cities on Meru, the colours of its eight low mountains, white for Kailasa included, the place and size of the paintings, and the specks of light round Vishnu.
 
 The width and lotus look of the upper worlds. The size, number and places of the other eggs, and their look. The wrappings are thin rings, not to scale.

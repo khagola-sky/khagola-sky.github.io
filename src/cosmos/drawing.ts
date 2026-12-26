@@ -5,6 +5,7 @@ import type { CardId } from './cards.ts';
 import { Gallery } from './art.ts';
 import type { Painting } from './art.ts';
 import type { Eye } from './eye.ts';
+import { between, PAST } from './eye.ts';
 import { LIGHT_NAMES, LOWER_NAMES, RING_NAMES, UPPER_NAMES } from './names.ts';
 import { ANANTA_DEPTH, BRAHMA_CITY, GIRDLE, GOLD, heightOf, LIGHTS, LOKALOKA, LOWER, LOWER_STEP, MANASOTTARA, MERU, RINGS, SECOND_AXLE, SHELL, UPPER, UPPER_REACH } from './measures.ts';
 
@@ -12,13 +13,12 @@ const RAD = Math.PI / 180;
 /** A place on a round, by its bearing clockwise from the north. */
 export const around = (bearing: number, r: number, z = 0): Vector => [Math.sin(bearing * RAD) * r, Math.cos(bearing * RAD) * r, z];
 
-interface Name { readonly id: CardId; readonly text: string; readonly at: Vector; /** Shown while the eye is between these distances. */ readonly from: number; readonly to: number; readonly lead?: boolean; /** Pixels from a light to its name, to the right, or to the left if less than 0. */ readonly beside?: number }
-/** How far each of these has come into view, from 0 to 1. */
-export interface Scenes { readonly above: number; readonly kailasa: number; readonly vishnu: number; readonly vaikuntha: number; readonly shivaloka: number }
-export interface Shown { readonly id: CardId; readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
+interface Name { readonly id: CardId; readonly text: string; readonly at: Vector; /** Shown while the eye is between these distances. */ readonly from: number; readonly to: number; readonly lead?: boolean; /** Pixels from a light to its name, to the right, or to the left if less than 0. */ readonly beside?: number; /** Pixels above its place. */ readonly rise?: number; /** The view that shows what is too small to see from here. */ readonly leads?: CardId }
+export interface Shown { readonly id: CardId; readonly left: number; readonly top: number; readonly right: number; readonly bottom: number; readonly leads: CardId | undefined }
 
 const FIXED: readonly Name[] = [
   { id: 'meru', text: t('Meru'), at: [0, 0, MERU.height * 0.62], from: 75, to: 1500, lead: true },
+  { id: 'svarga', text: t('Svarga'), at: [0, 0, MERU.height * 1.09], from: 110, to: 1500, lead: true, leads: 'svarga' },
   { id: 'meru', text: t('Meru'), at: [0, 0, 0], from: 1500, to: 60_000, lead: true },
   { id: 'bharata', text: t('Bharata'), at: [0, -45, 0], from: 45, to: 700, lead: true },
   ...([['Kimpurusha', 0, -34.5], ['Hari', 0, -23.5], ['Ilavrita', 11.5, -10], ['Ramyaka', 0, 23.5], ['Hiranmaya', 0, 34.5], ['Kuru', 0, 45], ['Ketumala', -33, 0], ['Bhadrashva', 33, 0]] as const)
@@ -35,7 +35,6 @@ const CITIES: readonly (readonly [string, number])[] = [[t('Indra’s city'), 90
 const LIGHT_COLOURS = {
   sun: '#ffd27a', moon: '#f4f1e2', stars: '#ffe9b8', venus: '#fffbe9', mercury: '#a9d8a0', mars: '#f07a5e', jupiter: '#f6c65b', saturn: '#9db2e6', sages: '#ffe9b8', dhruva: '#ffffff',
 } as const;
-const between = (x: number, low: number, high: number) => Math.max(0, Math.min(1, (x - low) / (high - low)));
 
 export class Drawing {
   /** What was named on the screen last time, for tapping. */
@@ -56,16 +55,19 @@ export class Drawing {
     this.pen.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
 
-  draw(sunBearing: number, chosen: CardId | undefined, { above, kailasa, vishnu, vaikuntha, shivaloka }: Scenes): void {
+  draw(sunBearing: number, chosen: CardId | undefined): void {
     const { pen, eye } = this;
     const { width, height } = eye.screen;
+    const { above, kailasa, vishnu, vaikuntha, shivaloka } = eye.scenes;
     pen.clearRect(0, 0, width, height);
     this.shown = [];
     const { far } = eye;
     const names: Name[] = [];
-    const wide = between(far, 2600, 3900) * (1 - between(far, 150_000, 320_000));
+    // The earth hides all that is above it from an eye below.
+    const under = eye.place[2] < 0;
+    const wide = under ? 0 : between(far, 2600, 3900) * (1 - between(far, 150_000, 320_000));
     if (wide > 0) this.rounds(sunBearing, wide, names);
-    if (far > 1500 && far < 200_000) this.spark([0, 0, 0], 3, '#ffd98a', 1);
+    if (far > 1500 && far < 200_000 && !under) this.spark([0, 0, 0], 3, '#ffd98a', 1);
     if (vishnu > 0 || vaikuntha > 0 || shivaloka > 0) {
       // One gives way to the other without the dark showing between them.
       this.past(vishnu, shivaloka > 0 ? 1 : vaikuntha, shivaloka);
@@ -74,10 +76,12 @@ export class Drawing {
     // Asked for one stop early, so that it is there when the eye arrives.
     if (far > 1_500_000) this.gallery.get('vishnu');
     if (far < 160 && eye.place[2] > MERU.height) this.cities(names);
-    if (kailasa > 0) this.stand('shiva', [-2, -GIRDLE.near, 5], 5, kailasa * (1 - between(far, 24, 40)));
-    if (above > 0) this.upper(above, names);
-    if (eye.place[2] < 0) this.below(names);
-    else {
+    if (kailasa > 0) this.stand('shiva', [-2, -GIRDLE.near, 5], 5, kailasa);
+    if (above > 0 && !under) this.upper(above, names);
+    if (far > 1500 && far < 2_000_000) this.signs(names);
+    if (under) {
+      if (far <= 1500) this.below(names);
+    } else {
       names.push(...FIXED);
       // Beyond the islands' own front, a name stands where its ring is nearest the eye. Seas stand behind.
       for (const ring of [...RINGS].reverse()) {
@@ -193,7 +197,7 @@ export class Drawing {
     const { pen, eye } = this;
     const { width, height, top, low, left } = eye.screen;
     const [x, y] = [(width + left) / 2, (top + height - low) / 2];
-    const nearness = Math.max(0.6, Math.min(2.5, Math.sqrt(9_400_000 / eye.far)));
+    const nearness = Math.max(0.6, Math.min(2.5, Math.sqrt(PAST[shivaloka > 0.5 ? 'shivaloka' : vaikuntha > 0.5 ? 'vaikuntha' : 'vishnu'] / eye.far)));
     /** Fits a painting into the free part of the screen, which it may overlap a little where its edges fade. */
     const hang = (name: Painting, spare: number, alpha: number) => {
       const picture = this.gallery.get(name);
@@ -372,14 +376,44 @@ export class Drawing {
     this.stand('brahma', [0, 0, top + UPPER_REACH * 0.62], UPPER_REACH * 1.25, alpha);
   }
 
+  /** From far out Svarga and the lower worlds are too small to see. Their names hang over and under Meru, and lead to them. */
+  private signs(names: Name[]): void {
+    const { pen, eye } = this;
+    const under = eye.place[2] < 0;
+    const [middle, wide] = [[0, 0, 0] as const, eye.far > 60_000];
+    const seen = eye.project(middle);
+    if (!seen) return;
+    if (!under && (eye.high < 45 || wide)) names.push({ id: 'svarga', text: t('Svarga'), at: middle, from: 0, to: 9e9, lead: true, rise: wide ? 1 : 22, leads: 'svarga', ...(wide ? { beside: -14 } : {}) });
+    if (eye.high > 30) return;
+    const step = Math.min(21, (eye.screen.height - eye.screen.low - seen.y - 24) / 8);
+    if (eye.high > -1 || step < 17 || eye.high < -70) {
+      names.push({ id: 'under', text: t('The lower worlds'), at: middle, from: 0, to: 9e9, lead: true, rise: under ? -16 : -23, leads: 'under' });
+      return;
+    }
+    pen.strokeStyle = 'rgb(255 233 184 / .5)';
+    pen.lineWidth = 1.2;
+    pen.beginPath();
+    pen.moveTo(seen.x, seen.y);
+    pen.lineTo(seen.x, seen.y + step * 8);
+    pen.stroke();
+    [...LOWER, 'ananta' as const].forEach((id, i) => {
+      const y = seen.y + step * (i + 1);
+      pen.fillStyle = `hsl(${String((i * 47 + 20) % 360)} 80% 72%)`;
+      pen.beginPath();
+      pen.arc(seen.x, y, 3.2, 0, 7);
+      pen.fill();
+      names.push({ id, text: id === 'ananta' ? t('Ananta') : LOWER_NAMES[id], at: middle, from: 0, to: 9e9, lead: true, beside: i % 2 ? -11 : 11, rise: -step * (i + 1), leads: 'under' });
+    });
+  }
+
   /** The names of the lower worlds, and the hoods of Ananta. */
   private below(names: Name[]): void {
     const { pen, eye } = this;
     // On a narrow screen the names stand inside the edge of each world.
     const side = eye.round - 90;
-    LOWER.forEach((id, i) => { names.push({ id, text: LOWER_NAMES[id], at: around(side, 25, -(i + 1) * LOWER_STEP), from: 0, to: 700, lead: true }); });
-    names.push({ id: 'ananta', text: t('Ananta'), at: around(side, 25, -ANANTA_DEPTH + 9), from: 0, to: 700, lead: true });
-    names.push({ id: 'jambu', text: t('Jambudvipa'), at: around(side, 25, 0), from: 0, to: 700, lead: true });
+    LOWER.forEach((id, i) => { names.push({ id, text: LOWER_NAMES[id], at: around(side, 25, -(i + 1) * LOWER_STEP), from: 0, to: 9e9, lead: true }); });
+    names.push({ id: 'ananta', text: t('Ananta'), at: around(side, 25, -ANANTA_DEPTH + 9), from: 0, to: 9e9, lead: true });
+    names.push({ id: 'jambu', text: t('Jambudvipa'), at: around(side, 25, 0), from: 0, to: 9e9, lead: true });
     const seat = eye.project([0, 0, -ANANTA_DEPTH]);
     if (!seat) return;
     const unit = (1 / seat.far / eye.lens[1]) * eye.screen.height * 0.5;
@@ -448,15 +482,16 @@ export class Drawing {
     const { width, height, top, low, left: hidden } = eye.screen;
     pen.textBaseline = 'middle';
     pen.lineJoin = 'round';
-    for (const { id, text, at, lead, beside } of [...names].sort((a, b) => Number(b.lead ?? false) - Number(a.lead ?? false))) {
-      const seen = this.hidden(at) ? undefined : eye.project(at);
-      if (!seen) continue;
+    for (const { id, text, at, lead, beside, rise = 0, leads } of [...names].sort((a, b) => Number(b.lead ?? false) - Number(a.lead ?? false))) {
+      const place = this.hidden(at) ? undefined : eye.project(at);
+      if (!place) continue;
+      const seen = { x: place.x, y: place.y - rise };
       pen.font = lead ? `17px ${fonts.display}` : `14px ${fonts.text}`;
       const w = pen.measureText(text).width;
       let left = beside ? seen.x + beside - (beside < 0 ? w : 0) : seen.x - w / 2;
       // A name beside a light changes side rather than run off the screen.
       if (beside && beside > 0 && left + w > width - 6) left = seen.x - beside - w;
-      const box = { id, left: left - 5, right: left + w + 5, top: seen.y - (lead ? 11 : 9), bottom: seen.y + (lead ? 11 : 9) };
+      const box = { id, left: left - 5, right: left + w + 5, top: seen.y - (lead ? 11 : 9), bottom: seen.y + (lead ? 11 : 9), leads };
       if (box.left < hidden + 2 || box.right > width - 2 || box.top < top || box.bottom > height - low) continue;
       if (this.shown.some((s) => s.left < box.right && s.right > box.left && s.top < box.bottom - 2 && s.bottom - 2 > box.top)) continue;
       this.shown.push(box);

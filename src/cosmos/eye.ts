@@ -1,30 +1,27 @@
 /** The eye that travels through the world of Canto 5: it circles a point, near or far. */
 import type { Vector } from '../sky/frame.ts';
-import { LOKALOKA } from './measures.ts';
+import { ANANTA_DEPTH, GIRDLE, LOKALOKA, MERU } from './measures.ts';
 import { cross, dot, scale, unit } from '../sky/gl.ts';
 
 const RAD = Math.PI / 180;
 /** Half the angle seen across the shorter side of the free part of the screen. */
 export const HALF_VIEW = 21 * RAD;
 const NEAREST = 11;
-const FARTHEST = 9_000_000;
-/** Past this distance the eye stays above the earth, where alone there is something to see. */
-const UNDER_LIMIT = 700;
+const FARTHEST = 160_000_000;
 
 const clamp = (x: number, low: number, high: number) => Math.max(low, Math.min(high, x));
 
-/**
- * The least height of the eye, in degrees, at a distance. Lokaloka's inner face rises two for one
- * from the edge of the golden land, and the eye must not sink into it. From far outside it may come down again.
- */
-export function lowestAt(far: number): number {
-  if (far <= UNDER_LIMIT) return -30;
-  const slope = LOKALOKA.height / ((LOKALOKA.outer - LOKALOKA.inner) / 2);
-  const reach = (LOKALOKA.inner * slope) / Math.hypot(1, slope);
-  const above = far > reach ? Math.atan(slope) / RAD - Math.asin(reach / far) / RAD + 3 : 2;
-  const outside = clamp((far - 230_000) / 200_000, 0, 1);
-  return Math.max(2, above * (1 - outside));
-}
+/** How far x has gone from one value to another, from 0 to 1. */
+export const between = (x: number, low: number, high: number) => clamp((x - low) / (high - low), 0, 1);
+
+/** Where Lokaloka's inner face, going on inwards and down, comes nearest the middle. An eye closer than this never meets it. */
+const SLOPE = LOKALOKA.height / ((LOKALOKA.outer - LOKALOKA.inner) / 2);
+const REACH = (LOKALOKA.inner * SLOPE) / Math.hypot(1, SLOPE);
+
+/** How far each scene that is not always there has come into view, from 0 to 1. */
+export interface Scenes { readonly above: number; readonly kailasa: number; readonly vishnu: number; readonly vaikuntha: number; readonly shivaloka: number }
+/** The distances at which the last scenes stand whole. Each gives way to the next as the eye goes on outwards. */
+export const PAST = { vishnu: 14_000_000, vaikuntha: 45_000_000, shivaloka: 130_000_000 } as const;
 
 export interface Stand {
   /** What is looked at, in thousands of yojanas: east, north, up. */
@@ -105,22 +102,77 @@ export class Eye {
     return t > 0 && Number.isFinite(t) ? { x: from[0] + (d[0] ?? 0) * t, y: from[1] + (d[1] ?? 0) * t } : undefined;
   }
 
-  private keep(): void {
-    this.far = clamp(this.far, NEAREST, FARTHEST);
-    this.high = clamp(this.high, lowestAt(this.far), 88);
+  /** What there is to see from here. It hangs on where the eye is alone, so that fingers and buttons lead to the same views. */
+  get scenes(): Scenes {
+    const { far } = this;
+    const [x, y, z] = this.place;
+    return {
+      above: between(far, 180_000, 260_000) * (1 - between(far, 1_300_000, 2_000_000)),
+      kailasa: 1 - between(Math.hypot(x + 2, y + GIRDLE.near, z - 3), 16, 26),
+      vishnu: between(far, 7_000_000, 10_500_000),
+      vaikuntha: between(far, 24_000_000, 36_000_000),
+      shivaloka: between(far, 75_000_000, 105_000_000),
+    };
+  }
+
+  /**
+   * How far the near side of Lokaloka is cut away, from 0 to 1. Its inner face rises two for one from the golden
+   * land, so an eye that comes down low is inside the mountain, or behind it, and would see nothing else.
+   */
+  get cut(): number {
+    const [x, y, z] = this.place;
+    const away = Math.hypot(x, y, z);
+    if (away <= REACH) return 0;
+    const least = Math.min(48, (Math.atan(SLOPE) - Math.asin(REACH / away)) / RAD);
+    return 1 - between(Math.asin(z / away) / RAD, least, least + 1.5);
+  }
+
+  /** Whether the eye is inside Meru. */
+  private get buried(): boolean {
+    const [x, y, z] = this.place;
+    return z > -MERU.root && z < MERU.height && Math.hypot(x, y) < MERU.foot + ((MERU.top - MERU.foot) * Math.max(0, z)) / MERU.height + 1;
+  }
+
+  /** What the eye comes to look at when it is moved by hand, or undefined where it may keep what it has. */
+  private rest(): Vector | undefined {
+    const { far, high, at } = this;
+    if (far <= 1500) {
+      if (high < 0) return [0, 0, -ANANTA_DEPTH / 2];
+      // Going in from above leads to the cities on top of Meru.
+      return at[2] < 0 || far > 300 || Math.hypot(at[0], at[1]) < 5 ? [0, 0, (MERU.height + 1.5) * (1 - between(far, 45, 300))] : undefined;
+    }
+    // Far out, half way up to the worlds above. From under the earth, lower, so that the names there have room.
+    const up = between(far, 180_000, 300_000) * (1 - between(far, 550_000, 900_000));
+    return [0, 0, up * (180_000 * between(high, -8, 3) - 60_000)];
+  }
+
+  private lean(share: number): void {
+    const rest = this.rest();
+    if (rest) this.at = [0, 1, 2].map((i) => (this.at[i] ?? 0) + ((rest[i] ?? 0) - (this.at[i] ?? 0)) * share) as unknown as Vector;
+  }
+
+  /** Moves by hand, but not into Meru. */
+  private move(act: () => void): void {
+    this.glide = undefined;
+    const { at, high, far, buried } = this;
+    act();
+    if (this.buried && !buried) Object.assign(this, { at, high, far });
   }
 
   turn(dx: number, dy: number): void {
-    this.glide = undefined;
-    this.round = (this.round + dx * 0.32 + 360) % 360;
-    this.high += dy * 0.28;
-    this.keep();
+    this.move(() => {
+      this.round = (this.round + dx * 0.32 + 360) % 360;
+      this.high = clamp(this.high + dy * 0.28, -88, 88);
+      // Only where a turn brings something else into view: the worlds below, or those far above.
+      if (this.far > 180_000 || (this.far <= 1500 && (this.high < 0 || this.at[2] < 0))) this.lean(Math.min(1, Math.abs(dy) / 90));
+    });
   }
 
   zoom(by: number): void {
-    this.glide = undefined;
-    this.far *= by;
-    this.keep();
+    this.move(() => {
+      this.far = clamp(this.far * by, NEAREST, FARTHEST);
+      this.lean(1 - Math.exp(-2 * Math.abs(Math.log(by))));
+    });
   }
 
   go(to: Stand, calm: boolean, now: number, length = 1900): void {

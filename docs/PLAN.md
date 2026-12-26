@@ -153,6 +153,8 @@ It is a view of its own, opened by **Cosmos** or by zooming out past the widest 
 
 **Settled:** Lokaloka is a mountain 12.5 crore wide and high. The owner chose it on 2026-12-25.
 
+**Moving by hand (2026-12-26):** the owner could not pinch past the other eggs, turn down to Patala, or see the upper worlds from every side. What is shown now depends on where the eye is, not on which button was pressed, so a pinch goes all the way to Shivaloka and the card follows. A drag turns right round the earth. The near side of Lokaloka is cut open when the eye comes down beside it. Far out, names for Svarga and the lower worlds hang at Meru and lead to them, because at that scale they are too small to see. Tested with simulated touches in Chrome, not on the owner's phone.
+
 **Blocky drawing (2026-12-25):** a slow phone drew the cosmos with fewer pixels and never went back. Now it does so only while the picture moves. Not confirmed on the owner's phone.
 
 ## Risks

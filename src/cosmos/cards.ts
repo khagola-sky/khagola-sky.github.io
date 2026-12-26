@@ -68,7 +68,7 @@ export const CARDS: Readonly<Record<CardId, Card>> = {
   under: {
     title: t('Beneath the earth'),
     text: t('Seven worlds lie one under another, 10 thousand yojanas apart. The text calls them heavens in the hollows, finer than heaven itself. No sun reaches them. The gems on the serpents’ hoods give light. Below them all is Ananta, who holds up the earth on one of his thousand heads, where it looks like a mustard seed.'),
-    note: t('How wide they are is read in different ways. They are drawn as wide as Jambudvipa.'),
+    note: t('How wide they are is read in different ways. They are drawn as wide as Jambudvipa. From far out they are too small to see, so only their names hang there.'),
     verse: '24.7-13, 25.1-2',
   },
   atala: { title: t('Atala'), text: t('The first world below. Bala, son of Maya, lives here, the maker of ninety-six kinds of magic.'), verse: '24.16' },

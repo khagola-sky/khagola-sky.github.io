@@ -2,8 +2,8 @@
 import type { Vector } from '../sky/frame.ts';
 import type { CardId } from './cards.ts';
 import { around } from './drawing.ts';
-import type { Screen, Stand } from './eye.ts';
-import { toFit } from './eye.ts';
+import type { Eye, Screen, Stand } from './eye.ts';
+import { PAST, toFit } from './eye.ts';
 import { ANANTA_DEPTH, GIRDLE, GOLD, heightOf, MANASOTTARA, MERU, RINGS, SHELL, UPPER } from './measures.ts';
 
 export interface Stop { readonly card: CardId; readonly stand: (screen: Screen, sun: number) => Stand; /** Whether the Sun's round is worth watching from here. */ readonly sun?: boolean }
@@ -11,6 +11,7 @@ export interface Stop { readonly card: CardId; readonly stand: (screen: Screen, 
 const MIDDLE: Vector = [0, 0, 0];
 const flat = (card: CardId, radius: number, round: number, high: number, sun = false): Stop =>
   ({ card, sun, stand: (screen) => ({ at: MIDDLE, round, high, far: toFit(radius, screen) }) });
+const past = (card: keyof typeof PAST): Stop => ({ card, stand: () => ({ at: MIDDLE, round: 205, high: 22, far: PAST[card] }) });
 const edge = (id: string) => RINGS.find((r) => r.id === id)?.outer ?? 0;
 
 export const STOPS: readonly Stop[] = [
@@ -36,9 +37,21 @@ export const STOPS: readonly Stop[] = [
   // High enough for the eye to see over Lokaloka, whose crest hides the lower of these worlds from the side.
   { card: 'above', stand: (screen) => ({ at: [0, 0, (UPPER.at(-1)?.height ?? 0) * 0.6], round: 180, high: 50, far: toFit(140_000, screen) }) },
   flat('shell', SHELL * 1.04, 176, 57),
-  flat('eggs', 1_300_000, 205, 22),
-  flat('vishnu', 3_600_000, 205, 22),
-  flat('vaikuntha', 3_600_000, 205, 22),
-  // As far out as Vaikuntha: neither is higher.
-  flat('shivaloka', 3_600_000, 205, 22),
+  { card: 'eggs', stand: (screen) => ({ at: MIDDLE, round: 205, high: 22, far: Math.min(6_000_000, toFit(1_300_000, screen)) }) },
+  past('vishnu'),
+  past('vaikuntha'),
+  // A step further back, so that both are in view, side by side: neither is higher.
+  past('shivaloka'),
 ];
+
+/** The stop whose view is most like what the eye sees now. The one it was at stays unless another is clearly nearer. */
+export function nearestStop(eye: Eye, sun: number, current: number): number {
+  const under = eye.place[2] < 0;
+  const unlike = STOPS.map(({ stand }) => {
+    const { at, high, far } = stand(eye.screen, sun);
+    const aside = Math.hypot(at[0] - eye.at[0], at[1] - eye.at[1], at[2] - eye.at[2]) / Math.min(far, eye.far);
+    return Math.abs(Math.log(eye.far / far)) + 0.7 * aside + (under !== (at[2] + Math.sin((high * Math.PI) / 180) * far < 0) ? 1.5 : 0);
+  });
+  const best = unlike.indexOf(Math.min(...unlike));
+  return (unlike[current] ?? Infinity) - (unlike[best] ?? 0) > 0.15 ? best : current;
+}

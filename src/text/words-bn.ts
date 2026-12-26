@@ -304,7 +304,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Beneath the earth': 'পৃথিবীর নীচে',
   'Seven worlds lie one under another, 10 thousand yojanas apart. The text calls them heavens in the hollows, finer than heaven itself. No sun reaches them. The gems on the serpents’ hoods give light. Below them all is Ananta, who holds up the earth on one of his thousand heads, where it looks like a mustard seed.':
     'মাটির নীচে পরপর সাতটি লোক, একটি থেকে আর একটি দশ হাজার যোজন নীচে। এদের নাম বিলস্বর্গ, সুখে-ঐশ্বর্যে স্বর্গকেও হার মানায়। সূর্যের আলো সেখানে পৌঁছয় না, আলো দেয় সাপের মাথার মণি। সবার নীচে আছেন অনন্ত। তাঁর হাজার মাথার একটির উপর গোটা পৃথিবী, দেখায় যেন একটা সর্ষেদানা।',
-  'How wide they are is read in different ways. They are drawn as wide as Jambudvipa.': 'লোকগুলো কত চওড়া, তা নিয়ে নানা মত আছে। এখানে জম্বুদ্বীপের সমান করে আঁকা।',
+  'How wide they are is read in different ways. They are drawn as wide as Jambudvipa. From far out they are too small to see, so only their names hang there.': 'লোকগুলো কত চওড়া, তা নিয়ে নানা মত আছে। এখানে জম্বুদ্বীপের সমান করে আঁকা। অনেক দূর থেকে এগুলো চোখে পড়ার মতো বড় নয়, তাই শুধু নামগুলো ঝুলতে দেখা যায়।',
   Atala: 'অতল', 'The first world below. Bala, son of Maya, lives here, the maker of ninety-six kinds of magic.': 'নীচের প্রথম লোক। এখানে থাকেন ময়দানবের ছেলে বল। ছিয়ানব্বই রকম মায়া তাঁরই সৃষ্টি।',
   Vitala: 'বিতল', 'The second world below. Shiva is here as Hatakeshvara, with Bhavani and his companions. The river Hataki flows from them, and its gold is worn here.': 'নীচের দ্বিতীয় লোক। ভবানী ও পার্ষদদের নিয়ে শিব এখানে হাটকেশ্বর রূপে থাকেন। তাঁদের থেকেই হাটকী নদীর জন্ম, আর সেই নদীর সোনার গয়না পরেন এখানকার সবাই।',
   Sutala: 'সুতল', 'The third world below, the home of King Bali, who gave the three worlds to Vamana. Narayana himself stands at his door, mace in hand.': 'নীচের তৃতীয় লোক। এখানে থাকেন বলি রাজা, যিনি বামনকে ত্রিভুবন দান করেছিলেন। স্বয়ং নারায়ণ গদা হাতে তাঁর দরজায় পাহারা দেন।',
@@ -446,6 +446,7 @@ export const WORDS: Readonly<Record<string, string>> = {
     'দুটো ধামকে পাশাপাশি রেখেছি আমরা, বিষ্ণুর ওই কথার ভরসায়। ব্রহ্মসংহিতা শিবের ধাম আর বিষ্ণুর ধামের নাম একসঙ্গে করে, কৃষ্ণের গোলোকের নীচে। কোনটা বেশি উঁচু, তা নিয়ে নানা সম্প্রদায়ের নানা মত।',
   'Paintings: Shiva and Devi, about 1675, and Vishnu and Lakshmi, about 1750. Cleveland Museum of Art.':
     'ছবি: শিব ও দেবী, আনুমানিক ১৬৭৫ সাল। বিষ্ণু ও লক্ষ্মী, আনুমানিক ১৭৫০ সাল। ক্লিভল্যান্ড মিউজিয়াম অফ আর্ট।',
+  Svarga: 'স্বর্গ', 'The lower worlds': 'নীচের সাত লোক',
   'Our own egg': 'আমাদের ব্রহ্মাণ্ড',
   'Srimad Bhagavatam {0}': 'শ্রীমদ্ভাগবত {0}', 'Srimad Bhagavatam {0}; Vishnu Purana {1}': 'শ্রীমদ্ভাগবত {0}; বিষ্ণুপুরাণ {1}',
   'Where this comes from': 'কোথা থেকে পেলাম',

@@ -68,6 +68,8 @@ uniform float uAside;
 uniform float uAbove;
 /** How far the eggs have given way to what lies past them. */
 uniform float uPast;
+/** How far the near half of Lokaloka is cut away, from the top down. */
+uniform float uCut;
 
 const float FARTHEST = 1.0e9;
 
@@ -342,7 +344,7 @@ void main() {
     float pixel = tGround * uPixel * mix(1.0, 1.0 / max(abs(d.z), 0.02), abs(dot(normalize(d.xy + 1.0e-6), p / max(r, 1.0e-3))));
     if (r < ${n(SHELL)}) {
       best = tGround;
-      if (below) colour = mix(colour, vec3(0.17, 0.10, 0.070) * (0.4 + 0.8 * rough(p * 0.10)), exp(-r / 210.0));
+      if (below) colour = mix(colour, vec3(0.17, 0.10, 0.070) * (0.4 + 0.8 * rough(p * 0.10)), exp(-r / max(210.0, uFar * 0.3)));
       else colour = ground(p, r, pixel, d);
     }
   }
@@ -417,19 +419,34 @@ void main() {
   if (uFar > 9000.0) {
     vec2 at;
     const float K = ${n((LOKALOKA.outer - LOKALOKA.inner) / 2 / LOKALOKA.height)};
-    float crest = ${n(LOKALOKA.height)};
+    const float CREST = ${n(LOKALOKA.height)};
+    float front = CREST * (1.0 - uCut);
     if (cone(o, d, ${n(LOKALOKA.inner)}, K, at)) {
       for (int k = 0; k < 2; k++) {
         float t = k == 0 ? at.x : at.y;
         vec3 p = o + d * t;
-        if (t > 0.0 && t < best && p.z > 0.0 && p.z < crest) { best = t; colour = lokaloka(p, true); break; }
+        if (t > 0.0 && t < best && p.z > 0.0 && p.z < (dot(p.xy, o.xy) > 0.0 ? front : CREST)) { best = t; colour = lokaloka(p, true); break; }
       }
     }
     if (cone(o, d, ${n(LOKALOKA.outer)}, -K, at)) {
       for (int k = 0; k < 2; k++) {
         float t = k == 0 ? at.x : at.y;
         vec3 p = o + d * t;
-        if (t > 0.0 && t < best && p.z > 0.0 && p.z < crest) { best = t; colour = lokaloka(p, false); break; }
+        if (t > 0.0 && t < best && p.z > 0.0 && p.z < (dot(p.xy, o.xy) > 0.0 ? front : CREST)) { best = t; colour = lokaloka(p, false); break; }
+      }
+    }
+    if (uCut > 0.0) {
+      // Where it is cut, across the middle, its stone shows in layers.
+      vec2 facing = normalize(o.xy + 1.0e-5);
+      float t = -dot(o.xy, facing) / dot(d.xy, facing);
+      vec3 p = o + d * t;
+      float along = dot(p.xy, vec2(-facing.y, facing.x));
+      float up = p.z / CREST;
+      float inside = (1.0 - up) * ${n((LOKALOKA.outer - LOKALOKA.inner) / 2)} - abs(abs(along) - ${n((LOKALOKA.outer + LOKALOKA.inner) / 2)});
+      if (t > 0.0 && t < best && p.z > front && inside > 0.0) {
+        best = t;
+        float layers = rough(vec2(along / 30000.0, up * 9.0 + 0.6 * noise(vec2(along / 14000.0, up * 3.0))));
+        colour = vec3(0.23, 0.135, 0.095) * (0.45 + 0.85 * layers) + vec3(0.80, 0.52, 0.26) * line(inside, 500.0, t * uPixel) * 0.7;
       }
     }
   }
