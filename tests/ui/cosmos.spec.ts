@@ -55,8 +55,7 @@ test('travels out to Vishnu and Vaikuntha, past all the eggs, with a verse at ev
 });
 
 test('draws the world, and tells of what is tapped', async ({ page }) => {
-  await open(page, '/', true);
-  for (let i = 1; i < 8; i++) await page.locator('#cosmos-further').click();
+  await open(page, '/', true, 'islands');
   await expect(page.locator('#cosmos-title')).toHaveText('Seven islands, seven seas');
   await page.clock.runFor(200);
   // The middle of the free part of the screen, then a little nearer the eye: Meru, then an island or a sea round it.

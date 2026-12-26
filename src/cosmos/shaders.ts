@@ -349,10 +349,12 @@ void main() {
   if (uFar > 30000.0) {
     if (h > 0.0) {
       float chord = sqrt(h) * uFar / ${n(SHELL)};
-      vec3 wallAt = (o + d * (sqrt(h) - b) * uFar) / ${n(SHELL)};
-      float bands = rough(vec2(atan(wallAt.x, wallAt.y) * 5.0, wallAt.z * 9.0));
-      float seen = smoothstep(30000.0, 120000.0, uFar);
-      colour = mix(colour, vec3(0.20, 0.115, 0.055) * (0.45 + 0.8 * bands), seen);
+      // The open globe draws its own wall over this one.
+      if (uOpen < 1.0) {
+        vec3 wallAt = (o + d * (sqrt(h) - b) * uFar) / ${n(SHELL)};
+        float bands = rough(vec2(atan(wallAt.x, wallAt.y) * 5.0, wallAt.z * 9.0));
+        colour = mix(colour, vec3(0.20, 0.115, 0.055) * (0.45 + 0.8 * bands), smoothstep(30000.0, 120000.0, uFar));
+      }
       if (c > 0.0) rim = pow(1.0 - clamp(chord, 0.0, 1.0), 2.5);
     } else colour = mix(colour, vec3(0.012, 0.009, 0.012), smoothstep(120000.0, 400000.0, uFar));
   }
@@ -514,7 +516,8 @@ void main() {
       }
     }
   }
-  if (uOpen > 0.0) {
+  // The worlds stand in one column, so most of the screen can pass them by.
+  if (uOpen > 0.0 && abs(o.x * d.y - o.y * d.x) < ${n(GLOBE.reach)} * length(d.xy)) {
     vec3 seen = vec3(0.0);
     float clear_ = 1.0;
     // The nearest first, whichever way the eye looks.
