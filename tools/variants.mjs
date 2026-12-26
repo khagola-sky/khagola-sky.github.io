@@ -30,7 +30,6 @@ for (const [name, source] of Object.entries(V)) {
   }, [VERTEX, source]).catch((e) => ({ info: String(e).slice(0, 200), hlsl: '', linked: 0 }));
   const at = /\((\d+),/.exec(r.info ?? '')?.[1];
   console.log(`0.0 ${name} linked ${r.ok} ${r.linked.toFixed(0)}ms | ${(r.info ?? '').replace(/\s+/g, ' ').slice(0, 250)} | ${r.out?.join(' ; ')}`);
-  if (at && r.hlsl) { const l = r.hlsl.split('
-'); console.log('0.0 lines ' + l.length); for (let i = at - 16; i < +at + 14; i++) console.log('0.0     ' + i + ' ' + (l[i] ?? '').slice(0, 170)); }
+  if (at && r.hlsl) { const l = r.hlsl.split('\n'); console.log('0.0 lines ' + l.length); for (let i = at - 16; i < +at + 14; i++) console.log('0.0     ' + i + ' ' + (l[i] ?? '').slice(0, 170)); }
   await b.close();
 }
