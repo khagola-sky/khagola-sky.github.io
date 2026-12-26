@@ -356,6 +356,12 @@ A link to the site sent in a chat now shows a picture, a title and one line abou
 
 **Verified** by unit tests: both pages carry the tags in their own language, and the pictures are 1200x630 and well under WhatsApp's limit of 600 KB. **Not verified:** how each chat app draws it.
 
+### Found on search, 2026-12-26
+
+Both pages have a title and a description in the words people search with (today's sky, tithi, nakshatra, panjika), one canonical address each, and links to the other language. `public/sitemap.xml` lists them and `public/robots.txt` names it. The site's name is given as schema.org data in the page, which the Content-Security-Policy allows because it is not code. A new page for visitors must be added to the sitemap. About links to the owner's GitHub, as they asked.
+
+**Verified:** `tests/text/search.test.ts` checks these on both pages. With WebGL off, the built site still shows its positions, tithi and nakshatra as text. **Not verified:** whether search engines list the site, or where. The owner has to ask Google for that in Search Console.
+
 ### Empty strip in Firefox on Android, 2026-12-26
 
 The owner's phone showed an empty strip under the notice. Firefox there reports the height of the phone's buttons as covered, although its page ends above them ([Mozilla bug 2057232](https://bugzilla.mozilla.org/show_bug.cgi?id=2057232), open). In Firefox's engine the page now leaves no room for them, on the sky, in the panels and in the cosmos. Other browsers are unchanged. **Verified:** a test writes the reported height into the styles in each engine. **Not verified:** Firefox on a real phone.
