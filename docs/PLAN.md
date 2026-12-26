@@ -326,6 +326,12 @@ Safari's engine would not play the picture while it was hidden behind the openin
 
 **Not verified:** any real camera, so how well the sizes fit, whether the phone gives its main lens, how the picture's own delay looks against the sky, heat and battery, and an iPhone.
 
+### Shared links, 2026-12-26
+
+A link to the site sent in a chat now shows a picture, a title and one line about the site, in English for `/` and in Bengali for `/bn/`. The tags are in `index.html`, and the Bengali ones are made with the rest of that page. The picture is the site's own sky over Kanchrapara at 7:10 pm on 19 June 2026, with the crescent Moon, Venus, Jupiter, Mercury and Ketu, made by `scripts/share-image.mjs`. Chat apps keep a picture by its address, so a changed one needs a new file name.
+
+**Verified** by unit tests: both pages carry the tags in their own language, and the pictures are 1200x630 and well under WhatsApp's limit of 600 KB. **Not verified:** how each chat app draws it.
+
 ### Checklist for a real phone
 
 For the camera view, outdoors with your own place set: tap "Camera", then "Open the camera". The picture should fill the screen and the sky should move with it, without lagging or swimming. Point at the Moon: the drawn one should be within some degrees of it. Pinch, and both should grow together. Pick something under "Find" and follow the arrow. Turn the phone on its side. Then tap "Close camera": the phone's own camera light or dot should go out.

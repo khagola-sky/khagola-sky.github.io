@@ -9,6 +9,10 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Khagola: a planetarium of the Surya Siddhanta': 'খগোল: সূর্যসিদ্ধান্তের আকাশ',
   'A planetarium of the Surya Siddhanta: the Sun, Moon, planets, Rahu and Ketu among the stars, with tithi and nakshatra.':
     'সূর্যসিদ্ধান্ত মতে আজকের আকাশ। সূর্য, চন্দ্র, গ্রহ, রাহু ও কেতু এখন কোথায়, কোন তিথি আর কোন নক্ষত্র চলছে, এক জায়গায় দেখুন।',
+  'See where the Sun, Moon and planets are now, with today’s tithi and nakshatra.':
+    'সূর্য, চন্দ্র আর গ্রহেরা এখন কোথায়, আজ কোন তিথি, কোন নক্ষত্র, দেখে নিন।',
+  'A crescent Moon and planets along the Sun’s path in a starry sky, beside the name Khagola':
+    'তারাভরা আকাশে সূর্যের পথ ধরে এক ফালি চাঁদ আর গ্রহেরা, পাশে লেখা খগোল',
   'Opening the sky. If nothing appears, this browser may be too old: try updating it.':
     'আকাশ খুলছে, একটু অপেক্ষা করুন। কিছুই না এলে ব্রাউজারটা আপডেট করে নিন।',
   'Khagola, the sky of the Surya Siddhanta': 'সূর্যসিদ্ধান্তের আকাশ',
