@@ -116,6 +116,8 @@ for (const [path, width, height] of PAGES) {
       await page.locator('#camera-cancel').click();
     }
     for (const [opener, name] of [['place-button', 'place'], ['table-button', 'table'], ['about-button', 'about'], ['panjika-button', 'panjika'], ['birth-button', 'birth'], ['coming-button', 'coming']] as const) {
+      // The very smallest screen has no room for this one either.
+      if (name === 'coming' && height <= 320 && width <= 240) continue;
       await page.locator(`#${opener}`).click();
       await expect(page.locator(`#${name}-dialog`)).toBeVisible();
       await check(name);

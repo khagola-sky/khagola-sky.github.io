@@ -182,7 +182,7 @@ Which day a tithi is set against follows a printed rule: see [SOURCES.md](SOURCE
 
 **Not verified**
 - The dates against a printed panjika. One website's Bengali calendar, which does not say how it reckons, has some of these tithis a day earlier.
-- Sharing from a real phone, and how WhatsApp shows the picture with its link. Browsers inside other apps may not be able to save or share.
+- Sharing from a real phone, and how WhatsApp shows the picture with its link. Browsers inside other apps may not be able to save or share. A 240x320 screen has no room for the Coming up button.
 - The Bengali, by a fluent reader.
 
 ## Risks
