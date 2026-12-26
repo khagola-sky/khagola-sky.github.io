@@ -109,6 +109,32 @@ export const WORDS: Readonly<Record<string, string>> = {
   'The sky is shown as at noon. What changed during that day is listed with the time of the change.': 'সময় জানা নেই বলে দুপুর ১২টার আকাশ দেখানো হচ্ছে। সেদিন তিথি বা নক্ষত্র বদলে থাকলে কখন বদলেছিল, তা পাশে লেখা আছে।',
   'Reckoned by the Surya Siddhanta. Another panjika may differ, most of all when the birth is close to a change.': 'হিসেব সূর্যসিদ্ধান্ত মতে। তিথি বা নক্ষত্র বদলানোর কাছাকাছি সময়ে জন্ম হলে অন্য পঞ্জিকায় আলাদা দেখাতে পারে।',
 
+  // Coming up
+  'Coming up': 'সামনে কী আছে', 'Tap a day to see its sky.': 'যে কোনও একটার উপর আঙুল ছোঁয়ালেই সেদিনের আকাশ দেখতে পাবেন।', 'Show more': 'আরও দেখান',
+  'At {0}. Times are {1}.': '{0}। ঘড়ির সময় {1}।',
+  '{0} Sankranti': '{0} সংক্রান্তি', 'The last day of {0}': '{0} মাসের শেষ দিন', '{0} begins the next morning.': 'পরদিন সকাল থেকে {0} মাস শুরু।',
+  'The Sun enters {0}': 'সূর্য ঢুকছে {0} রাশিতে', 'Begins': 'শুরু', Ends: 'শেষ', '{0} and {1}': '{0} ও {1}',
+  Now: 'এখন চলছে', Today: 'আজ', Tomorrow: 'কাল', 'In {0} days': '{0} দিন পরে',
+  'The Moon stands beside the Sun, so it cannot be seen. It ends at new moon.': 'চাঁদ এখন সূর্যের একেবারে কাছে, তাই তাকে দেখা যায় না। এর শেষেই অমাবস্যা পূর্ণ হয়।',
+  'The sky is shown as at {0} ({1}).': 'এখানে {0}-এর আকাশ দেখানো হচ্ছে ({1})।',
+  'Reckoned by the Surya Siddhanta. Another panjika may differ.': 'হিসেব সূর্যসিদ্ধান্ত মতে। অন্য পঞ্জিকায় সময় একটু আলাদা হতে পারে।',
+  'How the dates are chosen': 'কোন তারিখ কেন দেওয়া',
+  'Ekadashi, Purnima and Amavasya begin and end at the times shown. The date is that of the day on which the tithi is running at sunrise at your place. If it is running at two sunrises, both days are named. If at none, it is the day in which it begins. The rule is from Sewell and Dikshit, The Indian Calendar (1896), p. 16-18.':
+    'একাদশী, পূর্ণিমা ও অমাবস্যা কখন লাগছে আর কখন ছাড়ছে, তা পাশেই লেখা আছে। আপনার জায়গায় যেদিন সূর্যোদয়ের সময় তিথিটা চলছে, সেই দিনের তারিখই দেওয়া হয়েছে। পরপর দু’দিন সূর্যোদয়ে একই তিথি থাকলে দু’দিনেরই তারিখ আছে। কোনও সূর্যোদয়েই না থাকলে যেদিন তিথি লাগছে, সেই দিন। নিয়মটা সিওয়েল ও দীক্ষিতের ‘দি ইন্ডিয়ান ক্যালেন্ডার’ (১৮৯৬) বইয়ের ১৬-১৮ পৃষ্ঠা থেকে নেওয়া।',
+  'Many rites go by another time of day, such as midday or moonrise, and fasts have further rules. So they can fall on the day before or after. This page does not work those out.':
+    'অনেক পুজো বা ক্রিয়াকর্মে সূর্যোদয় নয়, দুপুর বা চাঁদ ওঠার সময় তিথি আছে কি না দেখা হয়। উপোসেরও আলাদা নিয়ম আছে। তাই সেগুলো এক দিন আগে বা পরে পড়তে পারে। এখানে সেই হিসেব করা হয়নি।',
+  'A sankranti is when the Sun of the Surya Siddhanta enters a new rashi. The date is the last day of the Bengali month. If the Sun enters after midnight, that is the day after the night in question.':
+    'সূর্যসিদ্ধান্ত মতে সূর্য যখন নতুন রাশিতে ঢোকে, তখনই সংক্রান্তি। তারিখটা বাংলা মাসের শেষ দিনের। রাত ১২টার পরে ঢুকলে সংক্রান্তি ধরা হয় সেই রাত পোহালে যে দিন, সেই দিন।',
+  'lists the next Ekadashi, Purnima, Amavasya and sankranti. Tap one to see its sky.': 'থেকে জানা যাবে এর পরের একাদশী, পূর্ণিমা, অমাবস্যা আর সংক্রান্তি কবে। যে কোনও একটা ছুঁলে সেদিনের আকাশ দেখা যাবে।',
+
+  // Share
+  Share: 'শেয়ার করুন', 'Share this sky': 'এই আকাশের ছবি পাঠান', 'Which sky': 'কোন আকাশ', 'As on the screen': 'এখন যা দেখছেন', 'The picture to share': 'যে ছবিটা পাঠাবেন',
+  'Show the date, time and place of birth': 'ছবিতে জন্মের তারিখ, সময় ও জায়গা থাকুক', 'Save picture': 'ছবি সেভ করুন',
+  'The picture is made on your device. It goes only where you send it.': 'ছবিটা আপনার ফোন বা কম্পিউটারেই তৈরি হয়। আপনি যাকে পাঠাবেন, শুধু তার কাছেই যাবে।',
+  'Tonight’s sky': 'আজ রাতের আকাশ', 'See the sky for yourself: {0}': 'আপনিও আকাশটা দেখে নিন: {0}',
+  'The picture could not be shared. Save it, and send it from your photos.': 'ছবিটা পাঠানো গেল না। আগে সেভ করুন, তারপর গ্যালারি থেকে পাঠান।',
+  'makes a picture of the sky, for tonight, a birth or any other time, to save or send.': 'টিপলে আজ রাতের, জন্মক্ষণের বা অন্য যে কোনও সময়ের আকাশের একটা ছবি তৈরি হয়। সেটা সেভ করতে পারেন, কাউকে পাঠাতেও পারেন।',
+
   // Dates and times
   'Bengali date': 'বাংলা তারিখ', 'English date': 'ইংরেজি তারিখ', 'Shakabda {0}': '{0} শকাব্দ', Calendar: 'ক্যালেন্ডার', 'Pick a date': 'তারিখ বাছুন',
   'English months': 'ইংরেজি মাস', 'Bengali months': 'বাংলা মাস', 'The month before': 'আগের মাস', 'The month after': 'পরের মাস',
@@ -236,8 +262,8 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Barbela, Kalbela and the like are from Raghunandana’s Jyotistattva. The Panjika panel names the page.': 'বারবেলা, কালবেলা ইত্যাদি রঘুনন্দনের জ্যোতিস্তত্ত্ব থেকে। কোন পৃষ্ঠা, তা পঞ্জিকার পাতায় লেখা আছে।',
   'The verses are from Burgess’s translation. The days of the Kali Yuga are counted from midnight at Ujjain.': 'শ্লোকগুলো বার্জেসের ইংরেজি অনুবাদ থেকে বাংলা করা, সরাসরি সংস্কৃত থেকে নয়। কলিযুগের দিন গোনা হয়েছে উজ্জয়িনীর মাঝরাত থেকে।',
   Privacy: 'গোপনীয়তা',
-  'This site uses no analytics, trackers or accounts, and sends nothing you enter anywhere. A birth date, time and place stay in this tab and go when you leave the page. Your location is read only when you ask, is kept only in this tab, and is dropped when you leave the page. The motion sensors and compass are read only while the sky is locked to motion, and nothing of them is kept or sent. The camera opens only when you ask and closes when you leave the page. Its picture only shows on your screen, and is not recorded, kept or sent. GitHub hosts the site, so GitHub can see visitors’ IP addresses.':
-    'আপনি কী করছেন, এই সাইট তার কোনও হিসেব রাখে না। অ্যাকাউন্টও খুলতে হয় না। আপনি যা লেখেন, কোথাও পাঠানো হয় না। জন্মের তারিখ, সময় আর জায়গা শুধু এই ট্যাবেই থাকে, পাতা ছেড়ে গেলেই মুছে যায়। লোকেশন নেওয়া হয় শুধু আপনি বললে, আর সেটাও পাতা ছাড়লে মুছে যায়। মোশন সেন্সর আর কম্পাস কাজে লাগে শুধু ফোন ঘুরিয়ে দেখার সময়, তার কিছুই জমা থাকে না, কোথাও পাঠানোও হয় না। ক্যামেরা খোলে শুধু আপনি বললে, পাতা ছাড়লেই বন্ধ হয়ে যায়। তার ছবি শুধু আপনার স্ক্রিনেই দেখা যায়, রেকর্ড হয় না, জমা থাকে না, কোথাও পাঠানোও হয় না। তবে সাইটটা GitHub-এ রাখা, তাই কোন IP ঠিকানা থেকে কেউ দেখছেন, GitHub তা জানতে পারে।',
+  'This site uses no analytics, trackers or accounts, and sends nothing you enter anywhere. A birth date, time and place stay in this tab and go when you leave the page. Your location is read only when you ask, is kept only in this tab, and is dropped when you leave the page. The motion sensors and compass are read only while the sky is locked to motion, and nothing of them is kept or sent. The camera opens only when you ask and closes when you leave the page. Its picture only shows on your screen, and is not recorded, kept or sent. A picture you share is made on your device and goes only where you send it. It does not name the place if that was read from your device. GitHub hosts the site, so GitHub can see visitors’ IP addresses.':
+    'আপনি কী করছেন, এই সাইট তার কোনও হিসেব রাখে না। অ্যাকাউন্টও খুলতে হয় না। আপনি যা লেখেন, কোথাও পাঠানো হয় না। জন্মের তারিখ, সময় আর জায়গা শুধু এই ট্যাবেই থাকে, পাতা ছেড়ে গেলেই মুছে যায়। লোকেশন নেওয়া হয় শুধু আপনি বললে, আর সেটাও পাতা ছাড়লে মুছে যায়। মোশন সেন্সর আর কম্পাস কাজে লাগে শুধু ফোন ঘুরিয়ে দেখার সময়, তার কিছুই জমা থাকে না, কোথাও পাঠানোও হয় না। ক্যামেরা খোলে শুধু আপনি বললে, পাতা ছাড়লেই বন্ধ হয়ে যায়। তার ছবি শুধু আপনার স্ক্রিনেই দেখা যায়, রেকর্ড হয় না, জমা থাকে না, কোথাও পাঠানোও হয় না। শেয়ার করার ছবি তৈরি হয় আপনার ফোন বা কম্পিউটারেই, যায় শুধু যাকে আপনি পাঠাবেন তার কাছে। জায়গাটা আপনার লোকেশন থেকে নেওয়া হলে ছবিতে তার নাম লেখা থাকে না। তবে সাইটটা GitHub-এ রাখা, তাই কোন IP ঠিকানা থেকে কেউ দেখছেন, GitHub তা জানতে পারে।',
   Sources: 'কোথা থেকে নেওয়া',
   'Every number and its verse is listed in the': 'কোন সংখ্যা কোন শ্লোক থেকে নেওয়া, তার পুরো তালিকা', sources: 'এখানে', '. The': '।',
   'comparison with published tithi times': 'প্রকাশিত তিথির সময়ের সঙ্গে তুলনা',

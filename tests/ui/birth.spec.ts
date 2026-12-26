@@ -224,8 +224,9 @@ test('the Bengali page is in Bengali throughout', async ({ page }) => {
     return (text.match(/[A-Za-z]{2,}/g) ?? []).filter((w) => !['AM', 'PM', 'GMT', 'English', 'GitHub', 'IP', 'Allow', 'this', 'time'].includes(w));
   };
   expect(await latin('body')).toEqual([]);
-  for (const name of ['place', 'table', 'about', 'panjika', 'birth']) {
+  for (const name of ['place', 'table', 'about', 'panjika', 'birth', 'coming', 'share']) {
     await page.locator(`#${name}-button`).click();
+    await expect(page.locator(`#${name}-dialog`)).toBeVisible();
     if (name === 'panjika') {
       await settle(page, () => expect(page.locator('#panjika-day')).toHaveText('শুক্রবার, ২৫ ডিসেম্বর ২০২৬', { timeout: 200 }));
       await expect(row(page, 'তিথি')).toContainText('কৃষ্ণা দ্বিতীয়া ২৬ ডিসেম্বর রাত ৩:০৪ পর্যন্ত');

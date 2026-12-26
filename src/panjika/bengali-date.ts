@@ -28,7 +28,7 @@ const KARKATA = 4;
 const MAKARA = 10;
 
 /** When the Sun enters the rashi that a month belongs to, counted from 1 for Mesha. The numbers chosen on the page do not change it, since no bija touches the Sun. */
-function entry(year: number, month: number): number {
+export function monthEntry(year: number, month: number): number {
   const target = (month - 1) * 30;
   const guess = NEAR.instant + (year - NEAR.year + (month - 1) / 12) * YEAR;
   let [before, after] = [guess - 8 * DAY, guess + 8 * DAY];
@@ -49,7 +49,7 @@ export function monthStart(year: number, month: number): number {
   let found = starts.get(key);
   if (found === undefined) {
     const [y, m] = [Math.floor(key / 12), (key % 12) + 1];
-    const at = entry(y, m) + KOLKATA;
+    const at = monthEntry(y, m) + KOLKATA;
     const midnight = Math.round(at / DAY);
     // Before midnight the next day is the first. After it, the one after that.
     let late = at >= midnight * DAY;

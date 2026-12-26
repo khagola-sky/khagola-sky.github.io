@@ -1,6 +1,6 @@
 # Plan
 
-Last updated 2026-12-25.
+Last updated 2026-12-26.
 
 | Milestone | Status | Needs first |
 |---|---|---|
@@ -12,6 +12,7 @@ Last updated 2026-12-25.
 | M5. Traditional meanings of nakshatras and tithis | Done | M4 |
 | M6. Sky at a birth, the day's panjika, and Bengali | Done, Bengali not yet read by a fluent reader | M5 |
 | M7. The cosmos of Bhagavatam Canto 5 | Done, not yet tried on a real phone | M6 |
+| M9. Coming up, and sharing a sky | Done, not yet tried on a real phone | M8 |
 | M8. Point the phone at the sky | Lock to motion is done, and the owner finds it smooth on their phone. The camera view is done, not yet tried on a real phone | M7 |
 
 Each milestone is built on a sub-branch, checked there, merged to `main` and pushed. There are no pull requests. Pushing to `main` publishes the site.
@@ -162,6 +163,27 @@ It is a view of its own, opened by **Cosmos** or by zooming out past the widest 
 **Smooth on phones (2026-12-26):** the owner found that the cosmos gets stuck on their phone. Each time a finger paused, the whole picture was drawn again with every pixel in one go, and the next touch had to wait for it. Now the picture is drawn with fewer pixels while it moves, by what the phone manages, and at rest it is made sharp in strips that a touch puts off (`src/cosmos/plate.ts`, `detail.ts`). What another view covers is no longer worked out, the graphics are made ready without holding up the page, and the view runs on a little after a swipe, except with reduced motion. **Verified** on a simulated phone with software drawing: the longest wait between frames while swiping fell from 50 to 167 ms before to 33 to 50 ms, by view. **Not verified:** how it feels on a real phone.
 
 **Blocky drawing (2026-12-25):** a slow phone drew the cosmos with fewer pixels and never went back. Now it does so only while the picture moves. Not confirmed on the owner's phone.
+
+## M9. Coming up, and sharing a sky
+
+**Status: done 2026-12-26.** The owner asked for both together.
+
+- **Coming up** lists each next Ekadashi, Purnima, Amavasya and sankranti, with its beginning and end. The nearest one stands on its button. A tap shows the sky of that day: after dark with the Moon up for Ekadashi and Purnima, and with the Sun up for Amavasya and a sankranti. It keeps the "not verified" notice.
+- **Share** makes a picture of 1080x1350 pixels of tonight's sky, a birth, a coming day or whatever is on the screen. The phone's own list of apps sends it, with a link to the site, or it is saved. It is made on the device and nothing is uploaded. A birth can be shared without its date, time and place. A place read from the device is never named.
+
+Which day a tithi is set against follows a printed rule: see [SOURCES.md](SOURCES.md#coming-up-m9). It is not the rule of any fast or rite, and the panel says so.
+
+**Files:** `src/panjika/coming.ts`, `src/sky/best-time.ts`, `src/ui/coming.ts`, `src/ui/share.ts`, `tests/panjika/coming.test.ts`, `tests/ui/share.spec.ts`. The code of both panels is fetched after the first screen.
+
+**Verified**
+- The rule for the date, on page images. A test finds the sunrises of 15 years of these tithis by another way and compares.
+- In plain mode, the ends of the four in the Uttaradi Math panchanga's month, within 4 minutes of print.
+- By tests on the built site: the list, the sky of a day, the picture and its size, what it says of a birth, and that nothing is sent or left behind. The phone's list of apps was a stand-in.
+
+**Not verified**
+- The dates against a printed panjika. One website's Bengali calendar, which does not say how it reckons, has some of these tithis a day earlier.
+- Sharing from a real phone, and how WhatsApp shows the picture with its link. Browsers inside other apps may not be able to save or share. A 240x320 screen has no room for the Coming up button.
+- The Bengali, by a fluent reader.
 
 ## Risks
 

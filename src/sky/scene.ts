@@ -135,6 +135,13 @@ interface Label {
   at: Vector;
   readonly offsetY: number;
   shown: boolean;
+  /** Where it was last placed, in CSS pixels. */
+  spot: { readonly x: number; readonly y: number };
+}
+
+/** The sky drawn for a picture, and the names that stand on it, in CSS pixels. */
+export interface Snapshot {
+  readonly names: readonly { readonly element: HTMLElement; readonly x: number; readonly y: number }[];
 }
 
 export interface View {
@@ -161,6 +168,8 @@ export class SkyScene {
   /** What is drawn over a camera's picture: no sky, ground or background stars, for the picture has the real ones. */
   private readonly overlay: readonly Drawing[];
   private through = false;
+  /** Height at the top where no names are written. */
+  private topRow = TOP_ROW;
   private readonly camera = new Camera();
   /** Turnings from each set of axes to the world. */
   private turns: Readonly<Record<'world' | 'equatorial' | 'sidereal' | 'tithi' | 'j2000', Turn>> = { world: WORLD, equatorial: WORLD, sidereal: WORLD, tithi: WORLD, j2000: WORLD };
@@ -201,7 +210,7 @@ export class SkyScene {
   private ratio = 1;
 
   /** Throws if WebGL is not available. */
-  constructor(canvas: HTMLCanvasElement, labelLayer: HTMLElement, onReady: () => void) {
+  constructor(private readonly canvas: HTMLCanvasElement, labelLayer: HTMLElement, onReady: () => void) {
     // Screens this fine need no smoothing of edges, and phones draw faster without it.
     this.painter = new Painter(canvas, window.devicePixelRatio < 2);
     const { shared, uniforms } = this;
@@ -292,7 +301,7 @@ export class SkyScene {
       element.textContent = text;
       element.hidden = true;
       labelLayer.append(element);
-      return { element, at: [0, -1, 0], offsetY, shown: false };
+      return { element, at: [0, -1, 0], offsetY, shown: false, spot: { x: 0, y: 0 } };
     };
     this.marker = label('', 'marker');
     this.labels = {
@@ -460,6 +469,33 @@ export class SkyScene {
     this.placeLabels(view);
   }
 
+  /**
+   * Draws the sky at another size onto a picture, with nothing marked as chosen. Afterwards the
+   * canvas is empty, so the caller must render again before the page is shown.
+   */
+  snapshot(onto: CanvasRenderingContext2D, view: View, width: number, height: number, covered: number): Snapshot {
+    const before = { width: this.width, height: this.height, sharpness: this.sharpness, covered: this.covered, left: this.coveredLeft, chosen: this.chosen };
+    this.choose(undefined);
+    this.cover(covered, 0);
+    this.topRow = 12;
+    this.width = width;
+    this.height = height;
+    this.ratio = onto.canvas.width / width;
+    this.painter.resize(onto.canvas.width, height * this.ratio);
+    this.render(view);
+    // The browser empties the canvas once the page is shown, so it is copied at once.
+    onto.drawImage(this.canvas, 0, 0);
+    const { bodies, compass, nakshatras, stars } = this.labels;
+    const names = [...compass, ...nakshatras, ...stars, ...Object.values(bodies)]
+      .filter((l) => l.shown).map(({ element, spot }) => ({ element, ...spot }));
+    this.topRow = TOP_ROW;
+    this.choose(before.chosen);
+    this.cover(before.covered, before.left);
+    this.sharpness = before.sharpness;
+    this.resize(before.width, before.height);
+    return { names };
+  }
+
   /** Where a direction falls on the screen, or undefined if it is behind the viewer. */
   private project(at: Vector): { x: number; y: number } | undefined {
     const p = this.camera.project(at);
@@ -484,7 +520,8 @@ export class SkyScene {
       let show = false;
       if (p) {
         const y = p.y + offsetY;
-        show = p.x > -60 && p.x < this.width + 60 && y > TOP_ROW && y < free - margin;
+        show = p.x > -60 && p.x < this.width + 60 && y > this.topRow && y < free - margin;
+        if (show) l.spot = { x: p.x, y };
         if (show) l.element.style.transform = `translate(${p.x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
       }
       if (show !== l.shown) {
