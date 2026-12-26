@@ -425,6 +425,9 @@ a { color: var(--leaf); }
   #table table:first-child td:nth-child(2) { white-space: normal; }
 }
 @media (max-width: 300px) {
+  #motion-buttons { flex-wrap: wrap; justify-content: flex-end; }
+  /* The time strip needs the room. */
+  #strip:not([hidden]) ~ #bar #coming-button { display: none; }
   /* One row of five, so that the sky keeps its place above. */
   #panel > #bar { width: 100%; padding-inline: 10px; }
   #menu { display: grid; grid-template-columns: repeat(5, minmax(44px, 1fr)); gap: 0; }

@@ -385,6 +385,19 @@ Bangladesh's calendar and India's national (Saka) calendar use other rules and a
 
 The names that Bengali times carry, such as রাত and সকাল, start at the hours given in the Unicode CLDR data.
 
+## Coming up (M9)
+
+| Rule | Value | Source |
+|---|---|---|
+| The day of a tithi | The day at whose sunrise it is running | Sewell and Dikshit, *The Indian Calendar*, 1896, art. 31, p. 16-17 |
+| A tithi running at two sunrises | Both days | Same, art. 32, p. 18 |
+| A tithi running at no sunrise | The day in which it begins and ends | Same |
+| The day of a sankranti | The last day of the Bengali month, by the rule under "Bengali dates" | Same, art. 28, p. 12 |
+
+Pages 17 and 18 were read on page images on 2026-12-26 (`n32` and `n33` of the item named above), and page 16 only as OCR text. Page 17 also says that many ceremonies go by a fixed part of the day, and so can fall on another day than this rule gives. The site says that and does not work them out.
+
+The beginnings and ends are the Surya Siddhanta's, as elsewhere on the site.
+
 ## Towns for a birth
 
 `src/data/towns.ts` holds 7,634 towns from GeoNames (`cities15000`, CC BY 4.0), each with its time zone. `scripts/towns.py` makes it. The browser's own time zone data gives the clock offset on the date of birth. Before 1948 some Indian cities kept their own time, such as Calcutta time, which that data does not record town by town. The site warns of this and does not correct for it.

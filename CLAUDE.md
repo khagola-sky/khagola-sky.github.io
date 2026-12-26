@@ -81,6 +81,15 @@ The owner asked on 2026-12-26 for the sky over the phone's camera, kept as smoot
 - The palm-leaf look stays, but calm: a plain leaf, one fine red margin rule, no burnt edges or boxes around every item. It follows the device's theme: the light leaf is plain, and the dark one is red on brown with the leaf's fibres showing.
 - If WebGL is missing, show a readable table of positions. Respect prefers-reduced-motion.
 
+## Sharing
+
+The owner asked on 2026-12-26 for a sky that can be sent as a picture.
+
+1. The picture is made on the device in `src/ui/share.ts`. Nothing is uploaded, and only the visitor's tap hands it to another app or saves it.
+2. Never name a place read from the device, or its coordinates, in it. A birth can be shared without its date, time and place.
+3. It carries the "not verified" notice and the site's address, and drops with the page.
+4. `tests/ui/share.spec.ts` proves these.
+
 ## Astronomy
 
 - Main source: Ebenezer Burgess's translation of the Surya Siddhanta (1860, public domain). Record the chapter and verse for every constant and formula in docs/SOURCES.md. Check each value against page images, since archive.org OCR has digit errors.

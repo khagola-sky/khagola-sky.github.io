@@ -12,6 +12,8 @@ The positions are computed by the Surya Siddhanta, a classical Sanskrit work of 
 - see the sky from your own place, if you choose to give it
 - see the sky as it stood at a birth, without anything you type being saved or sent
 - read the day's panjika: tithi, nakshatra, yoga, karana, barbela, kalbela and the rest
+- see when the next Ekadashi, Purnima, Amavasya and sankranti come, and the sky of each
+- save or send a picture of tonight's sky or a birth sky
 - pick a day by the English or the Bengali calendar, side by side
 - use it all in Bengali, at https://khagola-sky.github.io/bn/
 
