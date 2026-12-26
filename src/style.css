@@ -119,6 +119,14 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 #sky { position: absolute; inset: 0; }
 #view { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 #view:active { cursor: grabbing; }
+/* The camera's picture, under everything. It fills the screen, and what does not fit is cut off. */
+#camera { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; visibility: hidden; }
+.through #camera { visibility: visible; }
+.through #view { position: relative; }
+/* Names must be read on a bright sky too. */
+.through .label { text-shadow: 0 0 3px rgb(0 0 0 / .9), 0 1px 4px rgb(0 0 0 / .8); }
+.through :is(.nakshatra, .star) { opacity: 1; }
+.through :is(#daylight, #day-note, #motion-button, #menu) { display: none; }
 #labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 
 .label { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; text-shadow: 0 0 4px rgb(0 0 0 / .75), 0 1px 2px rgb(0 0 0 / .6); }
@@ -212,9 +220,13 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 }
 #motion > * { pointer-events: auto; }
 #motion :is(button, #motion-note) { background: rgb(26 17 11 / .8); border-color: rgb(245 234 210 / .3); }
-#motion-button { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 14px 0 11px; border-radius: 22px; font-size: 14px; }
-#motion-button svg { color: #e9c983; }
-#motion-button[aria-pressed="true"] { border-color: #e9c983; }
+#motion-buttons { flex: none; display: flex; align-items: flex-end; gap: 8px; }
+#motion-note:not([hidden]) ~ #motion-buttons { flex-direction: column; }
+/* With no height for both, the camera waits until the words have gone. */
+.scant #motion-note:not([hidden]) ~ #motion-buttons #camera-button[aria-pressed="false"] { display: none; }
+#motion-buttons button { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 14px 0 11px; border-radius: 22px; font-size: 14px; }
+#motion-buttons svg { color: #e9c983; }
+#motion-buttons [aria-pressed="true"] { border-color: #e9c983; }
 #motion-note { min-width: 0; max-height: var(--room); overflow: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-right: auto; padding: 8px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.35; }
 #motion-text { flex: 1 1 0; min-width: 7em; }
 #motion-arrow { display: flex; color: #e9c983; }

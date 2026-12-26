@@ -2,7 +2,8 @@ import type { Direction } from './frame.ts';
 
 const RAD = Math.PI / 180;
 const MIN_FOV = 12;
-const MAX_FOV = 105;
+/** The most of the sky that can be seen at once, unless a camera's picture sets another limit. */
+export const MAX_FOV = 105;
 const GLIDE_MS = 900;
 
 const clamp = (x: number, low: number, high: number) => Math.max(low, Math.min(high, x));
@@ -16,6 +17,7 @@ export class Look {
   roll = 0;
   /** Set while the phone's motion turns the view. It is told of sideways sliding, in degrees. */
   nudged: ((degrees: number) => void) | undefined;
+  widest = MAX_FOV;
   private levelled = 0;
   private readonly pointers = new Map<number, { x: number; y: number }>();
   private velocity = { x: 0, y: 0 };
@@ -77,7 +79,7 @@ export class Look {
   }
 
   private zoom(factor: number): void {
-    this.fov = clamp(this.fov * factor, MIN_FOV, MAX_FOV);
+    this.fov = clamp(this.fov * factor, MIN_FOV, this.widest);
     this.changed();
   }
 

@@ -12,7 +12,7 @@ Last updated 2026-12-25.
 | M5. Traditional meanings of nakshatras and tithis | Done | M4 |
 | M6. Sky at a birth, the day's panjika, and Bengali | Done, Bengali not yet read by a fluent reader | M5 |
 | M7. The cosmos of Bhagavatam Canto 5 | Done, not yet tried on a real phone | M6 |
-| M8. Point the phone at the sky | Lock to motion is done, not yet tried on a real phone. A camera picture behind the sky is not started | M7 |
+| M8. Point the phone at the sky | Lock to motion is done, and the owner finds it smooth on their phone. The camera view is done, not yet tried on a real phone | M7 |
 
 Each milestone is built on a sub-branch, checked there, merged to `main` and pushed. There are no pull requests. Pushing to `main` publishes the site.
 
@@ -312,7 +312,19 @@ The owner found the drawing blocky, most likely while locked to motion. On a slo
 
 The owner found the motion lock not smooth enough on their phone. The view now glides towards the phone's direction with every frame drawn, where it used to move only when a reading came. The phone's own turning steers it, and the compass, which trembles, only corrects north over a second or two. The page is no longer laid out again in every frame, two whole-screen shaders do less work, and while moving a slow phone may again draw 1.15 pixels for each CSS pixel. **Verified:** in a unit test with uneven readings and a compass up to 4 degrees out, each frame turns within 40% of the true speed; layouts per frame fell from 1 to 0.14; the picture is unchanged but for 3 pixels. **Not verified:** how it feels on a real phone.
 
+### M8, 2026-12-26: the sky over the camera
+
+A "Camera" button stands beside "Lock to motion". After a panel of our own and the browser's question, the back camera's picture fills the screen, and the grahas, named stars, nakshatras and tithis are drawn over it, following the phone as the lock to motion does. What is below the horizon is darkened. An arrow leads to whatever is picked under "Find". Pinching enlarges both. The time can be another than now, as everywhere.
+
+Browsers do not tell how wide a camera sees. 66 degrees along the long side is assumed, about that of a 26 to 27 mm lens, the usual main camera. With another lens the middle of the screen still fits and the edges do not.
+
+**Verified** by tests in emulation with a made-up camera: it opens only after the panel, asks for no sound, stops on closing, hiding, leaving and the cosmos, does not come back by itself, says why when it cannot open, and works with Chrome's own test camera under the page's policy with no request made; the picture and the sky share one middle and one size at both shapes of screen. With software drawing at 720x1600 pixels, a frame while turning took 17 ms with the camera and 33 ms with the lock to motion alone, since no whole-screen sky is drawn.
+
+**Not verified:** any real camera, so how well the sizes fit, whether the phone gives its main lens, how the picture's own delay looks against the sky, heat and battery, and an iPhone.
+
 ### Checklist for a real phone
+
+For the camera view, outdoors with your own place set: tap "Camera", then "Open the camera". The picture should fill the screen and the sky should move with it, without lagging or swimming. Point at the Moon: the drawn one should be within some degrees of it. Pinch, and both should grow together. Pick something under "Find" and follow the arrow. Turn the phone on its side. Then tap "Close camera": the phone's own camera light or dot should go out.
 
 For the lock to motion, outdoors and away from metal: tap "Lock to motion" and turn round. The sky should turn with you and not against you, "N" should stand in the north, and tilting up should show what is overhead. If north is off, move the phone in a figure of eight, or slide sideways. Turn the phone on its side, then tap "Unlock".
 

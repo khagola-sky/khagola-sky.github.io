@@ -22,20 +22,28 @@ interface Host {
   /** What the visitor wants to see, and which way to turn for it, if it is out of sight. */
   readonly sought: () => { readonly name: string; readonly turn: number } | undefined;
   readonly changed: () => void;
+  /** What to say when there is nothing else to say. */
+  readonly standing: () => string;
   readonly schedule: () => void;
 }
 
 export interface MotionLock {
   readonly on: () => boolean;
+  /** Whether the way the phone points is known. */
+  readonly found: () => boolean;
   /** Turns the view with the phone, before the sky is drawn. Returns whether there is more to come. */
   readonly step: (now: number) => boolean;
   /** Brings the words up to date after the sky is drawn. */
   readonly draw: () => void;
+  /** Call it only from a tap. */
+  readonly lock: () => void;
   readonly unlock: () => void;
+  /** Shows a message for a while. */
+  readonly say: (text: string) => void;
 }
 
 /** Connects the button that locks the sky to the phone's motion, and unlocks it. */
-export function setUpMotion({ look, place, sought, changed, schedule }: Host): MotionLock {
+export function setUpMotion({ look, place, sought, changed, standing, schedule }: Host): MotionLock {
   const button = byId('motion-button');
   const note = byId('motion-note');
   const words = byId('motion-text');
@@ -47,6 +55,7 @@ export function setUpMotion({ look, place, sought, changed, schedule }: Host): M
   button.hidden = !asking || navigator.maxTouchPoints === 0;
 
   let hint = false;
+  let said = '';
   let timer: ReturnType<typeof setTimeout> | undefined;
   let awake: { release: () => Promise<void> } | undefined;
 
@@ -87,6 +96,7 @@ export function setUpMotion({ look, place, sought, changed, schedule }: Host): M
     changed: () => {
       look.nudged = motion.on ? (degrees) => { motion.nudge(degrees); } : undefined;
       if (!motion.on) letSleep();
+      said = '';
       showHint();
       draw();
       changed();
@@ -121,25 +131,31 @@ export function setUpMotion({ look, place, sought, changed, schedule }: Host): M
     if (goal) arrow.style.transform = `rotate(${goal.turn.toFixed(0)}deg)`;
     let text = '';
     if (goal) text = goal.name;
+    else if (hint && said) text = said;
     else if (hint && problem) text = PROBLEMS[problem];
     else if (hint && state === 'waiting') text = t('Looking for the phone’s motion sensors.');
     else if (hint && state === 'north') text = t('Point your phone at the sky. If north is off, slide sideways to set it right.');
     else if (hint && state === 'loose') text = t('This phone gives no compass. Slide sideways until the sky lines up.');
+    else text = standing();
     if (words.textContent !== text) words.textContent = text;
     const offer = !goal && hint && on && here.source === 'default';
     if (near.hidden === offer) near.hidden = !offer;
     if (note.hidden === Boolean(text)) note.hidden = !text;
   }
 
+  const lock = () => {
+    motion.start();
+    keepAwake();
+  };
+  const unlock = () => {
+    motion.stop();
+    if (motion.problem) return;
+    hint = false;
+    draw();
+  };
   button.addEventListener('click', () => {
-    if (motion.on) {
-      motion.stop();
-      hint = false;
-      draw();
-    } else {
-      motion.start();
-      keepAwake();
-    }
+    if (motion.on) unlock();
+    else lock();
   });
   near.addEventListener('click', () => {
     byId('place-button').click();
@@ -153,5 +169,15 @@ export function setUpMotion({ look, place, sought, changed, schedule }: Host): M
   });
   window.addEventListener('pagehide', () => { motion.stop(); });
 
-  return { draw, on: () => motion.on, step: (now) => motion.step(now), unlock: () => { motion.stop(); } };
+  return {
+    draw, lock, unlock,
+    on: () => motion.on,
+    found: () => motion.on && motion.state !== 'waiting',
+    step: (now) => motion.step(now),
+    say: (text) => {
+      showHint();
+      said = text;
+      draw();
+    },
+  };
 }

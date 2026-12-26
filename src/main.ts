@@ -29,6 +29,7 @@ import { bengaliDateText, civilDay, clock, count, fullDate, inZone, minutesOf, o
 import { closeDialog, showDialog } from './ui/dialog.ts';
 import { showFacts } from './ui/facts.ts';
 import { meaning } from './ui/meaning.ts';
+import type { CameraView } from './ui/camera.ts';
 import { setUpMotion } from './ui/motion.ts';
 import { nakshatraName, tithiName } from './ui/names.ts';
 import { panjikaDay } from './ui/panjika.ts';
@@ -210,6 +211,7 @@ function frame(now: number): void {
   if (tape.step(now)) more = true;
   if (motion?.step(now)) more = true;
   if (look.step(now)) more = true;
+  camera?.draw();
   if (stale) {
     stale = false;
     update();
@@ -406,6 +408,7 @@ function shareRoom(screen: number): void {
   // What floats above the panel must fit between the two.
   const room = screen - byId('panel').offsetHeight - top;
   document.body.classList.toggle('cramped', room < 48);
+  document.body.classList.toggle('scant', room < 100);
   style.setProperty('--room', `${String(Math.max(0, room))}px`);
 
   const opening = byId('opening');
@@ -426,6 +429,7 @@ function resize(): void {
   const { clientWidth, clientHeight } = byId('sky');
   shareRoom(clientHeight);
   scene?.resize(clientWidth, clientHeight);
+  camera?.fit();
   // On a phone turned sideways the card stands at the left, outside the panel's own height.
   const card = byId('card');
   const beside = !card.hidden && getComputedStyle(card).position === 'absolute';
@@ -480,8 +484,37 @@ const motion = scene && setUpMotion({
     const turn = chosen && scene?.bearingTo(chosen);
     return turn === undefined ? undefined : { name: byId('card-title').textContent, turn };
   },
-  changed: refresh,
+  changed: () => {
+    camera?.motionChanged();
+    refresh();
+  },
+  standing: () => (document.body.classList.contains('through')
+    ? t('Placed by the Surya Siddhanta. The real Moon and planets can be some degrees away.') : ''),
   schedule,
+});
+
+/** The camera's picture behind the sky. Its code is fetched when it is first asked for. */
+let camera: CameraView | undefined;
+const cameraButton = byId('camera-button');
+cameraButton.hidden = !motion || Boolean(byId('motion-button').hidden) || !('mediaDevices' in navigator);
+cameraButton.addEventListener('click', () => {
+  if (!motion) return;
+  if (camera) {
+    camera.toggle();
+    return;
+  }
+  void import('./ui/camera.ts').then(({ setUpCamera }) => {
+    camera ??= setUpCamera({
+      look, motion,
+      over: (picture) => {
+        scene?.setThrough(picture);
+        refresh();
+      },
+    });
+    camera.toggle();
+  }).catch(() => {
+    // Without a connection it cannot be fetched. The button stays, to try again.
+  });
 });
 drawPlaceButton(session);
 const jump = (to: number | undefined) => {

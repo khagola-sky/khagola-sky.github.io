@@ -181,6 +181,24 @@ export const WORDS: Readonly<Record<string, string>> = {
   'What you are seeing': 'কী কী দেখছেন',
   'Drag to look around, pinch to zoom, and tap anything to learn what it is. Tap an empty part of the sky to clear the screen, and again to bring the controls back.':
     'টেনে চারপাশ দেখুন, দু’আঙুলে কাছে আনুন বা দূরে সরান। কোনও কিছুর কথা জানতে হলে তার উপর আঙুল ছোঁয়ান। আকাশের ফাঁকা জায়গায় ছোঁয়ালে সব বোতাম সরে গিয়ে শুধু আকাশ থাকে। আর একবার ছোঁয়ালে বোতাম ফিরে আসে।',
+  Camera: 'ক্যামেরা', 'Close camera': 'ক্যামেরা বন্ধ করুন',
+  'The sky over your camera': 'ক্যামেরার ছবির উপরে আকাশ',
+  'Point your phone anywhere, and see the grahas and nakshatras drawn over what its back camera sees.':
+    'ফোনটা যেদিকে খুশি ধরুন। পিছনের ক্যামেরায় যা দেখা যাবে, তার উপরেই গ্রহ আর নক্ষত্র আঁকা থাকবে।',
+  'Where the picture goes:': 'ছবি কোথায় যায়:',
+  'nowhere. It only shows on your screen. Nothing is recorded, kept or sent.': 'কোথাও না। শুধু আপনার স্ক্রিনেই দেখা যায়। কিছু রেকর্ড হয় না, জমা থাকে না, পাঠানোও হয় না।',
+  'How well it fits:': 'কতটা মেলে:',
+  'these are the Surya Siddhanta’s places, so the real ones stand a little apart: the Moon by up to about 5°, Venus 13°. A phone’s compass can add some degrees.':
+    'এখানে গ্রহদের জায়গা সূর্যসিদ্ধান্তের হিসেবে, তাই আসল আকাশের সঙ্গে একটু তফাত থাকে। চাঁদের বেলায় তা প্রায় ৫° পর্যন্ত, শুক্রের বেলায় ১৩°। ফোনের কম্পাসেও কয়েক ডিগ্রি ভুল থাকতে পারে।',
+  'Take care:': 'সাবধান:', 'do not look straight at the Sun.': 'সূর্যের দিকে সরাসরি তাকাবেন না।',
+  'Your browser will ask first. Choose ‘Allow this time’ if it offers that.': 'ব্রাউজার আগে অনুমতি চাইবে। ‘Allow this time’ থাকলে সেটাই বাছুন।',
+  'Open the camera': 'ক্যামেরা খুলুন',
+  'Your browser did not allow the camera. You can allow it in the browser’s settings for this site.': 'ক্যামেরার অনুমতি পাওয়া যায়নি। চাইলে ব্রাউজারের সেটিংসে গিয়ে এই সাইটকে অনুমতি দিতে পারেন।',
+  'No camera was found on the back of this device.': 'এই ফোনের পিছনে কোনও ক্যামেরা পাওয়া গেল না।',
+  'The camera stopped, or another app is using it. Try again.': 'ক্যামেরা বন্ধ হয়ে গেছে, বা অন্য কোনও অ্যাপ সেটা ব্যবহার করছে। আবার চেষ্টা করুন।',
+  'Placed by the Surya Siddhanta. The real Moon and planets can be some degrees away.': 'সূর্যসিদ্ধান্তের হিসেবে আঁকা। আসল চাঁদ আর গ্রহ কয়েক ডিগ্রি সরে থাকতে পারে।',
+  'shows the same sky over what your phone’s back camera sees. Find something with the search button, and an arrow leads you to it. Most phone cameras see about as wide as we assume. With others, things stand right in the middle of the screen and less so near its edges.':
+    'বোতাম টিপলে ফোনের পিছনের ক্যামেরার ছবির উপরে এই আকাশটাই দেখা যায়। খোঁজার বোতামে টিপে কিছু বাছলে তির দেখিয়ে দেবে কোন দিকে ঘুরতে হবে। বেশির ভাগ ফোনের ক্যামেরা যতটা চওড়া দেখে, আমরা সেটাই ধরে নিয়েছি। আপনার ফোনে তা আলাদা হলে স্ক্রিনের মাঝখানে সব ঠিক থাকবে, ধারের দিকে একটু সরে যাবে।',
   'Lock to motion': 'ফোন ঘুরিয়ে দেখুন', Unlock: 'আনলক করুন',
   'This device does not tell the browser how it moves. Drag to look around.': 'ফোন কোন দিকে ঘুরছে, ব্রাউজার তা জানতে পারছে না। আঙুল দিয়ে টেনে আকাশ দেখুন।',
   'Your browser did not allow the motion sensors. Drag to look around.': 'মোশন সেন্সর ব্যবহারের অনুমতি পাওয়া যায়নি। আঙুল দিয়ে টেনে আকাশ দেখুন।',
@@ -214,8 +232,8 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Barbela, Kalbela and the like are from Raghunandana’s Jyotistattva. The Panjika panel names the page.': 'বারবেলা, কালবেলা ইত্যাদি রঘুনন্দনের জ্যোতিস্তত্ত্ব থেকে। কোন পৃষ্ঠা, তা পঞ্জিকার পাতায় লেখা আছে।',
   'The verses are from Burgess’s translation. The days of the Kali Yuga are counted from midnight at Ujjain.': 'শ্লোকগুলো বার্জেসের ইংরেজি অনুবাদ থেকে বাংলা করা, সরাসরি সংস্কৃত থেকে নয়। কলিযুগের দিন গোনা হয়েছে উজ্জয়িনীর মাঝরাত থেকে।',
   Privacy: 'গোপনীয়তা',
-  'This site uses no analytics, trackers or accounts, and sends nothing you enter anywhere. A birth date, time and place stay in this tab and go when you leave the page. Your location is read only when you ask, is kept only in this tab, and is dropped when you leave the page. The motion sensors and compass are read only while the sky is locked to motion, and nothing of them is kept or sent. GitHub hosts the site, so GitHub can see visitors’ IP addresses.':
-    'আপনি কী করছেন, এই সাইট তার কোনও হিসেব রাখে না। অ্যাকাউন্টও খুলতে হয় না। আপনি যা লেখেন, কোথাও পাঠানো হয় না। জন্মের তারিখ, সময় আর জায়গা শুধু এই ট্যাবেই থাকে, পাতা ছেড়ে গেলেই মুছে যায়। লোকেশন নেওয়া হয় শুধু আপনি বললে, আর সেটাও পাতা ছাড়লে মুছে যায়। মোশন সেন্সর আর কম্পাস কাজে লাগে শুধু ফোন ঘুরিয়ে দেখার সময়, তার কিছুই জমা থাকে না, কোথাও পাঠানোও হয় না। তবে সাইটটা GitHub-এ রাখা, তাই কোন IP ঠিকানা থেকে কেউ দেখছেন, GitHub তা জানতে পারে।',
+  'This site uses no analytics, trackers or accounts, and sends nothing you enter anywhere. A birth date, time and place stay in this tab and go when you leave the page. Your location is read only when you ask, is kept only in this tab, and is dropped when you leave the page. The motion sensors and compass are read only while the sky is locked to motion, and nothing of them is kept or sent. The camera opens only when you ask and closes when you leave the page. Its picture only shows on your screen, and is not recorded, kept or sent. GitHub hosts the site, so GitHub can see visitors’ IP addresses.':
+    'আপনি কী করছেন, এই সাইট তার কোনও হিসেব রাখে না। অ্যাকাউন্টও খুলতে হয় না। আপনি যা লেখেন, কোথাও পাঠানো হয় না। জন্মের তারিখ, সময় আর জায়গা শুধু এই ট্যাবেই থাকে, পাতা ছেড়ে গেলেই মুছে যায়। লোকেশন নেওয়া হয় শুধু আপনি বললে, আর সেটাও পাতা ছাড়লে মুছে যায়। মোশন সেন্সর আর কম্পাস কাজে লাগে শুধু ফোন ঘুরিয়ে দেখার সময়, তার কিছুই জমা থাকে না, কোথাও পাঠানোও হয় না। ক্যামেরা খোলে শুধু আপনি বললে, পাতা ছাড়লেই বন্ধ হয়ে যায়। তার ছবি শুধু আপনার স্ক্রিনেই দেখা যায়, রেকর্ড হয় না, জমা থাকে না, কোথাও পাঠানোও হয় না। তবে সাইটটা GitHub-এ রাখা, তাই কোন IP ঠিকানা থেকে কেউ দেখছেন, GitHub তা জানতে পারে।',
   Sources: 'কোথা থেকে নেওয়া',
   'Every number and its verse is listed in the': 'কোন সংখ্যা কোন শ্লোক থেকে নেওয়া, তার পুরো তালিকা', sources: 'এখানে', '. The': '।',
   'comparison with published tithi times': 'প্রকাশিত তিথির সময়ের সঙ্গে তুলনা',

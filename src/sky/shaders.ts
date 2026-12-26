@@ -141,6 +141,13 @@ void main() {
   gl_FragColor = vec4(color, mix(0.80, 1.0, haze));
 }`;
 
+/** Over a camera's picture, what is below the horizon is only darkened. */
+export const SHADE_VERTEX = /* glsl */ `
+void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+
+export const SHADE_FRAGMENT = /* glsl */ `
+void main() { gl_FragColor = vec4(0.05, 0.03, 0.02, 0.42); }`;
+
 export const STAR_VERTEX = /* glsl */ `
 attribute float aMagnitude;
 attribute float aColor;

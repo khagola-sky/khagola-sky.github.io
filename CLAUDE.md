@@ -50,13 +50,25 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 
 ## Motion
 
-The owner asked on 2026-12-25 for the sky to lock to the phone's compass and motion, and to unlock. No camera picture is part of that.
+The owner asked on 2026-12-25 for the sky to lock to the phone's compass and motion, and to unlock. The camera view, asked for on 2026-12-26, has its own rules below.
 
 1. Listen to the sensors only after a tap on "Lock to motion". Stop on "Unlock", when the page is hidden or left, and when the cosmos opens.
 2. Keep readings in memory only, and never send or store them. All listening is in `src/sky/motion.ts`.
 3. Locking never reads the location. It may offer "Use my location", which opens the usual panel.
 4. Phones without a compass, or that refuse, get a clear message, and dragging keeps working.
 5. `tests/ui/motion.spec.ts` proves these.
+
+## Camera
+
+The owner asked on 2026-12-26 for the sky over the phone's camera, kept as smooth as the lock to motion.
+
+1. Open the camera only after a tap. The first tap on each visit shows our own panel: where the picture goes, and how far these places are from the real sky.
+2. Stop it on "Close camera", when the page is hidden or left, when the lock to motion ends, and when the cosmos opens. It never comes back by itself.
+3. The picture goes from the browser straight to the screen. Never read, record, store or send it, and never ask for sound. All opening is in `src/sky/viewfinder.ts`.
+4. While it shows, the screen says that the places are the Surya Siddhanta's and the real ones can be some degrees away.
+5. Refusal, no back camera and a camera in use each get a clear message, and the sky keeps working.
+6. Keep it light: 1280x720 at 30 frames at most, no daylight, ground, Milky Way or faint stars drawn over it, and its code fetched on the first tap.
+7. `tests/ui/camera.spec.ts` and `tests/sky/viewfinder.test.ts` prove these.
 
 ## Mobile (mandatory, equal to laptop)
 

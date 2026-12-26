@@ -3,8 +3,8 @@ import { defineConfig } from '@playwright/test';
 const chrome = {
   // GitHub's runners come with Chrome, so CI needs no browser download.
   ...(process.env['CI'] ? { channel: 'chrome' } : {}),
-  // Software drawing, so that the sky renders on machines without a graphics card.
-  launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
+  // Software drawing, so that the sky renders on machines without a graphics card, and a made-up camera.
+  launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
 };
 const phone = { viewport: { width: 360, height: 800 }, hasTouch: true };
 

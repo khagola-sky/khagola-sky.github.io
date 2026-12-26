@@ -40,8 +40,8 @@ const faults = (page: Page) => page.evaluate(() => {
     if (across > 1 && down > 1) found.push(`${a} covers ${b}`);
   };
   for (const top of ['#place-button', '#about-button']) for (const low of ['#card', '#strip', '#bar', '#opening .big']) apart(top, low);
-  for (const top of ['#place-button', '#about-button', '#card', '#card-close']) for (const low of ['#motion-button', '#motion-note']) apart(top, low);
-  for (const [a, b] of [['#motion-note', '#motion-button'], ['#card', '#bar'], ['#readings', '#menu'], ['#opening .kali', '#bar'], ['#opening .how', '#bar']] as const) apart(a, b);
+  for (const top of ['#place-button', '#about-button', '#card', '#card-close']) for (const low of ['#motion-button', '#camera-button', '#motion-note']) apart(top, low);
+  for (const [a, b] of [['#motion-note', '#motion-button'], ['#motion-note', '#camera-button'], ['#motion-button', '#camera-button'], ['#card', '#bar'], ['#readings', '#menu'], ['#opening .kali', '#bar'], ['#opening .how', '#bar']] as const) apart(a, b);
   for (const [a, b] of [['#cosmos-back', '#cosmos-measures'], ['#cosmos-back', '#cosmos-card'], ['#cosmos-what', '#cosmos-card'], ['#cosmos-what', '#cosmos-day'], ['#cosmos-back', '#cosmos-day'], ['#cosmos-words', '#cosmos-steps']] as const) apart(a, b);
   const words = one('#cosmos-words');
   if (words && words.height < 40) found.push('no room for the words of the cosmos');
@@ -106,6 +106,10 @@ for (const [path, width, height] of PAGES) {
       await expect.poll(async () => await page.locator('#motion-place').isVisible() || page.locator('#motion').innerText()).toBe(true);
       await check('locked to motion');
       await lock(page, false);
+      await page.locator('#camera-button').click();
+      await expect(page.locator('#camera-dialog')).toBeVisible();
+      await check('before the camera opens');
+      await page.locator('#camera-cancel').click();
     }
     for (const [opener, name] of [['place-button', 'place'], ['table-button', 'table'], ['about-button', 'about'], ['panjika-button', 'panjika'], ['birth-button', 'birth']] as const) {
       await page.locator(`#${opener}`).click();

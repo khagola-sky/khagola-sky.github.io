@@ -115,7 +115,7 @@ export class Painter {
 
   /** Throws if WebGL is not available. */
   constructor(private readonly canvas: HTMLCanvasElement, smooth: boolean) {
-    const gl = canvas.getContext('webgl', { alpha: false, depth: false, stencil: false, antialias: smooth, powerPreference: 'low-power' });
+    const gl = canvas.getContext('webgl', { alpha: true, depth: false, stencil: false, antialias: smooth, powerPreference: 'low-power' });
     if (!gl?.getExtension('OES_standard_derivatives')) throw new Error('WebGL is not available');
     this.gl = gl;
     // The system may take the graphics away, for example from a tab in the background. Ask for them back, and start afresh.
@@ -157,11 +157,12 @@ export class Painter {
     ] as const) gl.texParameteri(gl.TEXTURE_2D, name, value);
   }
 
-  paint(drawings: readonly Drawing[], camera: Camera): void {
+  /** Draws on black, or on a thinner black over whatever the page has behind the canvas. */
+  paint(drawings: readonly Drawing[], camera: Camera, black = 1): void {
     const { gl } = this;
     if (gl.isContextLost()) return;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    gl.clearColor(0, 0, 0, 1);
+    gl.clearColor(0, 0, 0, black);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
@@ -175,8 +176,9 @@ export class Painter {
     const { program, attributes, uniforms: locations } = this.programOf(vertex, fragment);
     const { buffers, order } = this.storedOf(shape);
     gl.useProgram(program);
-    if (glows) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-    else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    // Colours are kept multiplied by the opacity, as the page expects. Light adds to what is behind the canvas too.
+    if (glows) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ZERO, gl.ONE);
+    else gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
     gl.uniformMatrix4fv(locations['projectionMatrix'] ?? null, false, projection);
     gl.uniformMatrix4fv(locations['modelViewMatrix'] ?? null, false, standing(place(), camera));

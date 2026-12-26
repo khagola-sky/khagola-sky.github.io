@@ -146,6 +146,9 @@ export interface View {
   readonly roll: number;
 }
 
+/** Black laid over a camera's picture, so that names can be read on a bright sky. */
+const VEIL = 0.22;
+
 /** Height of the row of buttons at the top, in CSS pixels. Names would be unreadable behind it. */
 const TOP_ROW = 64;
 
@@ -155,6 +158,9 @@ const WORLD: Turn = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 export class SkyScene {
   private readonly painter: Painter;
   private readonly drawings: readonly Drawing[];
+  /** What is drawn over a camera's picture: no sky, ground or background stars, for the picture has the real ones. */
+  private readonly overlay: readonly Drawing[];
+  private through = false;
   private readonly camera = new Camera();
   /** Turnings from each set of axes to the world. */
   private turns: Readonly<Record<'world' | 'equatorial' | 'sidereal' | 'tithi' | 'j2000', Turn>> = { world: WORLD, equatorial: WORLD, sidereal: WORLD, tithi: WORLD, j2000: WORLD };
@@ -228,13 +234,15 @@ export class SkyScene {
     }));
 
     // From the back to the front.
-    this.drawings = [
+    const background: Drawing[] = [
       { shape: dome(1, 100), place: on('world'), uniforms: { ...shared }, vertex: shaders.SKY_VERTEX, fragment: shaders.DOME_FRAGMENT },
       {
         shape: sphere(90), glows: true, place: on('j2000'), uniforms: { uMap: map, uStrength: uniforms.milkyWay },
         vertex: shaders.MILKY_WAY_VERTEX, fragment: shaders.MILKY_WAY_FRAGMENT,
       },
       faint,
+    ];
+    const figures: Drawing[] = [
       {
         // A thread from each star of the text to its place on the ecliptic.
         shape: {
@@ -265,8 +273,17 @@ export class SkyScene {
       ...planets(1),
       disc('moon', shaders.MOON_FRAGMENT, { uLight: uniforms.moonLight, uNight: uniforms.night }),
       ...planets(0),
+    ];
+    const below = dome(-1, 10);
+    this.overlay = [
+      ...figures,
+      { shape: below, place: on('world'), uniforms: {}, vertex: shaders.SHADE_VERTEX, fragment: shaders.SHADE_FRAGMENT },
+    ];
+    this.drawings = [
+      ...background,
+      ...figures,
       // The ground is see-through, so what has set can still be found below the horizon.
-      { shape: dome(-1, 10), place: on('world'), uniforms: { ...shared }, vertex: shaders.GROUND_VERTEX, fragment: shaders.GROUND_FRAGMENT },
+      { shape: below, place: on('world'), uniforms: { ...shared }, vertex: shaders.GROUND_VERTEX, fragment: shaders.GROUND_FRAGMENT },
     ];
 
     const label = (text: string, kind: string, offsetY = 0): Label => {
@@ -296,6 +313,11 @@ export class SkyScene {
   /** With daylight off, the sky is dark even while the Sun is up. */
   setDaylight(on: boolean): void {
     this.daylight = on;
+  }
+
+  /** Draws over a camera's picture, which fills the canvas from behind. Takes effect with the next setSky. */
+  setThrough(on: boolean): void {
+    this.through = on;
   }
 
   /** Marks one thing in the sky. */
@@ -361,6 +383,8 @@ export class SkyScene {
     const equatorial = sky.equatorialToWorld;
     const ecliptic = after(equatorial, aboutX(sky.obliquity));
     const { sun, moon } = sky.bodies;
+    // The picture has its own daylight, and what is drawn on it must stand out.
+    const daylight = this.daylight && !this.through;
     this.turns = {
       world: WORLD,
       equatorial,
@@ -372,14 +396,14 @@ export class SkyScene {
     const elongation = (((moon.longitude - sun.longitude) % 360) + 360) % 360;
     const illuminated = (1 - Math.cos(elongation * RAD)) / 2;
     // Height of the Sun as far as the light goes.
-    const sunUp = this.daylight ? sun.vector[1] : -1;
+    const sunUp = daylight ? sun.vector[1] : -1;
     const dark = Math.max(0, Math.min(1, (-sunUp - 0.02) / 0.28));
-    const moonlight = illuminated * Math.max(0, Math.min(1, moon.vector[1] * 3)) * dark * (this.daylight ? 1 : 0.4);
+    const moonlight = illuminated * Math.max(0, Math.min(1, moon.vector[1] * 3)) * dark * (daylight ? 1 : 0.4);
 
-    this.shared.uDaylight.value = this.daylight ? 1 : 0;
+    this.shared.uDaylight.value = daylight ? 1 : 0;
     // The eye opens up as the light goes.
     this.shared.uExposure.value = 20 + 40 * Math.max(0, Math.min(1, (0.12 - sunUp) / 0.3)) ** 2;
-    this.shared.uSun.value = this.daylight ? sun.vector : [0, -1, 0];
+    this.shared.uSun.value = daylight ? sun.vector : [0, -1, 0];
     this.shared.uMoonlight.value = moonlight;
     this.uniforms.nakshatra.value = nakshatra - 1;
     this.uniforms.elongation.value = elongation;
@@ -413,8 +437,9 @@ export class SkyScene {
 
   render(view: View): void {
     const { camera, width, height } = this;
-    // Centre the view on the part of the canvas that the panel leaves free.
-    camera.aim(toVector(view), view.fov, width, height, -this.coveredLeft / 2, this.covered / 2, view.roll);
+    // Centre the view on the part of the canvas that the panel leaves free. A camera's picture has its middle in the middle.
+    const [aside, up] = this.through ? [0, 0] : [-this.coveredLeft / 2, this.covered / 2];
+    camera.aim(toVector(view), view.fov, width, height, aside, up, view.roll);
 
     const perPixel = view.fov / height;
     this.uniforms.starScale.value =
@@ -430,7 +455,8 @@ export class SkyScene {
     // The Sun is so far off that its light falls on the Moon along the Sun's own direction.
     this.uniforms.moonLight.value = apply(camera.turn, this.sunlight);
 
-    this.painter.paint(this.drawings, camera);
+    if (this.through) this.painter.paint(this.overlay, camera, VEIL);
+    else this.painter.paint(this.drawings, camera);
     this.placeLabels(view);
   }
 
