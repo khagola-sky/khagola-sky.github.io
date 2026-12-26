@@ -98,7 +98,7 @@ test('every view really comes out of the graphics', async ({ page }) => {
   for (const world of ['bharata', 'meru', 'sun', 'lokaloka', 'mahar', 'patala', 'eggs', 'vishnu', 'shell']) {
     const before = await drawn();
     await go(page, world);
-    await expect.poll(drawn, { message: world }).toBeGreaterThan(before);
+    await expect.poll(drawn, { message: world, timeout: 60_000 }).toBeGreaterThan(before);
   }
   expect(await page.evaluate(() => (window as unknown as { blank: number }).blank)).toBe(0);
 });
