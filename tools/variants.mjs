@@ -1,14 +1,21 @@
 import { chromium } from 'playwright';
 import { FRAGMENT, VERTEX } from '../src/cosmos/shaders.ts';
-const BREAK = /    \/\/ Farther than this they have faded out\.\n    if \(min[^\n]*break;\n/;
-const RET = '          return seen + c * dim + (ours';
-const flag = (s) => s.replace(RET, '          seen += c * dim + (ours').replace(/(\* vec3\(0\.016, 0\.012, 0\.022\);)\n(\s*)\}/, '$1\n          open_ = 0.0;\n$2}')
-  .replace('  vec3 seen = vec3(0.0);\n  for (int k = 0; k < 22; k++) {', '  vec3 seen = vec3(0.0);\n  float open_ = 1.0;\n  for (int k = 0; k < 22; k++) {').replace('if (along > 0.4 && off < R * 1.6)', 'if (open_ > 0.5 && along > 0.4 && off < R * 1.6)').replace('return seen + vec3(0.016, 0.012, 0.022);', 'return seen + open_ * vec3(0.016, 0.012, 0.022);').replace('seen += wrapped(', 'else seen += wrapped(');
-const noEggs = (s) => s.replace('vec3 colour = beyond < 1.0 ? world(uEye, d) : vec3(0.0);\n  if (beyond > 0.0) colour = mix(colour, eggs(uEye, d)', 'vec3 colour = beyond < 1.0 ? world(uEye, d) : vec3(0.0);\n  if (beyond > 0.0) colour = mix(colour, vec3(0.1)');
-const onlyEggs = (s) => s.replace('beyond < 1.0 ? world(uEye, d) : vec3(0.0)', 'vec3(0.0)');
-const V = { now: FRAGMENT, noEggs: noEggs(FRAGMENT), onlyEggs: onlyEggs(FRAGMENT), eggsNoBreak: onlyEggs(FRAGMENT.replace(BREAK, '')), eggsFlag: onlyEggs(flag(FRAGMENT)), eggsFlagNoBreak: onlyEggs(flag(FRAGMENT.replace(BREAK, ''))), all_flagNoBreak: flag(FRAGMENT.replace(BREAK, '')) };
-const b = await chromium.launch({ channel: process.env.CI ? 'chrome' : undefined, args: process.env.CI ? ['--ignore-gpu-blocklist', '--use-angle=d3d11'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const cut = (s, from, to, by) => { const a = s.indexOf(from); const z = s.indexOf(to, a) + to.length; if (a < 0 || z < a) throw new Error(from); return s.slice(0, a) + by + s.slice(z); };
+const LOOP = 'for (int k = 0; k < 14; k++) {'; const END = 'best, seen, clear_);\n    }';
+const loop = FRAGMENT.slice(FRAGMENT.indexOf(LOOP), FRAGMENT.indexOf(END) + END.length);
+const discs = (by) => cut(FRAGMENT, LOOP, END, by);
+const body = loop.slice(LOOP.length, -1);
+const pairs = (s) => s.replace(/for \(int k = 0; k < 2; k\+\+\) \{([\s\S]*?)\n      \}/g, (_, b) => [0, 1].map((k) => `{ int k = ${k};${b.replace(/ break;/g, '')}\n }`).join('\n'));
+const V = {
+  noDiscs: discs(''),
+  written: discs(Array.from({ length: 14 }, (_, k) => `{ int k = ${k};${body} }`).join('\n')),
+  oneLight: discs(loop.replace('worldLight(i)', 'vec3(1.0)')),
+  noPairs: pairs(FRAGMENT),
+  writtenNoPairs: pairs(discs(Array.from({ length: 14 }, (_, k) => `{ int k = ${k};${body} }`).join('\n'))),
+};
+const start = () =>  chromium.launch({ channel: process.env.CI ? 'chrome' : undefined, args: process.env.CI ? ['--ignore-gpu-blocklist', '--use-angle=d3d11'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 for (const [name, source] of Object.entries(V)) {
+  const b = await start();
   const p = await b.newPage();
   const r = await p.evaluate(([v, f]) => {
     const g = document.createElement('canvas').getContext('webgl', { depth: false }); g.getExtension('OES_standard_derivatives'); const D = g.getExtension('WEBGL_debug_shaders');
@@ -23,7 +30,7 @@ for (const [name, source] of Object.entries(V)) {
   }, [VERTEX, source]).catch((e) => ({ info: String(e).slice(0, 200), hlsl: '', linked: 0 }));
   const at = /\((\d+),/.exec(r.info ?? '')?.[1];
   console.log(`0.0 ${name} linked ${r.ok} ${r.linked.toFixed(0)}ms | ${(r.info ?? '').replace(/\s+/g, ' ').slice(0, 250)} | ${r.out?.join(' ; ')}`);
-  if (at && r.hlsl) for (const l of r.hlsl.split('\n').filter((x) => /for|while|LOOP/.test(x))) console.log('0.0     ' + l.slice(0, 150));
-  await p.close();
+  if (at && r.hlsl) { const l = r.hlsl.split('
+'); console.log('0.0 lines ' + l.length); for (let i = at - 16; i < +at + 14; i++) console.log('0.0     ' + i + ' ' + (l[i] ?? '').slice(0, 170)); }
+  await b.close();
 }
-await b.close();
