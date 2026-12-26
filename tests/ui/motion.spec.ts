@@ -74,7 +74,7 @@ test('the sensors are left alone until the button is tapped, and after unlocking
   expect(await counts(page)).toEqual([0, 1]);
 });
 
-test('leaving the page or opening the cosmos unlocks it', async ({ page }) => {
+test('leaving the page unlocks it, and the cosmos only for the while', async ({ page }) => {
   await open(page);
   const button = page.locator('#motion-button');
   await button.click();
@@ -87,6 +87,10 @@ test('leaving the page or opening the cosmos unlocks it', async ({ page }) => {
   await page.locator('#cosmos-button').click();
   await expect(page.locator('#cosmos')).toBeVisible();
   expect(await counts(page)).toEqual([0, 0]);
+  // The sky comes back as it was left.
+  await page.locator('#cosmos-back').click();
+  await expect(button).toHaveText('Unlock');
+  expect(await counts(page)).toEqual([2, 0]);
 });
 
 test('the sky follows the phone, and a finger only slides it sideways', async ({ page, viewport }) => {

@@ -350,6 +350,8 @@ Safari's engine would not play the picture while it was hidden behind the openin
 
 **Not verified:** any real camera, so how well the sizes fit, whether the phone gives its main lens, how the picture's own delay looks against the sky, heat and battery, and an iPhone.
 
+**Staying on (2026-12-26):** the owner found that tapping a star closed the camera, and asked that it and the other settings of the sky stay until they turn them off or close the site. A tap was answered before the browser had finished sending it, so the card slid in and "Close camera", then just above the card, took the rest of the tap. Taps are now answered last, and the button to close stands at the top, where nothing moves it. The camera and the lock to motion come back after the cosmos, and the camera after switching apps. The names of the other views show in the camera view too. Changing the language still loads a new page and starts afresh. **Verified** in emulation: the fault was reproduced, and tests cover it. **Not verified:** a real phone.
+
 ### Shared links, 2026-12-26
 
 A link to the site sent in a chat now shows a picture, a title and one line about the site, in English for `/` and in Bengali for `/bn/`. The tags are in `index.html`, and the Bengali ones are made with the rest of that page. The picture is the site's own sky over Kanchrapara at 7:10 pm on 19 June 2026, with the crescent Moon, Venus, Jupiter, Mercury and Ketu, made by `scripts/share-image.mjs`. Chat apps keep a picture by its address, so a changed one needs a new file name.

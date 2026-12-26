@@ -41,7 +41,7 @@ const faults = (page: Page) => page.evaluate(() => {
   };
   for (const top of ['#place-button', '#about-button']) for (const low of ['#card', '#strip', '#bar', '#opening .big']) apart(top, low);
   for (const top of ['#place-button', '#about-button', '#card', '#card-close']) for (const low of ['#motion-button', '#camera-button', '#share-button', '#motion-note']) apart(top, low);
-  for (const [a, b] of [['#motion-note', '#motion-button'], ['#motion-note', '#camera-button'], ['#motion-button', '#camera-button'], ['#share-button', '#camera-button'], ['#card', '#bar'], ['#readings', '#menu'], ['#opening .kali', '#bar'], ['#opening .how', '#bar']] as const) apart(a, b);
+  for (const [a, b] of [['#place-button', '#camera-close'], ['#camera-close', '#table-button'], ['#motion-note', '#motion-button'], ['#motion-note', '#camera-button'], ['#motion-button', '#camera-button'], ['#share-button', '#camera-button'], ['#card', '#bar'], ['#readings', '#menu'], ['#opening .kali', '#bar'], ['#opening .how', '#bar']] as const) apart(a, b);
   for (const [a, b] of [['#cosmos-back', '#cosmos-measures'], ['#cosmos-back', '#cosmos-card'], ['#cosmos-what', '#cosmos-card'], ['#cosmos-what', '#cosmos-day'], ['#cosmos-back', '#cosmos-day'], ['#cosmos-words', '#cosmos-steps']] as const) apart(a, b);
   const words = one('#cosmos-words');
   if (words && words.height < 40) found.push('no room for the words of the cosmos');
@@ -114,6 +114,10 @@ for (const [path, width, height] of PAGES) {
       await expect(page.locator('#camera-dialog')).toBeVisible();
       await check('before the camera opens');
       await page.locator('#camera-cancel').click();
+      // As it looks with the camera open, but for the picture.
+      await page.evaluate(() => { document.body.classList.add('through'); });
+      await check('with the camera');
+      await page.evaluate(() => { document.body.classList.remove('through'); });
     }
     for (const [opener, name] of [['place-button', 'place'], ['table-button', 'table'], ['about-button', 'about'], ['panjika-button', 'panjika'], ['birth-button', 'birth'], ['coming-button', 'coming']] as const) {
       // The very smallest screen has no room for this one either.

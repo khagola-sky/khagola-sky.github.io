@@ -131,7 +131,11 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 /* Names must be read on a bright sky too. */
 .through .label { text-shadow: 0 0 3px rgb(0 0 0 / .9), 0 1px 4px rgb(0 0 0 / .8); }
 .through :is(.nakshatra, .star) { opacity: 1; }
-.through :is(#daylight, #day-note, #motion-button, #menu) { display: none; }
+.through :is(#daylight, #day-note, #motion-buttons, #language) { display: none; }
+.through #menu > #coming-button { display: none; }
+.through #menu { grid-template-columns: repeat(4, minmax(0, auto)); }
+/* It has a place of its own at the top, where no card can push it under a finger. */
+body:not(.through) #camera-close { display: none; }
 #labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 
 .label { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; text-shadow: 0 0 4px rgb(0 0 0 / .75), 0 1px 2px rgb(0 0 0 / .6); }

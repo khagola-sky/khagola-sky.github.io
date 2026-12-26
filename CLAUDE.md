@@ -52,7 +52,7 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 
 The owner asked on 2026-12-25 for the sky to lock to the phone's compass and motion, and to unlock. The camera view, asked for on 2026-12-26, has its own rules below.
 
-1. Listen to the sensors only after a tap on "Lock to motion". Stop on "Unlock", when the page is hidden or left, and when the cosmos opens.
+1. Listen to the sensors only after a tap on "Lock to motion". Stop on "Unlock" and when the page is left. While the page is hidden or the cosmos is open, listen to nothing, and go on when the sky is back.
 2. Keep readings in memory only, and never send or store them. All listening is in `src/sky/motion.ts`.
 3. Locking never reads the location. It may offer "Use my location", which opens the usual panel.
 4. Phones without a compass, or that refuse, get a clear message, and dragging keeps working.
@@ -63,7 +63,7 @@ The owner asked on 2026-12-25 for the sky to lock to the phone's compass and mot
 The owner asked on 2026-12-26 for the sky over the phone's camera, kept as smooth as the lock to motion.
 
 1. Open the camera only after a tap. The first tap on each visit shows our own panel: where the picture goes, and how far these places are from the real sky.
-2. Stop it on "Close camera", when the page is hidden or left, when the lock to motion ends, and when the cosmos opens. It never comes back by itself.
+2. Once open it stays, whatever is tapped or opened, until the visitor closes it or leaves the site (owner, 2026-12-26). Shut it while the page is hidden or the cosmos is open, and open it again when the sky is back. Leaving the page ends it for good.
 3. The picture goes from the browser straight to the screen. Never read, record, store or send it, and never ask for sound. All opening is in `src/sky/viewfinder.ts`.
 4. While it shows, the screen says that the places are the Surya Siddhanta's and the real ones can be some degrees away.
 5. Refusal, no back camera and a camera in use each get a clear message, and the sky keeps working.

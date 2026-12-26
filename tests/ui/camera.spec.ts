@@ -68,7 +68,7 @@ test('the camera stays shut until the visitor has read what it does and opens it
 test('closing it stops the camera, unlocks the sky and puts the view back', async ({ page }) => {
   await open(page);
   await start(page);
-  await page.getByRole('button', { name: 'Close camera' }).click();
+  await page.locator('#camera-close').click();
   await expect(page.locator('#camera')).toHaveCount(0);
   await expect(page.locator('body')).not.toHaveClass(/through/);
   expect(await cameras(page)).toEqual({ asked: 1, live: 0 });
@@ -79,7 +79,7 @@ test('closing it stops the camera, unlocks the sky and puts the view back', asyn
   await expect.poll(() => cameras(page)).toEqual({ asked: 2, live: 1 });
 });
 
-test('leaving or hiding the page stops the camera, and it does not come back by itself', async ({ page }) => {
+test('leaving the page stops the camera for good, and hiding it only for the while', async ({ page }) => {
   await open(page);
   await start(page);
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
@@ -87,18 +87,66 @@ test('leaving or hiding the page stops the camera, and it does not come back by 
   await page.locator('#camera-button').click();
   await face(page, 0, 0);
   await expect(page.locator('body')).toHaveClass(/through/);
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+  const hide = (hidden: boolean) => page.evaluate((value) => {
+    Object.defineProperty(document, 'hidden', { value, configurable: true });
     document.dispatchEvent(new Event('visibilitychange'));
-  });
+  }, hidden);
+  await hide(true);
   expect(await cameras(page)).toEqual({ asked: 2, live: 0 });
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'hidden', { value: false });
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  await expect(page.locator('#camera-button')).toHaveText('Camera');
+  await hide(false);
+  await face(page, 0, 0);
+  await expect(page.locator('body')).toHaveClass(/through/);
+  expect(await cameras(page)).toEqual({ asked: 3, live: 1 });
+  // Closed by the visitor, it stays closed.
+  await page.locator('#camera-close').click();
+  await hide(true);
+  await hide(false);
   await page.waitForTimeout(300);
-  expect(await cameras(page)).toEqual({ asked: 2, live: 0 });
+  expect(await cameras(page)).toEqual({ asked: 3, live: 0 });
+});
+
+test('it stays on while things are tapped and panels opened', async ({ page }) => {
+  await open(page);
+  await start(page);
+  await page.locator('#table-button').click();
+  await page.locator('#table').getByRole('button', { name: 'Moon' }).click();
+  await expect(page.locator('#card')).toBeVisible();
+  // Taps all over the sky, wherever a card then comes to stand.
+  const [width, height] = [page.viewportSize()?.width ?? 0, page.viewportSize()?.height ?? 0];
+  for (let x = 0.15; x < 1; x += 0.23) for (let y = 0.25; y < 0.85; y += 0.12) {
+    const at = [x * width, y * height] as const;
+    if (await page.evaluate(([a, b]) => document.elementFromPoint(a, b)?.id !== 'view', at)) continue;
+    await page.touchscreen.tap(...at);
+  }
+  for (const name of ['panjika', 'birth']) {
+    if (!await page.locator(`#${name}-button`).isVisible()) await page.locator('#card-close').click();
+    await page.locator(`#${name}-button`).click();
+    await page.locator(`#${name}-dialog .close`).click();
+  }
+  await expect(page.locator('body')).toHaveClass(/through/);
+  expect(await cameras(page)).toEqual({ asked: 1, live: 1 });
+});
+
+test('a tap that opens a card does not press what the card puts under the finger', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chrome sends a whole tap from a test');
+  await open(page);
+  await page.locator('#table-button').click();
+  await page.locator('#table').getByRole('button', { name: 'Moon' }).click();
+  // The Moon, at the middle of the view, is tapped with a button made to slide in with the card.
+  await page.locator('#card-close').click();
+  await page.evaluate(() => {
+    const trap = Object.assign(document.createElement('button'), { id: 'trap' });
+    trap.addEventListener('click', () => { document.title = 'pressed'; });
+    new MutationObserver(() => { document.body.append(trap); }).observe(document.getElementById('card') as HTMLElement, { attributes: true });
+    const sheet = new CSSStyleSheet();
+    sheet.insertRule('#trap { position: fixed; inset: 0; z-index: 9; }');
+    document.adoptedStyleSheets = [sheet];
+  });
+  const box = await page.locator('.label.body', { hasText: 'Chandra' }).boundingBox();
+  await page.touchscreen.tap((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2 - 30);
+  await expect(page.locator('#card')).toBeVisible();
+  await page.waitForTimeout(400);
+  expect(await page.title()).not.toBe('pressed');
 });
 
 test('the picture and the sky share one middle and grow together', async ({ page, viewport }) => {
@@ -156,13 +204,16 @@ for (const [error, words] of [['NotAllowedError', 'did not allow the camera'], [
   });
 }
 
-test('opening the cosmos stops the camera', async ({ page }) => {
+test('the cosmos stops the camera, and coming back opens it again', async ({ page }) => {
   await open(page);
   await start(page);
-  // Its button is put away meanwhile, but a keyboard or a pinch could still ask for it.
-  await page.evaluate(() => { document.getElementById('cosmos-button')?.click(); });
+  await page.locator('#cosmos-button').click();
   await expect(page.locator('#cosmos')).toBeVisible();
   expect(await cameras(page)).toEqual({ asked: 1, live: 0 });
+  await page.locator('#cosmos-back').click();
+  await face(page, 0, 0);
+  await expect(page.locator('body')).toHaveClass(/through/);
+  expect(await cameras(page)).toEqual({ asked: 2, live: 1 });
 });
 
 test('works with Chrome’s own camera and motion, under the page’s own policy', async ({ page, browserName }) => {

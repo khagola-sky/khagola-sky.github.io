@@ -36,6 +36,7 @@ export class Look {
     private readonly tapped: (x: number, y: number) => void,
   ) {
     let tap: { x: number; y: number; time: number } | undefined;
+    let tappedAt: { x: number; y: number } | undefined;
     element.addEventListener('pointerdown', (e) => {
       tap = this.pointers.size === 0 ? { x: e.clientX, y: e.clientY, time: e.timeStamp } : undefined;
       element.setPointerCapture(e.pointerId);
@@ -50,12 +51,17 @@ export class Look {
         this.release(e, type === 'pointerup');
         const still = tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 8 && e.timeStamp - tap.time < 350;
         tap = undefined;
-        if (still && type === 'pointerup') {
-          const box = element.getBoundingClientRect();
-          this.tapped(e.clientX - box.left, e.clientY - box.top);
-        }
+        tappedAt = still && type === 'pointerup' ? { x: e.clientX, y: e.clientY } : undefined;
       });
     }
+    // The browser sends the click last, to whatever is under the finger by then. Answering any sooner
+    // would let a card slide in between, and its buttons take the click.
+    element.addEventListener('click', () => {
+      if (!tappedAt) return;
+      const box = element.getBoundingClientRect();
+      this.tapped(tappedAt.x - box.left, tappedAt.y - box.top);
+      tappedAt = undefined;
+    });
     element.addEventListener('wheel', (e) => {
       e.preventDefault();
       this.zoom(Math.exp(clamp(e.deltaY, -100, 100) * 0.0022));

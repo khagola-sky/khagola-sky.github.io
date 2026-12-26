@@ -13,6 +13,10 @@ const PROBLEMS: Record<CameraProblem, string> = {
   busy: t('The camera stopped, or another app is using it. Try again.'),
 };
 
+/** How long the picture must have run to count as well, and how soon a camera taken away is asked for again. */
+const STEADY_MS = 5000;
+const RETRY_MS = 700;
+
 interface Host {
   readonly look: Look;
   readonly motion: MotionLock;
@@ -23,6 +27,9 @@ interface Host {
 export interface CameraView {
   /** Opens the camera, after telling what it does the first time, or closes it. Call it only from a tap. */
   readonly toggle: () => void;
+  /** The sky is left for another view, or comes back. The camera rests meanwhile, and opens again if it was on. */
+  readonly leave: () => void;
+  readonly back: () => void;
   /** The lock to motion began, found its way, or ended. */
   readonly motionChanged: () => void;
   /** The screen or the picture has a new shape. */
@@ -41,6 +48,11 @@ export function setUpCamera({ look, motion, over }: Host): CameraView {
   let wanted = false;
   /** Whether opening it also locked the sky to motion, so that closing it unlocks. */
   let locked = false;
+  /** Whether it is only shut while the sky is out of sight. */
+  let resting = false;
+  /** When the picture last began, and whether it was already tried again since something took the camera away. */
+  let begunAt = -Infinity;
+  let retried = false;
   let video: HTMLVideoElement | undefined;
   let fovBefore = look.fov;
   let shown = 1;
@@ -52,9 +64,17 @@ export function setUpCamera({ look, motion, over }: Host): CameraView {
 
   const finder = new Viewfinder(navigator.mediaDevices, (problem) => {
     if (problem) {
+      clear();
+      if (performance.now() - begunAt > STEADY_MS) retried = false;
+      if (problem === 'busy' && begunAt > 0 && !retried) {
+        // The phone may take the camera away for a moment, as when another app has just used it.
+        retried = true;
+        setTimeout(motionChanged, RETRY_MS);
+        return;
+      }
       close();
       motion.say(PROBLEMS[problem]);
-    } else if (document.hidden) close();
+    } else if (document.hidden) leave();
     else show();
   });
 
@@ -71,6 +91,7 @@ export function setUpCamera({ look, motion, over }: Host): CameraView {
     const begin = () => {
       if (begun || video !== picture || !picture.videoWidth) return;
       begun = true;
+      begunAt = performance.now();
       fovBefore = look.fov;
       document.body.classList.add('through');
       over(true);
@@ -106,9 +127,8 @@ export function setUpCamera({ look, motion, over }: Host): CameraView {
     video.style.transform = `scale(${size.toFixed(3)})`;
   }
 
-  function close(): void {
-    if (!wanted) return;
-    wanted = false;
+  /** Shuts the camera and takes its picture away. */
+  function clear(): void {
     finder.close();
     if (video) {
       video.srcObject = null;
@@ -122,8 +142,27 @@ export function setUpCamera({ look, motion, over }: Host): CameraView {
       look.fov = fovBefore;
       over(false);
     }
+  }
+
+  function close(): void {
+    if (!wanted) return;
+    wanted = resting = false;
+    clear();
     label();
     if (locked) motion.unlock();
+  }
+
+  function leave(): void {
+    if (!wanted) return;
+    resting = true;
+    clear();
+  }
+
+  function back(): void {
+    if (!resting || document.hidden) return;
+    resting = false;
+    if (motion.on()) motionChanged();
+    else motion.lock();
   }
 
   function open(): void {
@@ -135,7 +174,7 @@ export function setUpCamera({ look, motion, over }: Host): CameraView {
   }
 
   function motionChanged(): void {
-    if (!wanted) return;
+    if (!wanted || resting) return;
     // Without the phone's motion the sky could not follow the picture.
     if (!motion.on()) close();
     else if (motion.found() && !finder.on) finder.open();
@@ -146,10 +185,12 @@ export function setUpCamera({ look, motion, over }: Host): CameraView {
     closeDialog(dialog);
     open();
   });
+  byId('camera-close').addEventListener('click', close);
   byId('camera-cancel').addEventListener('click', () => { closeDialog(dialog); });
   document.addEventListener('visibilitychange', () => {
     // While the browser asks, some phones count the page as hidden. The answer looks at that again.
-    if (document.hidden && finder.stream) close();
+    if (!document.hidden) back();
+    else if (finder.stream) leave();
   });
   window.addEventListener('pagehide', close);
 
@@ -159,6 +200,6 @@ export function setUpCamera({ look, motion, over }: Host): CameraView {
       else if (explained) open();
       else showDialog(dialog);
     },
-    motionChanged, fit, draw,
+    leave, back, motionChanged, fit, draw,
   };
 }

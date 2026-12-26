@@ -656,6 +656,7 @@ for (const id of ['share-button', 'card-share']) {
 /** The world of the Bhagavatam is a view of its own, fetched when it is first opened. */
 let cosmos: Cosmos | undefined;
 let cosmosAsked = false;
+let lockedBefore = false;
 function openCosmos(): void {
   if (cosmosAsked) return;
   cosmosAsked = true;
@@ -672,9 +673,14 @@ function openCosmos(): void {
         byId('app').removeAttribute('inert');
         document.body.classList.remove('far');
         byId('cosmos-button').focus({ preventScroll: true });
+        // The sky comes back as it was left.
+        if (lockedBefore) motion?.lock();
+        camera?.back();
         refresh();
       },
     });
+    lockedBefore = motion?.on() ?? false;
+    camera?.leave();
     motion?.unlock();
     away = true;
     byId('app').setAttribute('inert', '');
