@@ -44,7 +44,8 @@ const WORLD_LIGHT: Readonly<Record<WorldId, Colour>> = {
   patala: [0.86, 0.22, 0.34], rasatala: [0.72, 0.26, 0.62], mahatala: [0.44, 0.34, 0.82], talatala: [0.24, 0.50, 0.88], sutala: [0.18, 0.68, 0.72], vitala: [0.26, 0.72, 0.44], atala: [0.62, 0.70, 0.28],
   bhur: [0, 0, 0], bhuvar: [0.56, 0.80, 0.92], svarga: [1.0, 0.76, 0.22], mahar: [1.0, 0.60, 0.26], jana: [0.98, 0.62, 0.62], tapas: [0.70, 0.80, 1.0], satya: [1.0, 0.94, 0.80],
 };
-const worldLight = FOURTEEN.map(({ id }, i) => `if (i < ${n(i + 0.5)}) return ${vec(WORLD_LIGHT[id])};`).join('\n  ');
+// Without a choice between returns: Direct3D, on which browsers draw in Windows, cannot build those inside a loop.
+const worldLight = FOURTEEN.map(({ id }, i) => `light = mix(light, ${vec(WORLD_LIGHT[id])}, step(${n(i - 0.5)}, i));`).join('\n  ');
 
 /** Earth, water, fire, air, space, the sense of self and the great principle, from the inside out. */
 const WRAPPING_COLOURS: readonly Colour[] = [[0.62, 0.40, 0.20], [0.20, 0.52, 0.80], [0.95, 0.40, 0.12], [0.62, 0.80, 0.74], [0.46, 0.42, 0.85], [0.80, 0.42, 0.66], [1.0, 0.86, 0.50]];
@@ -247,8 +248,9 @@ void under(vec3 o, vec3 d, inout float best, inout vec3 colour) {
 
 /** The colour of a world of the globe, counted from Patala. */
 vec3 worldLight(float i) {
+  vec3 light = vec3(1.0);
   ${worldLight}
-  return vec3(1.0);
+  return light;
 }
 /** The colour of a wrapping, counted from the innermost. */
 vec3 layer(float x) {

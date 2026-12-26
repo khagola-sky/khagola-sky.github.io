@@ -6,13 +6,8 @@ const loop = FRAGMENT.slice(FRAGMENT.indexOf(LOOP), FRAGMENT.indexOf(END) + END.
 const discs = (by) => cut(FRAGMENT, LOOP, END, by);
 const body = loop.slice(LOOP.length, -1);
 const pairs = (s) => s.replace(/for \(int k = 0; k < 2; k\+\+\) \{([\s\S]*?)\n      \}/g, (_, b) => [0, 1].map((k) => `{ int k = ${k};${b.replace(/ break;/g, '')}\n }`).join('\n'));
-const V = {
-  noDiscs: discs(''),
-  written: discs(Array.from({ length: 14 }, (_, k) => `{ int k = ${k};${body} }`).join('\n')),
-  oneLight: discs(loop.replace('worldLight(i)', 'vec3(1.0)')),
-  noPairs: pairs(FRAGMENT),
-  writtenNoPairs: pairs(discs(Array.from({ length: 14 }, (_, k) => `{ int k = ${k};${body} }`).join('\n'))),
-};
+const stub = (s, name, type) => { const a = s.search(new RegExp(type + ' ' + name + '\\(')); const o = s.indexOf('{', a); const z = s.indexOf('\n}', o); if (a < 0) throw new Error(name); return s.slice(0, o) + '{ ' + (type === 'vec3' ? 'return vec3(0.3);' : '') + s.slice(z + 1); };
+const V = { fixed: FRAGMENT, noEggs: stub(FRAGMENT, 'eggs', 'vec3'), noLokaloka: stub(FRAGMENT, 'lokaloka', 'vec3'), noWall: stub(FRAGMENT, 'wall', 'void'), noDisc: stub(FRAGMENT, 'loka', 'void'), noGround: stub(FRAGMENT, 'ground', 'vec3'), noPairs: pairs(FRAGMENT) };
 const start = () =>  chromium.launch({ channel: process.env.CI ? 'chrome' : undefined, args: process.env.CI ? ['--ignore-gpu-blocklist', '--use-angle=d3d11'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 for (const [name, source] of Object.entries(V)) {
   const b = await start();
@@ -30,6 +25,5 @@ for (const [name, source] of Object.entries(V)) {
   }, [VERTEX, source]).catch((e) => ({ info: String(e).slice(0, 200), hlsl: '', linked: 0 }));
   const at = /\((\d+),/.exec(r.info ?? '')?.[1];
   console.log(`0.0 ${name} linked ${r.ok} ${r.linked.toFixed(0)}ms | ${(r.info ?? '').replace(/\s+/g, ' ').slice(0, 250)} | ${r.out?.join(' ; ')}`);
-  if (at && r.hlsl) { const l = r.hlsl.split('\n'); console.log('0.0 lines ' + l.length); for (let i = at - 16; i < +at + 14; i++) console.log('0.0     ' + i + ' ' + (l[i] ?? '').slice(0, 170)); }
   await b.close();
 }
