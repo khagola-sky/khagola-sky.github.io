@@ -117,12 +117,10 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 
 #app { position: fixed; inset: 0; height: 100vh; height: 100dvh; }
 #sky { position: absolute; inset: 0; }
-#view { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#view { position: relative; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 #view:active { cursor: grabbing; }
-/* The camera's picture, under everything. It fills the screen, and what does not fit is cut off. */
-#camera { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; visibility: hidden; }
-.through #camera { visibility: visible; }
-.through #view { position: relative; }
+/* The camera's picture, under the canvas, which is black until the picture plays. Safari would stop a hidden one. It fills the screen, and what does not fit is cut off. */
+#camera { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 /* Names must be read on a bright sky too. */
 .through .label { text-shadow: 0 0 3px rgb(0 0 0 / .9), 0 1px 4px rgb(0 0 0 / .8); }
 .through :is(.nakshatra, .star) { opacity: 1; }
@@ -372,6 +370,8 @@ a { color: var(--leaf); }
     max-height: calc(100vh - var(--top) - var(--low) - 4px); max-height: calc(100dvh - var(--top) - var(--low) - 4px);
   }
   #panel > #card:not([hidden]) ~ #motion { left: calc(12px + env(safe-area-inset-left) + min(56vw, 450px)); }
+  /* No room for three beside the card. */
+  #card:not([hidden]) ~ #motion #camera-button[aria-pressed="false"] { display: none; }
   #card > header > div { display: flex; align-items: baseline; gap: 10px; }
   #card-tour { bottom: 0; margin: 0; }
 }

@@ -68,19 +68,22 @@ export function setUpCamera({ look, motion, over }: Host): CameraView {
     picture.setAttribute('aria-hidden', 'true');
     picture.srcObject = finder.stream ?? null;
     let begun = false;
-    picture.addEventListener('playing', () => {
-      if (begun || video !== picture) return;
+    const begin = () => {
+      if (begun || video !== picture || !picture.videoWidth) return;
       begun = true;
       fovBefore = look.fov;
       document.body.classList.add('through');
       over(true);
       fit();
       look.fov = look.widest;
+    };
+    // The picture turns with the phone. Some browsers know its shape only a little after it plays.
+    picture.addEventListener('resize', () => {
+      if (begun) fit();
+      else if (!picture.paused) begin();
     });
-    // The picture turns with the phone.
-    picture.addEventListener('resize', () => { fit(); });
     sky.prepend(picture);
-    picture.play().catch(() => {
+    picture.play().then(begin).catch(() => {
       if (video !== picture) return;
       close();
       motion.say(PROBLEMS.busy);
