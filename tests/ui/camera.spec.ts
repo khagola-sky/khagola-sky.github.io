@@ -118,6 +118,8 @@ test('it stays on while things are tapped and panels opened', async ({ page }) =
     if (await page.evaluate(([a, b]) => document.elementFromPoint(a, b)?.id !== 'view', at)) continue;
     await page.touchscreen.tap(...at);
   }
+  // The last tap may have cleared the screen or left a card, depending on where the stars stood.
+  await page.evaluate(() => { document.body.classList.remove('clear'); });
   for (const name of ['panjika', 'birth']) {
     if (!await page.locator(`#${name}-button`).isVisible()) await page.locator('#card-close').click();
     await page.locator(`#${name}-button`).click();
