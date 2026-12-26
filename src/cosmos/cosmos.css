@@ -16,7 +16,7 @@
 #cosmos-what span { display: block; font-size: 12px; line-height: 1.3; color: var(--muted); text-wrap: balance; }
 #cosmos-low {
   position: absolute; inset: auto 0 0; display: grid; justify-items: center; gap: 8px; pointer-events: none;
-  padding: 0 calc(6px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
+  padding: 0 calc(6px + env(safe-area-inset-right)) calc(8px + var(--under)) calc(6px + env(safe-area-inset-left));
 }
 #cosmos-low > * { pointer-events: auto; }
 #cosmos-day { display: flex; align-items: center; gap: 6px; border-radius: 22px; padding: 0 16px 0 12px; font-size: 14px; background: rgb(26 17 11 / .8); border-color: rgb(245 234 210 / .3); }
@@ -75,7 +75,7 @@
   #cosmos-low { inset: calc(62px + env(safe-area-inset-top)) auto 0 0; width: min(46vw, 420px); align-content: end; justify-items: start; padding-left: calc(8px + env(safe-area-inset-left)); }
   #cosmos-card { max-height: calc(100vh - 78px); max-height: calc(100dvh - 78px); padding-block: 8px; }
   /* So does the day's button, which leaves the card its height for the words. */
-  #cosmos-day { position: absolute; left: calc(100% + 8px); bottom: calc(8px + env(safe-area-inset-bottom)); white-space: nowrap; }
+  #cosmos-day { position: absolute; left: calc(100% + 8px); bottom: calc(8px + var(--under)); white-space: nowrap; }
   #cosmos-what strong { font-size: 14px; }
   #cosmos-what span { font-size: 11px; line-height: 1.25; }
   #cosmos-card h2 { font-size: 20px; }

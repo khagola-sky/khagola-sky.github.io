@@ -165,6 +165,23 @@ for (const path of ['/', '/bn/']) {
   });
 }
 
+test('leaves no empty strip in Firefox, which reports buttons that do not cover the page', async ({ page }, { project }) => {
+  await undrawn(page);
+  // No engine here can be given Android's buttons in Firefox, so the height it would report is written into the styles.
+  let reported = 0;
+  await page.route('**/*.css', async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replaceAll('env(safe-area-inset-bottom)', () => { reported++; return '48px'; });
+    await route.fulfill({ response, body });
+  });
+  await page.goto('/');
+  await expect(page.locator('#coming-next')).not.toBeEmpty();
+  expect(reported).toBeGreaterThan(0);
+  const foot = await page.locator('#panel').evaluate((e) => parseFloat(getComputedStyle(e).paddingBottom));
+  expect(foot).toBe(project.use.browserName === 'firefox' ? 8 : 56);
+  expect(await faults(page)).toEqual([]);
+});
+
 test('fits when the visitor has made all text larger', async ({ page }, { project }) => {
   test.skip(project.use.browserName !== undefined && project.use.browserName !== 'chromium', 'Set through a Chrome feature');
   await page.addInitScript(() => {

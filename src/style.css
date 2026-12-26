@@ -9,9 +9,11 @@
 @font-face { font-family: "Khagola Wordmark"; src: url("./assets/khagola-wordmark.woff2") format("woff2"); font-display: swap; }
 
 :root {
+  /* How much of the page's foot lies under the phone's own buttons or home bar. */
+  --under: env(safe-area-inset-bottom);
   /* Heights of the row at the top and of what stands at the bottom, as measured by main.ts. They grow with the visitor's text size. */
   --top: 66px;
-  --low: calc(196px + env(safe-area-inset-bottom));
+  --low: calc(196px + var(--under));
   --wood: #1a110b;
   --wood-raised: #2a1d13;
   --edge: #4b3725;
@@ -25,6 +27,10 @@
   font: 400 16px/1.45 var(--text);
   color: var(--ivory);
   background: var(--wood);
+}
+/* Firefox on Android reports the height of the phone's buttons although its page ends above them (Mozilla bug 2057232), which left an empty strip. Only Firefox's engine knows this property. */
+@supports (-moz-appearance: none) {
+  @media (display-mode: browser) { :root { --under: 0px; } }
 }
 :root:lang(bn) {
   --display: "Tiro Devanagari Sanskrit", "Tiro Bangla", "Noto Serif Bengali", serif;
@@ -174,7 +180,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
   position: absolute; inset: auto 0 0; display: flex; flex-direction: column; gap: 8px;
   /* Never as high as the row at the top. The card gives way and scrolls. */
   max-height: calc(100vh - var(--top)); max-height: calc(100dvh - var(--top));
-  padding: 0 0 calc(8px + env(safe-area-inset-bottom));
+  padding: 0 0 calc(8px + var(--under));
   background: linear-gradient(transparent, rgb(8 8 14 / .78) 45%);
 }
 #panel > * { flex: none; }
@@ -280,7 +286,7 @@ table + table { margin-top: 20px; }
 
 dialog { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px; max-height: 88vh; max-height: 88dvh; color: inherit; background: none; border-radius: 16px 16px 0 0; }
 dialog::backdrop { background: rgb(0 0 0 / .45); }
-.sheet { display: grid; gap: 12px; padding: 0 calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }
+.sheet { display: grid; gap: 12px; padding: 0 calc(20px + env(safe-area-inset-right)) calc(20px + var(--under)) calc(20px + env(safe-area-inset-left)); }
 .sheet > * { min-width: 0; }
 .sheet > header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; background: var(--page); padding: 10px 0 8px; border-bottom: 1px solid var(--rule); z-index: 1; }
 .sheet .close { border: 0; margin-right: -10px; }

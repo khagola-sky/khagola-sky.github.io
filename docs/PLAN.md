@@ -356,6 +356,10 @@ A link to the site sent in a chat now shows a picture, a title and one line abou
 
 **Verified** by unit tests: both pages carry the tags in their own language, and the pictures are 1200x630 and well under WhatsApp's limit of 600 KB. **Not verified:** how each chat app draws it.
 
+### Empty strip in Firefox on Android, 2026-12-26
+
+The owner's phone showed an empty strip under the notice. Firefox there reports the height of the phone's buttons as covered, although its page ends above them ([Mozilla bug 2057232](https://bugzilla.mozilla.org/show_bug.cgi?id=2057232), open). In Firefox's engine the page now leaves no room for them, on the sky, in the panels and in the cosmos. Other browsers are unchanged. **Verified:** a test writes the reported height into the styles in each engine. **Not verified:** Firefox on a real phone.
+
 ### Checklist for a real phone
 
 For the camera view, outdoors with your own place set: tap "Camera", then "Open the camera". The picture should fill the screen and the sky should move with it, without lagging or swimming. Point at the Moon: the drawn one should be within some degrees of it. Pinch, and both should grow together. Pick something under "Find" and follow the arrow. Turn the phone on its side. Then tap "Close camera": the phone's own camera light or dot should go out.
