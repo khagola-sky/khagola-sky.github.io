@@ -101,6 +101,21 @@ test('every view really comes out of the graphics', async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { blank: number }).blank)).toBe(0);
 });
 
+test('tells its story in words when the graphics draw nothing', async ({ page }) => {
+  await page.addInitScript(() => {
+    const { drawArrays } = WebGLRenderingContext.prototype;
+    WebGLRenderingContext.prototype.drawArrays = function (...what) {
+      if ((this.canvas as HTMLCanvasElement).id !== 'cosmos-ground') drawArrays.apply(this, what);
+    };
+  });
+  await page.goto('/');
+  await page.locator('#cosmos-button').click();
+  await expect(page.locator('#cosmos-ground')).toBeHidden({ timeout: 30_000 });
+  await expect(page.locator('#cosmos-words')).toBeVisible();
+  await page.locator('#cosmos-further').click();
+  await expect(page.locator('#cosmos-title')).toHaveText('Eggs without number');
+});
+
 test('lets a day pass, and brings the Sun back to its hour', async ({ page }) => {
   await open(page);
   await expect(page.locator('#cosmos-day')).toBeHidden();

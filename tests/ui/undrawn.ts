@@ -5,6 +5,10 @@ import type { Page } from '@playwright/test';
  * Machines without a graphics card take seconds to draw each view of the cosmos. Call it before the page loads.
  */
 export const undrawn = (page: Page) => page.addInitScript(() => {
-  WebGLRenderingContext.prototype.drawArrays = () => undefined;
-  WebGLRenderingContext.prototype.drawElements = () => undefined;
+  const black = function (this: WebGLRenderingContext) {
+    this.clearColor(0, 0, 0, 1);
+    this.clear(this.COLOR_BUFFER_BIT);
+  };
+  WebGLRenderingContext.prototype.drawArrays = black;
+  WebGLRenderingContext.prototype.drawElements = black;
 });
