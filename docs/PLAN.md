@@ -157,6 +157,8 @@ It is a view of its own, opened by **Cosmos** or by zooming out past the widest 
 
 **The open globe (2026-12-26):** the owner found the lower worlds too tiny to notice, and the shells hard to make out. The cosmos now opens on the whole egg, cut open: seven wrappings outside, the seven upper and seven lower worlds inside, equally large and evenly set, with Ananta and the water beneath. Even spacing is not the texts' own, so the cards say so and **Measures** has the true distances. **All worlds** lists every one, to go straight to it. The card closes, stays closed on the way, and gives way as soon as a hand moves the view.
 
+**Smooth on phones (2026-12-26):** the owner found that the cosmos gets stuck on their phone. Each time a finger paused, the whole picture was drawn again with every pixel in one go, and the next touch had to wait for it. Now the picture is drawn with fewer pixels while it moves, by what the phone manages, and at rest it is made sharp in strips that a touch puts off (`src/cosmos/plate.ts`, `detail.ts`). What another view covers is no longer worked out, the graphics are made ready without holding up the page, and the view runs on a little after a swipe, except with reduced motion. **Verified** on a simulated phone with software drawing: the longest wait between frames while swiping fell from 50 to 167 ms before to 33 to 50 ms, by view. **Not verified:** how it feels on a real phone.
+
 **Blocky drawing (2026-12-25):** a slow phone drew the cosmos with fewer pixels and never went back. Now it does so only while the picture moves. Not confirmed on the owner's phone.
 
 ## Risks
