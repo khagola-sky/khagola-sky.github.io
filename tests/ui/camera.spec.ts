@@ -47,14 +47,7 @@ async function start(page: Page): Promise<void> {
   await page.locator('#camera-open').click();
   await expect(page.locator('#motion-text')).not.toHaveText('');
   await face(page, 0, 0);
-  await expect(page.locator('body')).toHaveClass(/through/).catch(async (e: unknown) => {
-    // TEMPORARY
-    console.log(JSON.stringify(await page.evaluate(() => {
-      const v = document.querySelector('video');
-      return { note: document.getElementById('motion-text')?.textContent, stream: typeof MediaStream, cap: typeof HTMLCanvasElement.prototype.captureStream, cams: window.cameras, v: v && [v.videoWidth, v.paused, v.readyState, v.error?.message] };
-    })));
-    throw e;
-  });
+  await expect(page.locator('body')).toHaveClass(/through/);
 }
 
 test('the camera stays shut until the visitor has read what it does and opens it', async ({ page }) => {

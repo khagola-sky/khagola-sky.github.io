@@ -320,6 +320,8 @@ Browsers do not tell how wide a camera sees. 66 degrees along the long side is a
 
 **Verified** by tests in emulation with a made-up camera: it opens only after the panel, asks for no sound, stops on closing, hiding, leaving and the cosmos, does not come back by itself, says why when it cannot open, and works with Chrome's own test camera under the page's policy with no request made; the picture and the sky share one middle and one size at both shapes of screen. With software drawing at 720x1600 pixels, a frame while turning took 17 ms with the camera and 33 ms with the lock to motion alone, since no whole-screen sky is drawn.
 
+Safari's engine would not play the picture while it was hidden behind the opening of the camera, which its tests showed; it now plays under the black canvas from the start.
+
 **Not verified:** any real camera, so how well the sizes fit, whether the phone gives its main lens, how the picture's own delay looks against the sky, heat and battery, and an iPhone.
 
 ### Checklist for a real phone
