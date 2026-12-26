@@ -75,19 +75,21 @@ function dome(side: 1 | -1, radius: number): Shape {
   return { kind: 'triangles', corners: { position: numbers(3, positions) }, order: new Uint16Array(index) };
 }
 
-/** A whole sphere, seen from inside. */
+/** A whole sphere, seen from inside, with the place of each corner on a map of it. */
 function sphere(radius: number): Shape {
-  const [around, up] = [48, 32];
+  const [around, up] = [96, 48];
   const positions: number[] = [];
+  const places: number[] = [];
   const index: number[] = [];
   for (let j = 0; j <= up; j++) {
     for (let i = 0; i <= around; i++) {
-      positions.push(...scale(onSphere((i / around) * 360, (j / up) * 180 - 90), radius));
+      positions.push(...scale(onSphere((i / around) * 360 - 180, (j / up) * 180 - 90), radius));
+      places.push(i / around, j / up);
       const a = j * (around + 1) + i;
       if (j < up && i < around) index.push(a, a + 1, a + around + 1, a + 1, a + around + 2, a + around + 1);
     }
   }
-  return { kind: 'triangles', corners: { position: numbers(3, positions) }, order: new Uint16Array(index) };
+  return { kind: 'triangles', corners: { position: numbers(3, positions), uv: numbers(2, places) }, order: new Uint16Array(index) };
 }
 
 /** The faint stars, a quiet background to those the text names. */
@@ -230,7 +232,7 @@ export class SkyScene {
       { shape: dome(1, 100), place: on('world'), uniforms: { ...shared }, vertex: shaders.SKY_VERTEX, fragment: shaders.DOME_FRAGMENT },
       {
         shape: sphere(90), glows: true, place: on('j2000'), uniforms: { uMap: map, uStrength: uniforms.milkyWay },
-        vertex: shaders.DOME_VERTEX, fragment: shaders.MILKY_WAY_FRAGMENT,
+        vertex: shaders.MILKY_WAY_VERTEX, fragment: shaders.MILKY_WAY_FRAGMENT,
       },
       faint,
       {

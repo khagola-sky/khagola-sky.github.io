@@ -304,7 +304,11 @@ A "Lock to motion" button stands over the sky on touch devices. Locked, the view
 
 ### Sharpness, 2026-12-25
 
-The owner found the drawing blocky, most likely while locked to motion. On a slow phone the sky was drawn with fewer and fewer pixels, down to a third of what the screen has, and never went back up. Now it never goes to less than half, tries again once drawing is quick, does not count the slow first frames, and draws at full sharpness whenever the sky stands still. **Verified** in unit tests and on a simulated phone. **Not verified:** that this is what the owner saw, and how smooth it is on their phone, since more pixels take more work.
+The owner found the drawing blocky, most likely while locked to motion. On a slow phone the sky was drawn with fewer and fewer pixels, down to a third of what the screen has, and never went back up. Now it stays at 1.5 or, since 2026-12-26, 1.15 pixels for each CSS pixel at the least, tries again once drawing is quick, does not count the slow first frames, and draws at full sharpness whenever the sky stands still. **Verified** in unit tests and on a simulated phone. **Not verified:** that this is what the owner saw, and how smooth it is on their phone, since more pixels take more work.
+
+### Smoother motion lock, 2026-12-26
+
+The owner found the motion lock not smooth enough on their phone. The view now glides towards the phone's direction with every frame drawn, where it used to move only when a reading came. The phone's own turning steers it, and the compass, which trembles, only corrects north over a second or two. The page is no longer laid out again in every frame, two whole-screen shaders do less work, and while moving a slow phone may again draw 1.15 pixels for each CSS pixel. **Verified:** in a unit test with uneven readings and a compass up to 4 degrees out, each frame turns within 40% of the true speed; layouts per frame fell from 1 to 0.14; the picture is unchanged but for 3 pixels. **Not verified:** how it feels on a real phone.
 
 ### Checklist for a real phone
 

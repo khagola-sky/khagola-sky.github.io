@@ -8,8 +8,11 @@ const RAD = Math.PI / 180;
 /** How long to wait for a first reading, and for one that knows north. */
 const SILENT_MS = 4000;
 const NORTH_MS = 800;
-/** Turns smaller than this are not worth drawing. */
-const STILL = 0.04;
+/** A turn smaller than this does not wake a sky at rest, and this near to its goal it rests again. */
+const STILL = 0.05;
+const ARRIVED = 0.01;
+/** How quickly the compass steers the phone's own turning, in milliseconds. */
+const STEADY_MS = 1500;
 
 const dot = (a: Vector, b: Vector) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const clamp = (x: number) => Math.max(-1, Math.min(1, x));
@@ -63,7 +66,20 @@ function between(from: Vector, to: Vector, part: number): Vector {
   const length = Math.hypot(...v) || 1;
   return [(v[0] ?? 0) / length, (v[1] ?? 0) / length, (v[2] ?? 0) / length];
 }
-const apart = (a: Vector, b: Vector) => Math.acos(clamp(dot(a, b))) / RAD;
+/** Between two poses. Exact for the smallest turns too, where a cosine no longer tells them apart. */
+const apart = (a: Vector, b: Vector) => 2 * Math.asin(clamp(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) / 2)) / RAD;
+const turned = (a: Pose, b: Pose) => Math.max(apart(a.ahead, b.ahead), apart(a.up, b.up));
+
+/** How far a pose must be turned about the vertical, towards the east, to come nearest to another. */
+export function yawBetween(from: Pose, to: Pose): number {
+  let [along, across] = [0, 0];
+  const right = ({ ahead: a, up: u }: Pose): Vector => [a[1] * u[2] - a[2] * u[1], a[2] * u[0] - a[0] * u[2], a[0] * u[1] - a[1] * u[0]];
+  for (const [a, b] of [[from.ahead, to.ahead], [from.up, to.up], [right(from), right(to)]] as const) {
+    along += a[0] * b[0] + a[2] * b[2];
+    across += a[0] * b[2] - a[2] * b[0];
+  }
+  return Math.atan2(across, along) / RAD;
+}
 
 /** `north` when a compass sets the direction, and `loose` when only the phone's turning is known. */
 export type MotionState = 'off' | 'waiting' | 'north' | 'loose';
@@ -89,6 +105,8 @@ export interface MotionHost {
   /** The way the sky faces now. A phone without a compass goes on from there. */
   readonly azimuth: () => number;
   readonly moved: (facing: Facing) => void;
+  /** There is something to draw. It answers by calling step for each frame. */
+  readonly wake: () => void;
   readonly changed: () => void;
 }
 
@@ -101,8 +119,17 @@ export class Motion {
   private nudged = 0;
   /** From the phone's own zero to magnetic north, or to where the sky faced. */
   private offset: number | undefined;
-  private smooth: (Pose & { at: number }) | undefined;
-  private shown: Pose | undefined;
+  /** The offset as drawn, which glides to the offset. */
+  private drawnOffset = 0;
+  /** Where the phone was last said to point, and where the view has got to on its way there. */
+  private goal: Pose | undefined;
+  private halfway: Pose | undefined;
+  private smooth: Pose | undefined;
+  private stepped = -Infinity;
+  private resting = true;
+  /** The phone's own turning, without north but free of the compass's trembling, if it is given. */
+  private own: { readonly pose: Pose; readonly at: number } | undefined;
+  private steered = 0;
   private attempt = 0;
   private startedAt = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -167,7 +194,12 @@ export class Motion {
   private deafen(): void {
     clearTimeout(this.timer);
     for (const type of EVENTS) this.host.events.removeEventListener(type, this.hear);
-    this.offset = this.smooth = this.shown = undefined;
+    this.forget();
+  }
+
+  private forget(): void {
+    this.offset = this.goal = this.halfway = this.smooth = this.own = undefined;
+    this.resting = true;
   }
 
   private readonly hear = (event: Event): void => {
@@ -175,48 +207,95 @@ export class Motion {
     // A device without sensors sends one empty reading.
     if (typeof beta !== 'number' || typeof gamma !== 'number') return;
     const now = performance.now();
-    const turned = typeof alpha === 'number' ? alpha : 0;
-    let north = typeof alpha === 'number' && (type === 'deviceorientationabsolute' || absolute === true);
-    if (north) this.offset = 0;
-    else if (typeof heading === 'number' && sure >= 0) {
-      north = true;
-      // The heading comes late and in steps, so it only steers the phone's own quick turning.
-      const flat = Math.cos(beta * RAD) > 0.6;
-      const goal = heading - top(turned, beta, gamma, flat);
-      this.offset ??= goal;
-      // Held up, the top of the phone points at the sky and hardly any way along the ground.
-      if (flat) this.offset += half(goal - this.offset) * 0.04;
-    } else {
-      // The same phone may also send readings that know north. They come first.
-      if (this.state === 'north' || now - this.startedAt < NORTH_MS) return;
-      this.offset ??= this.host.azimuth() - facing(pose(turned, beta, gamma, this.host.screen())).azimuth;
+    const angle = typeof alpha === 'number' ? alpha : 0;
+    const at = pose(angle, beta, gamma, this.host.screen());
+
+    if (typeof alpha === 'number' && (type === 'deviceorientationabsolute' || absolute === true)) {
+      // The compass trembles, so where the phone also gives its own turning, this only tells that where north is.
+      if (this.own) {
+        if (now - this.own.at < 200) this.steer(yawBetween(this.own.pose, at), now);
+        this.goal = this.own.pose;
+      } else {
+        this.offset = this.drawnOffset = 0;
+        this.goal = at;
+      }
+      this.heard('north');
+      return;
     }
+    if (typeof heading === 'number' && sure >= 0) {
+      const flat = Math.cos(beta * RAD) > 0.6;
+      // Held up, the top of the phone points at the sky and hardly any way along the ground.
+      if (flat || this.offset === undefined) this.steer(heading - top(angle, beta, gamma, flat), now);
+      this.goal = at;
+      this.heard('north');
+      return;
+    }
+    const first = !this.own;
+    this.own = { pose: at, at: now };
+    if (first && this.goal) {
+      // It takes over from the compass, facing the same way.
+      this.offset = this.drawnOffset = yawBetween(at, this.goal);
+      this.halfway = this.smooth = undefined;
+    } else if (this.offset === undefined) {
+      // A compass may still be coming.
+      if (now - this.startedAt < NORTH_MS) return;
+      this.offset = this.drawnOffset = this.host.azimuth() - facing(at).azimuth;
+    }
+    this.goal = at;
+    this.heard(this.state === 'north' ? 'north' : 'loose');
+  };
+
+  private steer(goal: number, now: number): void {
+    const { offset } = this;
+    // The first reading of north is taken as it comes, and later ones only little by little.
+    if (offset === undefined || this.state !== 'north') this.offset = this.drawnOffset = goal;
+    else {
+      const elapsed = Math.min(200, Math.max(0, now - this.steered));
+      this.offset = offset + half(goal - offset) * (1 - Math.exp(-elapsed / STEADY_MS));
+    }
+    this.steered = now;
+  }
+
+  private heard(state: 'north' | 'loose'): void {
     clearTimeout(this.timer);
-    const state = north ? 'north' : 'loose';
     // When north becomes known late, what was lined up by hand no longer counts.
-    if (north && this.state === 'loose') this.nudged = 0;
+    if (state === 'north' && this.state === 'loose') this.nudged = 0;
     if (this.state !== state) {
       this.state = state;
       this.host.changed();
     }
-    this.follow(pose(turned, beta, gamma, this.host.screen()), now);
-  };
+    const { goal, smooth, offset = 0, drawnOffset } = this;
+    if (goal && this.resting && (!smooth || turned(smooth, goal) > STILL || Math.abs(offset - drawnOffset) > 2 * STILL)) {
+      this.resting = false;
+      this.host.wake();
+    }
+  }
 
-  /** Small tremors are smoothed away, and large turns followed at once. */
-  private follow(to: Pose, now: number): void {
-    const from = this.smooth;
+  /**
+   * Moves the view a frame further towards where the phone points. Readings come at their own times, in small jumps;
+   * gliding between them frame by frame is what makes it smooth. Returns whether there is more to come.
+   */
+  step(now: number): boolean {
+    const { goal, smooth: from, offset = 0 } = this;
+    if (!this.on || !goal || this.resting) return false;
+    const elapsed = Math.max(4, Math.min(100, now - this.stepped));
+    this.stepped = now;
+    let smooth = goal;
     if (from) {
-      const far = Math.max(apart(from.ahead, to.ahead), apart(from.up, to.up));
-      const part = far > 60 ? 1 : 1 - Math.exp(-Math.max(0, now - from.at) / (35 + 165 * Math.exp(-far / 2)));
-      this.smooth = { ahead: between(from.ahead, to.ahead, part), up: between(from.up, to.up, part), at: now };
-    } else this.smooth = { ...to, at: now };
-    const { ahead, up } = this.smooth;
-    const { offset = 0, shown } = this;
-    // Safari's offset moves by itself, so there every reading counts.
-    if (shown && offset === 0 && apart(shown.ahead, ahead) < STILL && apart(shown.up, up) < STILL) return;
-    this.shown = { ahead, up };
-    const at = facing(this.shown);
+      const far = turned(from, goal);
+      // Tremors are smoothed away, and large turns followed closely.
+      const part = far > 60 ? 1 : 1 - Math.exp(-elapsed / (32 + 50 * Math.exp(-far / 1.5)));
+      // In two stages, so that a new reading changes the speed and never makes a jump.
+      const towards = (a: Pose, b: Pose): Pose => ({ ahead: between(a.ahead, b.ahead, part), up: between(a.up, b.up, part) });
+      this.halfway = towards(this.halfway ?? from, goal);
+      if (far > ARRIVED) smooth = towards(from, this.halfway);
+      this.resting = far <= ARRIVED && Math.abs(offset - this.drawnOffset) < ARRIVED;
+    }
+    this.smooth = smooth;
+    this.drawnOffset += (offset - this.drawnOffset) * (1 - Math.exp(-elapsed / 120));
+    const at = facing(smooth);
     const magnetic = this.state === 'north' ? this.declination : 0;
-    this.host.moved({ ...at, azimuth: (((at.azimuth + offset + magnetic + this.nudged) % 360) + 360) % 360 });
+    this.host.moved({ ...at, azimuth: (((at.azimuth + this.drawnOffset + magnetic + this.nudged) % 360) + 360) % 360 });
+    return !this.resting;
   }
 }

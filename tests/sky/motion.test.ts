@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Facing } from '../../src/sky/motion.ts';
-import { facing, Motion, pose } from '../../src/sky/motion.ts';
+import { facing, Motion, pose, yawBetween } from '../../src/sky/motion.ts';
 
 const at = (alpha: number, beta: number, gamma: number, screen = 0) => facing(pose(alpha, beta, gamma, screen));
 const near = (found: Facing | undefined, wanted: Facing) => {
@@ -35,19 +35,39 @@ describe('where the phone points', () => {
   });
 });
 
+describe('the turn between two poses', () => {
+  it('is found upright, flat and overhead', () => {
+    for (const beta of [0, 90, 180, 130]) expect(yawBetween(pose(50, beta, 20, 0), pose(20, beta, 20, 0))).toBeCloseTo(30, 6);
+  });
+});
+
 describe('listening', () => {
   let events: EventTarget;
   let listening: Record<string, number>;
   let moved: Facing[];
-  const motionWith = (request?: () => Promise<string>) => new Motion({
-    events, request, screen: () => 0, azimuth: () => 200, moved: (f) => { moved.push(f); }, changed: () => undefined,
-  });
+  let current: Motion;
+  let woken: number;
+  const motionWith = (request?: () => Promise<string>) => {
+    current = new Motion({
+      events, request, screen: () => 0, azimuth: () => 200,
+      moved: (f) => { moved.push(f); }, wake: () => { woken++; }, changed: () => undefined,
+    });
+    return current;
+  };
+  /** Draws frames for a while, as the page does. */
+  const run = (ms: number) => {
+    for (let t = 0; t < ms; t += 16) {
+      vi.advanceTimersByTime(16);
+      current.step(performance.now());
+    }
+  };
   const say = (type: string, reading: object) => { events.dispatchEvent(Object.assign(new Event(type), reading)); };
   const total = () => Object.values(listening).reduce((a, b) => a + b, 0);
 
   beforeEach(() => {
     vi.useFakeTimers();
     moved = [];
+    woken = 0;
     listening = {};
     events = new EventTarget();
     const [add, remove] = [events.addEventListener.bind(events), events.removeEventListener.bind(events)];
@@ -80,34 +100,65 @@ describe('listening', () => {
     motion.start();
     say('deviceorientationabsolute', { alpha: 330, beta: 100, gamma: 0 });
     expect(motion.state).toBe('north');
+    run(16);
     near(moved.at(-1), { azimuth: 40, altitude: 10, roll: 0 });
     motion.nudge(-15);
-    vi.advanceTimersByTime(1000);
     say('deviceorientationabsolute', { alpha: 240, beta: 100, gamma: 0 });
+    run(2000);
     near(moved.at(-1), { azimuth: 115, altitude: 10, roll: 0 });
-    // The same phone's readings without north are left alone.
-    const count = moved.length;
-    say('deviceorientation', { alpha: 0, beta: 0, gamma: 0, absolute: false });
-    expect(moved.length).toBe(count);
   });
 
-  it('smooths a tremor, and does not draw when the phone lies still', () => {
+  it('wakes the drawing for a real turn, and lets it rest when the phone lies still', () => {
     const motion = motionWith();
     motion.start();
     say('deviceorientationabsolute', { alpha: 0, beta: 90, gamma: 0 });
-    vi.advanceTimersByTime(16);
-    say('deviceorientationabsolute', { alpha: 359, beta: 90, gamma: 0 });
-    expect(moved.at(-1)?.azimuth).toBeGreaterThan(0.02);
-    expect(moved.at(-1)?.azimuth).toBeLessThan(0.3);
-    vi.advanceTimersByTime(5000);
-    say('deviceorientationabsolute', { alpha: 359, beta: 90, gamma: 0 });
-    near(moved.at(-1), { azimuth: 1, altitude: 0, roll: 0 });
-    const count = moved.length;
+    run(500);
+    expect(motion.step(performance.now())).toBe(false);
+    const [frames, times] = [moved.length, woken];
     for (let i = 0; i < 20; i++) {
-      vi.advanceTimersByTime(16);
-      say('deviceorientationabsolute', { alpha: 359.001, beta: 90, gamma: 0 });
+      say('deviceorientationabsolute', { alpha: i % 2 ? 0.02 : 359.98, beta: 90, gamma: 0 });
+      run(16);
     }
-    expect(moved.length).toBe(count);
+    expect([moved.length, woken]).toEqual([frames, times]);
+    say('deviceorientationabsolute', { alpha: 359, beta: 90, gamma: 0 });
+    expect(woken).toBe(times + 1);
+    run(2000);
+    near(moved.at(-1), { azimuth: 1, altitude: 0, roll: 0 });
+  });
+
+  it('turns evenly, though readings come at odd times and the compass trembles', () => {
+    const motion = motionWith();
+    motion.start();
+    // 40 degrees a second, read every 30 to 70 ms to a tenth of a degree, with a compass up to 4 degrees out.
+    const speed = 0.04;
+    let next = 0;
+    for (let t = 0; t < 4000; t += 16) {
+      if (t >= next) {
+        const turned = Math.round(t * speed * 10) / 10;
+        const error = 4 * Math.sin(t * 1.7);
+        say('deviceorientation', { alpha: (720 - turned) % 360, beta: 120, gamma: 0, absolute: false });
+        say('deviceorientationabsolute', { alpha: (720 - 90 - turned + error) % 360, beta: 120 + error / 4, gamma: 0 });
+        next = t + 30 + ((t * 7) % 41);
+      }
+      run(16);
+    }
+    const steps = moved.slice(-150).map((f, i, all) => ((f.azimuth - (all[i - 1] ?? f).azimuth + 540) % 360) - 180).slice(1);
+    expect(Math.min(...steps)).toBeGreaterThan(16 * speed * 0.6);
+    expect(Math.max(...steps)).toBeLessThan(16 * speed * 1.4);
+    // Close behind the phone, and close to north.
+    const behind = ((90 + 4000 * speed - (moved.at(-1)?.azimuth ?? NaN) + 540) % 360) - 180;
+    expect(Math.abs(behind)).toBeLessThan(6);
+  });
+
+  it('goes on facing the same way when the phone’s own turning takes over from the compass', () => {
+    const motion = motionWith();
+    motion.start();
+    say('deviceorientationabsolute', { alpha: 300, beta: 90, gamma: 0 });
+    run(32);
+    say('deviceorientation', { alpha: 12, beta: 90, gamma: 0, absolute: false });
+    run(200);
+    near(moved.at(-1), { azimuth: 60, altitude: 0, roll: 0 });
+    expect(motion.state).toBe('north');
   });
 
   it('without a compass goes on from where the sky faced', () => {
@@ -115,13 +166,14 @@ describe('listening', () => {
     motion.declination = 10;
     motion.start();
     say('deviceorientation', { alpha: 77, beta: 90, gamma: 0, absolute: false });
+    run(1000);
     expect(moved).toEqual([]);
-    vi.advanceTimersByTime(1000);
     say('deviceorientation', { alpha: 77, beta: 90, gamma: 0, absolute: false });
     expect(motion.state).toBe('loose');
+    run(16);
     near(moved.at(-1), { azimuth: 200, altitude: 0, roll: 0 });
-    vi.advanceTimersByTime(5000);
     say('deviceorientation', { alpha: 47, beta: 90, gamma: 0, absolute: false });
+    run(2000);
     near(moved.at(-1), { azimuth: 230, altitude: 0, roll: 0 });
   });
 
@@ -133,10 +185,11 @@ describe('listening', () => {
     expect(total()).toBe(2);
     say('deviceorientation', { alpha: 200, beta: 40, gamma: 0, webkitCompassHeading: 75, webkitCompassAccuracy: 10 });
     expect(motion.state).toBe('north');
+    run(16);
     near(moved.at(-1), { azimuth: 75, altitude: -50, roll: 0 });
-    vi.advanceTimersByTime(5000);
     // Held up past upright, the phone's own turning carries on.
     say('deviceorientation', { alpha: 190, beta: 120, gamma: 0, webkitCompassHeading: 265, webkitCompassAccuracy: 10 });
+    run(2000);
     near(moved.at(-1), { azimuth: 85, altitude: 30, roll: 0 });
   });
 

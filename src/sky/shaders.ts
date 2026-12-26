@@ -1,9 +1,10 @@
 /** Everything the shaders draw is driven by computed directions. */
 
-export const DOME_VERTEX = /* glsl */ `
-varying vec3 vDirection;
+/** The place on the map is worked out at the corners only, since this covers the whole screen. */
+export const MILKY_WAY_VERTEX = /* glsl */ `
+varying vec2 vUv;
 void main() {
-  vDirection = position;
+  vUv = uv;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
@@ -109,12 +110,13 @@ vec3 tone(vec3 light) {
 export const DOME_FRAGMENT = /* glsl */ `${TONE}
 void main() {
   vec3 d = normalize(vDirection);
-  float low = pow(1.0 - max(d.y, 0.0), 3.0);
+  float high = 1.0 - max(d.y, 0.0);
+  float low = high * high * high;
   vec3 night = mix(vec3(0.016, 0.022, 0.060), vec3(0.045, 0.060, 0.115), low);
   night += uMoonlight * mix(vec3(0.020, 0.032, 0.070), vec3(0.045, 0.060, 0.095), low);
-  vec3 day = tone(scattered(dot(d, uSun)));
+  vec3 color = night;
   // Screen, so that dusk fades into night with no step.
-  vec3 color = 1.0 - (1.0 - night) * (1.0 - day);
+  if (uDaylight > 0.5) color = 1.0 - (1.0 - night) * (1.0 - tone(scattered(dot(d, uSun))));
   color += (noise(gl_FragCoord.xy) - 0.5) / 255.0;
   gl_FragColor = vec4(color, 1.0);
 }`;
@@ -170,12 +172,9 @@ void main() {
 export const MILKY_WAY_FRAGMENT = /* glsl */ `
 uniform sampler2D uMap;
 uniform float uStrength;
-varying vec3 vDirection;
+varying vec2 vUv;
 void main() {
-  vec3 d = normalize(vDirection);
-  vec2 uv = vec2(atan(d.y, d.x) / 6.2831853 + 0.5, asin(clamp(d.z, -1.0, 1.0)) / 3.14159265 + 0.5);
-  float light = texture2D(uMap, uv).r;
-  gl_FragColor = vec4(vec3(0.62, 0.70, 0.95), light * uStrength);
+  gl_FragColor = vec4(0.62, 0.70, 0.95, texture2D(uMap, vUv).r * uStrength);
 }`;
 
 /** Ribbons along the ecliptic: aAlong is degrees of longitude, aAcross is degrees of latitude. */

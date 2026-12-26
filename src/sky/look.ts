@@ -17,8 +17,6 @@ export class Look {
   /** Set while the phone's motion turns the view. It is told of sideways sliding, in degrees. */
   nudged: ((degrees: number) => void) | undefined;
   private levelled = 0;
-  /** When the phone last turned the view. */
-  private followed = -Infinity;
   private readonly pointers = new Map<number, { x: number; y: number }>();
   private velocity = { x: 0, y: 0 };
   private lastMove = 0;
@@ -140,13 +138,11 @@ export class Look {
     this.changed();
   }
 
-  /** Faces where the phone points. */
+  /** Faces where the phone points. Called while a frame is being drawn. */
   follow({ azimuth, altitude, roll }: Direction & { readonly roll: number }): void {
     this.glide = undefined;
-    this.followed = performance.now();
     // Straight up there is no telling left from right.
     Object.assign(this, { azimuth, altitude: clamp(altitude, -89.9, 89.9), roll });
-    this.changed();
   }
 
   /** Turns to a direction, and zooms if given a field of view. The phone's motion comes first. */
@@ -165,8 +161,7 @@ export class Look {
   /** Advances any movement. Returns true while there is more to come. */
   step(now: number): boolean {
     const tipped = this.level(now);
-    // While the phone turns, frames follow one another whether or not a reading has come.
-    return this.travel(now) || tipped || now - this.followed < 100;
+    return this.travel(now) || tipped;
   }
 
   /** Once the motion lets go, the view comes level again. */

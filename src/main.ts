@@ -208,6 +208,7 @@ function frame(now: number): void {
     more = true;
   }
   if (tape.step(now)) more = true;
+  if (motion?.step(now)) more = true;
   if (look.step(now)) more = true;
   if (stale) {
     stale = false;
@@ -234,7 +235,8 @@ function frame(now: number): void {
       if (!pace.settle()) return;
       scene?.setSharpness(pace.limit);
       schedule();
-    }, SETTLED);
+      // A hand is never quite still, and changing the sharpness back and forth would stumble.
+    }, motion?.on() ? 3 * SETTLED : SETTLED);
   }
 }
 
@@ -479,6 +481,7 @@ const motion = scene && setUpMotion({
     return turn === undefined ? undefined : { name: byId('card-title').textContent, turn };
   },
   changed: refresh,
+  schedule,
 });
 drawPlaceButton(session);
 const jump = (to: number | undefined) => {

@@ -13,8 +13,8 @@ const PAUSE = 400;
 export const SETTLED = 250;
 
 const STEPS = [2, 1.5, 1.15, 0.85];
-/** Below half of what the screen has, the picture looks made of blocks. */
-const LEAST = 0.5;
+/** With fewer pixels than this the picture looks made of blocks. A screen with few of its own can spare none. */
+const LEAST = 1.15;
 
 /** Finds the sharpest picture that this device can draw smoothly while it moves. Standing still, it is always the sharpest. */
 export class Pace {
@@ -79,7 +79,7 @@ export class Pace {
     // Steps above what the screen has would change nothing.
     let next = this.step + 1;
     while (next < STEPS.length && (STEPS[next] ?? 0) >= screen) next++;
-    if (next >= STEPS.length || (STEPS[next] ?? 0) < screen * LEAST) return;
+    if (next >= STEPS.length || (STEPS[next] ?? 0) < Math.min(LEAST, screen * 0.8)) return;
     this.failed[this.step] = (this.failed[this.step] ?? 0) + 1;
     if ((this.failed[this.step] ?? 0) >= 2) this.best = next;
     this.step = next;
