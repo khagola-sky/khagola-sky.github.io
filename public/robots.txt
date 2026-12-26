@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://khagola-sky.github.io/sitemap.xml

@@ -17,7 +17,7 @@ function replaceTexts(html: string, change: (text: string) => string): string {
       if (script || !(/[A-Za-z]/.test(inner) || inner === '.')) return all;
       return `>${(text ?? '').replace(inner, () => change(inner))}`;
     })
-    .replace(/( aria-label| name="description" content| property="og:(?:title|description|image:alt)" content)="([^"]+)"/g, (_, name: string, text: string) => `${name}="${change(text)}"`);
+    .replace(/( aria-label| name="description" content| property="og:(?:title|description|site_name|image:alt)" content)="([^"]+)"/g, (_, name: string, text: string) => `${name}="${change(text)}"`);
 }
 
 /** The Bengali page: the English one with its words changed, and the word list loaded before the code. */
@@ -26,7 +26,7 @@ export function bengaliPage(html: string, wordsUrl: string): string {
   if (missing.length > 0) throw new Error(`No Bengali for: ${missing.join(' | ')}`);
   return replaceTexts(html, (text) => word(text) ?? text)
     .replace('<html lang="en">', '<html lang="bn">')
-    .replace(/(property="og:url" content="[^"]*\/)"/, '$1bn/"')
+    .replace(/((?:property="og:url" content|rel="canonical" href)="[^"]*\/)"/g, '$1bn/"')
     .replace('/share/en.jpg"', '/share/bn.jpg"')
     .replace(/<a id="language"[^>]*>[^<]*<\/a>/, '<a id="language" href="/" lang="en" hreflang="en">English</a>')
     .replace(/<([a-z]+)([^>]*) lang="sa"([^>]*)>खगोल</g, '<$1$2$3>খগোল<')

@@ -7,8 +7,10 @@
 export const WORDS: Readonly<Record<string, string>> = {
   // The screen
   'Khagola: a planetarium of the Surya Siddhanta': 'খগোল: সূর্যসিদ্ধান্তের আকাশ',
-  'A planetarium of the Surya Siddhanta: the Sun, Moon, planets, Rahu and Ketu among the stars, with tithi and nakshatra.':
-    'সূর্যসিদ্ধান্ত মতে আজকের আকাশ। সূর্য, চন্দ্র, গ্রহ, রাহু ও কেতু এখন কোথায়, কোন তিথি আর কোন নক্ষত্র চলছে, এক জায়গায় দেখুন।',
+  Khagola: 'খগোল',
+  'Khagola: today’s sky, tithi and nakshatra by the Surya Siddhanta': 'খগোল: সূর্যসিদ্ধান্ত মতে আজকের আকাশ, তিথি ও নক্ষত্র',
+  'See the sky now by the Surya Siddhanta: the Sun, Moon, planets, Rahu and Ketu among the 27 nakshatras, with today’s tithi, nakshatra and panjika.':
+    'সূর্যসিদ্ধান্ত মতে আজকের আকাশ। সূর্য, চন্দ্র, গ্রহ, রাহু ও কেতু এখন কোথায়, আজকের তিথি, নক্ষত্র আর পঞ্জিকা, এক জায়গায় দেখুন।',
   'See where the Sun, Moon and planets are now, with today’s tithi and nakshatra.':
     'সূর্য, চন্দ্র আর গ্রহেরা এখন কোথায়, আজ কোন তিথি, কোন নক্ষত্র, দেখে নিন।',
   'A crescent Moon and planets along the Sun’s path in a starry sky, beside the name Khagola':
@@ -265,6 +267,8 @@ export const WORDS: Readonly<Record<string, string>> = {
   'This site uses no analytics, trackers or accounts, and sends nothing you enter anywhere. A birth date, time and place stay in this tab and go when you leave the page. Your location is read only when you ask, is kept only in this tab, and is dropped when you leave the page. The motion sensors and compass are read only while the sky is locked to motion, and nothing of them is kept or sent. The camera opens only when you ask and closes when you leave the page. Its picture only shows on your screen, and is not recorded, kept or sent. A picture you share is made on your device and goes only where you send it. It does not name the place if that was read from your device. GitHub hosts the site, so GitHub can see visitors’ IP addresses.':
     'আপনি কী করছেন, এই সাইট তার কোনও হিসেব রাখে না। অ্যাকাউন্টও খুলতে হয় না। আপনি যা লেখেন, কোথাও পাঠানো হয় না। জন্মের তারিখ, সময় আর জায়গা শুধু এই ট্যাবেই থাকে, পাতা ছেড়ে গেলেই মুছে যায়। লোকেশন নেওয়া হয় শুধু আপনি বললে, আর সেটাও পাতা ছাড়লে মুছে যায়। মোশন সেন্সর আর কম্পাস কাজে লাগে শুধু ফোন ঘুরিয়ে দেখার সময়, তার কিছুই জমা থাকে না, কোথাও পাঠানোও হয় না। ক্যামেরা খোলে শুধু আপনি বললে, পাতা ছাড়লেই বন্ধ হয়ে যায়। তার ছবি শুধু আপনার স্ক্রিনেই দেখা যায়, রেকর্ড হয় না, জমা থাকে না, কোথাও পাঠানোও হয় না। শেয়ার করার ছবি তৈরি হয় আপনার ফোন বা কম্পিউটারেই, যায় শুধু যাকে আপনি পাঠাবেন তার কাছে। জায়গাটা আপনার লোকেশন থেকে নেওয়া হলে ছবিতে তার নাম লেখা থাকে না। তবে সাইটটা GitHub-এ রাখা, তাই কোন IP ঠিকানা থেকে কেউ দেখছেন, GitHub তা জানতে পারে।',
   Sources: 'কোথা থেকে নেওয়া',
+  'Who made this': 'কে বানিয়েছেন',
+  'Khagola is made by': 'খগোল বানিয়েছেন', 'Anubhab Dey, on GitHub': 'অনুভব দে (GitHub)',
   'Every number and its verse is listed in the': 'কোন সংখ্যা কোন শ্লোক থেকে নেওয়া, তার পুরো তালিকা', sources: 'এখানে', '. The': '।',
   'comparison with published tithi times': 'প্রকাশিত তিথির সময়ের সঙ্গে তুলনা',
   'shows how close the results come. Stars, fonts, city coordinates and software are credited in the': 'পড়লে বোঝা যাবে, হিসেব কতটা মেলে। তারা, হরফ, শহরের তালিকা আর সফটওয়্যার কোথা থেকে নেওয়া, তা আছে', licences: 'এই পাতায়',
