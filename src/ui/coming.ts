@@ -157,7 +157,8 @@ export function setUpComing({ place, method, show }: Host): ComingUp {
     },
     draw: () => {
       const { latitude, longitude, zone: clocks } = place();
-      const key = `${String(latitude)} ${String(longitude)} ${method().revolutions.name} ${String(Math.floor(Date.now() / 60_000))}`;
+      // A live location changes every second, by too little to matter here.
+      const key = `${latitude.toFixed(2)} ${longitude.toFixed(2)} ${method().revolutions.name} ${String(Math.floor(Date.now() / 60_000))}`;
       if (key === written) return;
       written = key;
       const next = find(Date.now() + 20 * DAY)[0];

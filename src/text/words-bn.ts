@@ -69,6 +69,24 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Longitude must be a number from -180 to 180.': 'দ্রাঘিমাংশ হবে -১৮০ থেকে ১৮০-র মধ্যে।',
   'Typed coordinates': 'আপনার লেখা জায়গা', 'Your location': 'আপনার লোকেশন',
 
+  // Live location
+  'Live location': 'লাইভ লোকেশন', 'Stop live location': 'লাইভ লোকেশন বন্ধ করুন',
+  'Live location is on. Finding you': 'লাইভ লোকেশন চালু। আপনাকে খোঁজা হচ্ছে',
+  'Live location, within about {0}': 'লাইভ লোকেশন, মোটামুটি {0} মধ্যে', '{0} m': '{0} মিটারের', '{0} km': '{0} কিলোমিটারের',
+  'Live, finding you': 'লাইভ, আপনাকে খোঁজা হচ্ছে', 'Live, within {0}': 'লাইভ, {0} মধ্যে',
+  'Updated at {0}': 'শেষ নেওয়া হয়েছে {0}',
+  'Last read at {0}. Not being accessed now': 'শেষ নেওয়া হয়েছে {0}। এখন আর নেওয়া হচ্ছে না',
+  'Your device cannot find its location just now. It keeps trying. Near a window or outdoors is best.': 'এই মুহূর্তে লোকেশন পাওয়া যাচ্ছে না। চেষ্টা চলছে। জানলার কাছে বা খোলা জায়গায় গেলে সুবিধে হবে।',
+  'Before you turn on live location': 'লাইভ লোকেশন চালু করার আগে জেনে নিন',
+  'What it does:': 'কী করে:', 'it follows where you are, and keeps the sky set to that spot as you move.': 'আপনি যেখানে যান, আকাশটাও সেই জায়গার মতো করে বদলে যায়।',
+  'How often:': 'কতবার:', 'as often as your device allows, often about once a second, until you stop it.': 'আপনার ফোন যত ঘনঘন দিতে পারে, অনেক সময় সেকেন্ডে একবার। আপনি বন্ধ না করা পর্যন্ত চলতেই থাকে।',
+  'How exact:': 'কতটা সঠিক:', 'as exact as your device can be. Your precise spot is used, not rounded to 1 km.': 'আপনার ফোন যতটা সঠিকভাবে পারে। এখানে ১ কিলোমিটারের মাপে নয়, আপনি ঠিক যেখানে আছেন সেই জায়গাটাই নেওয়া হয়।',
+  'Battery:': 'ব্যাটারি:', 'it will run down noticeably faster, because GPS stays on.': 'GPS সারাক্ষণ চালু থাকে, তাই চার্জ বেশ তাড়াতাড়ি ফুরোবে।',
+  'Heat:': 'গরম হওয়া:', 'your phone may get warm, more so in the sun, while charging, or with the camera open. If it gets hot, stop.': 'ফোন গরম হতে পারে। রোদে, চার্জে বসানো থাকলে বা ক্যামেরা খোলা থাকলে আরও বেশি। খুব গরম হয়ে গেলে বন্ধ করে দিন।',
+  'It rests while the screen is off, or while you are in another tab, another app or Cosmos, and goes on when you come back to the sky. Unless you are travelling, ‘Use my location’ is enough.':
+    'স্ক্রিন বন্ধ থাকলে, অন্য ট্যাবে বা অ্যাপে গেলে, কিংবা ব্রহ্মাণ্ড দেখার সময় এটা থেমে থাকে। আকাশে ফিরে এলে আবার চলে। পথে না থাকলে ‘আমার লোকেশন ব্যবহার করুন’-ই যথেষ্ট।',
+  'I accept, turn it on': 'আমি রাজি, চালু করুন',
+
   // Panjika
   'Panjika for the day': 'দিনপঞ্জিকা', 'The day before': 'আগের দিন', 'The day after': 'পরের দিন', Date: 'তারিখ',
   Loading: 'একটু অপেক্ষা করুন', Sunrise: 'সূর্যোদয়', Sunset: 'সূর্যাস্ত', Tithi: 'তিথি', Nakshatra: 'নক্ষত্র', Yoga: 'যোগ', Karana: 'করণ', Weekday: 'বার',
@@ -266,8 +284,8 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Barbela, Kalbela and the like are from Raghunandana’s Jyotistattva. The Panjika panel names the page.': 'বারবেলা, কালবেলা ইত্যাদি রঘুনন্দনের জ্যোতিস্তত্ত্ব থেকে। কোন পৃষ্ঠা, তা পঞ্জিকার পাতায় লেখা আছে।',
   'The verses are from Burgess’s translation. The days of the Kali Yuga are counted from midnight at Ujjain.': 'শ্লোকগুলো বার্জেসের ইংরেজি অনুবাদ থেকে বাংলা করা, সরাসরি সংস্কৃত থেকে নয়। কলিযুগের দিন গোনা হয়েছে উজ্জয়িনীর মাঝরাত থেকে।',
   Privacy: 'গোপনীয়তা',
-  'This site uses no analytics, trackers or accounts, and sends nothing you enter anywhere. A birth date, time and place stay in this tab and go when you leave the page. Your location is read only when you ask, is kept only in this tab, and is dropped when you leave the page. The motion sensors and compass are read only while the sky is locked to motion, and nothing of them is kept or sent. The camera opens only when you ask and closes when you leave the page. Its picture only shows on your screen, and is not recorded, kept or sent. A picture you share is made on your device and goes only where you send it. It does not name the place if that was read from your device. GitHub hosts the site, so GitHub can see visitors’ IP addresses.':
-    'আপনি কী করছেন, এই সাইট তার কোনও হিসেব রাখে না। অ্যাকাউন্টও খুলতে হয় না। আপনি যা লেখেন, কোথাও পাঠানো হয় না। জন্মের তারিখ, সময় আর জায়গা শুধু এই ট্যাবেই থাকে, পাতা ছেড়ে গেলেই মুছে যায়। লোকেশন নেওয়া হয় শুধু আপনি বললে, আর সেটাও পাতা ছাড়লে মুছে যায়। মোশন সেন্সর আর কম্পাস কাজে লাগে শুধু ফোন ঘুরিয়ে দেখার সময়, তার কিছুই জমা থাকে না, কোথাও পাঠানোও হয় না। ক্যামেরা খোলে শুধু আপনি বললে, পাতা ছাড়লেই বন্ধ হয়ে যায়। তার ছবি শুধু আপনার স্ক্রিনেই দেখা যায়, রেকর্ড হয় না, জমা থাকে না, কোথাও পাঠানোও হয় না। শেয়ার করার ছবি তৈরি হয় আপনার ফোন বা কম্পিউটারেই, যায় শুধু যাকে আপনি পাঠাবেন তার কাছে। জায়গাটা আপনার লোকেশন থেকে নেওয়া হলে ছবিতে তার নাম লেখা থাকে না। তবে সাইটটা GitHub-এ রাখা, তাই কোন IP ঠিকানা থেকে কেউ দেখছেন, GitHub তা জানতে পারে।',
+  'This site uses no analytics, trackers or accounts, and sends nothing you enter anywhere. A birth date, time and place stay in this tab and go when you leave the page. Your location is read only when you ask, is kept only in this tab, and is dropped when you leave the page. If you turn on live location, it is read again and again until you stop it or leave the page, and rests while the page is hidden. The motion sensors and compass are read only while the sky is locked to motion, and nothing of them is kept or sent. The camera opens only when you ask and closes when you leave the page. Its picture only shows on your screen, and is not recorded, kept or sent. A picture you share is made on your device and goes only where you send it. It does not name the place if that was read from your device. GitHub hosts the site, so GitHub can see visitors’ IP addresses.':
+    'আপনি কী করছেন, এই সাইট তার কোনও হিসেব রাখে না। অ্যাকাউন্টও খুলতে হয় না। আপনি যা লেখেন, কোথাও পাঠানো হয় না। জন্মের তারিখ, সময় আর জায়গা শুধু এই ট্যাবেই থাকে, পাতা ছেড়ে গেলেই মুছে যায়। লোকেশন নেওয়া হয় শুধু আপনি বললে, আর সেটাও পাতা ছাড়লে মুছে যায়। লাইভ লোকেশন চালু করলে সেটা বারবার নেওয়া হয়, যতক্ষণ না আপনি বন্ধ করছেন বা পাতা ছাড়ছেন। পাতাটা চোখের সামনে না থাকলে নেওয়া থেমে থাকে। মোশন সেন্সর আর কম্পাস কাজে লাগে শুধু ফোন ঘুরিয়ে দেখার সময়, তার কিছুই জমা থাকে না, কোথাও পাঠানোও হয় না। ক্যামেরা খোলে শুধু আপনি বললে, পাতা ছাড়লেই বন্ধ হয়ে যায়। তার ছবি শুধু আপনার স্ক্রিনেই দেখা যায়, রেকর্ড হয় না, জমা থাকে না, কোথাও পাঠানোও হয় না। শেয়ার করার ছবি তৈরি হয় আপনার ফোন বা কম্পিউটারেই, যায় শুধু যাকে আপনি পাঠাবেন তার কাছে। জায়গাটা আপনার লোকেশন থেকে নেওয়া হলে ছবিতে তার নাম লেখা থাকে না। তবে সাইটটা GitHub-এ রাখা, তাই কোন IP ঠিকানা থেকে কেউ দেখছেন, GitHub তা জানতে পারে।',
   Sources: 'কোথা থেকে নেওয়া',
   'Who made this': 'কে বানিয়েছেন',
   'Khagola is made by': 'খগোল বানিয়েছেন', 'Anubhab Dey, on GitHub': 'অনুভব দে (GitHub)',

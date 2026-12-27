@@ -75,6 +75,11 @@ export function clock(instant: number): string {
   const [hour = '', minute = ''] = formats().clock.format(instant).split(':');
   return hourText(Number(hour), `:${minute}`);
 }
+/** The same to the second, for what changes from moment to moment. */
+export function clockSeconds(instant: number): string {
+  const [hour = '', minute = '', second = ''] = new Date(onClock(instant)).toISOString().slice(11, 19).split(':');
+  return hourText(Number(hour), `:${minute}:${second}`);
+}
 export const day = (instant: number) => local(formats().day.format(instant));
 export const fullDate = (instant: number) => local(formats().full.format(instant));
 
@@ -143,9 +148,10 @@ export function whereabouts({ altitude, azimuth }: Direction): string {
   return altitude < 0 ? t('{0}° below, {1}', height, point) : t('{0}° up, {1}', height, point);
 }
 
-export function coordinates(latitude: number, longitude: number): string {
+/** Two decimals are about a kilometre, and five about a metre. */
+export function coordinates(latitude: number, longitude: number, decimals = 2): string {
   const one = (value: number, positive: string, negative: string) =>
-    `${digits(Math.abs(value).toFixed(2))}° ${t(value < 0 ? negative : positive)}`;
+    `${digits(Math.abs(value).toFixed(decimals))}° ${t(value < 0 ? negative : positive)}`;
   return `${one(latitude, 'N', 'S')}, ${one(longitude, 'E', 'W')}`;
 }
 

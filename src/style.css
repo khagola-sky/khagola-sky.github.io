@@ -167,6 +167,8 @@ body:not(.through) #camera-close { display: none; }
 #place-button svg { color: #e9c983; }
 #place-button .more { width: 16px; height: 16px; }
 #place-name { font: 17px/1.25 var(--display); overflow-wrap: anywhere; }
+/* A light beside the words says that the live location is on. */
+#place-button.live #place-use::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #8fd08a; }
 #place-use { font-size: 11.5px; line-height: 1.25; color: var(--muted); }
 #top .icon { min-width: 48px; min-height: 48px; padding: 3px 0; align-content: center; gap: 1px; }
 .icon > span { font-size: 11.5px; line-height: 1.2; }
@@ -309,7 +311,7 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 #place-current { display: flex; align-items: center; gap: 10px; }
 #place-current svg { color: var(--red); width: 26px; height: 26px; }
 #place-now { font: 18px/1.3 var(--display); }
-#use-location { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+#use-location, #live-location { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
 /* A plain index of names, as at the back of a book. */
 #cities { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(132px, 100%), 1fr)); column-gap: 22px; border-top: 1px solid var(--edge); }
 #cities button { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 2px; font: 17px/1.25 var(--display); text-align: left; border: 0; border-bottom: 1px solid var(--edge); border-radius: 0; overflow-wrap: anywhere; }
@@ -317,8 +319,9 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 #cities button[aria-pressed="true"]::after { content: ""; flex: none; width: 6px; height: 11px; margin: -4px 5px 0 0; border: solid; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
 summary { padding: 11px 0; line-height: 22px; color: var(--red); cursor: pointer; }
 #place-actions, .row { display: flex; flex-wrap: wrap; gap: 8px; }
-#consent { display: grid; gap: 10px; padding: 12px 14px 14px; border: 1px solid var(--edge); border-radius: 8px; }
-#consent h3 { margin: 0; }
+#consent, #live-consent { display: grid; gap: 10px; padding: 12px 14px 14px; border: 1px solid var(--edge); border-radius: 8px; }
+#consent h3, #live-consent h3 { margin: 0; }
+#live-title:focus { outline: none; }
 .main { font-weight: 600; }
 .field { display: grid; gap: 4px; }
 .field > * { width: 100%; padding: 0 12px; }
@@ -460,7 +463,12 @@ a { color: var(--leaf); }
 @media (max-height: 340px) { #notice span { display: none; } }
 @media (max-height: 520px) { #card:not([hidden]) ~ #notice span { display: none; } }
 /* The smallest screens of all have no height for one more row. */
-@media (max-width: 300px) and (max-height: 420px) { #menu > #coming-button { display: none; } }
+@media (max-width: 300px) and (max-height: 420px) {
+  #menu > #coming-button { display: none; }
+  /* The words about it are needed more than its name, and there is no height for both. It stays as tall as before, so nothing else moves. */
+  #place-button.live #place-name { display: none; }
+  #place-button.live { min-height: 100px; }
+}
 @media (min-width: 900px) and (min-height: 521px) {
   dialog { margin: auto; border-radius: 14px; }
 }

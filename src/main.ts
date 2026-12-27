@@ -21,9 +21,8 @@ import type { Target } from './sky/scene.ts';
 import { SkyScene } from './sky/scene.ts';
 import { darkTime, stops } from './sky/tonight.ts';
 import { birthCard } from './ui/birth-card.ts';
-import type { Birth } from './ui/birth-dialog.ts';
+import type { Birth, BirthDialog } from './ui/birth-dialog.ts';
 import type { Card } from './ui/card.ts';
-import { setUpBirthDialog } from './ui/birth-dialog.ts';
 import { describe } from './ui/card.ts';
 import { byId } from './ui/dom.ts';
 import { bengaliDateText, civilDay, clock, count, fullDate, inZone, minutesOf, onDay, shortDate, showZone, untilClock, zone } from './ui/format.ts';
@@ -70,7 +69,7 @@ let chosen: Target | undefined;
 let tour: { readonly targets: readonly Target[]; at: number } | undefined;
 let daylight = false;
 /** The birth whose sky is shown, if any, and the place to go back to after it. */
-let birth: { readonly of: Birth; readonly place: Place; readonly before: Place; sun: SunTimes | undefined } | undefined;
+let birth: { readonly of: Birth; readonly place: Place; readonly before: Place; /** Whether the location was live, and is to be again. */ readonly followed: boolean; sun: SunTimes | undefined } | undefined;
 /** What the card tells of instead of the thing chosen: the birth, or a day that is coming. */
 let telling: 'birth' | (() => Card) | undefined;
 /** Fetched once the sky is there. */
@@ -99,6 +98,9 @@ const drawPlace = setUpPlaceDialog(session);
 
 /** Whether the visitor has left the sky for the world of the Bhagavatam. Nothing is drawn here meanwhile. */
 let away = false;
+
+/** The live location runs only while the sky is in sight. */
+const restLocation = () => { session.rest(away || document.hidden); };
 
 function schedule(): void {
   if (scheduled || away || document.hidden) return;
@@ -140,7 +142,8 @@ function fetchSunTimes(): void {
 function currentSunTimes(): SunTimes | undefined | 'pending' {
   if (!sunTimes) return 'pending';
   const { latitude, longitude } = session.state.place;
-  const key = `${String(latitude)},${String(longitude)}`;
+  // A live location changes every second. Within a kilometre the Sun rises within some seconds.
+  const key = `${latitude.toFixed(2)},${longitude.toFixed(2)}`;
   const from = sunCache?.times?.sunrise ?? 0;
   if (sunCache?.key !== key || instant < from || instant >= sunCache.until) {
     const times = sunTimes(instant, latitude, longitude);
@@ -311,13 +314,14 @@ function endBirth(): void {
 /** Turns the sky to a birth: its time, its place and that place's clocks. */
 function showBirth(of: Birth): void {
   const { place } = session.state;
-  // A reading of the visitor's own location is dropped here, as whenever another place is chosen.
+  // A reading of the visitor's own location is dropped here, as whenever another place is chosen. The live mode rests until the birth is left.
+  const followed = birth?.followed ?? session.state.live !== 'off';
   const before = birth?.before ?? (place.source === 'device' ? HOME : place);
   birth = undefined;
   tape.stop();
   if (playing) setPlaying(false);
   session.choose(of.place.name, of.place.latitude, of.place.longitude, of.place.zone);
-  birth = { of, place: session.state.place, before, sun: undefined };
+  birth = { of, place: session.state.place, before, followed, sun: undefined };
   showZone(of.place.zone);
   tour = undefined;
   setTime(of.instant);
@@ -332,9 +336,11 @@ function showBirth(of: Birth): void {
 function leaveBirth(): void {
   if (!birth) return;
   const { name, latitude, longitude, zone: kept, source } = birth.before;
+  const { followed } = birth;
   endBirth();
   if (source === 'default') session.forget();
   else session.choose(name, latitude, longitude, kept);
+  if (followed) session.follow();
 }
 
 /** Turns the sky to a day that is coming. */
@@ -583,7 +589,7 @@ byId('play').addEventListener('click', () => {
 /** The calendar comes only when it is first opened. */
 const calendar = () => import('./ui/calendar.ts');
 const clockChanged = () => {
-  birthDialog.drawTime();
+  birthDialog?.drawTime();
   drawPlace();
   refresh();
 };
@@ -596,7 +602,15 @@ byId('time-button').addEventListener('click', () => {
   });
 });
 
-const birthDialog = setUpBirthDialog(showBirth);
+let birthDialog: BirthDialog | undefined;
+byId('birth-button').addEventListener('click', () => {
+  void import('./ui/birth-dialog.ts').then(({ setUpBirthDialog }) => {
+    birthDialog ??= setUpBirthDialog(showBirth);
+    birthDialog.open();
+  }).catch(() => {
+    // Without a connection it cannot be fetched. The button stays, to try again.
+  });
+});
 // A page restored later must not come back with somebody's birth in it.
 window.addEventListener('pagehide', () => {
   if (live) return;
@@ -672,6 +686,7 @@ function openCosmos(): void {
       calm,
       closed: () => {
         away = false;
+        restLocation();
         byId('app').removeAttribute('inert');
         document.body.classList.remove('far');
         byId('cosmos-button').focus({ preventScroll: true });
@@ -685,6 +700,7 @@ function openCosmos(): void {
     camera?.leave();
     motion?.unlock();
     away = true;
+    restLocation();
     byId('app').setAttribute('inert', '');
     document.body.classList.add('far');
     cosmos.enter();
@@ -734,6 +750,7 @@ setInterval(() => {
   refresh();
 }, LIVE_REFRESH_MS);
 document.addEventListener('visibilitychange', () => {
+  restLocation();
   playedAt = performance.now();
   if (live) instant = Date.now();
   if (!document.hidden) refresh();

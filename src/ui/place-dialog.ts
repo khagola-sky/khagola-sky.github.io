@@ -2,29 +2,40 @@ import { CITIES } from '../data/cities.ts';
 import type { LocationSession, Problem } from '../location/session.ts';
 import { closeDialog, showDialog } from './dialog.ts';
 import { byId } from './dom.ts';
-import { clock, coordinates, inZone } from './format.ts';
+import { clock, clockSeconds, coordinates, inZone } from './format.ts';
 import { plainDigits, t } from './text.ts';
 
 const PROBLEMS: Record<Problem, string> = {
   refused: t('Your browser did not allow the reading. The site works without it: pick a place below.'),
   timeout: t('Your device took too long to answer. Try again, or pick a place below.'),
   unavailable: t('Your device could not find its location. Try again, or pick a place below.'),
+  searching: t('Your device cannot find its location just now. It keeps trying. Near a window or outdoors is best.'),
   unsupported: t('This browser cannot give a location. Pick a place below.'),
 };
 
 const STILL_ALLOWED = t('Your browser still allows this site to read your location. We are not using it. To remove the permission, open your browser’s site settings for khagola-sky.github.io and reset Location.');
 
+const distance = (metres: number) => (metres < 1000 ? t('{0} m', metres) : t('{0} km', Math.round(metres / 1000)));
+
 /** Whether the device's location is in use, in a few words. It is always on screen. */
-function locationUse({ state: { reading, readAt } }: LocationSession): string {
+function locationUse({ state: { reading, readAt, live, followed, place } }: LocationSession): string {
+  if (live === 'waiting') return t('Live location is on. Finding you');
+  if (live === 'on') return t('Live location, within about {0}', distance(place.within ?? 0));
   if (reading) return t('Reading your location now');
-  if (readAt !== undefined) return t('Read once at {0}. Not being accessed now', inZone(undefined, () => clock(readAt)));
+  if (readAt !== undefined) {
+    const at = inZone(undefined, () => clock(readAt));
+    return followed ? t('Last read at {0}. Not being accessed now', at) : t('Read once at {0}. Not being accessed now', at);
+  }
   return t('Your location is not in use');
 }
 
 /** Fills the place button. */
 export function drawPlaceButton(session: LocationSession): void {
   byId('place-name').textContent = t(session.state.place.name);
-  byId('place-use').textContent = locationUse(session);
+  const { live, place } = session.state;
+  // There is little room here, and with more words the row at the top would grow.
+  byId('place-use').textContent = live === 'waiting' ? t('Live, finding you') : live === 'on' ? t('Live, within {0}', distance(place.within ?? 0)) : locationUse(session);
+  byId('place-button').classList.toggle('live', live !== 'off');
 }
 
 async function permissionGranted(): Promise<boolean> {
@@ -49,6 +60,9 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
   const use = byId('use-location', HTMLButtonElement);
   const refresh = byId('refresh-location', HTMLButtonElement);
   const forget = byId('forget-location', HTMLButtonElement);
+  const live = byId('live-location', HTMLButtonElement);
+  const stop = byId('stop-live', HTMLButtonElement);
+  const liveConsent = byId('live-consent');
   const cities = byId('cities');
   const typed = byId('typed');
   const manual = byId('manual', HTMLFormElement);
@@ -69,32 +83,45 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
   });
   cities.append(...cityButtons);
 
-  const ask = (open: boolean) => {
-    consent.hidden = !open;
+  /** Shows one of the two panels that come before the browser's own question, or neither. */
+  const ask = (panel?: HTMLElement) => {
+    consent.hidden = panel !== consent;
+    liveConsent.hidden = panel !== liveConsent;
     draw();
   };
 
   byId('place-button').addEventListener('click', () => {
     note.hidden = true;
-    consent.hidden = true;
-    draw();
+    ask();
     showDialog(dialog);
     void permissionGranted().then((granted) => {
-      permission.hidden = !granted || session.state.readAt !== undefined;
+      permission.hidden = !granted || session.state.readAt !== undefined || session.state.live !== 'off';
       permission.textContent = STILL_ALLOWED;
     });
   });
   use.addEventListener('click', () => {
-    ask(true);
+    ask(consent);
     byId('consent-continue').focus();
   });
-  byId('consent-cancel').addEventListener('click', () => { ask(false); });
+  byId('consent-cancel').addEventListener('click', () => { ask(); });
   byId('consent-continue').addEventListener('click', () => {
     consent.hidden = true;
     permission.hidden = true;
     session.read();
   });
   refresh.addEventListener('click', () => { session.read(); });
+  live.addEventListener('click', () => {
+    ask(liveConsent);
+    // What it costs is to be read before the button that accepts it, so the focus goes to its top.
+    byId('live-title').focus();
+  });
+  byId('live-cancel').addEventListener('click', () => { ask(); });
+  byId('live-accept').addEventListener('click', () => {
+    liveConsent.hidden = true;
+    permission.hidden = true;
+    session.follow();
+  });
+  stop.addEventListener('click', () => { session.stop(); });
   forget.addEventListener('click', () => { session.forget(); });
 
   manual.addEventListener('submit', (e) => {
@@ -123,17 +150,25 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
     session.forget();
     manual.reset();
     typed.removeAttribute('open');
-    consent.hidden = true;
+    consent.hidden = liveConsent.hidden = true;
     if (dialog.hasAttribute('open')) closeDialog(dialog);
   });
 
   function draw(): void {
-    const { place, reading, readAt, problem } = session.state;
+    const { place, reading, readAt, problem, live: following } = session.state;
+    const off = following === 'off';
+    const asked = !consent.hidden || !liveConsent.hidden;
     const held = readAt !== undefined;
-    byId('place-now').textContent = `${t(place.name)}, ${coordinates(place.latitude, place.longitude)}`;
+    byId('place-now').textContent = `${t(place.name)}, ${coordinates(place.latitude, place.longitude, place.within === undefined ? 2 : 5)}`;
     byId('place-status').textContent = t('{0}.', locationUse(session));
-    use.hidden = held || reading || !consent.hidden;
-    refresh.hidden = !held || reading;
+    // Not part of the status, or a screen reader would say it every second.
+    const updated = byId('place-updated');
+    updated.hidden = off || !held;
+    updated.textContent = off || !held ? '' : t('Updated at {0}', inZone(undefined, () => clockSeconds(readAt)));
+    use.hidden = held || reading || asked || !off;
+    live.hidden = reading || asked || !off;
+    stop.hidden = off;
+    refresh.hidden = !held || reading || !off || asked;
     forget.hidden = !held && !reading;
     const problemLine = byId('place-problem');
     problemLine.hidden = problem === undefined;
