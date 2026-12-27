@@ -24,6 +24,8 @@ M10, M11 and M12 are built one at a time, in that order unless the owner picks a
 
 Work stops after each milestone. The next one starts only when the owner gives their OK (decided 2026-12-25).
 
+**Data with clear terms (2026-12-27):** the owner approved replacing the Milky Way, which had no licence, with one made from ESO's panorama, and crediting ESA for the faint stars. The preview pictures were drawn again and renamed. Verified: the new Milky Way lies where the old one did, and 4,715 of the 4,717 old stars have a new one within 0.02°. Not verified: how the glow looks on a real phone.
+
 ## M1. Engine for Sun and Moon
 
 Ahargana, true longitudes, tithi and nakshatra. Command-line output and tests, no graphics.

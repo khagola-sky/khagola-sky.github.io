@@ -1,5 +1,5 @@
 /**
- * Draws the pictures that chat apps show with a shared link, public/share/en.jpg and bn.jpg.
+ * Draws the pictures that chat apps show with a shared link, public/share/en-2.jpg and bn-2.jpg.
  * It opens the built site at a time when the crescent Moon, Venus, Jupiter, Mercury and Ketu
  * stood together in the west, and leaves only the sky and the site's name on the screen.
  *
@@ -54,7 +54,7 @@ for (const [language, path] of [['en', '/'], ['bn', '/bn/']]) {
     for (const part of [opening, ...opening.children]) part.hidden = false;
   });
   await page.clock.runFor(300);
-  await page.screenshot({ path: `public/share/${language}.jpg`, type: 'jpeg', quality: 88 });
+  await page.screenshot({ path: `public/share/${language}-2.jpg`, type: 'jpeg', quality: 88 });
 }
 await browser.close();
 await server.close();

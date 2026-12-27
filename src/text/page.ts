@@ -27,7 +27,7 @@ export function bengaliPage(html: string, wordsUrl: string): string {
   return replaceTexts(html, (text) => word(text) ?? text)
     .replace('<html lang="en">', '<html lang="bn">')
     .replace(/((?:property="og:url" content|rel="canonical" href)="[^"]*\/)"/g, '$1bn/"')
-    .replace('/share/en.jpg"', '/share/bn.jpg"')
+    .replace('/share/en-2.jpg"', '/share/bn-2.jpg"')
     .replace(/<a id="language"[^>]*>[^<]*<\/a>/, '<a id="language" href="/" lang="en" hreflang="en">English</a>')
     .replace(/<([a-z]+)([^>]*) lang="sa"([^>]*)>खगोल</g, '<$1$2$3>খগোল<')
     // The Bengali fonts come with the styles. These would be fetched early for nothing.
