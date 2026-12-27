@@ -72,7 +72,7 @@ test('tells when tonight’s sky was last here and will be again, and opens one'
 
 test('does not hold up the sky while it looks', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#coming-next').waitFor();
+  await expect(page.locator('#coming-next')).not.toBeEmpty();
   await page.evaluate(() => {
     const seen = { longest: 0 };
     Object.assign(window, { seen });
