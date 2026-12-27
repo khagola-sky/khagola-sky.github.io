@@ -456,6 +456,9 @@ a { color: var(--leaf); }
   #place-use { font-size: 10.5px; }
   #transport svg { display: none; }
 }
+/* Where there is no height for all of the notice, what to do stays. The panels have the rest. */
+@media (max-height: 340px) { #notice span { display: none; } }
+@media (max-height: 520px) { #card:not([hidden]) ~ #notice span { display: none; } }
 /* The smallest screens of all have no height for one more row. */
 @media (max-width: 300px) and (max-height: 420px) { #menu > #coming-button { display: none; } }
 @media (min-width: 900px) and (min-height: 521px) {
