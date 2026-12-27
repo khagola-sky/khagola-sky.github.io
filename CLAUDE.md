@@ -95,11 +95,12 @@ The owner asked on 2026-12-26 for a sky that can be sent as a picture.
 - Main source: Ebenezer Burgess's translation of the Surya Siddhanta (1860, public domain). Record the chapter and verse for every constant and formula in docs/SOURCES.md. Check each value against page images, since archive.org OCR has digit errors.
 - Civil days in a mahayuga: 1,57,79,17,828.
 - Revolutions per mahayuga, plain and with bija, are in docs/SOURCES.md. Change a number there first, then in code.
-- Those numbers were read on page images of Burgess on 2026-12-25. Bija sets differ between traditions: one modern project lists Mercury as +16, while Burgess has -16. Keep each bija set as named, swappable data, and show the active set in the UI.
+- Those numbers were read on page images of Burgess on 2026-12-25. Bija sets differ between traditions: Burgess has Mercury -16, and the Gupta Press panjika +16. The site goes by the Gupta Press (owner, 2026-12-27): its set, and time counted from sunrise (`src/engine/clock.ts`). Keep each bija set as named, swappable data, and show the active set in the UI.
+- The owner is not versed in the astronomy. Settle technical choices by the Surya Siddhanta, bija-corrected, and a panjika that follows it, and say in plain words what changed (owner, 2026-12-27).
 - Engine order: ahargana, mean longitudes, manda correction, sighra correction for the five planets, then tithi (Moon minus Sun, 12 degrees each) and nakshatra (13 degrees 20 minutes each).
 - Keep the SS sidereal zodiac and the modern tropical zodiac separate. Document the ayanamsha used to place SS longitudes on the visible sky.
 - Tithi end times are instants, so location does not change them. Location changes sunrise, what is above the horizon, and so which tithi rules a day.
-- The owner has no printed panjika and will not be supplying one. Until the engine is matched to a printed panjika, show "Not verified against a printed panjika. Do not use for vrata or parana." in the UI.
+- The owner has no printed panjika and will not be supplying one. The Gupta Press scan for 1989-90 agrees within 8 minutes, which is not a match for rites. Until it is, show "Not verified against a printed panjika. Do not use for vrata or parana." in the UI.
 
 ## Definition of done
 

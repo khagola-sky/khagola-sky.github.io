@@ -1,6 +1,6 @@
 # Plan
 
-Last updated 2026-12-26.
+Last updated 2026-12-27.
 
 | Milestone | Status | Needs first |
 |---|---|---|
@@ -192,7 +192,7 @@ Which day a tithi is set against follows a printed rule: see [SOURCES.md](SOURCE
 | Risk | What we do about it |
 |---|---|
 | A constant is wrong. Those from Burgess were read on page images on 2026-12-25, but a value can be printed correctly and still not be what a panjika uses. | Test the engine against Burgess's worked examples in SOURCES.md, then against M2. A match with the prototype does not count, since it uses the same numbers. |
-| The bija set is not the one Bengal's panjikas use. Sets differ between traditions. | Keep sets as named data and show the active one. Do not say it matches a panjika. |
+| Other Bengal panjikas may use another bija set than the Gupta Press. | Keep sets as named data and show the active one. Say only which panjika and year was compared. |
 | The M2 data is itself wrong. The dates are checked, but the two editions disagree by 6 and 9 minutes on two tithis. | Compare with both editions and list every difference. |
 | A mistake goes live, since there is no review step. | Run all checks on the sub-branch. From M3, the workflow should run tests before deploying. |
 | The placeholder overwrites or clashes with the real page. | Remove `public/index.html` in the change that switches the workflow. |
@@ -214,7 +214,7 @@ Each has a default. Unless the owner says otherwise, the default is used when it
 | Question | Answer |
 |---|---|
 | Is bhujantara applied? | Yes. The owner asked on 2026-12-25 for what the text itself prescribes (ii. 46) |
-| Which numbers are active when the site opens? | The bija set in SOURCES.md, with the plain numbers selectable. The bija is a later correction and not part of the verses |
+| Which numbers are active when the site opens? | Those of the Gupta Press panjika: bija-corrected, Mercury +16, time counted from sunrise. The owner asked on 2026-12-27 to go by a Surya Siddhanta panjika. The plain numbers stay selectable |
 | Is the Sun's apogee fixed or computed? | Computed from 387 revolutions in a kalpa |
 | Which meridian is Ujjain? | 75.77° E |
 | How close must plain mode be in M2? | 4 minutes from the Dubai edition, without bhujantara. Met |
@@ -293,7 +293,7 @@ The screen is now the sky, with one row of controls. Tap a body, star or nakshat
 **Verified**
 - Mean places of the five planets and the node on 1 January 1860, against Burgess's printed ones, within 2″, plain and with bija.
 - True places against `astronomy-engine`. With the plain numbers around the year 1000, the largest differences over ten years are under 1° for the Sun, 1.5° for Jupiter, 2.5° for Saturn, 4° for the Moon and Venus, 7.5° for Mars and 12° for Mercury. A slip in the order of the steps would show there.
-- With bija in 2021-2030, the largest are 2° for the Sun, 1.1° Jupiter, 5° Moon and Saturn, 6° Mercury, 7° Mars and 13° Venus. The site says so.
+- With bija in 2021-2030, the largest are 2° for the Sun, 1.1° Jupiter, 5° Moon and Saturn, 6° Mercury, 7° Mars and 13° Venus. The site says so. Since 2026-12-27 Mercury follows the Gupta Press panjika and is up to 14° away.
 - The text's 35 stars: a test holds eleven bright ones within 7° of the stars Burgess takes them for.
 - Layout, the tour, the cards and the location rules, in an emulated browser at 360x800, 800x360 and 1440x900.
 
@@ -367,6 +367,10 @@ Both pages have a title and a description in the words people search with (today
 ### Empty strip in Firefox on Android, 2026-12-26
 
 The owner's phone showed an empty strip under the notice. Firefox there reports the height of the phone's buttons as covered, although its page ends above them ([Mozilla bug 2057232](https://bugzilla.mozilla.org/show_bug.cgi?id=2057232), open). In Firefox's engine the page now leaves no room for them, on the sky, in the panels and in the cosmos. Other browsers are unchanged. **Verified:** a test writes the reported height into the styles in each engine. **Not verified:** Firefox on a real phone.
+
+### Going by the Gupta Press panjika, 2026-12-27
+
+The owner asked for the site to rest on a bija-corrected Surya Siddhanta panjika. A scan of the Gupta Press for 1989-90 was found and read. The site took over its Mercury and its way of counting time from sunrise. **Verified:** the places of the grahas on three days within 2′, and 56 tithi ends within 8 minutes, where they had been up to 22 away. **Not verified:** other years and panjikas, and the cause of the last minutes. See [VERIFICATION.md](VERIFICATION.md).
 
 ### Checklist for a real phone
 

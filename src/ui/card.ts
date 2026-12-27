@@ -1,6 +1,6 @@
 import { ABHIJIT, nakshatraTradition } from '../data/traditions.ts';
 import type { GrahaId, Method, TextStar } from '../engine/index.ts';
-import { ahargana, BURGESS_BIJA, grahas, TEXT_STARS, tithiAt } from '../engine/index.ts';
+import { daysAt, DEFAULT_METHOD, grahas, TEXT_STARS, tithiAt } from '../engine/index.ts';
 import type { Sky, Vector } from '../sky/frame.ts';
 import { direction, frameAt, nextCrossing, skyAt, STAR_NAMES, starVector } from '../sky/frame.ts';
 import type { Target } from '../sky/scene.ts';
@@ -33,7 +33,7 @@ const POINTS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-wes
 const ARC = 360 / 27;
 
 /** Years for one round of the zodiac, from the revolutions in a mahayuga of the text. */
-const years = (id: 'mars' | 'jupiter' | 'saturn') => (BURGESS_BIJA.sun / BURGESS_BIJA[id]).toFixed(id === 'mars' ? 1 : 0);
+const years = (id: 'mars' | 'jupiter' | 'saturn') => (DEFAULT_METHOD.revolutions.sun / DEFAULT_METHOD.revolutions[id]).toFixed(id === 'mars' ? 1 : 0);
 
 const ABOUT: Readonly<Record<Exclude<GrahaId, 'moon'>, string>> = {
   sun: t('The band across the sky is its path through the year.'),
@@ -70,7 +70,7 @@ function graha(id: GrahaId, m: Moment): Card {
   let position = t('In {0} nakshatra.', inside);
   let verse = VERSES[id];
   if (id !== 'sun' && id !== 'moon' && id !== 'rahu' && id !== 'ketu') {
-    const later = grahas(ahargana(instant + 43_200_000), method)[id].longitude;
+    const later = grahas(daysAt(instant + 43_200_000, method), method)[id].longitude;
     if (((later - body.longitude + 540) % 360) - 180 < 0) {
       position = t('In {0} nakshatra, moving backward against the stars (vakra).', inside);
       verse = EIGHT_MOTIONS;

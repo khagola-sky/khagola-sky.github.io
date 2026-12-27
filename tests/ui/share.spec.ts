@@ -60,7 +60,7 @@ test('Coming up lists the next days, and a tap shows the sky of one', async ({ p
   await expect(page.locator('#coming-next')).toHaveText('Krishna Ekadashi, 3 Jan');
   await page.locator('#coming-button').click();
   const rows = page.locator('#coming-list button');
-  await expect(rows.first()).toContainText(/Krishna Ekadashi\s*Sun,? 3 Jan 2027\s*2 Jan, 5:1\d\spm to 3 Jan, 6:0\d\spm/);
+  await expect(rows.first()).toContainText(/Krishna Ekadashi\s*Sun,? 3 Jan 2027\s*2 Jan, 5:2\d\spm to 3 Jan, 6:1\d\spm/);
   await expect(rows.first()).toContainText('In 8 days');
   await expect(rows.nth(2)).toContainText(/Makara Sankranti.*The last day of Poush/);
   await expect(page.locator('#coming-dialog')).toContainText('Not verified against a printed panjika. Do not use for vrata or parana.');
@@ -72,7 +72,7 @@ test('Coming up lists the next days, and a tap shows the sky of one', async ({ p
   await page.clock.runFor(500);
   await expect(page.locator('#coming-dialog')).toBeHidden();
   await expect(page.locator('#card-title')).toHaveText('Purnima');
-  await expect(page.locator('#card-facts')).toContainText('Begins21 Jan, 8:4');
+  await expect(page.locator('#card-facts')).toContainText('Begins21 Jan, 9:0');
   await expect(page.locator('#tithi')).toHaveText('Purnima');
   await expect(page.locator('.label.body', { hasText: 'Chandra' })).toBeVisible();
   await page.locator('#now').click();

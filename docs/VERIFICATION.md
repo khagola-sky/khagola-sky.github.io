@@ -1,4 +1,24 @@
-# Comparison with published tithi end times (M2)
+# Comparison with published tithi end times
+
+## The Gupta Press panjika, 2026-12-27
+
+The site now follows the numbers of a printed Bengal panjika, the Gupta Press for 1989-90, and counts time from sunrise as it does. The scan is in [SOURCES.md](SOURCES.md#gupta-press-panjika-1989-90).
+
+| What | Printed minus ours |
+|---|---|
+| Sun, Mars, Mercury, Jupiter, Venus, Saturn, Rahu at sunrise, on three days | Within 2′ (Mars on two days) |
+| Moon at sunrise, on the same days | Within 2′ |
+| 56 tithi ends in four seasons | -7.4 to +4.0 minutes |
+| The same, counted from midnight as before | -3.5 to +22.1 minutes |
+| Six October 2026 times from the news | +4.1 to +7.5 minutes, against +3.4 to +5.2 before |
+
+**What is left over.** The last minutes change with the season. The book's own places of the Sun and Moon at sunrise do not lead exactly to the tithi ends it prints, so it probably takes them from separate tables. That is not proved.
+
+**Not verified:** any other year or panjika, and nakshatra, yoga and karana ends. Mercury with +16 is up to 14° from its real place in the 2020s, against 6° with Burgess's -16. The notice stays.
+
+`npm run compare` lists every time.
+
+# The first comparison (M2)
 
 Done 2026-12-25. Run it again with `npm run compare`.
 
@@ -6,7 +26,7 @@ Done 2026-12-25. Run it again with `npm run compare`.
 
 - **Plain mode agrees with a published Surya Siddhanta panchanga.** All 30 tithi end times are within 3.4 minutes of the Dubai edition of the Uttaradi Math panchanga, and 20 of them are within 1 minute. This is without bhujantara, which the site does apply. It meets the limit of 4 minutes set in PLAN.md.
 - **The last few minutes are unexplained.** Ten of the 30 differ by more than the 1 minute that rounding could cause. No cause was found.
-- **Bija mode is not verified.** Six times quoted in news reports run a steady 12 to 14 minutes later than bija mode, or 3 to 5 minutes later with bhujantara. Six second-hand times cannot prove a method.
+- **Bija mode was not verified then.** Six times quoted in news reports run a steady 12 to 14 minutes later than bija mode, or 3 to 5 minutes later with bhujantara. Six second-hand times cannot prove a method.
 - **The notice stays:** "Not verified against a printed panjika. Do not use for vrata or parana."
 
 ## What was compared
@@ -26,6 +46,8 @@ Differences are the published time minus the calculated time, in minutes. The so
 **The London edition disagrees with the Dubai edition on two tithis.** Tithis 4 and 13 are 6 and 9 minutes apart in print, although a tithi ends at the same instant everywhere. The Dubai time is closer to the engine both times. These are the only two London times more than 5 minutes from the engine.
 
 **The October times look like a bija calculation.** They keep a steady distance from bija mode, within 2 minutes, while their distance from plain mode changes by 24. They do not show which almanac's method it is.
+
+The figures below count time from midnight and use Burgess's set, as the site did until 2026-12-27.
 
 **Bhujantara is applied on the site.** The owner decided on 2026-12-25 to follow what the text prescribes. The Surya Siddhanta prescribes it (ii. 46). The October times fit much better with it. The Uttaradi Math times fit better without it: with it, the largest Dubai difference grows from 3.4 to 6.8 minutes. The two almanacs may simply differ in this step.
 

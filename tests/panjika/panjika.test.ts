@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { BURGESS_BIJA, PLAIN } from '../../src/engine/index.ts';
-import { difference, dubai, london, october } from './compare.ts';
+import { BURGESS_BIJA, daysAt, DEFAULT_METHOD, grahas, PLAIN } from '../../src/engine/index.ts';
+import { signed } from '../../src/engine/angle.ts';
+import { GUPTA_PRESS_PLACES } from '../fixtures/gupta-press.ts';
+import { difference, dubai, guptaPress, london, october } from './compare.ts';
 import type { Published } from './compare.ts';
 
 // These limits record what was measured in M2. docs/VERIFICATION.md explains
@@ -44,5 +46,26 @@ describe('October 2026 times from news reports, a rough comparison', () => {
     expect(without.min).toBeGreaterThan(11);
     expect(withIt.min).toBeGreaterThan(3);
     expect(withIt.max).toBeLessThan(6);
+  });
+});
+
+describe('Gupta Press panjika, 1989-90', () => {
+  const gaps = (method: typeof DEFAULT_METHOD) => guptaPress.map((entry) => difference(entry, method));
+
+  it('ends 56 tithis within 8 minutes of ours, in four seasons', () => {
+    expect(guptaPress).toHaveLength(56);
+    for (const gap of gaps(DEFAULT_METHOD)) expect(Math.abs(gap)).toBeLessThan(8);
+  });
+
+  it('is up to 22 minutes away if time is counted from midnight', () => {
+    expect(Math.max(...gaps({ ...DEFAULT_METHOD, fromSunrise: false }))).toBeGreaterThan(20);
+  });
+
+  it.each(GUPTA_PRESS_PLACES)('has the grahas where ours are at sunrise, $sunrise', ({ sunrise, ...places }) => {
+    const ours = grahas(daysAt(Date.parse(`${sunrise}+05:30`), DEFAULT_METHOD), DEFAULT_METHOD);
+    for (const [id, [signs, degrees, minutes, seconds]] of Object.entries(places)) {
+      const printed = signs * 30 + degrees + minutes / 60 + seconds / 3600;
+      expect(Math.abs(signed(ours[id as keyof typeof places].longitude - printed)) * 60, id).toBeLessThan(2);
+    }
   });
 });

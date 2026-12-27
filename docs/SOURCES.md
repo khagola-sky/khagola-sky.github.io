@@ -56,7 +56,21 @@ Plain values: i. 29-33, p. 159, in words, and the table on p. 161. Bija values: 
 
 **Mercury is -16 in Burgess.** The brief says one modern project has +16. That project has not been identified. Burgess's own corrected position of Mercury for 1860 (below) comes out only with -16.
 
-**Whose bija is this?** Burgess takes the set from Bentley ("Hind. Ast., p. 179"), and reports Bentley's view that it was first applied "about the beginning of the sixteenth century" (pp. 163-164). From the planets' errors he himself gets a mean date of 1541. He does not name the Makaranda on those pages. Sengupta, in OCR text, says that Dikshita credits the corrections to the author of the Makaranda tables. So call this set **"Bija from Burgess (1860), after Bentley"**. Nothing found so far shows that it is the set Bengal's panjikas use.
+**Whose bija is this?** Burgess takes the set from Bentley ("Hind. Ast., p. 179"), and reports Bentley's view that it was first applied "about the beginning of the sixteenth century" (pp. 163-164). From the planets' errors he himself gets a mean date of 1541. He does not name the Makaranda on those pages. Sengupta, in OCR text, says that Dikshita credits the corrections to the author of the Makaranda tables. So call this set **"Bija from Burgess (1860), after Bentley"**. See below for the panjika that uses it, but for Mercury.
+
+### The set in use: the Gupta Press panjika's
+
+The site uses the set above with one change: **Mercury 1,79,37,076, which is +16**. The owner decided on 2026-12-27 to follow a Bengal panjika that keeps to the bija-corrected Surya Siddhanta. Burgess's set stays in the code for his worked examples.
+
+Source: *Gupta Press Directory Panjika*, San 1396 (Saka 1911, 1989-90), [scan on archive.org](https://archive.org/details/tkts_gupta-press-directory-panjika-1988-kolkata-bengali-anadi-charan-jana), catalogued there as 1988. Read on page images on 2026-12-27; `nN` is the image number.
+
+| What | Evidence | Status |
+|---|---|---|
+| The set is a bija set | `n77` calls its mean places "corrected for place and by bija" and prints them for the midnight that opens the year | Verified |
+| Moon's apogee, Venus, Mars, Saturn | The mean places on `n77` come out within about 2″ | Verified |
+| Mercury +16 | The mean place on `n77`, and the true places on 7 July and 4 November 1989 (`n288`, `n403`), come out only with +16. With -16 they are 3° away | Verified |
+| Jupiter, Rahu | True places on three days within 1′. On `n77` Jupiter is 3′ away, and Rahu's degrees and the sign of the Moon's anomaly look like misprints | Verified by the daily places only |
+| Bengal's midnight before Ujjain's | 61.5 minutes, from the mean Sun and Moon on `n77`. The modern longitudes give 50.4 | Worked out from the printed places. The page does not state it |
 
 ## Starting positions
 
@@ -95,6 +109,18 @@ The verse itself (i. 58, p. 180) puts the Moon's apogee at the first of Capricor
 | **Bhujantara**: true daily motion × the Sun's equation ÷ 21,600′, applied in the same direction as the Sun's equation | ii. 46, p. 220; note p. 221 | Verified |
 
 **Bhujantara is part of the text, and the prototype leaves it out.** The note on p. 221 explains it as the part of the difference between mean and apparent time that comes from the Sun's equation. Its effect on tithi end times is measured under "Panjika data for M2".
+
+### Counting time from sunrise
+
+Used in `src/engine/clock.ts` when the Gupta Press set is on. The site's plain mode counts from midnight at Ujjain.
+
+| Rule | Source | Status |
+|---|---|---|
+| The Sun rises before or after 6 by the ascensional difference | ii. 61-63 | Taken from the known rule. The verses were not read on a page image for this |
+| Greatest declination, sine 1397′ | ii. 28, p. 201 | Verified |
+| The panjika counts the text's time from its sunrise, and sets that at the sunrise on the clock | Not stated in the book. Found from its Moon at sunrise on three days, which this rule gives within 1′ | Worked out, and tested on 56 tithis |
+
+The clock's sunrise is modern, for the middle of the Sun at Kolkata, without the bending of light. It serves for every place, so a tithi still ends at one moment everywhere.
 
 ## Worked examples to test against
 
@@ -246,6 +272,12 @@ PDF almanacs: [Dubai edition](https://dvaitavedanta.com/wp-content/uploads/2026/
 | How the zones were settled | Both pages print when the Sun enters Dhanus by the Surya Siddhanta: 17:58 (Dubai) and 13:57 (London) on 16 December. Calculated here: 18:00 GST and 14:00 GMT. This uses only the Sun, so it does not depend on the tithi times being tested |
 | Tithis 4 and 13 | The two editions really do print times 6 and 9 minutes apart: 31:51 London and 11:45 Dubai, 30:58 London and 10:49 Dubai. These are not reading errors |
 | Bija | Not mentioned on the month pages |
+
+### Gupta Press panjika, 1989-90
+
+The scan is named under "The set in use". 56 tithi ends were read on page images `n208` to `n239`, `n286` to `n295`, `n399` to `n407` and `n483` to `n489`, for 14 April to 15 May, 5 to 15 July, 1 to 10 November 1989 and 30 January to 3 February 1990. They are in `tests/fixtures/gupta-press.ts`. Most were checked against the dandas printed beside them. Where the edge of the page cut off the clock time, it was worked out from the dandas.
+
+For the eclipse of 9 February 1990 (`n495`) the book prints modern times: its middle, 00:41:06, is `astronomy-engine`'s to the second, while its Purnima ends at 00:32:47 (`n493`).
 
 ### October 2026 times quoted in the news
 

@@ -4,7 +4,7 @@
  * rule: see "Bengali dates" in docs/SOURCES.md. Days are counted from 1 January
  * 1970, and each runs from sunrise to sunrise.
  */
-import { ahargana, DEFAULT_METHOD, longitudes, tithiEnd } from '../engine/index.ts';
+import { daysAt, DEFAULT_METHOD, longitudes, tithiEnd } from '../engine/index.ts';
 
 const DAY = 86_400_000;
 
@@ -34,7 +34,7 @@ export function monthEntry(year: number, month: number): number {
   let [before, after] = [guess - 8 * DAY, guess + 8 * DAY];
   while (after - before > 500) {
     const middle = (before + after) / 2;
-    const ahead = ((longitudes(ahargana(middle), DEFAULT_METHOD).sun - target + 540) % 360) - 180;
+    const ahead = ((longitudes(daysAt(middle, DEFAULT_METHOD), DEFAULT_METHOD).sun - target + 540) % 360) - 180;
     if (ahead < 0) before = middle;
     else after = middle;
   }

@@ -1,7 +1,7 @@
 import { Body, Ecliptic, GeoVector } from 'astronomy-engine';
 import { describe, expect, it } from 'vitest';
 import { normalize, signed } from '../../src/engine/angle.ts';
-import { ahargana, ayanamsha, BURGESS_BIJA, GRAHAS, grahas, longitudes, PLAIN } from '../../src/engine/index.ts';
+import { ahargana, ayanamsha, BURGESS_BIJA, DEFAULT_METHOD, GRAHAS, grahas, longitudes, PLAIN } from '../../src/engine/index.ts';
 import { motion } from '../../src/engine/longitudes.ts';
 import { sighraCorrection } from '../../src/engine/sighra.ts';
 
@@ -72,8 +72,8 @@ describe('true places', () => {
   });
 
   it('are within the differences the site states for the 2020s, with bija', () => {
-    const found = worst(2021, bija);
-    const limits = { sun: 2.5, moon: 5.5, mars: 7, mercury: 6.5, jupiter: 1.5, venus: 13.5, saturn: 5.5 };
+    const found = worst(2021, DEFAULT_METHOD);
+    const limits = { sun: 2.5, moon: 5.5, mars: 7, mercury: 14, jupiter: 1.5, venus: 13.5, saturn: 5.5 };
     for (const [id, limit] of Object.entries(limits)) expect(found[id]?.longitude, id).toBeLessThan(limit);
   });
 

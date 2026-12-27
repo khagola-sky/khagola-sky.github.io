@@ -43,9 +43,9 @@ test('the panjika lists the day from sunrise to sunrise, with the parts that the
   await open(page);
   await page.locator('#panjika-button').click();
   await settle(page, () => expect(page.locator('#panjika-day')).toHaveText('Friday, 25 Dec 2026', { timeout: 200 }));
-  await expect(row(page, 'Tithi')).toContainText('Krishna Dvitiya until 3:04 am, 26 Dec');
-  await expect(row(page, 'Yoga')).toContainText('Brahma until 11:52 am');
-  await expect(row(page, 'Karana')).toContainText('Taitila until 4:14 pm');
+  await expect(row(page, 'Tithi')).toContainText('Krishna Dvitiya until 3:14 am, 26 Dec');
+  await expect(row(page, 'Yoga')).toContainText('Brahma until 12:02 pm');
+  await expect(row(page, 'Karana')).toContainText('Taitila until 4:24 pm');
   // The third and fourth of eight parts of a Friday.
   await expect(row(page, 'Barbela')).toContainText('8:55 am to 10:16 am');
   await expect(row(page, 'Kalbela')).toContainText('10:16 am to 11:36 am');
@@ -150,7 +150,7 @@ test('without a time, tells what changed during the day', async ({ page }) => {
   await open(page);
   await fill(page, ['২৫', '12', '২০২৬'], undefined, 'কলকাতা', /^Kolkata/);
   await expect(page.locator('#card-text')).toContainText('time not known');
-  await expect(page.locator('#card-facts')).toContainText('Krishna Pratipada until 5:25 am, Krishna Dvitiya');
+  await expect(page.locator('#card-facts')).toContainText('Krishna Pratipada until 5:35 am, Krishna Dvitiya');
   await expect(page.locator('#card-facts')).not.toContainText('Weekday');
 });
 
@@ -216,7 +216,7 @@ test('the Bengali page is in Bengali throughout', async ({ page }) => {
   await page.clock.runFor(11_000);
   await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
   await expect(page.locator('#tithi')).toHaveText('কৃষ্ণা দ্বিতীয়া');
-  await expect(page.locator('#tithi-end')).toHaveText('রাত ৩:০৪ পর্যন্ত');
+  await expect(page.locator('#tithi-end')).toHaveText('রাত ৩:১৪ পর্যন্ত');
   await expect(page.locator('#notice')).toContainText('ছাপা পঞ্জিকার সঙ্গে মিলিয়ে দেখা হয়নি');
   /** Words left in Latin letters, apart from names that have no other form. */
   const latin = async (selector: string) => {
@@ -229,7 +229,7 @@ test('the Bengali page is in Bengali throughout', async ({ page }) => {
     await expect(page.locator(`#${name}-dialog`)).toBeVisible();
     if (name === 'panjika') {
       await settle(page, () => expect(page.locator('#panjika-day')).toHaveText('শুক্রবার, ২৫ ডিসেম্বর ২০২৬', { timeout: 200 }));
-      await expect(row(page, 'তিথি')).toContainText('কৃষ্ণা দ্বিতীয়া ২৬ ডিসেম্বর রাত ৩:০৪ পর্যন্ত');
+      await expect(row(page, 'তিথি')).toContainText('কৃষ্ণা দ্বিতীয়া ২৬ ডিসেম্বর রাত ৩:১৪ পর্যন্ত');
       await page.locator('#panjika-dialog summary').click();
     } else await page.clock.runFor(500);
     expect(await latin(`#${name}-dialog`), name).toEqual([]);

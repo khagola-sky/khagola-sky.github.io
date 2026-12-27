@@ -31,16 +31,25 @@ export const PLAIN: RevolutionSet = {
   saturn: 146_568,
 };
 
-export const BURGESS_BIJA: RevolutionSet = {
+/** What Bengal's Gupta Press panjika uses. The site goes by it. */
+export const GUPTA_PRESS_BIJA: RevolutionSet = {
   ...PLAIN,
-  id: 'burgess',
-  name: 'Bija from Burgess (1860), after Bentley',
+  id: 'gupta-press',
+  name: 'With bija, as in the Gupta Press panjika',
   moonApogee: 488_199,
   moonNode: 232_242,
-  mercury: 17_937_044,
+  mercury: 17_937_076,
   venus: 7_022_364,
   jupiter: 364_212,
   saturn: 146_580,
 };
 
-export const REVOLUTION_SETS: readonly RevolutionSet[] = [BURGESS_BIJA, PLAIN];
+/** The same but for Mercury, which Burgess moves the other way. */
+export const BURGESS_BIJA: RevolutionSet = {
+  ...GUPTA_PRESS_BIJA,
+  id: 'burgess',
+  name: 'Bija from Burgess (1860), after Bentley',
+  mercury: 17_937_044,
+};
+
+export const REVOLUTION_SETS: readonly RevolutionSet[] = [GUPTA_PRESS_BIJA, BURGESS_BIJA, PLAIN];

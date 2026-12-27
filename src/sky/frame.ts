@@ -6,7 +6,7 @@
  * uses the modern sidereal time and obliquity, so that the horizon, the stars
  * and the turning of the sky are the real ones.
  */
-import { ahargana, ayanamsha, GRAHAS, grahas, TEXT_STARS, textStarPlace } from '../engine/index.ts';
+import { daysAt, ayanamsha, GRAHAS, grahas, TEXT_STARS, textStarPlace } from '../engine/index.ts';
 import type { GrahaId, Method, Place } from '../engine/index.ts';
 
 const RAD = Math.PI / 180;
@@ -98,7 +98,7 @@ export function frameAt(instant: number, latitude: number, longitude: number): F
 }
 
 export function skyAt(instant: number, latitude: number, longitude: number, method: Method): Sky {
-  const days = ahargana(instant);
+  const days = daysAt(instant, method);
   const places = grahas(days, method);
   const shift = ayanamsha(days);
   const frame = frameAt(instant, latitude, longitude);

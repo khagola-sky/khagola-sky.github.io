@@ -27,6 +27,15 @@ export const KALI_EPOCH_JD = 588_465.5;
 /** Longitude of the prime meridian (Ujjain) in degrees east. */
 export const UJJAIN_LONGITUDE = 75.77;
 
+/** Where Bengal's panjikas are reckoned for, in degrees. */
+export const KOLKATA = { latitude: 22.57, longitude: 88.36 } as const;
+
+/** How far ahead of Ujjain the Gupta Press panjika sets Bengal's midnight, in minutes. */
+export const BENGAL_DESHANTARA_MINUTES = 61.5;
+
+/** Sine of the Sun's greatest declination, for a radius of 3438′ (ii. 28). */
+export const SINE_OF_OBLIQUITY = 1397;
+
 /** Longitude of the Moon's apogee at the Kali epoch, in degrees. */
 export const MOON_APOGEE_AT_KALI = 90;
 

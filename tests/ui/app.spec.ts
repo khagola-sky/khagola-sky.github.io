@@ -35,9 +35,9 @@ test('shows the computed tithi and nakshatra, the notice and the numbers in use'
   await open(page);
   // The same times as the command line gives.
   await expect(page.locator('#tithi')).toHaveText('Krishna Dvitiya');
-  await expect(page.locator('#tithi-end')).toHaveText('until 3:04 am');
+  await expect(page.locator('#tithi-end')).toHaveText('until 3:14 am');
   await expect(page.locator('#nakshatra')).toHaveText('Punarvasu');
-  await expect(page.locator('#nakshatra-end')).toHaveText('until 2:44 am');
+  await expect(page.locator('#nakshatra-end')).toHaveText('until 2:55 am');
   await expect(page.locator('#notice').getByText(NOTICE)).toBeVisible();
 });
 
@@ -131,8 +131,8 @@ test('tapping the strip explains a tithi or nakshatra, without moving the time',
   const box = await page.locator('#tape').boundingBox();
   if (!box) throw new Error('No tape');
   const lanes = [
-    ['Krishna Dvitiya', 0.5, 'Fri 25 Dec, 5:25 am', 'Sat 26 Dec, 3:04 am', 'from 192° to 204° ahead of the Sun', 'Vidhata'],
-    ['Punarvasu', 0.8, 'Fri 25 Dec, 4:', 'Sat 26 Dec, 2:44 am', 'from 80°00′ to 93°20′', 'Aditi, mother of the Adityas'],
+    ['Krishna Dvitiya', 0.5, 'Fri 25 Dec, 5:35 am', 'Sat 26 Dec, 3:14 am', 'from 192° to 204° ahead of the Sun', 'Vidhata'],
+    ['Punarvasu', 0.8, 'Fri 25 Dec, 4:', 'Sat 26 Dec, 2:55 am', 'from 80°00′ to 93°20′', 'Aditi, mother of the Adityas'],
   ] as const;
   for (const [title, down, from, to, text, deity] of lanes) {
     await page.mouse.click(box.x + box.width / 2 + 20, box.y + box.height * down);

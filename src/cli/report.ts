@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 import {
   ahargana,
+  daysAt,
   DEFAULT_METHOD,
   longitudes,
   nakshatraAt,
@@ -57,7 +58,8 @@ export function report(args: string[], now: number): string {
 
   const set = REVOLUTION_SETS.find((s) => s.id === values.bija);
   if (!set) throw new Error(`Unknown bija set "${values.bija}".\n${USAGE}`);
-  const method = { revolutions: set, bhujantara: values.bhujantara };
+  const fromSunrise = set === DEFAULT_METHOD.revolutions;
+  const method = { revolutions: set, bhujantara: values.bhujantara, fromSunrise };
   const count = Number(values.tithis);
   if (!Number.isInteger(count) || count < 1 || count > 60) {
     throw new Error('--tithis must be a whole number from 1 to 60.');
@@ -65,7 +67,7 @@ export function report(args: string[], now: number): string {
   const instant = values.at === undefined ? now : parseTime(values.at);
 
   const days = ahargana(instant);
-  const place = longitudes(days, method);
+  const place = longitudes(daysAt(instant, method), method);
   const tithi = tithiAt(instant, method);
   const nakshatra = nakshatraAt(instant, method);
 
@@ -73,6 +75,7 @@ export function report(args: string[], now: number): string {
     `Time            ${ist(instant)} IST`,
     `Revolutions     ${set.name}`,
     `Bhujantara      ${method.bhujantara ? 'applied' : 'not applied'}`,
+    `Counted from    ${fromSunrise ? 'sunrise at Kolkata, as the Gupta Press panjika does' : 'midnight at Ujjain'}`,
     `Ahargana        ${String(Math.floor(days))} days since the Kali epoch`,
     '',
     'Sidereal longitude   mean      true',

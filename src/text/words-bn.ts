@@ -188,7 +188,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   'None near this time': 'এই সময়ের আশপাশে নেই', '{0}, {1} {2}, from {3}': '{0}, {1} ({2}), {3} থেকে', 'In the sky': 'আকাশে কোথায়', Sidereal: 'স্ফুট (নিরয়ণ)', '{0}, ends {1}': '{0}, শেষ {1}',
   'Sunrise (modern)': 'সূর্যোদয় (আধুনিক হিসেব)', 'Tithi at that sunrise': 'সূর্যোদয়ের সময়ের তিথি', 'Sunset (modern)': 'সূর্যাস্ত (আধুনিক হিসেব)', Ayanamsha: 'অয়নাংশ',
   '{0}, by the Surya Siddhanta': '{0}, সূর্যসিদ্ধান্ত মতে', 'Numbers in use': 'কোন হিসেব চলছে',
-  'Bija from Burgess (1860), after Bentley': 'বীজ-সংস্কার সহ (বার্জেস, ১৮৬০; বেন্টলির মতে)', 'Plain Surya Siddhanta (no bija)': 'মূল সূর্যসিদ্ধান্ত (বীজ-সংস্কার ছাড়া)',
+  'With bija, as in the Gupta Press panjika': 'বীজ-সংস্কার সহ (গুপ্তপ্রেস পঞ্জিকার মতো)', 'Bija from Burgess (1860), after Bentley': 'বীজ-সংস্কার সহ (বার্জেস, ১৮৬০; বেন্টলির মতে)', 'Plain Surya Siddhanta (no bija)': 'মূল সূর্যসিদ্ধান্ত (বীজ-সংস্কার ছাড়া)',
 
   // Verses, put into Bengali from Burgess's English
   'One which moves swiftly passes through them in a short time…': 'যে দ্রুত চলে, সে অল্প সময়েই এগুলি পার হয়…',
@@ -208,8 +208,8 @@ export const WORDS: Readonly<Record<string, string>> = {
   'About this sky': 'এই আকাশ সম্পর্কে',
   'The Sun, Moon, planets, Rahu and Ketu are placed by the Surya Siddhanta, a classical Sanskrit work of astronomy, as translated by Ebenezer Burgess in 1860.':
     'এখানে সূর্য, চন্দ্র, গ্রহ, রাহু ও কেতুর অবস্থান দেখানো হয়েছে সূর্যসিদ্ধান্ত মতে। এটি সংস্কৃতে লেখা প্রাচীন জ্যোতির্বিজ্ঞানের বই। আমরা এবেনেজার বার্জেসের ১৮৬০ সালের ইংরেজি অনুবাদ ধরে হিসেব করেছি।',
-  'Bija is a later correction to the numbers in the text. In this set it changes the Moon’s apogee, which moves tithi times by up to about 20 minutes, and the motions of Mercury, Venus, Jupiter, Saturn, Rahu and Ketu. Which bija Bengal’s panjikas use has not been confirmed. Both sets include bhujantara, a correction for the Sun’s uneven motion, as verse ii. 46 directs.':
-    'মূল বইয়ের সংখ্যাগুলো পরে সামান্য শুধরে নেওয়া হয়েছিল। তারই নাম বীজ-সংস্কার। এখানকার বীজে চাঁদের মন্দোচ্চ বদলায়, তাতে তিথির সময় ২০ মিনিট পর্যন্ত এদিক-ওদিক হয়। বুধ, শুক্র, বৃহস্পতি, শনি, রাহু আর কেতুর গতিও একটু বদলায়। বাংলার পঞ্জিকাগুলো ঠিক কোন বীজ মানে, তা নিশ্চিত করে জানা যায়নি। সূর্যের গতি সমান নয় বলে ২.৪৬ শ্লোকে ভুজান্তর নামে আর একটি সংস্কারের কথা আছে। দু’রকম হিসেবেই সেটা ধরা হয়েছে।',
+  'Bija is a later correction to the numbers in the text. In this set it changes the Moon’s apogee, which moves tithi times by up to about 20 minutes, and the motions of Mercury, Venus, Jupiter, Saturn, Rahu and Ketu. It is the set of Bengal’s Gupta Press panjika, and time is counted from sunrise as there. In the panjika of 1989-90, 56 tithis end within 8 minutes of ours. Other panjikas can differ. Both choices include bhujantara, a correction for the Sun’s uneven motion, as verse ii. 46 directs.':
+    'মূল বইয়ের সংখ্যাগুলো পরে সামান্য শুধরে নেওয়া হয়েছিল। তারই নাম বীজ-সংস্কার। এখানকার বীজে চাঁদের মন্দোচ্চ বদলায়, তাতে তিথির সময় ২০ মিনিট পর্যন্ত এদিক-ওদিক হয়। বুধ, শুক্র, বৃহস্পতি, শনি, রাহু আর কেতুর গতিও একটু বদলায়। গুপ্তপ্রেস পঞ্জিকায় এই বীজই আছে, আর সেখানকার মতো এখানেও সময় ধরা হয় সূর্যোদয় থেকে। ১৩৯৬ সনের ওই পঞ্জিকার ৫৬টি তিথির শেষ সময় মিলিয়ে দেখা হয়েছে, তফাত ৮ মিনিটের কম। অন্য পঞ্জিকায় সময় আলাদা হতে পারে। সূর্যের গতি সমান নয় বলে ২.৪৬ শ্লোকে ভুজান্তর নামে আর একটি সংস্কারের কথা আছে। দু’রকম হিসেবেই সেটা ধরা হয়েছে।',
   'What you are seeing': 'কী কী দেখছেন',
   'Drag to look around, pinch to zoom, and tap anything to learn what it is. Tap an empty part of the sky to clear the screen, and again to bring the controls back.':
     'টেনে চারপাশ দেখুন, দু’আঙুলে কাছে আনুন বা দূরে সরান। কোনও কিছুর কথা জানতে হলে তার উপর আঙুল ছোঁয়ান। আকাশের ফাঁকা জায়গায় ছোঁয়ালে সব বোতাম সরে গিয়ে শুধু আকাশ থাকে। আর একবার ছোঁয়ালে বোতাম ফিরে আসে।',
@@ -220,8 +220,8 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Where the picture goes:': 'ছবি কোথায় যায়:',
   'nowhere. It only shows on your screen. Nothing is recorded, kept or sent.': 'কোথাও না। শুধু আপনার স্ক্রিনেই দেখা যায়। কিছু রেকর্ড হয় না, জমা থাকে না, পাঠানোও হয় না।',
   'How well it fits:': 'কতটা মেলে:',
-  'these are the Surya Siddhanta’s places, so the real ones stand a little apart: the Moon by up to about 5°, Venus 13°. A phone’s compass can add some degrees.':
-    'এখানে গ্রহদের জায়গা সূর্যসিদ্ধান্তের হিসেবে, তাই আসল আকাশের সঙ্গে একটু তফাত থাকে। চাঁদের বেলায় তা প্রায় ৫° পর্যন্ত, শুক্রের বেলায় ১৩°। ফোনের কম্পাসেও কয়েক ডিগ্রি ভুল থাকতে পারে।',
+  'these are the Surya Siddhanta’s places, so the real ones stand a little apart: the Moon by up to about 5°, Mercury 14°. A phone’s compass can add some degrees.':
+    'এখানে গ্রহদের জায়গা সূর্যসিদ্ধান্তের হিসেবে, তাই আসল আকাশের সঙ্গে একটু তফাত থাকে। চাঁদের বেলায় তা প্রায় ৫° পর্যন্ত, বুধের বেলায় ১৪°। ফোনের কম্পাসেও কয়েক ডিগ্রি ভুল থাকতে পারে।',
   'Take care:': 'সাবধান:', 'do not look straight at the Sun.': 'সূর্যের দিকে সরাসরি তাকাবেন না।',
   'Your browser will ask first. Choose ‘Allow this time’ if it offers that.': 'ব্রাউজার আগে অনুমতি চাইবে। ‘Allow this time’ থাকলে সেটাই বাছুন।',
   'Open the camera': 'ক্যামেরা খুলুন',
@@ -255,8 +255,8 @@ export const WORDS: Readonly<Record<string, string>> = {
     'তার পাশের কাটা কাটা রেখাটা সূর্য থেকে চাঁদ পর্যন্ত গেছে। এক-একটা টুকরো এক-একটা তিথি, মাপ ১২°। লাল টুকরোটা এখনকার তিথি।',
   'The ground is see-through, so you can find what has set.': 'মাটির ভিতর দিয়েও দেখা যায়, তাই যা অস্ত গেছে তা-ও খুঁজে পাবেন।',
   'How far to trust it': 'কতটা ভরসা করা যায়',
-  'The nine grahas and the named stars stand where the Surya Siddhanta puts them, so they are not exactly where you will see them. In the 2020s the Sun is up to about 2° off, Jupiter 1°, the Moon and Saturn 5°, Mercury 6°, Mars 7° and Venus 13°. The turning of the sky, the horizon, and sunrise in the table are modern.':
-    'নবগ্রহ আর নাম লেখা তারাগুলোকে বসানো হয়েছে সূর্যসিদ্ধান্ত মতে। তাই সত্যিকারের আকাশে ঠিক সেই জায়গায় দেখবেন না, একটু সরে থাকবে। এই দশকে (২০২০-২০২৯) সূর্যের তফাত ২° পর্যন্ত, বৃহস্পতির ১°, চাঁদ ও শনির ৫°, বুধের ৬°, মঙ্গলের ৭° আর শুক্রের ১৩°। আকাশের ঘোরা, দিগন্ত আর সূর্যোদয়ের হিসেব আধুনিক।',
+  'The nine grahas and the named stars stand where the Surya Siddhanta puts them, so they are not exactly where you will see them. In the 2020s the Sun is up to about 2° off, Jupiter 1°, the Moon and Saturn 5°, Mars 7°, Venus 13° and Mercury 14°. The turning of the sky, the horizon, and sunrise in the table are modern.':
+    'নবগ্রহ আর নাম লেখা তারাগুলোকে বসানো হয়েছে সূর্যসিদ্ধান্ত মতে। তাই সত্যিকারের আকাশে ঠিক সেই জায়গায় দেখবেন না, একটু সরে থাকবে। এই দশকে (২০২০-২০২৯) সূর্যের তফাত ২° পর্যন্ত, বৃহস্পতির ১°, চাঁদ ও শনির ৫°, মঙ্গলের ৭°, শুক্রের ১৩° আর বুধের ১৪°। আকাশের ঘোরা, দিগন্ত আর সূর্যোদয়ের হিসেব আধুনিক।',
   'The Sun, Moon and planets are drawn far larger than life. Rahu and Ketu are points, drawn as rings.': 'ভালো করে দেখা যাতে যায়, তাই সূর্য, চাঁদ আর গ্রহদের আসলের চেয়ে অনেক বড় করে আঁকা হয়েছে। রাহু ও কেতু আসলে বিন্দু, গোল দাগ দিয়ে দেখানো।',
   'Rising and setting times leave out the bending of light by the air, which shifts them by a few minutes.': 'গ্রহ-তারার উদয়-অস্তের সময়ে কয়েক মিনিটের হেরফের থাকবে। বাতাসে আলো একটু বেঁকে যায়, সেটা এই হিসেবে ধরা হয়নি।',
   'The deities and symbols of the nakshatras are from Burgess’s notes, and those of the tithis from the Brihat Samhita. Each panel names its page. Other books can differ.':

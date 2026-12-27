@@ -4,9 +4,9 @@ import type { GrahaId, Method } from './engine/index.ts';
 import {
   ahargana,
   DEFAULT_METHOD,
+  METHODS,
   nakshatraAt,
   nakshatraEnd,
-  REVOLUTION_SETS,
   tithiAt,
   tithiEnd,
 } from './engine/index.ts';
@@ -30,7 +30,6 @@ import { bengaliDateText, civilDay, clock, count, fullDate, inZone, minutesOf, o
 import type { ComingUp } from './ui/coming.ts';
 import { closeDialog, showDialog } from './ui/dialog.ts';
 import { showFacts } from './ui/facts.ts';
-import { meaning } from './ui/meaning.ts';
 import type { CameraView } from './ui/camera.ts';
 import { setUpMotion } from './ui/motion.ts';
 import { nakshatraName, tithiName } from './ui/names.ts';
@@ -400,15 +399,18 @@ const tape = new Tape(tapeCanvas, calm, {
     setTime(to);
   },
   chosen: (segment) => {
-    const { title, devanagari, facts, from, to, length, text: lines } = meaning(segment);
-    text('meaning-title', title);
-    text('meaning-deva', devanagari);
-    showFacts(byId('meaning-facts'), facts);
-    text('meaning-from', from);
-    text('meaning-to', to);
-    text('meaning-length', length);
-    byId('meaning-text').replaceChildren(...lines.map((line) => Object.assign(document.createElement('p'), { textContent: line })));
-    showDialog(byId('meaning-dialog'));
+    // Its words come only when they are asked for.
+    void import('./ui/meaning.ts').then(({ meaning }) => {
+      const { title, devanagari, facts, from, to, length, text: lines } = meaning(segment);
+      text('meaning-title', title);
+      text('meaning-deva', devanagari);
+      showFacts(byId('meaning-facts'), facts);
+      text('meaning-from', from);
+      text('meaning-to', to);
+      text('meaning-length', length);
+      byId('meaning-text').replaceChildren(...lines.map((line) => Object.assign(document.createElement('p'), { textContent: line })));
+      showDialog(byId('meaning-dialog'));
+    });
   },
 });
 
@@ -712,16 +714,16 @@ for (const dialog of document.querySelectorAll<HTMLElement>('dialog')) {
   dialog.addEventListener('click', (e) => { if (e.target === dialog) closeDialog(dialog); });
 }
 
-for (const set of REVOLUTION_SETS) {
+for (const choice of METHODS) {
   const label = document.createElement('label');
   const radio = Object.assign(document.createElement('input'), {
-    type: 'radio', name: 'method', checked: set === method.revolutions,
+    type: 'radio', name: 'method', checked: choice === method,
   });
   radio.addEventListener('change', () => {
-    method = { ...method, revolutions: set };
+    method = choice;
     refresh();
   });
-  label.append(radio, t(set.name));
+  label.append(radio, t(choice.revolutions.name));
   byId('method').append(label);
 }
 

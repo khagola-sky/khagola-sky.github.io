@@ -1,5 +1,5 @@
-import { ahargana } from './ahargana.ts';
 import { normalize, signed } from './angle.ts';
+import { daysAt } from './clock.ts';
 import { longitudes } from './longitudes.ts';
 import type { Method } from './method.ts';
 
@@ -44,13 +44,13 @@ function endOfDivision(angleAt: AngleAt, arc: number, instant: number, search = 
 
 function elongation(method: Method): AngleAt {
   return (instant) => {
-    const { moon, sun } = longitudes(ahargana(instant), method);
+    const { moon, sun } = longitudes(daysAt(instant, method), method);
     return normalize(moon - sun);
   };
 }
 
 function moonLongitude(method: Method): AngleAt {
-  return (instant) => longitudes(ahargana(instant), method).moon;
+  return (instant) => longitudes(daysAt(instant, method), method).moon;
 }
 
 /** The tithi at an instant: the Moon's lead over the Sun, 12° each. */
@@ -75,7 +75,7 @@ export function nakshatraEnd(instant: number, method: Method): number {
 
 function sum(method: Method): AngleAt {
   return (instant) => {
-    const { moon, sun } = longitudes(ahargana(instant), method);
+    const { moon, sun } = longitudes(daysAt(instant, method), method);
     return normalize(moon + sun);
   };
 }

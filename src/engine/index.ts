@@ -1,6 +1,7 @@
 export { ahargana } from './ahargana.ts';
+export { daysAt, realSun } from './clock.ts';
 export { ayanamsha } from './ayanamsha.ts';
-export { BURGESS_BIJA, PLAIN, REVOLUTION_SETS } from './bija.ts';
+export { BURGESS_BIJA, GUPTA_PRESS_BIJA, PLAIN, REVOLUTION_SETS } from './bija.ts';
 export type { RevolutionSet } from './bija.ts';
 export {
   karanaAt, karanaEnd, moonRashiAt, moonRashiEnd, nakshatraAt, nakshatraEnd, tithiAt, tithiEnd, yogaAt, yogaEnd,
@@ -10,7 +11,7 @@ export { longitudes } from './longitudes.ts';
 export type { Longitudes } from './longitudes.ts';
 export { GRAHAS, grahas } from './grahas.ts';
 export type { GrahaId, Place } from './grahas.ts';
-export { DEFAULT_METHOD } from './method.ts';
+export { DEFAULT_METHOD, METHODS } from './method.ts';
 export type { Method } from './method.ts';
 export { TEXT_STARS, textStarPlace } from './stars.ts';
 export type { TextStar } from './stars.ts';
