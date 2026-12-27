@@ -172,7 +172,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   'A 28th nakshatra, outside the 27 equal parts.': '২৭ নক্ষত্রের বাইরে আরও একটি, আঠাশতম নক্ষত্র।',
   'Nakshatra {0} of 27': '২৭ নক্ষত্রের {0} নম্বর', 'From {0} to {1} on the Sun’s path.': 'সূর্যের পথে {0} থেকে {1} পর্যন্ত।',
   'In it now: {0}.': 'এখন এখানে আছে {0}।', 'None of the nine grahas is in it now.': 'নবগ্রহের কেউই এখন এখানে নেই।',
-  Deity: 'দেবতা', Symbol: 'চিহ্ন', Name: 'নামের অর্থ', Group: 'শ্রেণি',
+  Called: 'নাম', Deity: 'দেবতা', Symbol: 'চিহ্ন', Name: 'নামের অর্থ', Group: 'শ্রেণি',
   '{0} h {1} min': '{0} ঘণ্টা {1} মিনিট', From: 'শুরু', To: 'শেষ', Length: 'মোট সময়', 'Table of positions': 'কোন গ্রহ কোথায়',
   'It ends at full moon.': 'এর শেষেই পূর্ণিমার চাঁদ পুরো হয়।', 'It ends at new moon.': 'এর শেষেই অমাবস্যা পূর্ণ হয়, তারপর নতুন চাঁদ।',
   'Shukla is the bright half of the month, while the Moon grows.': 'শুক্লপক্ষে চাঁদ রোজ একটু করে বাড়ে।',
