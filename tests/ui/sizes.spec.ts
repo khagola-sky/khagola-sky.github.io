@@ -171,6 +171,7 @@ for (const [path, width, height] of PAGES) {
       await page.locator('#now').click();
     }
     await page.locator('#birth-button').click();
+    await page.locator('#birth-calendar button[value=english]').click();
     await page.locator('#birth-day').fill('15');
     await page.locator('#birth-month').selectOption('8');
     await page.locator('#birth-year').fill('1990');
