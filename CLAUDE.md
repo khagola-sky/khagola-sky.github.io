@@ -38,16 +38,27 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 
 1. Never ask for location on load. The first view is Kanchrapara (owner's choice, 2026-12-25), and the place button says "Your location is not in use".
 2. A "Use my location" button first opens our own short panel: what is read, why, that it stays in this tab, and "Choose 'Allow this time' if your browser offers it". Only its Continue button calls the browser.
-3. Call getCurrentPosition only, once per tap. Never use watchPosition. Never refresh automatically: not on a timer, on focus, on rotation or on reconnect.
+3. Outside live location (below), call getCurrentPosition only, once per tap. Never refresh automatically: not on a timer, on focus, on rotation or on reconnect.
 4. A separate "Refresh location" button makes one new reading per tap.
 5. While reading, show a visible "Reading your location now" state. Afterwards show "Read once at HH:MM. Not being accessed now", the coordinates in use, and a "Forget location" button that returns to Kanchrapara.
-6. Round coordinates to 2 decimals straight away and discard the raw reading. Keep them in memory only: never in localStorage, sessionStorage, cookies, IndexedDB, the URL, logs or any request.
+6. Round coordinates to 2 decimals straight away and discard the raw reading. Live location alone uses 5 decimals while it is on. Keep them in memory only: never in localStorage, sessionStorage, cookies, IndexedDB, the URL, logs or any request.
 7. Every new page load starts with no location and shows our panel again, even if the browser still holds a permission. Clear it on pagehide too, so a restored page does not bring it back.
 8. A website cannot revoke a browser permission. Never claim it expired. If the Permissions API says "granted" on load, say that the browser still allows this site, that we are not using it, and how to remove it in browser settings.
 9. Permission belongs to the whole origin, khagola-sky.github.io. Do not host unrelated projects under this organization's Pages address, because they would share that permission.
 10. Always offer manual entry (latitude/longitude and a small bundled city list including Kanchrapara). Refusal, timeout and unavailable each get a clear message, and the site keeps working.
 11. No analytics, trackers, remote fonts or third-party requests at runtime. Add a Content-Security-Policy meta tag that enforces this. The privacy note must say that GitHub, as host, can see visitors' IP addresses.
 12. Automated tests must prove 1, 3, 6 and 7.
+
+### Live location
+
+The owner asked on 2026-12-27 for a mode that follows the visitor as often and as exactly as the device allows, once they accept what it costs.
+
+1. It is a button of its own. It first opens our own panel, which names how often, how exact, battery and heat. Only "I accept, turn it on" starts it, and the panel shows every time it is turned on.
+2. Only this mode uses watchPosition, with high accuracy and no old readings. A web page cannot set a polling rate, so never claim one.
+3. While it is on, the place button says so, with how far off it may be. "Stop live location" ends it and rounds the last place to 2 decimals.
+4. It rests while the page is hidden, the cosmos is open or a birth is shown, and goes on after. Picking another place, forgetting or leaving the page ends it.
+5. Only the latest reading is kept, in memory. No trail, and never in a store, a request, a log or a shared picture.
+6. `tests/ui/live.spec.ts` and `tests/location/session.test.ts` prove these.
 
 ## Motion
 

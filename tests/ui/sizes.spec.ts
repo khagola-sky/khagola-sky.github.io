@@ -73,6 +73,10 @@ for (const [path, width, height] of PAGES) {
     await page.addInitScript(() => {
       Object.defineProperty(window, 'DeviceOrientationEvent', { value: class extends Event {} });
       Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 });
+      Geolocation.prototype.watchPosition = (ok) => {
+        ok({ coords: { latitude: 26.187654, longitude: 91.751234, accuracy: 412 } } as GeolocationPosition);
+        return 1;
+      };
     });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.clock.install({ time: new Date('2026-12-25T21:30:00+05:30') });
@@ -125,6 +129,17 @@ for (const [path, width, height] of PAGES) {
       await page.locator(`#${opener}`).click();
       await expect(page.locator(`#${name}-dialog`)).toBeVisible();
       await check(name);
+      if (name === 'place') {
+        await page.locator('#live-location').click();
+        await check('before live location');
+        await page.locator('#live-accept').click();
+        await expect(page.locator('#place-now')).toContainText(path === '/' ? '26.18765' : '২৬.১৮৭৬৫');
+        await check('live location');
+        await page.locator(`#${name}-dialog .close`).click();
+        await check('the sky with live location');
+        await page.locator(`#${opener}`).click();
+        await page.locator('#forget-location').click();
+      }
       await page.locator(`#${name}-dialog .close`).click();
     }
     await page.locator('#cosmos-button').click();

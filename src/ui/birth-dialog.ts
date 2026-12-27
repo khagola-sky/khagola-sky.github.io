@@ -30,8 +30,14 @@ function countryName(code: string): string {
 const townName = ({ name, bengali: own }: Town) => (bengali && own ? own : t(name));
 const townRegion = ({ state, country }: Town) => [state && t(state), countryName(country)].filter(Boolean).join(', ');
 
-/** What the visitor typed for a birth. It is kept in this form only, and goes when the page does. */
-export function setUpBirthDialog(shown: (birth: Birth) => void): { readonly drawTime: () => void } {
+export interface BirthDialog {
+  readonly open: () => void;
+  /** Writes the time again after the clock was changed from 12 to 24 hours or back. */
+  readonly drawTime: () => void;
+}
+
+/** What the visitor typed for a birth. It is kept in this form only, and goes when the page does. Fetched when it is first opened. */
+export function setUpBirthDialog(shown: (birth: Birth) => void): BirthDialog {
   const dialog = byId('birth-dialog');
   const form = byId('birth-form', HTMLFormElement);
   const input = (id: string) => byId(id, HTMLInputElement);
@@ -175,11 +181,6 @@ export function setUpBirthDialog(shown: (birth: Birth) => void): { readonly draw
   zone.addEventListener('change', remark);
   typed.addEventListener('toggle', remark);
   byId('birth-clear').addEventListener('click', clear);
-  byId('birth-button').addEventListener('click', () => {
-    showDialog(dialog);
-    fetchTowns();
-  });
-
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const fail = (message: string, field: HTMLElement) => {
@@ -219,5 +220,11 @@ export function setUpBirthDialog(shown: (birth: Birth) => void): { readonly draw
     clear();
     if (dialog.hasAttribute('open')) closeDialog(dialog);
   });
-  return { drawTime: time.draw };
+  return {
+    open: () => {
+      showDialog(dialog);
+      fetchTowns();
+    },
+    drawTime: time.draw,
+  };
 }

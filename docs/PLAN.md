@@ -7,7 +7,7 @@ Last updated 2026-12-27.
 | M0. Plan and sources | Done | Nothing |
 | M1. Engine for Sun and Moon | Done | M0 |
 | M2. Check against published tithi end times | Done, with differences of up to 3.4 minutes unexplained | M1 |
-| M3. 3D sky, time scrubber and location | Done, not yet tried on a real phone | M1. May go ahead before M2 only with the "not verified" notice on screen |
+| M3. 3D sky, time scrubber and location | Done, with live location added 2026-12-27, not yet tried on a real phone | M1. May go ahead before M2 only with the "not verified" notice on screen |
 | M4. Five planets, Rahu and Ketu, as a planetarium | Done | M1 and M3 |
 | M5. Traditional meanings of nakshatras and tithis | Done | M4 |
 | M6. Sky at a birth, the day's panjika, and Bengali | Done, Bengali not yet read by a fluent reader | M5 |
@@ -518,7 +518,18 @@ The owner asked for the site to rest on a bija-corrected Surya Siddhanta panjika
 
 "Not verified against a printed panjika" had become untrue, so the owner approved new words and asked for them to be easy to see. On the sky, "For vrata and puja, follow your own panjika." stands in yellow under the panel, with the comparison in smaller letters above it. In the panels it stands above the times, and shared pictures carry it. **Verified:** the browser tests and screenshots at 360x800, 360x641, 800x360 and 1440x900, in an emulated browser. **Not verified:** a real phone, and a fluent reader's view of the Bengali.
 
+### Live location, 2026-12-27
+
+The owner asked for a mode that follows the visitor's location as often and as exactly as possible, turned on only after they accept its cost in battery and heat. "Live location" stands under "Use my location". Its panel names both costs, and only "I accept, turn it on" starts it. The device then sends each reading it has, and the sky uses it to 5 decimals, about a metre. Browsers let a page ask for high accuracy but not for a rate, so the phone decides how often. The place button shows a green dot and how far off the reading may be. It rests while the page is hidden, the cosmos is open or a birth is shown. To keep the first load small, the birth form is now fetched when it is first opened.
+
+A few metres change nothing the eye can see in the sky: 1 km moves it by less than 1/100 of a degree. The mode is for travelling.
+
+**Verified** by tests in emulation, with a made-up device and with Chrome's own test location: nothing starts before accepting, every reading is followed, it stops, rests and goes on as above, and the exact place is not stored, logged, sent or named in a shared picture. **Not verified:** a real phone, so how often it answers, how exact it is, and how much battery and heat it takes.
+
 ### Checklist for a real phone
+
+For live location, outdoors: tap the place, then "Live location", read the panel and accept. The numbers and "Updated at" should change as you walk. Switch to another app and back: it should go on. Then tap "Stop live location": the phone's own location sign should go out.
+
 
 For the camera view, outdoors with your own place set: tap "Camera", then "Open the camera". The picture should fill the screen and the sky should move with it, without lagging or swimming. Point at the Moon: the drawn one should be within some degrees of it. Pinch, and both should grow together. Pick something under "Find" and follow the arrow. Turn the phone on its side. Then tap "Close camera": the phone's own camera light or dot should go out.
 
