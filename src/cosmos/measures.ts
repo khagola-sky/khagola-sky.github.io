@@ -79,18 +79,31 @@ export const UPPER = ([['mahar', 10_000], ['jana', 20_000], ['tapas', 80_000], [
 }));
 
 /**
- * The open globe, from far out. By the texts the upper worlds are crores of yojanas apart and the lower ones
- * 10 thousand, less than a hair's breadth on the screen. So there, and only there, the fourteen are set evenly
- * above and below the earth. They are drawn as wide as the lands that have light. The true distances are above.
+ * How the open egg is drawn from far out. Every height is the true one. How wide the four highest worlds are is not
+ * told: they are as wide as the lands that have light. Water lies under the earth (5.26.5), how deep is not told.
  */
-export const GLOBE = { reach: GOLD.outer, up: 33_000, down: 25_000, ananta: 203_000, /** Water lies under the earth (5.26.5), how deep is not told. */ water: 221_000, /** How thick each of the seven wrappings is drawn, as a part of the shell's half-width. */ wrap: 0.035 } as const;
-/** The worlds of the globe from the lowest up, with the height at which each is drawn. */
-export const FOURTEEN: readonly { readonly id: WorldId; readonly height: number }[] = (['patala', 'rasatala', 'mahatala', 'talatala', 'sutala', 'vitala', 'atala', 'bhur', 'bhuvar', 'svarga', 'mahar', 'jana', 'tapas', 'satya'] as const)
-  .map((id, i) => ({ id, height: (i - 7) * (i < 7 ? GLOBE.down : GLOBE.up) }));
+export const GLOBE = { reach: GOLD.outer, water: 221_000 } as const;
+
 export type WorldId = 'patala' | 'rasatala' | 'mahatala' | 'talatala' | 'sutala' | 'vitala' | 'atala' | 'bhur' | 'bhuvar' | 'svarga' | 'mahar' | 'jana' | 'tapas' | 'satya';
 
-/** The seven wrappings of the egg, from earth to the great principle (6.16.37). Each is ten times as thick as the last, so they are drawn as rings. */
-export const WRAPPINGS = 7;
+/**
+ * The seven layers round the egg, "from earth on, each ten times more" (6.16.37), with their order from 10.14.11.
+ * How thick the first is, the verses leave open. We follow the commentary on 3.11.41 and 3.29.43, which starts the
+ * tenfold growth from the egg itself, 50 crore yojanas across. So earth is 500 crore thick, and the last a million times that.
+ */
+export type LayerId = 'earth' | 'water' | 'fire' | 'air' | 'space' | 'self' | 'great';
+export const LAYERS: readonly { readonly id: LayerId; readonly thick: number; readonly outer: number }[] = (() => {
+  let [thick, outer] = [SHELL * 2, SHELL];
+  return (['earth', 'water', 'fire', 'air', 'space', 'self', 'great'] as const).map((id) => {
+    thick *= 10;
+    outer += thick;
+    return { id, thick, outer };
+  });
+})();
+/** Half the width of an egg with all its layers. */
+export const EGG = LAYERS.at(-1)?.outer ?? 0;
+/** From one egg to the next, about. The text gives no such measure: this one is ours. */
+export const CELL = EGG * 6.8;
 
 /** The second axle is a quarter of the first, and its top is fastened to Dhruva (5.21.14). So it leaves the first this far from Meru. */
 export const SECOND_AXLE = Math.sqrt((MANASOTTARA / 4) ** 2 - (heightOf('dhruva') - SUN_HEIGHT) ** 2);
@@ -118,3 +131,12 @@ export const sunBearing = (hoursInBharata: number) => (((180 + (hoursInBharata -
 
 /** The hour by the Sun's mean round at a longitude, from 0 to 24. */
 export const hoursAt = (instant: number, longitude: number) => (((instant / 3_600_000 + longitude / 15) % 24) + 24) % 24;
+
+/** The fourteen worlds from the lowest up, at their true heights. Bhuvarloka is the space up to the Sun and Svarloka that from the Sun to Dhruva, so each is given its middle. */
+export const FOURTEEN: readonly { readonly id: WorldId; readonly height: number }[] = [
+  ...[...LOWER].reverse().map((id, i) => ({ id, height: (i - LOWER.length) * LOWER_STEP })),
+  { id: 'bhur', height: 0 },
+  { id: 'bhuvar', height: SUN_HEIGHT / 2 },
+  { id: 'svarga', height: (SUN_HEIGHT + heightOf('dhruva')) / 2 },
+  ...UPPER,
+];

@@ -489,8 +489,12 @@ Canto 5 stops at Dhruva and the shell, so these come from other cantos and from 
 | Satyaloka above Tapoloka | six times, 12 crore | the same | Verified, Wilson 213, who adds "or twelve Crores" |
 | Flight from Maharloka to Janaloka; Janaloka's praise of Hari | | Bhagavatam 3.11.30-32 | Sanskrit only |
 | Satyaloka free of grief, age and death, but for pity | | Bhagavatam 2.2.26-27 | Sanskrit only |
-| Seven wrappings from earth on, each ten times the last | | Bhagavatam 6.16.37, 3.11.40-41 | Sanskrit only. Wilson 214 has the same tenfold growth |
-| Crores of other eggs, like atoms | | Bhagavatam 3.11.41, 6.16.37 | Sanskrit only |
+| Seven layers from earth on, each ten times the last | | Bhagavatam 6.16.37, 3.11.41, 3.26.52 | Sanskrit only. Wilson 214 has the same tenfold growth |
+| Their order: earth, water, fire, air, space, the sense of self (ahankara), the great principle (mahat), with formless nature outside | | Bhagavatam 10.14.11, 2.2.28-30, 3.26.52 | Sanskrit only |
+| How thick the first layer is | 500 crore, ten times the egg | Not in the verses. The purports of A. C. Bhaktivedanta Swami Prabhupada on 3.11.41 and 3.29.43 | A commentator's reading, see below |
+| What belongs to each layer: earth and smell; water and taste; fire and form; air and touch; space and sound | | Bhagavatam 3.26.44-46, 41-43, 38-40, 35-37, 32-34 | Sanskrit only |
+| The sense of self, of three kinds, from which mind, senses and elements come; the great principle, clear and calm, holding the world as its seed | | Bhagavatam 3.26.23-26, 19-21 | Sanskrit only |
+| Crores of other eggs, like atoms, drifting like dust in the sky | | Bhagavatam 3.11.41, 6.16.37, 10.87.41 | Sanskrit only |
 | The egg told of as fourteenfold in the Puranas | | Bhagavatam 5.26.38 | Sanskrit only |
 | Bhuvarloka: Siddhas, Charanas and Vidyadharas below Rahu, then Yakshas and ghosts as far as the wind blows | | Bhagavatam 5.24.4-6 | Sanskrit only |
 | Water under the earth, with the Pitris and Yama's realm above it, on the south | depth not told | Bhagavatam 5.26.5-6 | Sanskrit only |
@@ -543,15 +547,23 @@ Canto 5 stops at Dhruva and the shell, so these come from other cantos and from 
 - **Dhruva's own height.** The Vishnu Purana has Dhruva 15 lakh above the earth, Canto 5 has it 37 lakh above the Sun. The upper worlds are counted from Canto 5's Dhruva, so Satyaloka stands at 23 crore 38 lakh, just inside the shell at 25 crore.
 - **Satyaloka's distance.** Six times what, the verse leaves open. Six times Tapoloka's 8 crore would fall outside the egg. Wilson's 12 crore, six times Janaloka's 2, fits inside it.
 
+- **The first layer.** The verses give the tenfold growth and not where it starts. We start from the egg itself, 50 crore yojanas across, as the commentary named in the table does: 500 crore for earth, then 5 thousand crore, 50 thousand crore, 5 lakh crore, 50 lakh crore, 5 crore crore and 50 crore crore. A smaller start would make every layer smaller by the same share. Each layer's card says so. The purports are named, not quoted.
+
+### What is to scale
+
+Asked for by the owner on 2026-12-27. Everything inside the egg, the egg, and its seven layers are drawn by one set of measures, from Kailasa's 2 thousand yojanas to the outermost layer. The four highest worlds stand at their true heights. The other ten are so near the earth that from the open egg they are one point, so their names fan out from it, each with a line to its place, and lead to views where they are seen, still to scale. Past the eggs nothing has a measure.
+
+Drawn larger than scale, so that they can be seen: lines, lights, names, the paintings, Ananta's hoods, and Manasottara and the walls of the lands from afar.
+
 ### What is ours in the drawing
 
-In the open globe: the cut, the even spacing of the fourteen worlds and their equal width, the discs that mark Bhuvarloka and Svarloka (which are whole spaces, not places), the colours of the worlds and wrappings, the equal thickness of the wrappings, and the depths of Ananta and the water.
+In the open egg: the cut, the width of the four highest worlds, the colours of the worlds and layers, and the depth of the water. The names of Bhuvarloka and Svarloka point to the middle of each, which are whole spaces, not places.
 
 The cut through Lokaloka, seen from low down. The ladder of names under Meru from far out, whose spacing is not to scale.
 
 The towers of the cities on Meru, the colours of its eight low mountains, white for Kailasa included, the place and size of the paintings, and the specks of light round Vishnu.
 
-The width and lotus look of the upper worlds. The size, number and places of the other eggs, and their look.
+The width and lotus look of the upper worlds. The places of the other eggs, the gaps between them and their look. The text tells of the inside of one egg, so each opens alike, with the same layers and the same size.
 
 The colours of the lands and most seas, the shapes of peaks, the cross-section of Lokaloka, the straight course of the seven walls in each island, the places of the lights round their circle (all are above the Sun), the even spacing of the nakshatras, and the number of Ananta's heads. Lines, lights, names and Ananta are larger than scale. The four mountains that prop up Meru, with their trees and lakes (5.16.11-25), are not drawn.
 

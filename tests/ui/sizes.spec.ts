@@ -129,15 +129,15 @@ for (const [path, width, height] of PAGES) {
     }
     await page.locator('#cosmos-button').click();
     await expect(page.locator('#cosmos')).toBeVisible();
-    await check('cosmos, the globe');
+    await check('cosmos, the egg');
     await page.locator('#cosmos-all').click();
     await check('cosmos, all worlds');
     await page.locator('#cosmos-list-dialog [data-world=bharata]').click();
     // Those with a painting, the longest title, or, with the Sun, one more button.
-    const looked: Record<number, string> = { 2: 'Kailasa', 5: 'Jambudvipa', 9: 'the Sun', 13: 'the worlds above', 16: 'Vishnu', 17: 'Vaikuntha', 18: 'Shivaloka' };
-    for (let stop = 1; stop <= 18; stop++) {
+    const looked: Record<number, string> = { 2: 'Kailasa', 5: 'Jambudvipa', 9: 'the Sun', 13: 'the worlds above', 14: 'the open egg', 15: 'the layer of earth', 21: 'the great principle', 22: 'the eggs', 23: 'Vishnu', 24: 'Vaikuntha', 25: 'Shivaloka' };
+    for (let stop = 1; stop <= 25; stop++) {
       if (looked[stop]) await check(`cosmos, ${looked[stop]}`);
-      if (stop < 18) await page.locator('#cosmos-further').click();
+      if (stop < 25) await page.locator('#cosmos-further').click();
     }
     await page.locator('#cosmos-measures').click();
     await check('cosmos measures');

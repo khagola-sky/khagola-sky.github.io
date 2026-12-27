@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ANANTA_DEPTH, FOURTEEN, GOLD, heightOf, hoursAt, LIGHTS, LOKALOKA, MANASOTTARA, RANGES, MERU, JAMBUDVIPA, RINGS, SECOND_AXLE, SHELL, sunBearing, UPPER, GLOBE } from '../../src/cosmos/measures.ts';
+import { yojanas } from '../../src/cosmos/table.ts';
+import { ANANTA_DEPTH, EGG, FOURTEEN, GOLD, heightOf, hoursAt, LAYERS, LIGHTS, LOKALOKA, MANASOTTARA, RANGES, MERU, JAMBUDVIPA, RINGS, SECOND_AXLE, SHELL, sunBearing, UPPER, GLOBE } from '../../src/cosmos/measures.ts';
 
 /** Lakhs of yojanas. */
 const lakh = (n: number) => n * 100;
@@ -64,11 +65,24 @@ describe('the measures of Canto 5', () => {
     expect(hoursAt(Date.UTC(2026, 11, 25, 6), -150)).toBe(20);
   });
 
-  it('sets seven worlds from the earth up and seven beneath it inside the open globe', () => {
+  it('sets all fourteen worlds inside the egg at the heights the texts give', () => {
     expect(FOURTEEN).toHaveLength(14);
     expect(FOURTEEN[7]).toEqual({ id: 'bhur', height: 0 });
+    // In thousands of yojanas: the lower worlds 10 apart, and those above by the crore, which is 10 000.
+    expect(FOURTEEN.map(({ height }) => height)).toEqual([-70, -60, -50, -40, -30, -20, -10, 0, 50, 1950, 13_800, 33_800, 113_800, 233_800]);
     for (const { height } of FOURTEEN) expect(Math.hypot(height, GLOBE.reach)).toBeLessThan(SHELL);
-    expect(GLOBE.ananta).toBeGreaterThan(7 * GLOBE.down);
     expect(GLOBE.water).toBeLessThan(SHELL);
+  });
+
+  it('wraps the egg in seven layers, each ten times as thick as the one inside it', () => {
+    expect(LAYERS.map(({ id }) => id)).toEqual(['earth', 'water', 'fire', 'air', 'space', 'self', 'great']);
+    let [inner, last] = [SHELL, SHELL * 2];
+    for (const { thick, outer } of LAYERS) {
+      expect(thick).toBe(last * 10);
+      expect(outer).toBe(inner + thick);
+      [inner, last] = [outer, thick];
+    }
+    expect(EGG).toBe(inner);
+    expect(LAYERS.map(({ thick }) => yojanas(thick))).toEqual(['500 crore', '5,000 crore', '50,000 crore', '5 lakh crore', '50 lakh crore', '5 crore crore', '50 crore crore']);
   });
 });

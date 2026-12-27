@@ -8,14 +8,17 @@ import { bengali, t } from '../ui/text.ts';
 import type { CardId } from './cards.ts';
 import { CARDS } from './cards.ts';
 import { Detail } from './detail.ts';
+import type { Shown } from './drawing.ts';
 import { Drawing } from './drawing.ts';
 import type { Screen, Stand } from './eye.ts';
 import { Eye } from './eye.ts';
-import { GOLD, hoursAt, JAMBUDVIPA, LOKALOKA, RINGS, SHELL, sunBearing } from './measures.ts';
+import { Eggs } from './eggs.ts';
+import type { Egg } from './eggs.ts';
+import { EGG, GOLD, hoursAt, JAMBUDVIPA, LAYERS, LOKALOKA, RINGS, SHELL, sunBearing } from './measures.ts';
 import { LIST } from './list.ts';
 import type { Values } from './plate.ts';
 import { Plate } from './plate.ts';
-import { nearestStop, STOPS } from './stops.ts';
+import { closer, nearestStop, STOPS } from './stops.ts';
 import { measures } from './table.ts';
 
 export interface Host {
@@ -51,6 +54,7 @@ function icon(path: string): SVGElement {
 
 export class Cosmos {
   private readonly eye = new Eye();
+  private readonly eggs = new Eggs();
   private readonly detail = new Detail();
   private readonly ground = make('canvas', 'cosmos-ground', { 'aria-hidden': 'true' });
   private readonly sheet = make('canvas', 'cosmos-names', {
@@ -135,7 +139,7 @@ export class Cosmos {
     this.top.querySelector('#cosmos-measures')?.addEventListener('click', () => { showDialog(this.dialog); });
 
     const style = getComputedStyle(document.documentElement);
-    this.drawing = new Drawing(this.sheet, this.eye, { display: style.getPropertyValue('--display'), text: style.getPropertyValue('--text') }, () => { this.schedule(); });
+    this.drawing = new Drawing(this.sheet, this.eye, this.eggs, { display: style.getPropertyValue('--display'), text: style.getPropertyValue('--text') }, () => { this.schedule(); });
     try {
       this.plate = new Plate(this.ground, () => { this.schedule(); });
     } catch {
@@ -205,7 +209,7 @@ export class Cosmos {
     this.ahead = 0;
     this.pass(false);
     this.resize();
-    // It opens low over Bharata and draws back until the whole globe is in view, with every world in its place.
+    // It opens low over Bharata and draws back until the whole egg is in view, with every world in its place.
     this.at = STOPS.findIndex(({ card }) => card === 'shell');
     this.hint.hidden = false;
     if (this.waited === 0) this.hint.textContent = t('Getting the picture ready. The first time can take a few seconds.');
@@ -255,9 +259,9 @@ export class Cosmos {
     this.resize();
   }
 
-  private go(length?: number): void {
+  private go(length?: number, to = this.stand()): void {
     this.strayed = this.opening = false;
-    this.eye.go(this.stand(), this.host.calm(), performance.now(), length);
+    this.eye.go(to, this.host.calm(), performance.now(), length);
     this.schedule();
   }
 
@@ -277,7 +281,13 @@ export class Cosmos {
     if (id !== stop) this.show(id);
     // Whoever picks a world wants to read of it. Its card may leave more or less room.
     this.slim(false);
-    this.go();
+    this.go(undefined, closer(id, this.room));
+  }
+
+  /** Goes into an egg, through all its layers, until it stands open. */
+  private into(egg: Egg | undefined): void {
+    if (egg) this.eggs.enter(this.eye, egg);
+    this.visit(STOPS.findIndex(({ card }) => card === 'shell'));
   }
 
   /** Folds the card down to its title, or opens it. */
@@ -417,7 +427,7 @@ export class Cosmos {
     const sun = (this.sun() * Math.PI) / 180;
     return {
       uEye: eye.place, uBack: back, uRight: right, uUp: up, uLens: eye.lens, uAside: eye.aside, uPixel: eye.pixel, uFar: eye.far,
-      uOpen: eye.scenes.above, uPast: eye.scenes.vishnu, uCut: eye.cut, uSun: [Math.sin(sun), Math.cos(sun), 0],
+      uOpen: eye.scenes.above, uCut: eye.cut, uSun: [Math.sin(sun), Math.cos(sun), 0],
     };
   }
 
@@ -439,11 +449,36 @@ export class Cosmos {
   /** What stands at a place on the screen. */
   private find(x: number, y: number): { id: CardId; leads?: CardId | undefined } | undefined {
     const id = this.lying(x, y);
-    return this.drawing.shown.find((s) => x > s.left - 6 && x < s.right + 6 && y > s.top - 11 && y < s.bottom + 11) ?? (id && { id });
+    // Names stand close together, so the nearest to the finger is meant.
+    const off = (s: Shown) => Math.abs(y - (s.top + s.bottom) / 2);
+    const [name] = this.drawing.shown.filter((s) => x > s.left - 6 && x < s.right + 6 && y > s.top - 11 && y < s.bottom + 11).sort((a, b) => off(a) - off(b));
+    return name ?? (id && { id });
   }
 
-  /** The land or sea at a place on the screen. */
+  /** Whether the many eggs are what is seen. */
+  private get among(): boolean {
+    const { eye } = this;
+    const { width, height } = eye.screen;
+    return EGG / eye.far / eye.pixel < Math.min(width, height) * 0.3 && eye.scenes.vishnu < 0.5;
+  }
+
+  /** The egg at a place on the screen, from where they are many: another, the open one, or none. */
+  private egg(x: number, y: number): { egg?: Egg } | undefined {
+    if (!this.among) return undefined;
+    const egg = this.eggs.nearest(this.eye, x, y, 24);
+    if (egg) return { egg };
+    const open = this.eye.project([0, 0, 0]);
+    return open && Math.hypot(open.x - x, open.y - y) < (EGG / open.far / this.eye.pixel) + 24 ? {} : undefined;
+  }
+
+  /** The land, sea or layer at a place on the screen. */
   private lying(x: number, y: number): CardId | undefined {
+    const middle = this.eye.project([0, 0, 0]);
+    if (middle && this.eye.far > 2_600_000 && !this.among && this.eye.far < EGG * 9) {
+      const from = Math.hypot(middle.x - x, middle.y - y) * middle.far * this.eye.pixel;
+      const layer = LAYERS.find(({ outer }) => from < outer);
+      return from < SHELL ? 'shell' : layer && `layer-${layer.id}`;
+    }
     if (this.eye.place[2] < 0 || this.eye.far > 180_000) return undefined;
     const at = this.eye.ground(x, y);
     if (!at) return undefined;
@@ -471,6 +506,17 @@ export class Cosmos {
       if (!this.folded) this.slim(true);
       this.hint.hidden = true;
       this.schedule();
+    };
+    /** Going in among the eggs leads into the one nearest the fingers. It is chosen once, as they begin to go in. */
+    let chosen = false;
+    const near = (out: number, x: number, y: number) => {
+      if (out > 0 || !this.among) chosen = false;
+      else if (!chosen && out < 0) {
+        const box = sheet.getBoundingClientRect();
+        const egg = this.eggs.nearest(eye, x - box.left, y - box.top, Infinity);
+        if (egg) this.eggs.enter(eye, egg);
+        chosen = true;
+      }
     };
     let resting: ReturnType<typeof setTimeout> | undefined;
     /** Wheels and keys do not say when they are done. */
@@ -500,6 +546,7 @@ export class Cosmos {
         const span = (p: { x: number; y: number }) => Math.max(20, Math.hypot(p.x - other.x, p.y - other.y));
         // The islands double again and again, so a pinch reaches further here than in the sky.
         out = 2 * Math.log(span(before) / span(after));
+        near(out, (after.x + other.x) / 2, (after.y + other.y) / 2);
         eye.zoom(Math.exp(out));
       }
       trail = [...trail.filter(({ time }) => e.timeStamp - time < 90), { time: e.timeStamp, x, y, out }];
@@ -522,8 +569,11 @@ export class Cosmos {
         }
         if (!still || type !== 'pointerup') return;
         const box = sheet.getBoundingClientRect();
-        const found = this.root.classList.contains('clear') ? undefined : this.find(e.clientX - box.left, e.clientY - box.top);
-        if (found?.leads) {
+        const [x, y] = [e.clientX - box.left, e.clientY - box.top];
+        const one = this.egg(x, y);
+        const found = this.root.classList.contains('clear') ? undefined : this.find(x, y);
+        if (one) this.into(one.egg);
+        else if (found?.leads) {
           this.reach(found.id, found.leads);
         } else if (found) {
           this.show(found.id);
@@ -535,6 +585,7 @@ export class Cosmos {
     }
     sheet.addEventListener('wheel', (e) => {
       e.preventDefault();
+      near(e.deltaY, e.clientX, e.clientY);
       eye.zoom(Math.exp(Math.max(-100, Math.min(100, e.deltaY)) * 0.004));
       moved();
       rested();

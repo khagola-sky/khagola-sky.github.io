@@ -356,7 +356,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Beneath the earth': 'পৃথিবীর নীচে',
   'Seven worlds lie one under another, 10 thousand yojanas apart. The text calls them heavens in the hollows, finer than heaven itself. No sun reaches them. The gems on the serpents’ hoods give light. Below them all is Ananta, who holds up the earth on one of his thousand heads, where it looks like a mustard seed.':
     'মাটির নীচে পরপর সাতটি লোক, একটি থেকে আর একটি দশ হাজার যোজন নীচে। এদের নাম বিলস্বর্গ, সুখে-ঐশ্বর্যে স্বর্গকেও হার মানায়। সূর্যের আলো সেখানে পৌঁছয় না, আলো দেয় সাপের মাথার মণি। সবার নীচে আছেন অনন্ত। তাঁর হাজার মাথার একটির উপর গোটা পৃথিবী, দেখায় যেন একটা সর্ষেদানা।',
-  'How wide they are is read in different ways. They are drawn as wide as Jambudvipa. From farther out, in the open globe, they are drawn farther apart than they are, so that each can be seen.': 'লোকগুলো কত চওড়া, তা নিয়ে নানা মত আছে। এখানে জম্বুদ্বীপের সমান করে আঁকা। আরও দূর থেকে, কাটা গোলকের ছবিতে, এগুলো আসল মাপের চেয়ে ফাঁক ফাঁক করে আঁকা, যাতে সব কটা চোখে পড়ে।',
+  'How wide they are is read in different ways. They are drawn as wide as Jambudvipa.': 'লোকগুলো কত চওড়া, তা নিয়ে নানা মত আছে। এখানে জম্বুদ্বীপের সমান করে আঁকা।',
   Atala: 'অতল', 'The first world below. Bala, son of Maya, lives here, the maker of ninety-six kinds of magic.': 'নীচের প্রথম লোক। এখানে থাকেন ময়দানবের ছেলে বল। ছিয়ানব্বই রকম মায়া তাঁরই সৃষ্টি।',
   Vitala: 'বিতল', 'The second world below. Shiva is here as Hatakeshvara, with Bhavani and his companions. The river Hataki flows from them, and its gold is worn here.': 'নীচের দ্বিতীয় লোক। ভবানী ও পার্ষদদের নিয়ে শিব এখানে হাটকেশ্বর রূপে থাকেন। তাঁদের থেকেই হাটকী নদীর জন্ম, আর সেই নদীর সোনার গয়না পরেন এখানকার সবাই।',
   Sutala: 'সুতল', 'The third world below, the home of King Bali, who gave the three worlds to Vamana. Narayana himself stands at his door, mace in hand.': 'নীচের তৃতীয় লোক। এখানে থাকেন বলি রাজা, যিনি বামনকে ত্রিভুবন দান করেছিলেন। স্বয়ং নারায়ণ গদা হাতে তাঁর দরজায় পাহারা দেন।',
@@ -418,7 +418,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Verse 38 calls it a fourth part of the 50 crore of the sphere. We follow Vishvanatha’s commentary, which makes that its width and height, 12 and a half crore. Others take it as the distance from Meru. Its shape is ours.':
     '৩৮ নম্বর শ্লোকে আছে, লোকালোক পঞ্চাশ কোটি যোজনের ভূগোলের চার ভাগের এক ভাগ। এখানে বিশ্বনাথ চক্রবর্তীর টীকা মানা হয়েছে: পর্বতটি সাড়ে বারো কোটি যোজন চওড়া, উঁচুও ততটাই। অন্য মতে, এটি মেরু থেকে পর্বতের দূরত্ব। পর্বতের চেহারা আমাদের কল্পনা।',
   'The land without light': 'যেখানে আলো নেই', 'Beyond Lokaloka no sun has ever shone. Past it, they say, is the pure way of the masters of yoga.': 'লোকালোকের ওপারে কোনও দিন সূর্যের আলো পড়েনি। শোনা যায়, তারও ওপারে আছে শুদ্ধ এক পথ, সেখানে যান শুধু যোগেশ্বরেরা।',
-  'Our universe, cut open': 'আমাদের ব্রহ্মাণ্ড, কেটে দেখানো',
+  'The egg, cut open': 'ব্রহ্মাণ্ড, কেটে দেখানো',
   'The world of Srimad Bhagavatam. Drag, or use the arrow keys, to look around. Tap a name to learn about it. Pinch, scroll, or press plus and minus to zoom.':
     'শ্রীমদ্ভাগবতের জগৎ। আঙুল দিয়ে টেনে বা তীরচিহ্ন দেওয়া কি টিপে চারদিক দেখুন। কোনও নামের কথা জানতে তার উপর আঙুল ছোঁয়ান। কাছে বা দূরে যেতে দু’আঙুলে টানুন, স্ক্রোল করুন, বা প্লাস-মাইনাস টিপুন।',
   'Back to the sky': 'আকাশে ফিরুন', 'Zoom in': 'কাছে আসুন', 'Zoom out': 'দূরে যান', 'Srimad Bhagavatam': 'শ্রীমদ্ভাগবত',
@@ -429,7 +429,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Indra’s city': 'ইন্দ্রের পুরী', 'Yama’s city': 'যমের পুরী', 'Varuna’s city': 'বরুণের পুরী', 'Soma’s city': 'সোমের পুরী', Lokaloka: 'লোকালোক',
   Jambudvipa: 'জম্বুদ্বীপ', 'Salt sea': 'লবণসমুদ্র', 'Sugarcane juice': 'আখের রস', Wine: 'সুরা', Ghee: 'ঘি', Milk: 'দুধ', Whey: 'দইয়ের ঘোল', 'Sweet water': 'মিষ্টি জল', Nakshatras: 'নক্ষত্র', 'Seven sages': 'সপ্তর্ষি',
   '{0} crore': '{0} কোটি', '{0} lakh': '{0} লক্ষ', '{0} thousand': '{0} হাজার',
-  'All in yojanas. The drawing keeps to these measures, each to scale with the rest. Lines, lights and the names are drawn larger, so that they can be seen.': 'সব মাপ যোজনে। ছবিটি এই মাপ ধরেই আঁকা, কে কার চেয়ে কত বড় তা ঠিক আছে। শুধু দাগ, আকাশের আলো আর নামগুলো বড় করা হয়েছে, যাতে চোখে পড়ে।',
+  'All in yojanas. The drawing keeps to these measures, from the mountains of Bharata to the outermost layer of the egg, each to scale with the rest. Lines, lights, names and paintings are drawn larger, so that they can be seen.': 'সব মাপ যোজনে। ভারতের পাহাড় থেকে ব্রহ্মাণ্ডের সবচেয়ে বাইরের স্তর পর্যন্ত ছবিটি এই মাপ ধরেই আঁকা, কে কার চেয়ে কত বড় তা ঠিক আছে। শুধু দাগ, আলো, নাম আর ছবিগুলো বড় করা হয়েছে, যাতে চোখে পড়ে।',
   'From Meru outwards': 'মেরু থেকে বাইরের দিকে', Width: 'চওড়া', 'Ends at': 'কত দূর পর্যন্ত', 'Above the earth': 'পৃথিবীর উপরে', Height: 'উচ্চতা', Depth: 'গভীরতা',
   'The heights start from one lakh for the Sun, which is from the Vishnu Purana. Canto 5 gives the steps from there to Dhruva. Those above Dhruva are from the Vishnu Purana too.':
     'সূর্যকে এক লক্ষ যোজন উঁচুতে ধরে হিসেব শুরু, এই মাপটা বিষ্ণুপুরাণের। সেখান থেকে ধ্রুব পর্যন্ত মাপ পঞ্চম স্কন্ধের। ধ্রুবের উপরের মাপগুলো আবার বিষ্ণুপুরাণ থেকে নেওয়া।',
@@ -462,10 +462,50 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Canto 8 describes Indra’s city without saying where it stands. We take it to be the one on Meru. The shapes of the towers are ours. The Vishnu Purana also calls the whole space from the Sun to Dhruva Svarloka.':
     'ইন্দ্রের পুরীর বর্ণনা আছে অষ্টম স্কন্ধে, তবে সেটা কোথায় তা বলা নেই। আমরা ধরে নিয়েছি, মেরুর উপরের পুরীটাই সেই পুরী। মন্দিরের চেহারা আমাদের কল্পনা। বিষ্ণুপুরাণ আবার সূর্য থেকে ধ্রুব পর্যন্ত পুরোটাকেই স্বর্লোক বলে।',
   'Brahma’s city': 'ব্রহ্মার পুরী',
-  'Seven wrappings go round our egg: earth, water, fire, air, space, the sense of self and the great principle. Each is ten times as thick as the one inside it. Yet the whole of it is like an atom, among crores upon crores of other eggs.':
-    'আমাদের ব্রহ্মাণ্ডকে ঘিরে সাতটা আবরণ: মাটি, জল, আগুন, বাতাস, আকাশ, অহংকার আর মহৎ তত্ত্ব। প্রতিটা তার ভিতরেরটার দশ গুণ পুরু। তবু এই পুরোটাই যেন একটা পরমাণু, আশপাশে এমন আরও কোটি কোটি ব্রহ্মাণ্ড।',
-  'The wrappings are drawn as thin rings. The size and place of the other eggs are ours.':
-    'আবরণগুলো সরু রেখায় আঁকা, ঠিক মাপে নয়। অন্য ব্রহ্মাণ্ডগুলো কত বড়, কোনটা কোথায়, সেটা আমাদের কল্পনা।',
+  'An egg with all its seven layers is like one atom among crores upon crores of others. They drift together like specks of dust in the open sky. Tap any egg, or spread two fingers over it, to go in.':
+    'সাতটা স্তর সমেত গোটা ব্রহ্মাণ্ডটাও যেন একটা পরমাণু, আশপাশে এমন আরও কোটি কোটি। খোলা আকাশে ধুলোর কণার মতো সবাই একসঙ্গে ভেসে চলেছে। ভিতরে যেতে যে কোনও ব্রহ্মাণ্ড ছোঁন, বা তার উপর দু’আঙুল রেখে ছড়িয়ে দিন।',
+  'The text tells of the inside of only one egg, so each opens the same here. The places of the eggs and the gaps between them are ours. From here on nothing has a measure.':
+    'ভিতরে কী আছে, ভাগবতে তা একটা ব্রহ্মাণ্ডেরই বলা আছে, তাই এখানে সবগুলোর ভিতরটা একই রকম। কোনটা কোথায় আর মাঝে কতটা ফাঁক, তা আমাদের কল্পনা। এর পর থেকে আর কিছুরই মাপ নেই।',
+  'The egg': 'ব্রহ্মাণ্ড',
+  'Egg': 'ব্রহ্মাণ্ড',
+  'The whole egg': 'গোটা ব্রহ্মাণ্ড',
+  'The eggs': 'ব্রহ্মাণ্ড',
+  'Past the eggs': 'সব ব্রহ্মাণ্ডের ওপারে',
+  'The seven layers of an egg': 'ব্রহ্মাণ্ডের সাত স্তর',
+  'The seven layers round the egg': 'ব্রহ্মাণ্ড ঘিরে সাত স্তর',
+  'Thickness': 'কত পুরু',
+  '{0} crore crore': '{0} কোটি কোটি',
+  '{0} lakh crore': '{0} লক্ষ কোটি',
+  'Layer of earth': 'মাটির স্তর',
+  'Layer of water': 'জলের স্তর',
+  'Layer of fire': 'আগুনের স্তর',
+  'Layer of air': 'বাতাসের স্তর',
+  'Layer of space': 'আকাশের স্তর',
+  'Layer of the sense of self': 'অহংকারের স্তর',
+  'Layer of the great principle': 'মহৎ তত্ত্বের স্তর',
+  'The layer of earth': 'মাটির স্তর',
+  'The layer of water': 'জলের স্তর',
+  'The layer of fire': 'আগুনের স্তর',
+  'The layer of air': 'বাতাসের স্তর',
+  'The layer of space': 'আকাশের স্তর',
+  'The layer of the sense of self': 'অহংকারের স্তর, ‘আমি’ বোধ',
+  'The layer of the great principle': 'মহৎ তত্ত্বের স্তর',
+  'The verses say that each layer is ten times the one before, but not how thick the first is. We follow Bhaktivedanta Swami’s commentary, which makes it ten times the egg itself. The colours are ours.':
+    'শ্লোকে আছে, প্রতিটা স্তর তার আগেরটার দশ গুণ। কিন্তু প্রথমটা কত পুরু, তা বলা নেই। আমরা ভক্তিবেদান্ত স্বামীর টীকা মেনেছি, তাতে প্রথম স্তর গোটা ব্রহ্মাণ্ডের দশ গুণ। রংগুলো আমাদের দেওয়া।',
+  'Seven layers wrap the egg, one round another, each ten times as thick as the one inside it. The first is earth, 500 crore yojanas thick. Already the whole egg, with all its worlds, is only the small round in the middle. Earth is what has smell, and it also holds the sound, touch, form and taste of the others.':
+    'ব্রহ্মাণ্ডকে ঘিরে একটার বাইরে একটা সাতটা স্তর, প্রতিটা তার ভিতরেরটার দশ গুণ পুরু। প্রথমটা মাটির, ৫০০ কোটি যোজন পুরু। এর মধ্যেই সব লোক সমেত গোটা ব্রহ্মাণ্ডটা হয়ে গেছে মাঝখানের ওই ছোট্ট গোলটা। মাটির নিজের গুণ গন্ধ। বাকিদের শব্দ, স্পর্শ, রূপ আর রসও এতে আছে।',
+  'Round the earth lies water, 5 thousand crore yojanas thick. Taste belongs to it. It wets and softens, quenches thirst, keeps creatures alive and takes away heat.':
+    'মাটির বাইরে জল, ৫ হাজার কোটি যোজন পুরু। জলের গুণ রস, মানে স্বাদ। জল ভেজায়, নরম করে, তেষ্টা মেটায়, প্রাণ বাঁচায়, গরম কমায়।',
+  'Round the water burns fire, 50 thousand crore yojanas thick. Form belongs to it, all that the eye sees. It gives light, cooks, dries and drives off the cold.':
+    'জলের বাইরে আগুন, ৫০ হাজার কোটি যোজন পুরু। আগুনের গুণ রূপ, মানে চোখে যা দেখা যায়। আগুন আলো দেয়, রান্না করে, শুকোয়, শীত তাড়ায়।',
+  'Round the fire moves air, 5 lakh crore yojanas thick. Touch belongs to it. It stirs things and brings them together, and carries scent and sound to those who sense them.':
+    'আগুনের বাইরে বাতাস, ৫ লক্ষ কোটি যোজন পুরু। বাতাসের গুণ স্পর্শ। বাতাস সব কিছু নাড়ায়, এক জায়গায় জড়ো করে, গন্ধ আর শব্দ বয়ে এনে নাকে-কানে পৌঁছে দেয়।',
+  'Round the air is space, 50 lakh crore yojanas thick. Sound belongs to it. It gives every creature room, inside and outside.':
+    'বাতাসের বাইরে আকাশ, মানে ফাঁকা জায়গা, ৫০ লক্ষ কোটি যোজন পুরু। আকাশের গুণ শব্দ। ভিতরে হোক বা বাইরে, সবাইকে জায়গা দেয় আকাশই।',
+  'Round space is ahankara, the sense of “I”, 5 crore crore yojanas thick. It is of three kinds: calm, restless and dull. From it come the mind, the senses and the five elements inside.':
+    'আকাশের বাইরে অহংকার, মানে ‘আমি’ বোধ, ৫ কোটি কোটি যোজন পুরু। অহংকার তিন রকম: শান্ত, চঞ্চল আর জড়। মন, ইন্দ্রিয় আর ভিতরের পাঁচ ভূত, সবই এর থেকে এসেছে।',
+  'The last is mahat, the great principle, 50 crore crore yojanas thick, ten lakh times the first. It is the first thing to wake when creation begins. It is clear and calm, and holds the whole world within it as a seed does. Outside it is only nature, not yet formed.':
+    'সবার বাইরে মহৎ তত্ত্ব, ৫০ কোটি কোটি যোজন পুরু, প্রথম স্তরের দশ লক্ষ গুণ। সৃষ্টির শুরুতে সবার আগে জাগে এটাই। এটা স্বচ্ছ আর শান্ত, বীজের মতো গোটা জগৎকে নিজের মধ্যে ধরে রাখে। এর বাইরে শুধু প্রকৃতি, তখনও কোনও রূপ নেয়নি।',
   'Vishnu, past all the eggs': 'সব ব্রহ্মাণ্ডের ওপারে বিষ্ণু',
   'He lies on the waters in the sleep of yoga, with Ananta for his bed. The eggs go in and out of the pores of his skin, like specks of dust through a window. Every Brahma lives only as long as one breath of his. From the lotus of his navel Brahma is born, and all the avatars come from him.':
     'অনন্ত নাগের শয্যায়, জলের উপর তিনি যোগনিদ্রায় শুয়ে আছেন। জানলা দিয়ে যেমন ধুলোর কণা আসে যায়, তাঁর রোমকূপ দিয়ে তেমনই ব্রহ্মাণ্ড আসে যায়। তাঁর একটা নিঃশ্বাস যতক্ষণ, এক একজন ব্রহ্মার আয়ু ততটুকুই। তাঁর নাভির পদ্ম থেকে ব্রহ্মার জন্ম, আর সব অবতার আসেন তাঁর থেকেই।',
@@ -486,25 +526,21 @@ export const WORDS: Readonly<Record<string, string>> = {
   'The paintings were made between about 1675 and 1750, long after the text. The Cleveland Museum of Art gives them freely for any use. We cut them out and softened their edges.':
     'ছবিগুলো আনুমানিক ১৬৭৫ থেকে ১৭৫০ সালের মধ্যে আঁকা, ভাগবতের অনেক পরে। ক্লিভল্যান্ড মিউজিয়াম অফ আর্ট এগুলো সবাইকে ইচ্ছেমতো ব্যবহার করতে দেয়। আমরা দরকার মতো কেটে নিয়ে ধারগুলো নরম করেছি।',
   Shivaloka: 'শিবলোক', Vaikuntha: 'বৈকুণ্ঠ', 'Shivaloka, beside Vaikuntha': 'বৈকুণ্ঠের পাশেই শিবলোক',
-  'Kailasa, inside our egg, is Shiva’s home in this world. His highest light is out here. The gods tell him that not even Brahma, Vishnu or Indra can reach it. The three gunas are not there, and it is Brahman without division. Vishnu says that he, Brahma and Shiva are one, and that whoever sees no difference between them finds peace. So the two stand here on one level.':
-    'আমাদের ব্রহ্মাণ্ডের ভিতরে, এই জগতে শিবের ঘর কৈলাস। আর তাঁর পরম জ্যোতি এইখানে, সব কিছুর ওপারে। দেবতারা শিবকে বলেন, ব্রহ্মা, বিষ্ণু বা ইন্দ্রও সেখানে পৌঁছতে পারেন না। সেখানে তিন গুণ নেই, সেটাই অখণ্ড ব্রহ্ম। বিষ্ণু নিজে বলেছেন, তিনি, ব্রহ্মা আর শিব একই, আর তাঁদের মধ্যে যে কোনও ভেদ দেখে না, সে-ই শান্তি পায়। তাই এখানে দুজনের ধাম পাশাপাশি, একই উচ্চতায়।',
+  'Kailasa, inside the egg, is Shiva’s home in this world. His highest light is out here. The gods tell him that not even Brahma, Vishnu or Indra can reach it. The three gunas are not there, and it is Brahman without division. Vishnu says that he, Brahma and Shiva are one, and that whoever sees no difference between them finds peace. So the two stand here on one level.':
+    'ব্রহ্মাণ্ডের ভিতরে, এই জগতে শিবের ঘর কৈলাস। আর তাঁর পরম জ্যোতি এইখানে, সব কিছুর ওপারে। দেবতারা শিবকে বলেন, ব্রহ্মা, বিষ্ণু বা ইন্দ্রও সেখানে পৌঁছতে পারেন না। সেখানে তিন গুণ নেই, সেটাই অখণ্ড ব্রহ্ম। বিষ্ণু নিজে বলেছেন, তিনি, ব্রহ্মা আর শিব একই, আর তাঁদের মধ্যে যে কোনও ভেদ দেখে না, সে-ই শান্তি পায়। তাই এখানে দুজনের ধাম পাশাপাশি, একই উচ্চতায়।',
   'Setting the two side by side is our reading of Vishnu’s words. The Brahma Samhita names Shiva’s place and Vishnu’s together, below Krishna’s Goloka. Schools differ on which is higher.':
     'দুটো ধামকে পাশাপাশি রেখেছি আমরা, বিষ্ণুর ওই কথার ভরসায়। ব্রহ্মসংহিতা শিবের ধাম আর বিষ্ণুর ধামের নাম একসঙ্গে করে, কৃষ্ণের গোলোকের নীচে। কোনটা বেশি উঁচু, তা নিয়ে নানা সম্প্রদায়ের নানা মত।',
   'Paintings: Shiva and Devi, about 1675, and Vishnu and Lakshmi, about 1750. Cleveland Museum of Art.':
     'ছবি: শিব ও দেবী, আনুমানিক ১৬৭৫ সাল। বিষ্ণু ও লক্ষ্মী, আনুমানিক ১৭৫০ সাল। ক্লিভল্যান্ড মিউজিয়াম অফ আর্ট।',
   Svarga: 'স্বর্গ', 'The lower worlds': 'নীচের সাত লোক',
-  'Seven layers go round our universe, one outside another: earth, water, fire, air, space, the sense of self, and the great principle. Each is ten times as thick as the one inside it.':
-    'আমাদের ব্রহ্মাণ্ডকে ঘিরে একটার বাইরে একটা সাতটা স্তর: মাটি, জল, আগুন, বাতাস, আকাশ, অহংকার আর মহৎ তত্ত্ব। প্রতিটা তার ভিতরেরটার দশ গুণ পুরু।',
-  'The colours are ours, and all seven are drawn equally thick. By the text the outermost would be a million times as thick as the innermost.':
-    'রংগুলো আমাদের দেওয়া, আর সাতটাই সমান পুরু করে আঁকা। ভাগবতের হিসেবে একেবারে বাইরেরটা ভিতরেরটার দশ লক্ষ গুণ পুরু হওয়ার কথা।',
-  'Our universe is a closed egg, 50 crore yojanas across. Here it is cut open. The earth lies across the middle. Seven worlds stand from the earth up, and seven beneath it, down to Ananta. Water lies at the bottom, and seven layers wrap it all round.':
-    'আমাদের ব্রহ্মাণ্ড একটা বন্ধ ডিমের মতো, এ পাশ থেকে ও পাশ ৫০ কোটি যোজন। এখানে সেটা কেটে ভিতরটা দেখানো হয়েছে। মাঝ বরাবর পৃথিবী। পৃথিবী থেকে উপরের দিকে সাতটা লোক, নীচে আরও সাতটা, তার নীচে অনন্ত। একেবারে তলায় জল, আর পুরোটাকে ঘিরে সাতটা স্তর।',
-  'So that you can see them all, the worlds are set evenly here. By the texts the upper ones are crores of yojanas apart, and the lower ones only 10 thousand. The true distances are under Measures.':
-    'সব কটা লোক যাতে চোখে পড়ে, তাই এখানে সমান ফাঁক রেখে সাজানো। শাস্ত্রের হিসেবে উপরের লোকগুলোর মধ্যে কোটি কোটি যোজন ফাঁক, আর নীচেরগুলোর মধ্যে মাত্র ১০ হাজার। আসল মাপ পাবেন ‘মাপজোক’-এ।',
-  'The Bhagavatam names these worlds. Their heights are from the Vishnu Purana. Here they are set evenly, so that each can be seen. The true distances are under Measures. How wide the upper four are is not told.':
-    'লোকগুলোর নাম ভাগবতে আছে, কোনটা কত উঁচুতে তা বিষ্ণুপুরাণ থেকে নেওয়া। সব কটা যাতে চোখে পড়ে, তাই এখানে সমান ফাঁক রেখে সাজানো। আসল মাপ পাবেন ‘মাপজোক’-এ। উপরের চারটে কত চওড়া, কোথাও বলা নেই।',
-  'The height is from the Vishnu Purana. In the drawing the worlds are set evenly, and the width and look are ours.':
-    'কত উঁচুতে, তা বিষ্ণুপুরাণ থেকে নেওয়া। ছবিতে লোকগুলো সমান ফাঁক রেখে সাজানো। কত চওড়া আর দেখতে কেমন, তা আমাদের কল্পনা।',
+  'The world is a closed egg, 50 crore yojanas across. Here it is cut open, and everything in it is to scale. The earth lies across the middle, thin as a line. Four worlds stand high above it, up to Brahma’s. The other three upper worlds and the seven lower ones lie so close to the earth that from here they are all one point. Tap a name to go there.':
+    'জগৎটা একটা বন্ধ ডিমের মতো, এ পাশ থেকে ও পাশ ৫০ কোটি যোজন। এখানে সেটা কেটে ভিতরটা দেখানো হয়েছে, আর ভিতরের সব কিছু ঠিক মাপে আঁকা। মাঝ বরাবর পৃথিবী, একটা রেখার মতো সরু। তার অনেক উপরে চারটে লোক, সবার উপরে ব্রহ্মার। উপরের বাকি তিন লোক আর নীচের সাত লোক পৃথিবীর এত কাছে যে এখান থেকে সব মিলে একটাই বিন্দু। যেখানে যেতে চান, সেই নামটা ছোঁন।',
+  'Names, lights and paintings are drawn larger than they are, so that they can be seen. How wide the upper worlds are is not told.':
+    'নাম, আলো আর ছবিগুলো আসলের চেয়ে বড় করে আঁকা, যাতে চোখে পড়ে। উপরের লোকগুলো কত চওড়া, কোথাও বলা নেই।',
+  'The Bhagavatam names these worlds. Their heights are from the Vishnu Purana, and are drawn to scale. How wide the upper four are is not told.':
+    'লোকগুলোর নাম ভাগবতে আছে। কোনটা কত উঁচুতে, তা বিষ্ণুপুরাণ থেকে নেওয়া, আর সেই মাপেই আঁকা। উপরের চারটে কত চওড়া, কোথাও বলা নেই।',
+  'The height is from the Vishnu Purana. It is drawn to scale. The width and look are ours.':
+    'কত উঁচুতে, তা বিষ্ণুপুরাণ থেকে নেওয়া, আর সেই মাপেই আঁকা। কত চওড়া আর দেখতে কেমন, তা আমাদের কল্পনা।',
   'The air between the earth and the Sun. High in it, below Rahu, live the Siddhas, the Charanas and the Vidyadharas. Lower down, as far as the wind blows and the clouds reach, Yakshas, Rakshasas and ghosts roam.':
     'পৃথিবী আর সূর্যের মাঝের আকাশ। তার উপর দিকে, রাহুর নীচে, থাকেন সিদ্ধ, চারণ আর বিদ্যাধরেরা। আরও নীচে, যত দূর হাওয়া বয় আর মেঘ ওঠে, সেখানে ঘুরে বেড়ায় যক্ষ, রাক্ষস আর ভূতপ্রেত।',
   'The earth itself: Jambudvipa with Bharata in it, and round it seas and islands by turns, as far as the golden land and Lokaloka. All of it is one round, with Meru in the middle.':
@@ -515,8 +551,6 @@ export const WORDS: Readonly<Record<string, string>> = {
     'জল কত গভীর, অনন্তের কতটা নীচে, তা বলা নেই।',
   'It fills all the space up to the Sun. The disc only marks its place.':
     'সূর্য পর্যন্ত পুরো ফাঁকা জায়গাটাই ভুবর্লোক। চাকতিটা শুধু জায়গা বোঝানোর জন্য।',
-  'The seven wrappings': 'ব্রহ্মাণ্ডের সাত আবরণ',
-  'Seven wrappings': 'সাত আবরণ',
   'The water beneath': 'নীচের জল',
   'Water': 'জল',
   'Bhurloka, the earth': 'ভূর্লোক, আমাদের পৃথিবী',
@@ -525,20 +559,15 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Bhuvarloka': 'ভুবর্লোক',
   'All worlds': 'সব লোক',
   'All worlds, from the highest down': 'সব লোক, উপর থেকে নীচে',
-  'Outside our universe': 'আমাদের ব্রহ্মাণ্ডের বাইরে',
-  'Our universe': 'আমাদের ব্রহ্মাণ্ড',
-  'The whole globe': 'পুরো গোলকটা',
   'The seven upper worlds': 'উপরের সাত লোক',
   'The seven lower worlds': 'নীচের সাত লোক',
   'On the earth': 'পৃথিবীতে',
-  'Other universes': 'অন্য সব ব্রহ্মাণ্ড',
   'Getting the picture ready. The first time can take a few seconds.': 'ছবিটা তৈরি হচ্ছে। প্রথমবার কয়েক সেকেন্ড লাগতে পারে।',
   'Tap a name to read about it. Drag to turn. Pinch to go in or out.': 'নাম টিপলে তার কথা পড়তে পারবেন। আঙুল টেনে ঘুরিয়ে দেখুন। দু’আঙুলে কাছে বা দূরে যান।', 'Read about this': 'এর কথা পড়ুন',
-  'Our own egg': 'আমাদের ব্রহ্মাণ্ড',
   'Srimad Bhagavatam {0}': 'শ্রীমদ্ভাগবত {0}', 'Srimad Bhagavatam {0}; Vishnu Purana {1}': 'শ্রীমদ্ভাগবত {0}; বিষ্ণুপুরাণ {1}',
   'Where this comes from': 'কোথা থেকে পেলাম',
   'This is a different picture of the world from the Surya Siddhanta’s, and from modern astronomy’s. The site does not mix them or choose between them.': 'জগতের এই ছবি সূর্যসিদ্ধান্তের সঙ্গে মেলে না, আধুনিক জ্যোতির্বিজ্ঞানের সঙ্গেও না। আমরা এগুলো এক করে দেখাই না, কোনটি ঠিক সে বিচারও করি না।',
   Cosmos: 'ব্রহ্মাণ্ড', 'The cosmos': 'ব্রহ্মাণ্ড',
-  ', or zooming out with two fingers when the sky is already as wide as it goes, leaves the sky for another picture of the world: that of Srimad Bhagavatam, Canto 5, as one globe cut open, with the seven worlds above and the seven beneath. From there you can go in to the earth and Meru, or out to the other universes and beyond. It is not the Surya Siddhanta’s, and the two are never mixed. Each card names its verse.':
-    ' টিপলে আকাশ ছেড়ে চলে যাবেন জগতের আর এক ছবিতে, শ্রীমদ্ভাগবতের পঞ্চম স্কন্ধে যেমন বলা আছে। গোটা ব্রহ্মাণ্ডটা সেখানে একটা কাটা গোলকের মতো, উপরে সাত লোক, নীচে সাত লোক। সেখান থেকে ভিতরে পৃথিবী আর মেরুর দিকে যেতে পারেন, আবার বাইরে অন্য সব ব্রহ্মাণ্ড ছাড়িয়েও যেতে পারেন। দু’আঙুলে আকাশ যতটা পারা যায় দূরে সরিয়ে আরও সরালেও সেখানে পৌঁছবেন। এ ছবি সূর্যসিদ্ধান্তের নয়, দুটিকে কখনও মেশানো হয়নি। কোন কথা কোন শ্লোকের, প্রতি পাতায় লেখা আছে।',
+  ', or zooming out with two fingers when the sky is already as wide as it goes, leaves the sky for another picture of the world: that of Srimad Bhagavatam, Canto 5, as one egg cut open, with its fourteen worlds drawn to scale. From there you can go in to the earth and Meru, or out through its seven layers to the other eggs and beyond. It is not the Surya Siddhanta’s, and the two are never mixed. Each card names its verse.':
+    ' টিপলে আকাশ ছেড়ে চলে যাবেন জগতের আর এক ছবিতে, শ্রীমদ্ভাগবতের পঞ্চম স্কন্ধে যেমন বলা আছে। গোটা ব্রহ্মাণ্ডটা সেখানে কেটে দেখানো, ভিতরের চোদ্দ লোক সব ঠিক মাপে আঁকা। সেখান থেকে ভিতরে পৃথিবী আর মেরুর দিকে যেতে পারেন, আবার সাতটা স্তর পেরিয়ে বাইরে অন্য সব ব্রহ্মাণ্ড ছাড়িয়েও যেতে পারেন। দু’আঙুলে আকাশ যতটা পারা যায় দূরে সরিয়ে আরও সরালেও সেখানে পৌঁছবেন। এ ছবি সূর্যসিদ্ধান্তের নয়, দুটিকে কখনও মেশানো হয়নি। কোন কথা কোন শ্লোকের, প্রতি পাতায় লেখা আছে।',
 };

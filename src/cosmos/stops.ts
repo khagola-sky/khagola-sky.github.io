@@ -1,10 +1,10 @@
-/** The journey outwards, from Bharata to the shell of the egg the eggs beyond it, and Vishnu and Shiva beyond them all. */
+/** The journey outwards, from Bharata to the shell of the egg, its seven layers, the eggs without number, and Vishnu and Shiva beyond them all. */
 import type { Vector } from '../sky/frame.ts';
 import type { CardId } from './cards.ts';
 import { around } from './drawing.ts';
 import type { Eye, Screen, Stand } from './eye.ts';
 import { PAST, toFit } from './eye.ts';
-import { ANANTA_DEPTH, GIRDLE, GOLD, heightOf, MANASOTTARA, MERU, RINGS, SHELL } from './measures.ts';
+import { ANANTA_DEPTH, CELL, GIRDLE, GLOBE, GOLD, heightOf, LAYERS, MANASOTTARA, MERU, RINGS, SHELL, UPPER } from './measures.ts';
 
 export interface Stop { readonly card: CardId; readonly stand: (screen: Screen, sun: number) => Stand; /** Whether the Sun's round is worth watching from here. */ readonly sun?: boolean }
 
@@ -34,15 +34,22 @@ export const STOPS: readonly Stop[] = [
   flat('gold', GOLD.outer * 0.98, 180, 48, true),
   // From within, over the lands, with the wall standing up behind them.
   { card: 'lokaloka', stand: (screen) => ({ at: [0, 20_000, 19_000], round: 180, high: 14, far: toFit(26_000, { ...screen, width: Math.max(screen.width, 700) }) }) },
-  // The upper half of the open globe, and then the whole of it with its wrappings.
+  // The upper half of the open egg, the whole of it, and then its layers, each ten times wider than the last.
   { card: 'above', stand: (screen) => ({ at: [0, 0, 104_000], round: 180, high: 13, far: Math.max(270_000, toFit(136_000, screen)) }) },
-  { card: 'shell', stand: (screen) => ({ at: MIDDLE, round: 176, high: 13, far: Math.min(1_600_000, toFit(SHELL * 1.35, screen)) }) },
-  { card: 'eggs', stand: (screen) => ({ at: MIDDLE, round: 205, high: 22, far: Math.min(6_000_000, toFit(1_300_000, screen)) }) },
+  { card: 'shell', stand: (screen) => ({ at: MIDDLE, round: 176, high: 13, far: Math.min(1_600_000, toFit(SHELL * 1.12, screen)) }) },
+  ...LAYERS.map(({ id, outer }): Stop => ({ card: `layer-${id}`, stand: (screen) => ({ at: MIDDLE, round: 176, high: 13, far: toFit(outer * 1.04, screen) }) })),
+  { card: 'eggs', stand: (screen) => ({ at: MIDDLE, round: 205, high: 22, far: Math.min(CELL * 3.5, toFit(CELL * 0.76, screen)) }) },
   past('vishnu'),
   past('vaikuntha'),
   // A step further back, so that both are in view, side by side: neither is higher.
   past('shivaloka'),
 ];
+
+/** A closer look at one of the four highest worlds, which stand far apart, or undefined for the rest. */
+export function closer(id: CardId, screen: Screen): Stand | undefined {
+  const world = UPPER.find((one) => one.id === id);
+  return world && { at: [0, 0, world.height], round: 180, high: 13, far: Math.max(270_000, toFit(GLOBE.reach * 1.5, screen)) };
+}
 
 /** The stop whose view is most like what the eye sees now. The one it was at stays unless another is clearly nearer. */
 export function nearestStop(eye: Eye, sun: number, current: number): number {

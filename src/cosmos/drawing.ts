@@ -4,10 +4,13 @@ import { t } from '../ui/text.ts';
 import type { CardId } from './cards.ts';
 import { Gallery } from './art.ts';
 import type { Painting } from './art.ts';
+import type { Eggs } from './eggs.ts';
 import type { Eye } from './eye.ts';
 import { between, PAST } from './eye.ts';
-import { LIGHT_NAMES, LOWER_NAMES, RING_NAMES, WORLD_NAMES } from './names.ts';
-import { ANANTA_DEPTH, BRAHMA_CITY, FOURTEEN, GIRDLE, GLOBE, GOLD, heightOf, LIGHTS, LOKALOKA, LOWER, LOWER_STEP, MANASOTTARA, MERU, RINGS, SECOND_AXLE, SHELL, WRAPPINGS } from './measures.ts';
+import { LAYER_NAMES, LIGHT_NAMES, LOWER_NAMES, RING_NAMES, WORLD_NAMES } from './names.ts';
+import type { Colour } from './measures.ts';
+import { ANANTA_DEPTH, BRAHMA_CITY, EGG, FOURTEEN, GIRDLE, GLOBE, GOLD, heightOf, LAYERS, LIGHTS, LOKALOKA, LOWER, LOWER_STEP, MANASOTTARA, MERU, RINGS, SECOND_AXLE, SHELL } from './measures.ts';
+import { LAYER_COLOURS } from './shaders.ts';
 
 const RAD = Math.PI / 180;
 /** A place on a round, by its bearing clockwise from the north. */
@@ -40,8 +43,9 @@ export class Drawing {
   shown: Shown[] = [];
   private readonly pen: CanvasRenderingContext2D;
   private readonly gallery: Gallery;
+  private readonly egg = eggPicture();
 
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly eye: Eye, private readonly fonts: { readonly display: string; readonly text: string }, arrived: () => void) {
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly eye: Eye, private readonly eggs: Eggs, private readonly fonts: { readonly display: string; readonly text: string }, arrived: () => void) {
     this.gallery = new Gallery(arrived);
     const pen = canvas.getContext('2d');
     if (!pen) throw new Error('No drawing');
@@ -69,13 +73,14 @@ export class Drawing {
     const wide = under ? 0 : between(far, 2600, 3900) * (1 - between(far, 150_000, 320_000));
     if (wide > 0) this.rounds(sunBearing, wide, names);
     if (far > 1500 && far < 200_000 && !under) this.spark([0, 0, 0], 3, '#ffd98a', 1);
+    const eggNames = far > EGG * 1.4 && vishnu < 1 ? this.others() : [];
     if (vishnu > 0 || vaikuntha > 0 || shivaloka > 0) {
       // One gives way to the other without the dark showing between them.
       this.past(vishnu, shivaloka > 0 ? 1 : vaikuntha, shivaloka);
       return;
     }
     // Asked for one stop early, so that it is there when the eye arrives.
-    if (far > 1_500_000) this.gallery.get('vishnu');
+    if (far > EGG) this.gallery.get('vishnu');
     if (far < 160 && eye.place[2] > MERU.height) this.cities(names);
     if (kailasa > 0) this.stand('shiva', [-2, -GIRDLE.near, 5], 5, kailasa);
     if (above > 0) this.globe(above, names, chosen);
@@ -92,8 +97,9 @@ export class Drawing {
         names.push({ id: ring.id, text: RING_NAMES[ring.id], at, from: 0, to: 120_000 });
       }
       if (far > 90_000 && above === 0 && far < 700_000) names.push({ id: 'lokaloka', text: t('Lokaloka'), at: around(eye.round + 180, (LOKALOKA.inner + LOKALOKA.outer) / 2, LOKALOKA.height * 0.94), from: 0, to: 700_000, lead: true });
-      if (far > 2_600_000) names.push({ id: 'shell', text: t('Our own egg'), at: [0, 0, -SHELL * 1.75], from: 0, to: 9e9 });
     }
+    if (far > 1_600_000) this.layers(names);
+    names.push(...eggNames);
     this.names(names.filter((name) => far >= name.from && far < name.to && !(above > 0 && (name.id === 'gold' || name.id === 'manasottara'))), chosen);
   }
 
@@ -197,6 +203,10 @@ export class Drawing {
     const { pen, eye } = this;
     const { width, height, top, low, left } = eye.screen;
     const [x, y] = [(width + left) / 2, (top + height - low) / 2];
+    pen.globalAlpha = Math.min(1, vishnu * 1.4);
+    pen.fillStyle = '#050308';
+    pen.fillRect(0, 0, width, height);
+    pen.globalAlpha = 1;
     const nearness = Math.max(0.6, Math.min(2.5, Math.sqrt(PAST[shivaloka > 0.5 ? 'shivaloka' : vaikuntha > 0.5 ? 'vaikuntha' : 'vishnu'] / eye.far)));
     /** Fits a painting into the free part of the screen, which it may overlap a little where its edges fade. */
     const hang = (name: Painting, spare: number, alpha: number) => {
@@ -367,29 +377,110 @@ export class Drawing {
     pen.restore();
   }
 
-  /** The names of the open globe, the thread its worlds hang on, Brahma at the top and Ananta at the foot. */
+  /**
+   * The names of the open egg, and Brahma at its top. The worlds stand at their true heights, so all but the four highest
+   * meet in one point at the middle. Their names fan out from it, above and below the earth, each with a line to its place.
+   */
   private globe(alpha: number, names: Name[], chosen: CardId | undefined): void {
-    const { eye } = this;
+    const { pen, eye } = this;
     const top = FOURTEEN.at(-1)?.height ?? 0;
-    this.path([[0, 0, -GLOBE.ananta], [0, 0, top]], '#ffe9b8', 1.2, 0.35 * alpha);
-    this.spark([0, 0, top], 3, '#fff6df', alpha, 7);
-    this.stand('brahma', [0, 0, top + GLOBE.reach * 0.6], GLOBE.reach * 1.2, alpha);
-    if (alpha > 0.6) {
-      this.hoods([0, 0, -GLOBE.ananta], 900);
-      const picked = FOURTEEN.find(({ id }) => id === chosen);
-      if (picked) this.path(Array.from({ length: 73 }, (_, i) => around(i * 5, GLOBE.reach * 1.04, picked.height)), '#ffd98a', 2.4, 0.95);
-      // To the right and the left by turns, so that each has room for a finger.
-      const beside = (i: number) => ({ at: (height: number) => around(eye.round + (i % 2 ? -90 : 90), GLOBE.reach, height), beside: i % 2 ? 9 : -9 });
-      FOURTEEN.forEach(({ id, height }, i) => {
-        const side = beside(i);
-        const leads = id === 'bhur' ? 'islands' : id === 'svarga' ? 'svarga' : i < 7 ? 'under' : undefined;
-        names.push({ id, text: WORLD_NAMES[id], at: side.at(height), beside: side.beside, from: 0, to: 9e9, lead: true, ...(leads ? { leads } : {}) });
-      });
-      names.push({ id: 'ananta', text: t('Ananta'), at: beside(1).at(-GLOBE.ananta), beside: 9, from: 0, to: 9e9, lead: true, leads: 'under' });
-      names.push({ id: 'wrappings', text: t('Seven wrappings'), at: [0, 0, SHELL * (1 + WRAPPINGS * GLOBE.wrap)], rise: 13, from: 0, to: 9e9, lead: true });
-      names.push({ id: 'waters', text: t('Water'), at: around(eye.round - 90, SHELL * 0.2, -(GLOBE.water + SHELL) / 2), from: 0, to: 9e9 });
-      names.push({ id: 'lokaloka', text: t('Lokaloka'), at: around(eye.round - 90, (LOKALOKA.inner + LOKALOKA.outer) / 2 + 26_000, LOKALOKA.height * 0.32), from: 0, to: 9e9 });
-    }
+    this.path([[0, 0, 0], [0, 0, top]], '#ffe9b8', 1.2, 0.35 * alpha);
+    this.spark([0, 0, 0], 3, '#ffd98a', alpha, 6);
+    this.stand('brahma', [0, 0, top + GLOBE.reach * 0.08], GLOBE.reach * 0.6, alpha);
+    const clear = alpha * (1 - between(eye.far, 1_600_000, 2_600_000));
+    const middle = eye.project([0, 0, 0]);
+    if (clear <= 0.6 || !middle) return;
+    const picked = FOURTEEN.find(({ id, height }) => id === chosen && height > GOLD.outer * 0.2);
+    if (picked) this.path(Array.from({ length: 73 }, (_, i) => around(i * 5, GLOBE.reach * 1.04, picked.height)), '#ffd98a', 2.4, 0.95);
+
+    const { height, low } = eye.screen;
+    const gap = Math.max(22, Math.min(25, (height - low - middle.y - 14) / 7.6));
+    const column = Math.max(34, Math.min(eye.screen.width / 4, (GLOBE.reach / middle.far / eye.lens[1]) * height * 0.5 + 12));
+    /** A name to the left or right of the middle, at a height on the screen, with a line to its true place. */
+    const hang = (id: CardId, text: string, at: Vector, y: number, side: number, leads?: CardId) => {
+      const place = eye.project(at);
+      if (!place) return;
+      pen.beginPath();
+      pen.moveTo(place.x, place.y);
+      pen.lineTo(place.x + side * column * 0.72, y);
+      pen.lineTo(place.x + side * (column - 5), y);
+      pen.globalAlpha = 0.55 * clear;
+      pen.strokeStyle = id === chosen ? '#ffb08a' : '#ffe9b8';
+      pen.lineWidth = id === chosen ? 1.8 : 1;
+      pen.stroke();
+      pen.globalAlpha = 1;
+      names.push({ id, text, at, rise: place.y - y, beside: side * column, from: 0, to: 9e9, lead: true, ...(leads ? { leads } : {}) });
+    };
+    // The earth is to the right, and from it the names go up and down by turns on either side.
+    const earth = FOURTEEN.findIndex(({ id }) => id === 'bhur');
+    const leads = (id: string): CardId | undefined => (id === 'bhur' ? 'islands' : id === 'bhuvar' ? 'ladder' : id === 'svarga' ? 'svarga' : undefined);
+    const last = { [-1]: middle.y + gap / 2, 1: middle.y + gap };
+    FOURTEEN.slice(earth).forEach(({ id, height: z }, i) => {
+      const side = i % 2 ? -1 : 1;
+      const at: Vector = [0, 0, z];
+      const y = Math.min(eye.project(at)?.y ?? 0, last[side] - gap);
+      last[side] = y;
+      hang(id, WORLD_NAMES[id], at, y, side, leads(id));
+    });
+    [...LOWER, 'ananta' as const].forEach((id, i) => {
+      const at: Vector = [0, 0, id === 'ananta' ? -ANANTA_DEPTH : -(i + 1) * LOWER_STEP];
+      hang(id, id === 'ananta' ? t('Ananta') : LOWER_NAMES[id], at, middle.y + (gap * (i + 1)) / 2, i % 2 ? 1 : -1, 'under');
+    });
+    names.push({ id: 'waters', text: t('Water'), at: [0, 0, -(GLOBE.water + SHELL) / 2], from: 0, to: 9e9 });
+    names.push({ id: 'lokaloka', text: t('Lokaloka'), at: around(eye.round - 90, (LOKALOKA.inner + LOKALOKA.outer) / 2 + 20_000, LOKALOKA.height * 0.32), from: 0, to: 9e9 });
+  }
+
+  /** The names of the layers, each where the layer is widest on the screen, and of the egg in their midst. Each leads to its own view. */
+  private layers(names: Name[]): void {
+    const { eye } = this;
+    const { up } = eye.axes;
+    const { height } = eye.screen;
+    const scale = (height * 0.5) / eye.lens[1] / eye.far;
+    const on = (r: number): Vector => [up[0] * r, up[1] * r, up[2] * r];
+    const rounds: readonly { id: CardId; text: string; outer: number }[] = [
+      { id: 'shell', text: t('The egg'), outer: SHELL },
+      ...LAYERS.map(({ id, outer }) => ({ id: `layer-${id}` as const, text: LAYER_NAMES[id], outer })),
+    ];
+    rounds.forEach(({ id, text, outer }, i) => {
+      const inner = rounds[i - 1]?.outer ?? 0;
+      const [size, within] = [outer * scale, inner * scale];
+      if (size < 3 || within > height || EGG * scale < Math.min(eye.screen.width, height) * 0.3) return;
+      const own = { id, text, from: 0, to: 9e99, lead: true, leads: id };
+      if (size < 60) names.push({ ...own, at: [0, 0, 0], rise: -(size + 15) });
+      // While the egg itself is open, its worlds are named instead.
+      else if (i === 0) return;
+      else names.push({ ...own, at: on(size < height * 0.75 ? Math.max(outer * 0.55, inner) : inner), rise: size < height * 0.75 ? 0 : 20 });
+    });
+  }
+
+  /** The other eggs. Returns the names of the nearest. */
+  private others(): Name[] {
+    const { pen, eye } = this;
+    const open = eye.project([0, 0, 0]);
+    if (!open) return [];
+    const eggs = this.eggs.seen(eye);
+    const draw = (before: boolean) => {
+      for (const { x, y, size, alpha, before: nearer } of eggs) {
+        if (nearer !== before) continue;
+        pen.globalAlpha = alpha;
+        pen.drawImage(this.egg, x - size, y - size, size * 2, size * 2);
+      }
+    };
+    const { width, height } = eye.screen;
+    const size = (EGG / open.far / eye.lens[1]) * height * 0.5;
+    pen.save();
+    // The open one hides those behind it.
+    pen.beginPath();
+    pen.rect(0, 0, width, height);
+    pen.arc(open.x, open.y, size, 0, 7);
+    pen.clip('evenodd');
+    draw(false);
+    pen.restore();
+    draw(true);
+    pen.globalAlpha = 1;
+    if (eye.scenes.vishnu > 0 || size > 60) return [];
+    const near = eggs.filter((egg) => egg.alpha > 0.7 && Math.hypot(egg.x - open.x, egg.y + egg.size - open.y) > size + 14).slice(-6);
+    return [{ at: [0, 0, 0] as Vector, size }, ...near].map((egg) => ({ id: 'eggs' as const, text: t('Egg'), at: egg.at, rise: -(egg.size + 11), from: 0, to: 9e99 }));
   }
 
   /** From far out Svarga and the lower worlds are too small to see. Their names hang over and under Meru, and lead to them. */
@@ -520,8 +611,35 @@ export class Drawing {
       pen.strokeStyle = 'rgb(14 8 5 / .78)';
       pen.lineWidth = 4;
       pen.strokeText(text, left, seen.y);
-      pen.fillStyle = id === chosen ? '#ffb08a' : lead ? '#ffe9bf' : '#f7ecd6';
+      pen.fillStyle = id === chosen && id !== 'eggs' ? '#ffb08a' : lead ? '#ffe9bf' : '#f7ecd6';
       pen.fillText(text, left, seen.y);
     }
   }
+}
+
+/** An egg from afar, cut open like the one that is near: the outermost layer, and the next one deep inside, a tenth as wide. */
+function eggPicture(): HTMLCanvasElement {
+  const picture = document.createElement('canvas');
+  picture.width = picture.height = 256;
+  const pen = picture.getContext('2d');
+  if (!pen) return picture;
+  const css = ([r, g, b]: Colour, light: number) => `rgb(${String(Math.round(r * light * 255))} ${String(Math.round(g * light * 255))} ${String(Math.round(b * light * 255))})`;
+  const { great, self } = LAYER_COLOURS;
+  const body = pen.createRadialGradient(128, 128, 0, 128, 128, 126);
+  body.addColorStop(0, css(great, 0.62));
+  body.addColorStop(0.6, css(great, 0.38));
+  body.addColorStop(1, css(great, 0.27));
+  pen.fillStyle = body;
+  pen.strokeStyle = 'rgb(255 222 160 / .6)';
+  pen.lineWidth = 2.5;
+  pen.beginPath();
+  pen.arc(128, 128, 126, 0, 7);
+  pen.fill();
+  pen.stroke();
+  pen.fillStyle = css(self, 0.6);
+  pen.beginPath();
+  pen.arc(128, 128, 12.6, 0, 7);
+  pen.fill();
+  pen.stroke();
+  return picture;
 }

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Eye } from '../../src/cosmos/eye.ts';
-import { FOURTEEN, MERU } from '../../src/cosmos/measures.ts';
-import { nearestStop, STOPS } from '../../src/cosmos/stops.ts';
+import { Eggs } from '../../src/cosmos/eggs.ts';
+import { CELL, EGG, LAYERS, MERU, SHELL } from '../../src/cosmos/measures.ts';
+import { closer, nearestStop, STOPS } from '../../src/cosmos/stops.ts';
 
 const SCREEN = { width: 360, height: 800, top: 100, low: 300, left: 0 };
 const stop = (card: string) => STOPS.findIndex((s) => s.card === card);
@@ -48,25 +49,36 @@ describe('the eye, moved by hand', () => {
     }
   });
 
-  it('cuts Lokaloka open in the globe, and elsewhere only when the eye would be in or behind it', () => {
-    for (const { card } of STOPS.slice(0, stop('eggs'))) expect(at(card).cut, card).toBe(card === 'above' || card === 'shell' ? 1 : 0);
+  it('cuts Lokaloka open in the open egg, and elsewhere only when the eye would be in or behind it', () => {
+    for (const { card } of STOPS.slice(0, stop('layer-earth'))) expect(at(card).cut, card).toBe(card === 'above' || card === 'shell' ? 1 : 0);
     const eye = at('gold');
     drag(eye, -140);
     expect(eye.high).toBeGreaterThan(0);
     expect(eye.cut).toBe(1);
   });
 
-  it('keeps all fourteen worlds on the screen, each clear of the next, however the globe is tilted', () => {
-    for (const tilt of [-100, 0, 70]) {
-      const eye = at('shell');
-      eye.screen = { ...SCREEN, low: 160 };
-      drag(eye, tilt);
-      const places = FOURTEEN.map(({ height }) => eye.project([0, 0, height])?.y ?? 0);
-      expect(Math.min(...places)).toBeGreaterThan(SCREEN.top);
-      expect(Math.max(...places)).toBeLessThan(SCREEN.height - SCREEN.low);
-      // Names stand to the left and the right by turns, so two on one side are two steps apart.
-      places.slice(2).forEach((y, i) => { expect((places[i] ?? 0) - y).toBeGreaterThan(20); });
+  it('meets every layer on the way out from the open egg, each filling the screen in its turn', () => {
+    const eye = at('shell');
+    const met: string[] = [];
+    let current = stop('shell');
+    while (eye.scenes.vishnu < 1) {
+      eye.zoom(1.15);
+      current = nearestStop(eye, 180, current);
+      const card = STOPS[current]?.card ?? '';
+      if (met.at(-1) !== card) met.push(card);
     }
+    expect(met).toEqual(['shell', ...LAYERS.map(({ id }) => `layer-${id}`), 'eggs', 'vishnu']);
+    for (const { id, outer } of LAYERS) {
+      const seen = at(`layer-${id}`);
+      const across = (2 * outer) / seen.far / seen.pixel;
+      expect(across, id).toBeGreaterThan(SCREEN.width * 0.85);
+      expect(across, id).toBeLessThan(SCREEN.width);
+    }
+  });
+
+  it('goes close to each of the four highest worlds, at its own height', () => {
+    expect(closer('satya', SCREEN)?.at).toEqual([0, 0, 233_800]);
+    expect(closer('patala', SCREEN)).toBeUndefined();
   });
 
   it('goes in from above to the cities on Meru, and never into the mountain', () => {
@@ -105,5 +117,61 @@ describe('the eye, moved by hand', () => {
     const { round } = held;
     expect(held.step(22)).toBe(false);
     expect(held.round).toBe(round);
+  });
+});
+
+describe('the eggs without number', () => {
+  it('shows many, all of one true size, and none on top of another', () => {
+    const [eye, eggs] = [at('eggs'), new Eggs()];
+    const seen = eggs.seen(eye);
+    expect(seen.length).toBeGreaterThan(15);
+    for (const { at: place, size, far } of seen) {
+      expect(size).toBeCloseTo(EGG / far / eye.pixel, 6);
+      expect(Math.hypot(...place)).toBeGreaterThan(EGG * 2);
+    }
+    expect(at('shell').far).toBeLessThan(SHELL * 10);
+    expect(eggs.seen(at('shell'))).toEqual([]);
+  });
+
+  it('lets any of them be entered, without a jump, and has as many round that one', () => {
+    for (let i = 0; i < 12; i++) {
+      const [eye, eggs] = [at('eggs'), new Eggs()];
+      const open = eye.project([0, 0, 0]);
+      const seen = eggs.seen(eye).filter(({ alpha, x, y }) => alpha > 0.5 && Math.hypot(x - (open?.x ?? 0), y - (open?.y ?? 0)) > 60);
+      const egg = seen[(i * 7) % seen.length];
+      if (!egg) throw new Error('No egg');
+      expect(eggs.nearest(eye, egg.x, egg.y, 24)).toBeDefined();
+      eggs.enter(eye, egg);
+      const middle = eye.project([0, 0, 0]);
+      expect(middle?.x).toBeCloseTo(egg.x, 3);
+      expect(middle?.y).toBeCloseTo(egg.y, 3);
+      expect(eggs.home).toEqual(egg.cell);
+      // The one just left is now one among the others.
+      expect(eggs.seen(eye).some(({ cell }) => cell[1] === 0 && cell[2] === 0)).toBe(true);
+      // Going in leads to its middle, as it did with the first.
+      while (eye.far > SHELL * 6) eye.zoom(0.8);
+      expect(Math.hypot(...eye.at)).toBeLessThan(SHELL * 0.02);
+      const flown = at('eggs');
+      eggs.enter(flown, egg);
+      const stand = STOPS[stop('shell')]?.stand(SCREEN, 180);
+      if (!stand) throw new Error('No stop');
+      flown.go(stand, false, 0);
+      let now = 0;
+      while (flown.step(now += 16)) { /* until it is there */ }
+      expect(flown.at).toEqual([0, 0, 0]);
+      expect(now).toBeLessThan(5400);
+    }
+  });
+
+  it('goes on without an end, however many eggs are passed through', () => {
+    const [eye, eggs] = [at('eggs'), new Eggs()];
+    for (let i = 0; i < 40; i++) {
+      const [far] = eggs.seen(eye).filter(({ at: [x] }) => x > CELL * 0.5);
+      if (!far) throw new Error('No egg that way');
+      eggs.enter(eye, far);
+      eye.at = [0, 0, 0];
+      expect(eggs.seen(eye).length).toBeGreaterThan(15);
+    }
+    expect(eggs.home[0]).toBeGreaterThan(40);
   });
 });

@@ -1,13 +1,13 @@
 /** The eye that travels through the world of Canto 5: it circles a point, near or far. */
 import type { Vector } from '../sky/frame.ts';
-import { ANANTA_DEPTH, GIRDLE, LOKALOKA, MERU } from './measures.ts';
+import { ANANTA_DEPTH, CELL, GIRDLE, LOKALOKA, MERU } from './measures.ts';
 import { cross, dot, scale, unit } from '../sky/gl.ts';
 
 const RAD = Math.PI / 180;
 /** Half the angle seen across the shorter side of the free part of the screen. */
 export const HALF_VIEW = 21 * RAD;
 const NEAREST = 11;
-const FARTHEST = 160_000_000;
+const FARTHEST = CELL * 94;
 /** In this many milliseconds a view that runs on loses two thirds of its speed. */
 const SLOWING = 240;
 
@@ -23,7 +23,7 @@ const REACH = (LOKALOKA.inner * SLOPE) / Math.hypot(1, SLOPE);
 /** How far each scene that is not always there has come into view, from 0 to 1. */
 export interface Scenes { readonly above: number; readonly kailasa: number; readonly vishnu: number; readonly vaikuntha: number; readonly shivaloka: number }
 /** The distances at which the last scenes stand whole. Each gives way to the next as the eye goes on outwards. */
-export const PAST = { vishnu: 14_000_000, vaikuntha: 45_000_000, shivaloka: 130_000_000 } as const;
+export const PAST = { vishnu: CELL * 8.2, vaikuntha: CELL * 26, shivaloka: CELL * 76 } as const;
 
 export interface Stand {
   /** What is looked at, in thousands of yojanas: east, north, up. */
@@ -106,16 +106,16 @@ export class Eye {
     return t > 0 && Number.isFinite(t) ? { x: from[0] + (d[0] ?? 0) * t, y: from[1] + (d[1] ?? 0) * t } : undefined;
   }
 
-  /** What there is to see from here. `above` is the open globe with its fourteen worlds. It hangs on where the eye is alone, so that fingers and buttons lead to the same views. */
+  /** What there is to see from here. `above` is the open egg with its fourteen worlds. It hangs on where the eye is alone, so that fingers and buttons lead to the same views. */
   get scenes(): Scenes {
     const { far } = this;
     const [x, y, z] = this.place;
     return {
-      above: between(far, 180_000, 260_000) * (1 - between(far, 1_700_000, 2_600_000)),
+      above: between(far, 180_000, 260_000) * (1 - between(far, 6_000_000, 9_000_000)),
       kailasa: 1 - between(Math.hypot(x + 2, y + GIRDLE.near, z - 3), 16, 26),
-      vishnu: between(far, 7_000_000, 10_500_000),
-      vaikuntha: between(far, 24_000_000, 36_000_000),
-      shivaloka: between(far, 75_000_000, 105_000_000),
+      vishnu: between(far, CELL * 4.1, CELL * 6.2),
+      vaikuntha: between(far, CELL * 14, CELL * 21),
+      shivaloka: between(far, CELL * 44, CELL * 62),
     };
   }
 
@@ -126,7 +126,7 @@ export class Eye {
   get cut(): number {
     const [x, y, z] = this.place;
     const away = Math.hypot(x, y, z);
-    // The globe is open from every side.
+    // The egg is open from every side.
     const { above } = this.scenes;
     if (away <= REACH || above === 1) return above;
     const least = Math.min(48, (Math.atan(SLOPE) - Math.asin(REACH / away)) / RAD);
@@ -208,7 +208,7 @@ export class Eye {
     return true;
   }
 
-  go(to: Stand, calm: boolean, now: number, length = 1900): void {
+  go(to: Stand, calm: boolean, now: number, length = Math.min(5200, 1900 + 200 * Math.max(0, Math.abs(Math.log(to.far / this.far)) - 2.5))): void {
     this.drift = undefined;
     if (calm) {
       this.glide = undefined;
@@ -227,7 +227,9 @@ export class Eye {
     // Each moment multiplies the distance alike, so every doubling of the islands takes as long as the last.
     this.far = from.far * (to.far / from.far) ** eased;
     // What is looked at moves as fast as the view widens, so that it never runs off the screen.
-    const grown = Math.abs(to.far / from.far - 1) < 0.05 ? eased : (this.far - from.far) / (to.far - from.far);
+    // On the way in it comes to the middle well before the end.
+    const left = Math.abs(to.far / from.far - 1) < 0.05 ? 1 - eased : (to.far - this.far) / (to.far - from.far);
+    const grown = 1 - (to.far < from.far * 0.5 ? left * left : left);
     this.at = [0, 1, 2].map((i) => (from.at[i] ?? 0) + ((to.at[i] ?? 0) - (from.at[i] ?? 0)) * grown) as unknown as Vector;
     const swing = ((to.round - from.round + 540) % 360) - 180;
     this.round = (from.round + swing * eased + 360) % 360;
