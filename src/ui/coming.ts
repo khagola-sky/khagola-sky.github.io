@@ -33,7 +33,8 @@ const lastDayOf = (rashi: number) => t('The last day of {0}', BENGALI_MONTHS[(ra
 /** A day is a number and has no zone, so it is written as in UTC. */
 const dateOf = (on: number) => inZone('UTC', () => shortDate(on * DAY));
 
-function when(instant: number): string {
+/** A time with its date. */
+export function when(instant: number): string {
   const at = toMinute(instant);
   return `${day(at)}${bengali ? '' : ','} ${clock(at)}`;
 }

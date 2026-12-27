@@ -227,7 +227,8 @@ body:not(.through) #camera-close { display: none; }
 #card > header .icon { margin: -8px -10px 0 0; border: 0; background: none; }
 #card-text { display: grid; gap: 4px; font-size: 14.5px; line-height: 1.4; }
 #card-text p:last-child:not(:first-child) { color: var(--muted); font-size: 13px; }
-#card-action { justify-self: start; }
+#card-more { display: flex; flex-wrap: wrap; gap: 8px; }
+#card-more:not(:has(button:not([hidden]))) { display: none; }
 /* Next stays in reach when the text is longer than the card. */
 #card-tour { display: flex; align-items: center; gap: 8px; position: sticky; bottom: -14px; padding: 6px 0 14px; margin-bottom: -14px; background: var(--page); }
 #card-count { margin-right: auto; font-size: 13px; color: var(--muted); }

@@ -9,6 +9,7 @@ import { drawEclipse, seenAt } from '../sky/shadow.ts';
 import type { Card } from './card.ts';
 import { closeDialog, showDialog } from './dialog.ts';
 import { civilDay, clock, day, fullDate, inZone, toMinute, zone } from './format.ts';
+import { make } from './make.ts';
 import { digits, t } from './text.ts';
 
 const MINUTE = 60_000;
@@ -33,12 +34,6 @@ export interface GrahanPage {
 }
 
 type Child = Node | string;
-function make<K extends keyof HTMLElementTagNameMap>(tag: K, properties: Partial<HTMLElementTagNameMap[K]> = {}, ...children: Child[]): HTMLElementTagNameMap[K] {
-  const element = Object.assign(document.createElement(tag), properties);
-  element.append(...children);
-  return element;
-}
-
 const SVG = 'http://www.w3.org/2000/svg';
 function shape(tag: string, attributes: Readonly<Record<string, string | number>>, ...children: Node[]): SVGElement {
   const element = document.createElementNS(SVG, tag);

@@ -141,7 +141,7 @@ test('says so when sharing fails, but not when the visitor changes their mind', 
   await expect(other.locator('#share-problem')).toBeHidden();
 });
 
-test('a birth can be shared with or without its details, and leaves with the page', async ({ page }) => {
+test('a birth is shared without its details unless they are ticked, and leaves with the page', async ({ page }) => {
   const sent: string[] = [];
   page.on('request', (r) => sent.push(`${r.url()} ${r.postData() ?? ''}`));
   await watch(page);
@@ -160,14 +160,20 @@ test('a birth can be shared with or without its details, and leaves with the pag
   await page.locator('#card-share').click();
   await ready(page);
   await expect(page.locator('#share-which')).toBeHidden();
-  const all = await written(page);
-  expect(all).toContain('The sky at this birth');
-  expect(all).toMatch(/14 Aug 1996, 3:20\sam/);
-  expect(all).toContain('Kanchipuram');
-  const less = await again(page, () => page.locator('#share-born').uncheck());
+  await expect(page.locator('#share-born')).not.toBeChecked();
+  const less = await written(page);
+  expect(less).toContain('The sky at this birth');
   expect(less).toContain('Nakshatra');
   expect(less).not.toMatch(/1996|1403|3:20|Kanchipuram/);
   await expect(page.locator('#share-picture')).not.toHaveAttribute('aria-label', /1996|Kanchipuram/);
+  const all = await again(page, () => page.locator('#share-born').check());
+  expect(all).toMatch(/14 Aug 1996, 3:20\sam/);
+  expect(all).toContain('Kanchipuram');
+  // It is asked anew each time.
+  await page.locator('#share-dialog .close').click();
+  await page.locator('#card-share').click();
+  await expect(page.locator('#share-born')).not.toBeChecked();
+  await ready(page);
   for (const text of sent) expect(text).not.toMatch(/1996|kanchip/i);
 
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));

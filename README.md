@@ -15,6 +15,7 @@ The positions are computed by the Surya Siddhanta, a classical Sanskrit work of 
 - see when the next Ekadashi, Purnima, Amavasya and sankranti come, and the sky of each
 - see coming and past eclipses by the Surya Siddhanta, with the real times beside them, and watch the shadow cross
 - ask when a sky, tonight's or that of a birth, was last here and will come closest again
+- find the days on which a birth tithi falls in the years ahead, by the lunar month and by the Bengali month
 - save or send a picture of tonight's sky or a birth sky
 - pick a day by the English or the Bengali calendar, side by side
 - use it all in Bengali, at https://khagola-sky.github.io/bn/

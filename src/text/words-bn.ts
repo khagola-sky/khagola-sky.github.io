@@ -131,6 +131,31 @@ export const WORDS: Readonly<Record<string, string>> = {
   'The sky is shown as at noon. What changed during that day is listed with the time of the change.': 'সময় জানা নেই বলে দুপুর ১২টার আকাশ দেখানো হচ্ছে। সেদিন তিথি বা নক্ষত্র বদলে থাকলে কখন বদলেছিল, তা পাশে লেখা আছে।',
   'Reckoned by the Surya Siddhanta. Another panjika may differ, most of all when the birth is close to a change.': 'হিসেব সূর্যসিদ্ধান্ত মতে। তিথি বা নক্ষত্র বদলানোর কাছাকাছি সময়ে জন্ম হলে অন্য পঞ্জিকায় আলাদা দেখাতে পারে।',
 
+  // Tithi birthdays
+  'Tithi birthday': 'তিথি মতে জন্মদিন', 'All tithi birthdays': 'সব ক’টা তারিখ', 'Back to the birth sky': 'জন্মের আকাশে ফিরুন', 'Already past': 'যেগুলো পেরিয়ে গেছে',
+  '{0} of the lunar month {1}': 'চান্দ্র {1} মাসের {0}', '{0} in the Bengali month {1}': 'বাংলা {1} মাসের {0}', '{0}: lunar {1}, Bengali {2}': '{0}: চান্দ্র {1}, বাংলা {2}',
+  'By both months': 'দুই মাসের হিসেবেই', 'By the lunar month': 'চান্দ্র মাস ধরে', 'By the Bengali month': 'বাংলা মাস ধরে',
+  'The lunar month {0} comes twice that year. This is in the second, the natural one, not in the extra (adhika) one.': 'সে বছর চান্দ্র {0} মাস দুবার আসে। এটা দ্বিতীয়টার, মানে শুদ্ধ মাসের তারিখ, অধিক মাসের নয়।',
+  'That year the lunar month {0} is one with the month before it (kshaya).': 'সে বছর চান্দ্র {0} মাস আগের মাসের সঙ্গে মিশে গেছে (ক্ষয় মাস)।',
+  'That year the Sun changes rashi close to a new moon. Another panjika may count the months differently, and give a date about a month away.': 'সে বছর সূর্য রাশি বদলায় অমাবস্যা শেষ হওয়ার কাছাকাছি সময়ে। তাই অন্য পঞ্জিকায় মাসের হিসেব আলাদা হতে পারে, তারিখও প্রায় এক মাস এ দিক ও দিক হতে পারে।',
+  'In the Bengali month {0} of {1} the tithi has no day, so only this date is given.': '{1} সালের বাংলা {0} মাসে এই তিথির কোনও দিন পড়ে না, তাই শুধু এই তারিখটাই দেওয়া হল।',
+  'By the Dharmasindhu it is {0}.': 'ধর্মসিন্ধু মতে দিনটা {0}।',
+  'It runs at two sunrises. The day is chosen by the Dharmasindhu.': 'তিথিটা দুটো সূর্যোদয়ে থাকে। তাই দিনটা ধর্মসিন্ধু মতে বাছা।',
+  'The tithi comes twice in the Bengali month {0} that year.': 'সে বছর বাংলা {0} মাসে তিথিটা দুবার আসে।',
+  'How the day is chosen': 'দিনটা কী ভাবে ঠিক হয়',
+  'A tithi birthday is the day on which the tithi of the birth comes round again. Some families count it by the lunar month, and some by the Bengali month, so both are given.':
+    'জন্মের সময় যে তিথি ছিল, প্রতি বছর সেই তিথি যেদিন ফিরে আসে, সেটাই তিথি মতে জন্মদিন। কোনও বাড়িতে চান্দ্র মাস ধরা হয়, কোনও বাড়িতে বাংলা মাস। তাই দুটোই দেওয়া আছে।',
+  'The lunar month runs from new moon to new moon. When a month comes twice in a year, the birthday is kept in the natural month, not in the extra (adhika) one.':
+    'এক অমাবস্যার শেষ থেকে পরের অমাবস্যার শেষ পর্যন্ত এক চান্দ্র মাস। কোনও বছর একই মাস দুবার এলে জন্মদিন ধরা হয় শুদ্ধ মাসে, অধিক মাসে নয়।',
+  'The date is the day at whose sunrise the tithi is running, at your place now, not at the place of birth. This is the rule of the Nirnayasindhu. If the tithi runs at no sunrise, it is the day in which it begins.':
+    'যেদিন সূর্যোদয়ের সময় তিথিটা থাকে, সেই দিনটাই ধরা হয়েছে। এই সূর্যোদয় জন্মস্থানের নয়, আপনি এখন যে জায়গা বেছে রেখেছেন সেখানকার। নিয়মটা নির্ণয়সিন্ধুর। কোনও সূর্যোদয়েই তিথিটা না থাকলে যেদিন শুরু হয়, সেই দিন।',
+  'Another old book, the Dharmasindhu, first looks for the day that has the nakshatra of the birth as well. Otherwise it takes the day before, if the tithi ends within 96 minutes of sunrise. Where that gives another day, it is shown too.':
+    'আর একটা পুরনো বই ধর্মসিন্ধু আগে দেখে কোন দিন জন্মের নক্ষত্রটাও আছে। তাতে ঠিক না হলে, সূর্যোদয়ের ৯৬ মিনিটের মধ্যে তিথি শেষ হয়ে গেলে আগের দিনটা নেয়। তাতে অন্য দিন এলে সেটাও লেখা আছে।',
+  'We found no old rule for a tithi that comes twice in a Bengali month, or has no day in it. The page shows both days, or says that there is none.':
+    'বাংলা মাসে তিথিটা দুবার এলে, বা একবারও না এলে কী করতে হয়, তার কোনও পুরনো নিয়ম আমরা পাইনি। তাই দুবার এলে দুটো দিনই দেওয়া আছে, আর না এলে সেটা বলে দেওয়া আছে।',
+  'The birth was in an extra (adhika) month. In other years the birthday is kept in the natural month of that name.': 'জন্ম অধিক মাসে। প্রতি বছর জন্মদিন ধরা হয় ওই নামের শুদ্ধ মাসে।',
+  'The time of birth is not known, and more than one tithi ran that day. Each is given with its dates.': 'জন্মের সময় জানা নেই, আর সেদিন একটার বেশি তিথি ছিল। তাই প্রতিটার তারিখ আলাদা করে দেওয়া আছে।',
+
   // When a sky returns
   'When will this sky return?': 'এই আকাশ আবার কবে ফিরবে?', 'Back to the sky you asked about': 'যে আকাশের কথা জানতে চেয়েছিলেন, সেখানে ফিরুন',
   'This tells only where the grahas stand. It is not a prediction.': 'এতে শুধু গ্রহেরা কোথায় আছে সেটুকুই বলা। এটা ভবিষ্যদ্বাণী নয়।',

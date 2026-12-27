@@ -21,6 +21,7 @@ import type { Target } from './sky/scene.ts';
 import { SkyScene } from './sky/scene.ts';
 import { darkTime, stops } from './sky/tonight.ts';
 import type { Birth, BirthDialog } from './ui/birth-dialog.ts';
+import type { BirthdayPage } from './ui/birthday.ts';
 import type { Card } from './ui/card.ts';
 import { describe } from './ui/card.ts';
 import { byId } from './ui/dom.ts';
@@ -276,6 +277,7 @@ function drawCard(target: Target): void {
   cardAction = telling === 'birth' ? askReturns : action?.run;
   byId('card-action').hidden = !cardAction;
   text('card-action', action?.label ?? t('When will this sky return?'));
+  byId('birthday-button').hidden = telling !== 'birth';
   if (byId('card-text').innerText !== lines.join('\n')) {
     byId('card-text').replaceChildren(...lines.map((line) => Object.assign(document.createElement('p'), { textContent: line })));
   }
@@ -687,6 +689,19 @@ function askReturns(): void {
     // Without a connection it cannot be fetched. The buttons stay, to try again.
   });
 }
+
+/** The days on which a birth tithi falls each year. */
+let birthdays: BirthdayPage | undefined;
+byId('birthday-button').addEventListener('click', () => {
+  const of = birth?.of;
+  if (!of) return;
+  void import('./ui/birthday.ts').then(({ setUpBirthdays }) => {
+    birthdays ??= setUpBirthdays({ place: () => birth?.before ?? session.state.place, method: () => method, show: showComing, back: showBirth });
+    birthdays.open(of);
+  }).catch(() => {
+    // Without a connection it cannot be fetched. The button stays, to try again.
+  });
+});
 byId('returns-button').addEventListener('click', askReturns);
 byId('card-action').addEventListener('click', () => cardAction?.());
 
@@ -701,7 +716,10 @@ for (const id of ['share-button', 'card-share']) {
       share ??= setUpShare({
         scene: drawn,
         look,
-        shown: () => ({ instant, method, place: session.state.place, birth: birth?.of, title: typeof telling === 'function' ? telling().title : undefined }),
+        shown: () => {
+          const card = typeof telling === 'function' ? telling() : undefined;
+          return { instant, method, place: session.state.place, birth: birth?.of, title: card?.title, picture: card?.picture };
+        },
         redraw: () => {
           drawn.setSky(sky, nakshatraAt(instant, method).number);
           drawn.render(look);

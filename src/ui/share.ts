@@ -9,6 +9,7 @@ import type { Look } from '../sky/look.ts';
 import type { SkyScene, View } from '../sky/scene.ts';
 import { darkTime } from '../sky/tonight.ts';
 import type { Birth } from './birth-dialog.ts';
+import type { Card } from './card.ts';
 import { closeDialog, showDialog } from './dialog.ts';
 import { byId } from './dom.ts';
 import { bengaliDateText, civilDay, clock, fullDate, onDay } from './format.ts';
@@ -28,6 +29,8 @@ interface Shown {
   readonly birth: Birth | undefined;
   /** What the card tells of, if it is a day that is coming. */
   readonly title: string | undefined;
+  /** What to write in place of the title, the time and the place. */
+  readonly picture: Card['picture'];
 }
 
 interface Host {
@@ -51,9 +54,9 @@ interface Words {
 }
 
 /** What the leaf says. A place read from the device, or typed as numbers, is never named. */
-function wordsOf({ instant, method, place, birth, title }: Shown, tonight: boolean, born: boolean): Words {
-  const lines: string[] = [];
-  if (!birth || born) {
+function wordsOf({ instant, method, place, birth, title, picture }: Shown, tonight: boolean, born: boolean): Words {
+  const lines: string[] = [...(picture?.lines ?? [])];
+  if (!picture && (!birth || born)) {
     const timed = !birth || birth.timeKnown;
     lines.push(timed ? `${fullDate(instant)}, ${clock(instant)}` : fullDate(instant));
     const named = place.source !== 'device' && place.name !== 'Typed coordinates';
@@ -66,7 +69,7 @@ function wordsOf({ instant, method, place, birth, title }: Shown, tonight: boole
     return spans(kind, onDay(day, 0), onDay(day + 1, 0), method).map(({ number }) => name(number)).join(' / ');
   };
   return {
-    title: birth ? t('The sky at this birth') : title ?? (tonight ? t('Tonight’s sky') : t('The sky')),
+    title: birth ? t('The sky at this birth') : picture?.title ?? title ?? (tonight ? t('Tonight’s sky') : t('The sky')),
     lines,
     readings: [
       [t('Tithi'), reading('tithi', tithiAt, tithiName)],
@@ -193,7 +196,7 @@ export function setUpShare({ scene, look, shown, redraw }: Host): SharePicture {
     problem.hidden = true;
     const now = shown();
     const { latitude, longitude } = now.place;
-    const subject: Shown = tonight ? { ...now, instant: eveningTime(now), title: undefined } : now;
+    const subject: Shown = tonight ? { ...now, instant: eveningTime(now), title: undefined, picture: undefined } : now;
     for (const button of byId('share-which').querySelectorAll('button')) button.setAttribute('aria-pressed', String((button.value === 'tonight') === tonight));
     const words = wordsOf(subject, tonight, born.checked);
 
@@ -271,7 +274,8 @@ export function setUpShare({ scene, look, shown, redraw }: Host): SharePicture {
     open: () => {
       const { birth } = shown();
       tonight = false;
-      born.checked = true;
+      // They are shown only to those the visitor chooses.
+      born.checked = false;
       byId('share-which').hidden = birth !== undefined;
       byId('share-details').hidden = !birth;
       showDialog(dialog);

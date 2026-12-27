@@ -478,9 +478,9 @@ Burgess also found that the bija does not mend the first: the Moon's node is sti
 
 The places are those of the engine. The rule for what counts as a return is the site's own and has no source: Jupiter and Saturn back in the same rashis, and within that time the day on which most of the others match. It is in `src/panjika/returns.ts`. The search reckons that Jupiter never moves more than 0.28° in a day and Saturn never more than 0.15°, which a test checks over every day from 1600 to 2400.
 
-## Tithi birthday (M12, planned)
+## Tithi birthday (M12)
 
-Read on page images on 2026-12-27. Nothing here is in the code yet.
+Read on page images on 2026-12-27. Used in `src/panjika/lunar-month.ts` and `src/panjika/tithi-birthday.ts`.
 
 | Question | Rule | Where |
 |---|---|---|
@@ -492,7 +492,11 @@ Read on page images on 2026-12-27. Nothing here is in the code yet.
 | Which month is adhika | The lunar month, from new moon to new moon, in which the Sun enters no rashi. It takes the name of the month after it | Sewell and Dikshit, *The Indian Calendar*, 1896, art. 45 and 48, pp. 25 and 28, and *Dharmasindhu*, p. 7 |
 | Name of a month | The one in which the Sun enters Mesha is Chaitra, and so on | Sewell and Dikshit, art. 44, p. 25 |
 
-The scans on archive.org are `dharmasindhu-marathi` (images `n342` and `n27`), `mFzl_nirnaya-sindhu-of-kamalakara-bhatta-with-commentary-by-narayan-ram-acharya-serie` (`n218`) and `indiancalendarwi00sewerich` (`n40` and `n43`).
+The scans on archive.org are `dharmasindhu-marathi` (images `n342` and `n27`), `mFzl_nirnaya-sindhu-of-kamalakara-bhatta-with-commentary-by-narayan-ram-acharya-serie` (`n218`) and `indiancalendarwi00sewerich` (`n40` and `n43`). Its Table I, pp. xcvi, xcviii and c (`n217`, `n219` and `n221`), lists the extra months that `tests/panjika/lunar-month.test.ts` checks.
+
+The days kept by Ramakrishna Math, Kamarpukur, which `tests/panjika/tithi-birthday.test.ts` checks, are from its lists of celebrations for [2026-27](https://kamarpukur.rkmm.org/Festival%20Calendar%20-2026-27%20-English-%20.pdf) and [2025-26](https://kamarpukur.rkmm.org/Festival%20Calendar%20-2025-26-%20English.pdf), read as text on 2026-12-27. They follow the Vishuddha Siddhanta panjika, not the Surya Siddhanta.
+
+**The site's own:** the warning when the Sun enters a rashi within half a day of the deciding new moon, and what is shown when a tithi comes twice in a Bengali month or not at all.
 
 **Not found:** a Bengali rule read at its source. The *Nirnayasindhu* quotes Raghunandana's *Tithitattva*, which Bengal follows, for the rites of the day, but no scan of that book was found. Nor does either book say what to do when the tithi is running at no sunrise.
 

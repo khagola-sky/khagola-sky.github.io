@@ -11,7 +11,6 @@ A free public website. It opens on a 3D sky. The visitor sees where the Sun, Moo
 Not now, and not to be built or scaffolded without the owner's go-ahead:
 
 - Phase 3: each visitor leaves a permanent light. This needs a server.
-- M12 (tithi birthdays): planned in `docs/PLAN.md`. The owner OK'd building on 2026-12-27, one at a time. Eclipses (M10) and sky returns (M11) are done. Stop after each one.
 
 ## How to work
 
@@ -98,7 +97,7 @@ The owner asked on 2026-12-26 for the sky over the phone's camera, kept as smoot
 The owner asked on 2026-12-26 for a sky that can be sent as a picture.
 
 1. The picture is made on the device in `src/ui/share.ts`. Nothing is uploaded, and only the visitor's tap hands it to another app or saves it.
-2. Never name a place read from the device, or its coordinates, in it. A birth can be shared without its date, time and place. From M12 on they are hidden unless ticked (owner, 2026-12-27).
+2. Never name a place read from the device, or its coordinates, in it. A birth can be shared without its date, time and place. They are hidden unless ticked (owner, 2026-12-27). A tithi birthday's picture never tells the year of birth, the age or the place.
 3. It carries the notice about vrata and puja and the site's address, and drops with the page.
 4. `tests/ui/share.spec.ts` proves these.
 

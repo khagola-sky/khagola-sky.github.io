@@ -170,6 +170,25 @@ for (const [path, width, height] of PAGES) {
       await page.locator('#card-close').click();
       await page.locator('#now').click();
     }
+    await page.locator('#birth-button').click();
+    await page.locator('#birth-day').fill('15');
+    await page.locator('#birth-month').selectOption('8');
+    await page.locator('#birth-year').fill('1990');
+    // More than one tithi makes the longest page.
+    await page.locator('#birth-time-unknown').check();
+    await page.locator('#birth-place').fill('Kolkata');
+    await page.locator('#birth-places button').first().click();
+    await page.locator('#birth-show').click();
+    await page.clock.runFor(300);
+    await check('a birth');
+    await page.locator('#birthday-button').click();
+    await expect(page.locator('#birthday-list button').first()).toBeVisible();
+    await check('tithi birthdays');
+    await page.locator('#birthday-list button').first().click();
+    await page.clock.runFor(300);
+    await check('the sky of a tithi birthday');
+    await page.locator('#card-close').click();
+    await page.locator('#now').click();
     await page.locator('#cosmos-button').click();
     await expect(page.locator('#cosmos')).toBeVisible();
     await check('cosmos, the egg');

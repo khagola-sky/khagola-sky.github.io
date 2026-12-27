@@ -16,7 +16,7 @@ Last updated 2026-12-27.
 | M8. Point the phone at the sky | Lock to motion is done, and the owner finds it smooth on their phone. The camera view is done, not yet tried on a real phone | M7 |
 | M10. Grahan (eclipses) | Done 2026-12-27, not yet tried on a real phone | M9 and the live location mode |
 | M11. When will this sky return? | Done 2026-12-27, not yet tried on a real phone | M6. Not M10 |
-| M12. Tithi birthday | Planned 2026-12-27, waiting for the owner's go | M6 and M9. Not M10 or M11 |
+| M12. Tithi birthday | Done 2026-12-27, not yet tried on a real phone | M6 and M9. Not M10 or M11 |
 
 Each milestone is built on a sub-branch, checked there, merged to `main` and pushed. There are no pull requests. Pushing to `main` publishes the site.
 
@@ -253,41 +253,34 @@ Which day a tithi is set against follows a printed rule: see [SOURCES.md](SOURCE
 
 ## M12. Tithi birthday
 
-**Status: planned, not started.** Asked for on 2026-12-27.
+**Status: done 2026-12-27.** Asked for the same day, and the owner gave the go after the sky returns.
 
-**What the visitor gets:** from a birth sky, the date on which the birth tithi falls this year and in the years ahead, and why that day. It is given by both months (owner, 2026-12-27), each named in full: the tithi of the lunar month, and the tithi of the Bengali month. Where both fall on one date, it is shown once. It can be shared as a picture.
+**What the visitor gets:** a "Tithi birthday" button on the card of a birth. It lists the coming days on which the birth tithi falls, for ten years, and the last that has passed. Each is given by the lunar month and by the Bengali month (owner, 2026-12-27), or once where both fall on one day. A tap opens the sky of that day, and it can be shared as a picture.
 
-**The rule.** Two old books were read, and they differ. The *Nirnayasindhu* takes the day at whose sunrise the tithi is running. The *Dharmasindhu* first looks for the day that also has the birth nakshatra, and takes the day before when the tithi runs less than 96 minutes past sunrise. Both are in [SOURCES.md](SOURCES.md#tithi-birthday-m12-planned). In a year when the birth month comes twice, it is the natural month and not the adhika.
+**The rule.** Two old books were read, and they differ. The page goes by the *Nirnayasindhu*: the day at whose sunrise the tithi is running. Where the *Dharmasindhu* gives another day, it is shown too. Both are in [SOURCES.md](SOURCES.md#tithi-birthday-m12). In a year when the birth month comes twice, it is the natural month and not the adhika.
 
-**Ready first**
+**Choices made** (the defaults of the plan, which the owner approved, all hold)
+- A tithi at two sunrises goes by the *Dharmasindhu*'s rule. One at no sunrise is kept on the day in which it begins and ends.
+- The sunrise is that of the place in use now, not of the birth.
+- Without a time of birth, every tithi that ran that day is listed, with five years each.
+- A tithi that comes twice in a Bengali month gets both dates. One that has no day in it gets the lunar date alone, and the page says so. No source for this was found, and the page says that too.
+- When the Sun enters a rashi within half a day of the new moon that decides the month, the page warns that another panjika may name the months differently.
+- In any shared picture of a birth, the date, time and place are now hidden unless ticked, and asked anew each time. The picture of a tithi birthday has the tithi, the month and the coming date. It has no year of birth, age, clock time or place.
 
-| Needs | Ready? |
-|---|---|
-| Birth sky, tithi ends, sunrises and the shared picture | Yes |
-| The rule for the day | Yes, with the gaps named in SOURCES.md |
-| Bengali months | Yes |
-| Lunar months, with adhika and kshaya | No. The site has only the Bengali solar months. The rule is read, and a test can use the table of adhika months in *The Indian Calendar* |
+**Files:** `src/panjika/lunar-month.ts`, `src/panjika/tithi-birthday.ts`, `src/ui/birthday.ts` and `birthday.css`, `src/ui/make.ts` (shared with the eclipses and returns), `src/ui/card.ts`, `src/ui/share.ts`, `src/main.ts`, `index.html`, `src/style.css`, `tests/panjika/lunar-month.test.ts`, `tests/panjika/tithi-birthday.test.ts`, `tests/ui/birthday.spec.ts`, and additions to `share.spec.ts` and `sizes.spec.ts`.
 
-**Files:** new `src/panjika/lunar-month.ts`, `src/panjika/tithi-birthday.ts` and `src/ui/birthday.ts`. Changed: `src/ui/card.ts`, `src/ui/share.ts`, `index.html`, `src/style.css`, `src/text/words-bn.ts`. New tests `tests/panjika/lunar-month.test.ts` and `tests/panjika/tithi-birthday.test.ts`, with additions to `tests/ui/share.spec.ts` and `tests/ui/birth.spec.ts`.
+**Verified**
+- The extra months of 1806 to 1900, all 36, and the lost Pausha of 1822 are those of Table I in *The Indian Calendar*, read on page images.
+- The births of Sri Ramakrishna, Swami Vivekananda and Sri Sarada Devi come out with the tithi and month by which Ramakrishna Math keeps them.
+- Of 44 dates in the Math's lists for 2025-26 and 2026-27, 42 agree. The other two are one day later here: 21 April 2026 and 28 January 2027, Swamiji's birthday. The Math goes by the Vishuddha Siddhanta panjika, which uses modern places.
+- By tests in emulated browsers: opening a day, going back, a birth without a time, nothing left when the page is left, nothing typed for the birth in any request, no birth details in the pictures, and Bengali. Screenshots at 360x800, 800x360 and 1440x900.
 
-**What could break**
-- A month that is adhika by one panjika may not be by another, when the Sun enters a rashi close to the new moon. The page says so for such a year.
-- The birth's own month is worked out by the site and so carries the same doubt.
-- Privacy: the picture must not give the birth date away. A tithi birthday shows the tithi, the month and the coming date, and never the year of birth or the age.
+**Not verified**
+- The dates by the Bengali month, against any family's or panjika's own.
+- The *Dharmasindhu*'s day, against any worked example.
+- A real phone, and the Bengali by a fluent reader.
 
-**Testing on a phone:** enter a birth, open its tithi birthday, and compare with a date the family keeps. Share it to WhatsApp and check that no birth details are in the picture. Then share a plain birth sky and check the same.
-
-**Open questions**
-
-| Question | Default |
-|---|---|
-| Which of the two books? | The day at sunrise, as "Coming up" already does. When the other book gives another day, that is shown below it |
-| Tithi at two sunrises, on which the first book is silent | The *Dharmasindhu*'s rule |
-| Tithi at no sunrise, on which both are silent | The day in which it begins and ends, as in "Coming up" |
-| Whose sunrise? | That of the place in use now, not of the birth |
-| Birth time not known | Every tithi that ran that day, each with its date |
-| The tithi comes twice in a Bengali month, or not at all, as the month is longer or shorter than the Moon's round | Twice: show both dates. Not at all: say so, and show the lunar one. No source for this was found |
-| Birth details in a shared picture | Hidden unless ticked, for this and for the birth sky, which shows them today |
+**Testing on a phone:** enter a birth, tap "Tithi birthday", and compare with a date the family keeps. Share it to WhatsApp and check that no birth details are in the picture. Then share a plain birth sky and check the same.
 
 ## Risks
 

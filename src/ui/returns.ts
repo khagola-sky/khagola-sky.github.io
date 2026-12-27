@@ -9,6 +9,7 @@ import type { Birth } from './birth-dialog.ts';
 import type { Card } from './card.ts';
 import { closeDialog, showDialog } from './dialog.ts';
 import { clock, fullDate, inZone, zone } from './format.ts';
+import { make, makeCloser } from './make.ts';
 import { grahaName, rashiName } from './names.ts';
 import { t } from './text.ts';
 
@@ -42,26 +43,12 @@ interface Asked {
   readonly leftOut: readonly GrahaId[];
 }
 
-function make<K extends keyof HTMLElementTagNameMap>(tag: K, properties: Partial<HTMLElementTagNameMap[K]> = {}, ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
-  const element = Object.assign(document.createElement(tag), properties);
-  element.append(...children);
-  return element;
-}
-
 const names = (ids: readonly GrahaId[]) => ids.map(grahaName).join(', ');
 const withKetu = (ids: readonly Counted[]): GrahaId[] => (ids.includes('rahu') ? [...ids, 'ketu'] : [...ids]);
 
 /** Fills the page of returns. Fetched when it is first asked for. */
 export function setUpReturns({ place, method, sky, show, back }: Host): ReturnsPage {
-  const closer = make('button', { type: 'button', className: 'close icon' });
-  closer.setAttribute('aria-label', t('Close'));
-  const cross = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  cross.setAttribute('viewBox', '0 0 24 24');
-  cross.setAttribute('aria-hidden', 'true');
-  const strokes = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  strokes.setAttribute('d', 'M6.5 6.5l11 11M17.5 6.5l-11 11');
-  cross.append(strokes);
-  closer.append(cross);
+  const closer = makeCloser();
   const which = make('p', { id: 'returns-which' });
   const said = make('p', { id: 'returns-said', role: 'status' });
   const list = make('div', { id: 'returns-list' });

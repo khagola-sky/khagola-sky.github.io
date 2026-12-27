@@ -21,6 +21,8 @@ export interface Card {
   readonly verse?: Verse;
   /** Something more to do from here. */
   readonly action?: { readonly label: string; readonly run: () => void };
+  /** What a shared picture says instead of the time and the place. */
+  readonly picture?: { readonly title: string; readonly lines: readonly string[] };
 }
 
 export interface Moment {
