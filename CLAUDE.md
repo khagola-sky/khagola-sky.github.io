@@ -53,7 +53,7 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 
 The owner asked on 2026-12-27 for a mode that follows the visitor as often and as exactly as the device allows, once they accept what it costs.
 
-1. It is a button of its own. It first opens our own panel, which names how often, how exact, battery and heat. Only "I accept, turn it on" starts it, and the panel shows every time it is turned on.
+1. It is a button of its own. It first opens a screen of its own, which names battery, heat, how often and how exact. That it stays off until accepted, and the button to accept, are always in view there (owner, 2026-12-27). Only "I accept, turn it on" starts it, and the panel shows every time it is turned on.
 2. Only this mode uses watchPosition, with high accuracy and no old readings. A web page cannot set a polling rate, so never claim one.
 3. While it is on, the place button says so, with how far off it may be. "Stop live location" ends it and rounds the last place to 2 decimals.
 4. It rests while the page is hidden, the cosmos is open or a birth is shown, and goes on after. Picking another place, forgetting or leaving the page ends it.

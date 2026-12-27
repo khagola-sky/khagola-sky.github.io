@@ -77,14 +77,14 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Updated at {0}': 'শেষ নেওয়া হয়েছে {0}',
   'Last read at {0}. Not being accessed now': 'শেষ নেওয়া হয়েছে {0}। এখন আর নেওয়া হচ্ছে না',
   'Your device cannot find its location just now. It keeps trying. Near a window or outdoors is best.': 'এই মুহূর্তে লোকেশন পাওয়া যাচ্ছে না। চেষ্টা চলছে। জানলার কাছে বা খোলা জায়গায় গেলে সুবিধে হবে।',
-  'Before you turn on live location': 'লাইভ লোকেশন চালু করার আগে জেনে নিন',
-  'What it does:': 'কী করে:', 'it follows where you are, and keeps the sky set to that spot as you move.': 'আপনি যেখানে যান, আকাশটাও সেই জায়গার মতো করে বদলে যায়।',
+  'Live location needs your OK': 'লাইভ লোকেশন চালু করতে আপনার সম্মতি চাই', 'It stays off until you accept.': 'আপনি রাজি না হওয়া পর্যন্ত এটা বন্ধই থাকবে।',
+  'You need to accept it first': 'আগে আপনাকে রাজি হতে হবে',
+  'It keeps the sky set to where you are as you move. It rests while the screen is off, or while you are in another tab, another app or Cosmos, and goes on when you come back to the sky. Unless you are travelling, ‘Use my location’ is enough.':
+    'আপনি যেখানে যান, আকাশটাও সেই জায়গার মতো করে বদলে যায়। স্ক্রিন বন্ধ থাকলে, অন্য ট্যাবে বা অ্যাপে গেলে, কিংবা ব্রহ্মাণ্ড দেখার সময় এটা থেমে থাকে। আকাশে ফিরে এলে আবার চলে। পথে না থাকলে ‘আমার লোকেশন ব্যবহার করুন’-ই যথেষ্ট।',
   'How often:': 'কতবার:', 'as often as your device allows, often about once a second, until you stop it.': 'আপনার ফোন যত ঘনঘন দিতে পারে, অনেক সময় সেকেন্ডে একবার। আপনি বন্ধ না করা পর্যন্ত চলতেই থাকে।',
   'How exact:': 'কতটা সঠিক:', 'as exact as your device can be. Your precise spot is used, not rounded to 1 km.': 'আপনার ফোন যতটা সঠিকভাবে পারে। এখানে ১ কিলোমিটারের মাপে নয়, আপনি ঠিক যেখানে আছেন সেই জায়গাটাই নেওয়া হয়।',
   'Battery:': 'ব্যাটারি:', 'it will run down noticeably faster, because GPS stays on.': 'GPS সারাক্ষণ চালু থাকে, তাই চার্জ বেশ তাড়াতাড়ি ফুরোবে।',
   'Heat:': 'গরম হওয়া:', 'your phone may get warm, more so in the sun, while charging, or with the camera open. If it gets hot, stop.': 'ফোন গরম হতে পারে। রোদে, চার্জে বসানো থাকলে বা ক্যামেরা খোলা থাকলে আরও বেশি। খুব গরম হয়ে গেলে বন্ধ করে দিন।',
-  'It rests while the screen is off, or while you are in another tab, another app or Cosmos, and goes on when you come back to the sky. Unless you are travelling, ‘Use my location’ is enough.':
-    'স্ক্রিন বন্ধ থাকলে, অন্য ট্যাবে বা অ্যাপে গেলে, কিংবা ব্রহ্মাণ্ড দেখার সময় এটা থেমে থাকে। আকাশে ফিরে এলে আবার চলে। পথে না থাকলে ‘আমার লোকেশন ব্যবহার করুন’-ই যথেষ্ট।',
   'I accept, turn it on': 'আমি রাজি, চালু করুন',
 
   // Panjika
