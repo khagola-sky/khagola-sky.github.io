@@ -4,13 +4,14 @@ Read this first, then `docs/PLAN.md` for status and open questions, and `docs/SO
 
 ## What it is
 
-A free public website. It opens on a 3D sky. The visitor sees where the Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu are now, computed by the bija-corrected Surya Siddhanta (SS). They can scrub time, watch tithi and nakshatra change, and read what each one means. The owner dropped the modern astronomy overlay on 2026-12-25. The substance is the point: every effect must come from a computed value.
+A free public website. It opens on a 3D sky. The visitor sees where the Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu are now, computed by the bija-corrected Surya Siddhanta (SS). They can scrub time, watch tithi and nakshatra change, and read what each one means. The owner dropped the modern astronomy overlay on 2026-12-25. Eclipses are the one exception (owner, 2026-12-27): there the real times stand beside the text's. The substance is the point: every effect must come from a computed value.
 
 **Cosmos** (built 2026-12-25) is a zoom out into the world of Srimad-Bhagavatam Canto 5, in `src/cosmos`. It is a different model from the SS, so it stays a clearly labelled change of view, never blended into one map. Its measures come from Canto 5, and above Dhruva from the Vishnu Purana. Other cantos describe Kailasa, Svarga, the other eggs, Vishnu, Vaikuntha and Shivaloka. Each has its verse in docs/SOURCES.md, and its cards say what the text leaves open.
 
 Not now, and not to be built or scaffolded without the owner's go-ahead:
 
 - Phase 3: each visitor leaves a permanent light. This needs a server.
+- M10 to M12 (eclipses, sky returns, tithi birthdays): planned in `docs/PLAN.md`. Each needs its own go.
 
 ## How to work
 
@@ -86,7 +87,7 @@ The owner asked on 2026-12-26 for the sky over the phone's camera, kept as smoot
 The owner asked on 2026-12-26 for a sky that can be sent as a picture.
 
 1. The picture is made on the device in `src/ui/share.ts`. Nothing is uploaded, and only the visitor's tap hands it to another app or saves it.
-2. Never name a place read from the device, or its coordinates, in it. A birth can be shared without its date, time and place.
+2. Never name a place read from the device, or its coordinates, in it. A birth can be shared without its date, time and place. From M12 on they are hidden unless ticked (owner, 2026-12-27).
 3. It carries the notice about vrata and puja and the site's address, and drops with the page.
 4. `tests/ui/share.spec.ts` proves these.
 

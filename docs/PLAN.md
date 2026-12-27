@@ -14,8 +14,13 @@ Last updated 2026-12-27.
 | M7. The cosmos of Bhagavatam Canto 5 | Done, not yet tried on a real phone | M6 |
 | M9. Coming up, and sharing a sky | Done, not yet tried on a real phone | M8 |
 | M8. Point the phone at the sky | Lock to motion is done, and the owner finds it smooth on their phone. The camera view is done, not yet tried on a real phone | M7 |
+| M10. Grahan (eclipses) | Planned 2026-12-27, waiting for the owner's go | M9 |
+| M11. When will this sky return? | Planned 2026-12-27, waiting for the owner's go | M6. Not M10 |
+| M12. Tithi birthday | Planned 2026-12-27, waiting for the owner's go | M6 and M9. Not M10 or M11 |
 
 Each milestone is built on a sub-branch, checked there, merged to `main` and pushed. There are no pull requests. Pushing to `main` publishes the site.
+
+M10, M11 and M12 are built one at a time, in that order unless the owner picks another. Each has its own open questions, and the defaults there hold unless the owner says otherwise.
 
 Work stops after each milestone. The next one starts only when the owner gives their OK (decided 2026-12-25).
 
@@ -192,6 +197,135 @@ Which day a tithi is set against follows a printed rule: see [SOURCES.md](SOURCE
 - The Bengali, by a fluent reader.
 
 **The opening behind the panel (2026-12-26):** on the owner's phone the panel covered the opening's last line. Their browser draws behind Android's buttons, and the room this takes was not counted, so the taller panel reached the words. It is counted now, and the opening is set smaller on pages under 700 px high. **Verified** in Chrome with the same page size and made-up buttons, in both languages. **Not verified:** the phone itself.
+
+## M10. Grahan
+
+**Status: planned, not started.** Asked for on 2026-12-27.
+
+**What the visitor gets:** coming eclipses in "Coming up", and past ones behind a tap. A tap plays one in the sky: the shadow moves in, reaches the most it covers, and leaves. Each shows the Surya Siddhanta's time beside the real one, with the gap in minutes. For the Sun, it goes by the place already set and says when nothing can be seen from there.
+
+**What a throwaway test found.** The rules of chapters iv and v were tried on 1950-2049, with real eclipses from `astronomy-engine`. The trial reproduced Burgess's lunar example of 1860: the same sizes, and the time within 90 seconds.
+
+| Gupta Press numbers | Real | Found | Missed | False |
+|---|---|---|---|---|
+| Moon, partial or total | 145 | 129 | 16 | 38, all of them on days when the Moon really met only the faint outer shadow |
+| Sun, seen from Kanchrapara | 36 | 31 | 5 | 7 |
+
+- Lunar times: from 80 minutes early to 52 late. Solar: from 124 early to 53 late.
+- Of 87 real total lunar eclipses it calls 57 total, and it calls 12 partial ones total.
+- The plain numbers do worse: 23 lunar and 13 solar missed.
+- An example: on 2 August 2027 the Surya Siddhanta covers 0.71 of the Sun's width at Kanchrapara at 5:31 pm. In truth about 5% of its disc is covered, at 4:43 pm.
+- On 12 January 2028 it misses a real partial eclipse of the Moon.
+
+So the text cannot be trusted alone to say that an eclipse will happen. This is why the page must show both.
+
+**Ready first**
+
+| Needs | Ready? |
+|---|---|
+| Chapters iv to vi on page images | Yes, read 2026-12-27. See [SOURCES.md](SOURCES.md#eclipses-m10-planned) |
+| Sun, Moon, node and tithi ends | Yes |
+| Real eclipses | Yes, in the package that gives sunrise. It adds to what is loaded, so only when the panel opens |
+| A published catalogue | Yes, NASA's pages open from here |
+| The shadow, the Moon's shift for the place, and true sizes in the drawing | No. The Sun and Moon are drawn enlarged, so they would touch too early |
+
+**Files:** new `src/engine/eclipse.ts`, `src/modern/eclipse.ts`, `src/ui/grahan.ts` and `src/sky/shadow.ts`. Changed: `src/panjika/coming.ts`, `src/ui/coming.ts`, `src/sky/` where the Sun and Moon are drawn, `index.html`, `src/style.css`, `src/text/words-bn.ts`. New tests `tests/engine/eclipse.test.ts` and `tests/ui/grahan.spec.ts`, with a fixture from the catalogue. The report of every miss goes into `docs/VERIFICATION.md`.
+
+**What could break**
+- Someone may trust the text's time and look at the Sun. The eye-safety line stands next to every solar eclipse, in both languages.
+- The shader for the shadow on Windows, which refuses some without saying so. The Windows check must draw it.
+- The size of the first load, and the smoothness of "Coming up", if eclipses are worked out before they are needed.
+- The rule against modern values on the site. `CLAUDE.md` now allows this one exception.
+
+**Testing on a phone:** open a lunar eclipse from the list and play it. Is it smooth? Pinch while it plays. Do the same for the Sun, from Kanchrapara and from London. Read both times without turning the phone.
+
+**Open questions**
+
+| Question | Default |
+|---|---|
+| Which eclipses are listed? | Every one that either finds, marked "both", "only by the Surya Siddhanta" or "real, but the Surya Siddhanta misses it" |
+| Which one plays? | The Surya Siddhanta's, as this is its sky. The real times stand beside it. One it misses shows its times and does not play |
+| Who says whether it can be seen from here? | The real one |
+| Which numbers? | Those in use on the site. Tests cover both sets |
+| How are they drawn? | Up close at true size, as a view of its own over the sky |
+| How far back and ahead? | 10 years each way, then more on a tap |
+
+## M11. When will this sky return?
+
+**Status: planned, not started.** Asked for on 2026-12-27.
+
+**What the visitor gets:** from the sky now or a birth sky, the days when the grahas last stood in the same rashis and will again. Each says which match and which do not. A tap opens that sky.
+
+**What a throwaway test found**, over 1600 to 2400, the years the site covers:
+
+- All nine never match again, for tonight or for any of 96 sample dates from 1940 to 2035. Rahu and Ketu always face each other, so they count as one, which leaves eight.
+- Jupiter and Saturn return together 7 to 12 times for every sample date, about once in 60 years.
+- On the best day of those returns, 5 to 7 of the eight match. Every sample date had one still to come, and 95 of the 96 had one before it.
+- For 27 December 2026 the best is 20 December 1967: all but Rahu (with Ketu) and Mars. The next is 23 December 2086: all but Rahu, Mars and Venus.
+
+**What counts as a return (proposed):** Jupiter and Saturn, the slow ones, in the same rashis. Within each such stretch of time, the day on which most of the others match. Where days tie, Rahu counts first, then Mars, the Sun, Venus, Mercury and the Moon. The best matches come first.
+
+**Ready first**
+
+| Needs | Ready? |
+|---|---|
+| Places of all grahas on any date | Yes |
+| Opening the sky at a date, and birth skies | Yes |
+| A search that does not freeze a phone | No. 800 years day by day took 3 seconds here, so far longer on a phone. Finding the stretches of Jupiter and Saturn in steps of 10 days, and only then the days within them, is a small part of that. It runs in short slices, and results appear as they are found |
+
+**Files:** new `src/panjika/returns.ts` and `src/ui/returns.ts`. Changed: `index.html`, `src/main.ts`, `src/ui/card.ts`, `src/style.css`, `src/text/words-bn.ts`. New tests `tests/panjika/returns.test.ts`, which compares the quick search with the slow one, and `tests/ui/returns.spec.ts`, which measures the longest pause.
+
+**What could break**
+- "Return" can sound like a promise about a life. The words say only where the grahas stand.
+- A birth time that is not known moves the Moon across rashis. The Moon is then left out, and the page says so.
+- Changing the numbers in use changes the results. They are worked out again.
+
+**Testing on a phone:** ask from tonight's sky and drag the sky while it searches. Does it stick? Tap a result, look round, then go back to the list. Do the same from a birth.
+
+**Open questions**
+
+| Question | Default |
+|---|---|
+| Is Jupiter with Saturn the right test? | Yes. With Rahu as well, more than half of the dates tested never return |
+| How many are shown? | The best one before and the best one after, then all in order of date |
+| Where is the button? | On the birth card, and in the panel of the time strip |
+
+## M12. Tithi birthday
+
+**Status: planned, not started.** Asked for on 2026-12-27.
+
+**What the visitor gets:** from a birth sky, the date on which the birth tithi falls this year and in the years ahead, and why that day. It can be shared as a picture.
+
+**The rule.** Two old books were read, and they differ. The *Nirnayasindhu* takes the day at whose sunrise the tithi is running. The *Dharmasindhu* first looks for the day that also has the birth nakshatra, and takes the day before when the tithi runs less than 96 minutes past sunrise. Both are in [SOURCES.md](SOURCES.md#tithi-birthday-m12-planned). In a year when the birth month comes twice, it is the natural month and not the adhika.
+
+**Ready first**
+
+| Needs | Ready? |
+|---|---|
+| Birth sky, tithi ends, sunrises and the shared picture | Yes |
+| The rule for the day | Yes, with the gaps named in SOURCES.md |
+| Lunar months, with adhika and kshaya | No. The site has only the Bengali solar months. The rule is read, and a test can use the table of adhika months in *The Indian Calendar* |
+
+**Files:** new `src/panjika/lunar-month.ts`, `src/panjika/tithi-birthday.ts` and `src/ui/birthday.ts`. Changed: `src/ui/card.ts`, `src/ui/share.ts`, `index.html`, `src/style.css`, `src/text/words-bn.ts`. New tests `tests/panjika/lunar-month.test.ts` and `tests/panjika/tithi-birthday.test.ts`, with additions to `tests/ui/share.spec.ts` and `tests/ui/birth.spec.ts`.
+
+**What could break**
+- A month that is adhika by one panjika may not be by another, when the Sun enters a rashi close to the new moon. The page says so for such a year.
+- The birth's own month is worked out by the site and so carries the same doubt.
+- Privacy: the picture must not give the birth date away. A tithi birthday shows the tithi, the month and the coming date, and never the year of birth or the age.
+
+**Testing on a phone:** enter a birth, open its tithi birthday, and compare with a date the family keeps. Share it to WhatsApp and check that no birth details are in the picture. Then share a plain birth sky and check the same.
+
+**Open questions**
+
+| Question | Default |
+|---|---|
+| Which of the two books? | The day at sunrise, as "Coming up" already does. When the other book gives another day, that is shown below it |
+| Tithi at two sunrises, on which the first book is silent | The *Dharmasindhu*'s rule |
+| Tithi at no sunrise, on which both are silent | The day in which it begins and ends, as in "Coming up" |
+| Whose sunrise? | That of the place in use now, not of the birth |
+| Birth time not known | Every tithi that ran that day, each with its date |
+| Lunar month or Bengali solar month? | Lunar, as in both books. Whether families in Bengal keep it by the solar month was not settled, so the owner may know better |
+| Birth details in a shared picture | Hidden unless ticked, for this and for the birth sky, which shows them today |
 
 ## Risks
 

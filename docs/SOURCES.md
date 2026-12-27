@@ -1,6 +1,6 @@
 # Sources
 
-Last updated 2026-12-25.
+Last updated 2026-12-27.
 
 "Verified" means that the value was read on a page image of the source, not in OCR text. All values below marked verified were read on 2026-12-25 on the scan named under "Main source".
 
@@ -429,6 +429,56 @@ The names that Bengali times carry, such as রাত and সকাল, start at
 Pages 17 and 18 were read on page images on 2026-12-26 (`n32` and `n33` of the item named above), and page 16 only as OCR text. Page 17 also says that many ceremonies go by a fixed part of the day, and so can fall on another day than this rule gives. The site says that and does not work them out.
 
 The beginnings and ends are the Surya Siddhanta's, as elsewhere on the site.
+
+## Eclipses (M10, planned)
+
+Read on page images of Burgess on 2026-12-27. Nothing here is in the code yet.
+
+| What | Value or rule | Verse | Page |
+|---|---|---|---|
+| Diameters | Sun 6,500 yojanas, Moon 480 | iv. 1 | 269 |
+| Apparent diameters | Each times its true daily motion, divided by its mean one. The Sun's is brought to the Moon's orbit by the ratio of their revolutions. 15 yojanas make a minute | iv. 2-3 | 271 |
+| Earth's shadow | 1,600 × Moon's true ÷ mean motion, less (Sun's corrected diameter − 1,600) × 480 ÷ 6,500, then ÷ 15 | iv. 4-5 | 273 |
+| When | At the end of Amavasya or Purnima, with the node near the Sun or the shadow. No limit in degrees is given | iv. 6-8 | 274-275 |
+| Amount covered | Half the sum of the two diameters, less the Moon's latitude. Total if greater than the body covered. None if the latitude is the greater | iv. 10-11 | 276 |
+| Half the duration, and of totality | √(half sum² − latitude²) and √(half difference² − latitude²), ÷ the difference of daily motions, repeated with the latitude of that moment | iv. 12-15 | 277-278 |
+| Middle | The end of the tithi. First and last contact lie before and after it | iv. 16-17 | 279 |
+| Covered at any moment | From the same triangle | iv. 18-21 | 279 |
+| Tilt of the picture | The deflection, from the hour angle and from the declination three signs ahead | iv. 24-25 | 280-281 |
+| Parallax in longitude | From the ecliptic point on the meridian and the height of the ecliptic, at most 4 nadis. Repeated until it settles | v. 3-9 | 288-293 |
+| Parallax in latitude | Sine of the ecliptic's zenith distance ÷ 70, in minutes, south or north | v. 10-12 | 293-295 |
+| Solar contacts | The parallax in longitude worked out again for each | v. 13-17 | 295-297 |
+| What can be seen | A twelfth of the Moon can be seen covered. Three minutes of the Sun cannot | vi. 13 | 304 |
+| Colour of the Moon | Dusky when less than half is covered, black when more, dark copper when emerging, tawny when total | vi. 23 | 306 |
+
+The Moon's greatest latitude, 270', and its node are already in use (i. 68, ii. 57).
+
+**Worked examples to test against**, both in Burgess's appendix, with plain numbers and no bhujantara:
+
+- Lunar, 6 February 1860, for Washington (pp. 433-448): Moon 34'41", shadow 90'30", latitude 16'25" south, 46'12" covered, so total. Opposition at 9:57:35 pm. First contact 50n 23v 4p, immersion 53n 20v 3p, emergence 56n 32v 4p, last contact 59n 29v 3p after midnight. The real eclipse was partial, 0.812, and opposition came at 9:27 pm.
+- Solar, 26 May 1854, for Williamstown (pp. 448-466): Burgess warns that his assistant's work has errors, so it can only be a rough check. It gives 19' covered, against a real 30'59".
+
+Burgess also found that the bija does not mend the first: the Moon's node is still nearly 2° off (p. 442).
+
+**Real eclipses:** `astronomy-engine`, already in the site, for the page. NASA's [lunar](https://eclipse.gsfc.nasa.gov/LEcat5/LE2001-2100.html) and [solar](https://eclipse.gsfc.nasa.gov/SEcat5/SE2001-2100.html) catalogues by Fred Espenak, for the tests. Both pages open from here.
+
+## Tithi birthday (M12, planned)
+
+Read on page images on 2026-12-27. Nothing here is in the code yet.
+
+| Question | Rule | Where |
+|---|---|---|
+| Which day of the year | The birth tithi, every year | *Dharmasindhu* of Kashinatha, with Marathi translation, 1886, p. 304 |
+| Tithi over two days | The day on which it meets the birth nakshatra. If both days do or neither does, the day at whose sunrise it is running, if it runs for more than two muhurtas (96 minutes) then. If less, the day before | Same |
+| Tithi over two days, by another book | The day at whose sunrise it is running | *Nirnayasindhu* of Kamalakara, p. 189, quoting the *Krityatattvarnava* |
+| The birth month comes twice | In the natural (shuddha) month, not the adhika | *Dharmasindhu*, p. 304 |
+| Born in a month that stands for two (kshaya) | In the first half of the tithi, the first of the two months. In the second half, the second | *Dharmasindhu*, p. 7 |
+| Which month is adhika | The lunar month, from new moon to new moon, in which the Sun enters no rashi. It takes the name of the month after it | Sewell and Dikshit, *The Indian Calendar*, 1896, art. 45 and 48, pp. 25 and 28, and *Dharmasindhu*, p. 7 |
+| Name of a month | The one in which the Sun enters Mesha is Chaitra, and so on | Sewell and Dikshit, art. 44, p. 25 |
+
+The scans on archive.org are `dharmasindhu-marathi` (images `n342` and `n27`), `mFzl_nirnaya-sindhu-of-kamalakara-bhatta-with-commentary-by-narayan-ram-acharya-serie` (`n218`) and `indiancalendarwi00sewerich` (`n40` and `n43`).
+
+**Not found:** a Bengali rule read at its source. The *Nirnayasindhu* quotes Raghunandana's *Tithitattva*, which Bengal follows, for the rites of the day, but no scan of that book was found. Nor does either book say what to do when the tithi is running at no sunrise.
 
 ## Towns for a birth
 
