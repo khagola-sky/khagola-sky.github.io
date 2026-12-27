@@ -132,6 +132,7 @@ for (const [path, width, height] of PAGES) {
       if (name === 'place') {
         await page.locator('#live-location').click();
         await check('before live location');
+        await expect(page.locator('#live-accept')).toBeInViewport({ ratio: 1 });
         await page.locator('#live-accept').click();
         await expect(page.locator('#place-now')).toContainText(path === '/' ? '26.18765' : '২৬.১৮৭৬৫');
         await check('live location');

@@ -319,9 +319,14 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 #cities button[aria-pressed="true"]::after { content: ""; flex: none; width: 6px; height: 11px; margin: -4px 5px 0 0; border: solid; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
 summary { padding: 11px 0; line-height: 22px; color: var(--red); cursor: pointer; }
 #place-actions, .row { display: flex; flex-wrap: wrap; gap: 8px; }
-#consent, #live-consent { display: grid; gap: 10px; padding: 12px 14px 14px; border: 1px solid var(--edge); border-radius: 8px; }
-#consent h3, #live-consent h3 { margin: 0; }
-#live-title:focus { outline: none; }
+#consent { display: grid; gap: 10px; padding: 12px 14px 14px; border: 1px solid var(--edge); border-radius: 8px; }
+#consent h3 { margin: 0; }
+#live-location small { display: block; font-size: 13px; line-height: 1.3; color: var(--muted); }
+/* What must be accepted stays in view, however short the screen. */
+#live-dialog .sheet { padding-bottom: 0; }
+#live-dialog footer { position: sticky; bottom: 0; display: grid; gap: 8px; padding: 10px 0 calc(14px + var(--under)); background: var(--page); border-top: 1px solid var(--rule); }
+#live-off { font-size: 17px; font-weight: 600; color: var(--red); }
+#live-accept { flex: 1 1 auto; }
 .main { font-weight: 600; }
 .field { display: grid; gap: 4px; }
 .field > * { width: 100%; padding: 0 12px; }

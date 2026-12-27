@@ -520,6 +520,8 @@ The owner asked for the site to rest on a bija-corrected Surya Siddhanta panjika
 
 The owner asked for a mode that follows the visitor's location as often and as exactly as possible, turned on only after they accept its cost in battery and heat. "Live location" stands under "Use my location". Its panel names both costs, and only "I accept, turn it on" starts it. The device then sends each reading it has, and the sky uses it to 5 decimals, about a metre. Browsers let a page ask for high accuracy but not for a rate, so the phone decides how often. The place button shows a green dot and how far off the reading may be. It rests while the page is hidden, the cosmos is open or a birth is shown. To keep the first load small, the birth form is now fetched when it is first opened.
 
+The owner found the first version's button to accept too easy to miss, as it stood below the fold on a phone. The same day it became a screen of its own, titled "Live location needs your OK", with "It stays off until you accept." and the button always in view.
+
 A few metres change nothing the eye can see in the sky: 1 km moves it by less than 1/100 of a degree. The mode is for travelling.
 
 **Verified** by tests in emulation, with a made-up device and with Chrome's own test location: nothing starts before accepting, every reading is followed, it stops, rests and goes on as above, and the exact place is not stored, logged, sent or named in a shared picture. **Not verified:** a real phone, so how often it answers, how exact it is, and how much battery and heat it takes.

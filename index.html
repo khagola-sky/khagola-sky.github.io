@@ -132,7 +132,7 @@
 
         <div id="place-actions">
           <button id="use-location" class="main" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="1.6" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" /></svg>Use my location</button>
-          <button id="live-location" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2" /><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14" /></svg>Live location</button>
+          <button id="live-location" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2" /><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14" /></svg><span>Live location <small>You accept its battery use first</small></span></button>
           <button id="stop-live" class="main" type="button" hidden>Stop live location</button>
           <button id="refresh-location" type="button" hidden>Refresh location</button>
           <button id="forget-location" type="button" hidden>Forget location</button>
@@ -148,20 +148,6 @@
           <div class="row"><button id="consent-continue" class="main" type="button">Continue</button><button id="consent-cancel" type="button">Cancel</button></div>
         </div>
 
-        <div id="live-consent" hidden>
-          <h3 id="live-title" tabindex="-1">Before you turn on live location</h3>
-          <ul>
-            <li><b>What it does:</b> it follows where you are, and keeps the sky set to that spot as you move.</li>
-            <li><b>How often:</b> as often as your device allows, often about once a second, until you stop it.</li>
-            <li><b>How exact:</b> as exact as your device can be. Your precise spot is used, not rounded to 1 km.</li>
-            <li><b>Battery:</b> it will run down noticeably faster, because GPS stays on.</li>
-            <li><b>Heat:</b> your phone may get warm, more so in the sun, while charging, or with the camera open. If it gets hot, stop.</li>
-            <li><b>Where it goes:</b> nowhere. It stays in this tab, and is gone when you close or reload it.</li>
-          </ul>
-          <p>It rests while the screen is off, or while you are in another tab, another app or Cosmos, and goes on when you come back to the sky. Unless you are travelling, ‘Use my location’ is enough.</p>
-          <div class="row"><button id="live-accept" class="main" type="button">I accept, turn it on</button><button id="live-cancel" type="button">Cancel</button></div>
-        </div>
-
         <h3 id="cities-title">Or pick a place</h3>
         <div id="cities" role="group" aria-labelledby="cities-title"></div>
         <details id="typed">
@@ -173,6 +159,21 @@
           <button type="submit">Use these coordinates</button>
         </form>
         </details>
+      </div>
+    </dialog>
+
+    <dialog id="live-dialog" aria-labelledby="live-title" aria-describedby="live-off">
+      <div class="sheet folio">
+        <header><h2 id="live-title">Live location needs your OK</h2><button class="close icon" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button></header>
+        <ul>
+          <li><b>Battery:</b> it will run down noticeably faster, because GPS stays on.</li>
+          <li><b>Heat:</b> your phone may get warm, more so in the sun, while charging, or with the camera open. If it gets hot, stop.</li>
+          <li><b>How often:</b> as often as your device allows, often about once a second, until you stop it.</li>
+          <li><b>How exact:</b> as exact as your device can be. Your precise spot is used, not rounded to 1 km.</li>
+          <li><b>Where it goes:</b> nowhere. It stays in this tab, and is gone when you close or reload it.</li>
+        </ul>
+        <p class="quiet">It keeps the sky set to where you are as you move. It rests while the screen is off, or while you are in another tab, another app or Cosmos, and goes on when you come back to the sky. Unless you are travelling, ‘Use my location’ is enough.</p>
+        <footer><p id="live-off">It stays off until you accept.</p><div class="row"><button id="live-accept" class="main" type="button">I accept, turn it on</button><button id="live-cancel" type="button">Cancel</button></div></footer>
       </div>
     </dialog>
 

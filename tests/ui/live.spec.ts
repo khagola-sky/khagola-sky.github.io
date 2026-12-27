@@ -38,7 +38,7 @@ async function hide(page: Page, hidden: boolean): Promise<void> {
 
 async function accept(page: Page): Promise<void> {
   await page.locator('#place-button').click();
-  await page.getByRole('button', { name: 'Live location', exact: true }).click();
+  await page.locator('#live-location').click();
   await page.getByRole('button', { name: 'I accept, turn it on' }).click();
 }
 
@@ -46,13 +46,17 @@ test('it tells of battery and heat first, and only accepting turns it on', async
   await device(page);
   await page.goto('/');
   await page.locator('#place-button').click();
-  await page.getByRole('button', { name: 'Live location', exact: true }).click();
-  await expect(page.locator('#live-consent')).toContainText('Battery: it will run down noticeably faster');
-  await expect(page.locator('#live-consent')).toContainText('Heat: your phone may get warm');
+  await page.locator('#live-location').click();
+  await expect(page.locator('#live-dialog')).toContainText('Battery: it will run down noticeably faster');
+  await expect(page.locator('#live-dialog')).toContainText('Heat: your phone may get warm');
+  // That it waits for a yes, and the button to give it, are in view without scrolling.
+  await expect(page.locator('#live-off')).toHaveText('It stays off until you accept.');
+  await expect(page.locator('#live-off')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#live-accept')).toBeInViewport({ ratio: 1 });
   await page.locator('#live-cancel').click();
-  await expect(page.locator('#live-consent')).toBeHidden();
+  await expect(page.locator('#live-dialog')).toBeHidden();
   expect(await uses(page)).toEqual([0, 0]);
-  await page.getByRole('button', { name: 'Live location', exact: true }).click();
+  await page.locator('#live-location').click();
   await page.getByRole('button', { name: 'I accept, turn it on' }).click();
   expect(await uses(page)).toEqual([1, 0]);
   expect(await page.evaluate(() => window.gps.options)).toEqual({ enableHighAccuracy: true, maximumAge: 0 });

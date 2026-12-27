@@ -62,7 +62,7 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
   const forget = byId('forget-location', HTMLButtonElement);
   const live = byId('live-location', HTMLButtonElement);
   const stop = byId('stop-live', HTMLButtonElement);
-  const liveConsent = byId('live-consent');
+  const liveDialog = byId('live-dialog');
   const cities = byId('cities');
   const typed = byId('typed');
   const manual = byId('manual', HTMLFormElement);
@@ -83,16 +83,14 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
   });
   cities.append(...cityButtons);
 
-  /** Shows one of the two panels that come before the browser's own question, or neither. */
-  const ask = (panel?: HTMLElement) => {
-    consent.hidden = panel !== consent;
-    liveConsent.hidden = panel !== liveConsent;
+  const ask = (open: boolean) => {
+    consent.hidden = !open;
     draw();
   };
 
   byId('place-button').addEventListener('click', () => {
     note.hidden = true;
-    ask();
+    ask(false);
     showDialog(dialog);
     void permissionGranted().then((granted) => {
       permission.hidden = !granted || session.state.readAt !== undefined || session.state.live !== 'off';
@@ -100,10 +98,10 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
     });
   });
   use.addEventListener('click', () => {
-    ask(consent);
+    ask(true);
     byId('consent-continue').focus();
   });
-  byId('consent-cancel').addEventListener('click', () => { ask(); });
+  byId('consent-cancel').addEventListener('click', () => { ask(false); });
   byId('consent-continue').addEventListener('click', () => {
     consent.hidden = true;
     permission.hidden = true;
@@ -111,15 +109,21 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
   });
   refresh.addEventListener('click', () => { session.read(); });
   live.addEventListener('click', () => {
-    ask(liveConsent);
-    // What it costs is to be read before the button that accepts it, so the focus goes to its top.
-    byId('live-title').focus();
+    // A screen of its own, so that nobody misses that it waits for their yes.
+    closeDialog(dialog);
+    showDialog(liveDialog);
+    liveDialog.scrollTop = 0;
   });
-  byId('live-cancel').addEventListener('click', () => { ask(); });
+  byId('live-cancel').addEventListener('click', () => {
+    closeDialog(liveDialog);
+    showDialog(dialog);
+  });
   byId('live-accept').addEventListener('click', () => {
-    liveConsent.hidden = true;
     permission.hidden = true;
     session.follow();
+    closeDialog(liveDialog);
+    // It tells whether the device is found, and holds the button to stop.
+    showDialog(dialog);
   });
   stop.addEventListener('click', () => { session.stop(); });
   forget.addEventListener('click', () => { session.forget(); });
@@ -150,14 +154,14 @@ export function setUpPlaceDialog(session: LocationSession): () => void {
     session.forget();
     manual.reset();
     typed.removeAttribute('open');
-    consent.hidden = liveConsent.hidden = true;
-    if (dialog.hasAttribute('open')) closeDialog(dialog);
+    consent.hidden = true;
+    for (const one of [dialog, liveDialog]) if (one.hasAttribute('open')) closeDialog(one);
   });
 
   function draw(): void {
     const { place, reading, readAt, problem, live: following } = session.state;
     const off = following === 'off';
-    const asked = !consent.hidden || !liveConsent.hidden;
+    const asked = !consent.hidden;
     const held = readAt !== undefined;
     byId('place-now').textContent = `${t(place.name)}, ${coordinates(place.latitude, place.longitude, place.within === undefined ? 2 : 5)}`;
     byId('place-status').textContent = t('{0}.', locationUse(session));
