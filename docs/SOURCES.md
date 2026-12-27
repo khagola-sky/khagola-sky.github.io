@@ -199,9 +199,9 @@ What the site draws by modern astronomy, not by the Surya Siddhanta:
 |---|---|
 | Sidereal time, obliquity (23.44°) and precession of the stars | Standard formulas from the J2000 epoch, in `src/sky/frame.ts`. Sidereal time and the horizon are checked against `astronomy-engine` |
 | Sunrise and sunset | `astronomy-engine` |
-| 4,717 faint stars, magnitude 3.6 to 6, unnamed, as a background at night | [d3-celestial](https://github.com/ofrohn/d3-celestial) 0.7.35, BSD licence, from the XHIP catalogue (VizieR V/137D) |
+| 4,714 faint stars, magnitude 3.6 to 6, unnamed, as a background at night | [Hipparcos catalogue](https://www.cosmos.esa.int/web/hipparcos/catalogues) of the European Space Agency (ESA), read from its archive on 2026-12-27, with each star's own motion added up to 2000. CC BY-NC 3.0 IGO: free, non-commercial use, credit ESA |
 | Daylight and dusk | Sunlight scattered once by gas, haze and ozone, in `src/sky/shaders.ts`, from the height of the Sun. The amounts are textbook-style values adjusted by eye, with a rough stand-in for light scattered more than once, so the colours are a likeness and not a measurement |
-| Milky Way | Outlines in d3-celestial, blurred |
+| Milky Way | [Panorama by ESO/S. Brunier](https://www.eso.org/public/images/eso0932a/), CC BY 4.0, with the stars taken out and blurred by `scripts/sky-data.py`. Until 2026-12-27 it was an outline from d3-celestial, replaced because [no licence for it could be found](https://github.com/ofrohn/d3-celestial/issues/160) |
 | City coordinates | [GeoNames](https://www.geonames.org), CC BY 4.0, rounded to 2 decimals |
 
 ### The stars of the text

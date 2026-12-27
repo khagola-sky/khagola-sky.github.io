@@ -2,23 +2,18 @@ Khagola uses the work of others. Their licences follow.
 
 
 
-== Stars and Milky Way ==
-Data from d3-celestial 0.7.35 (https://github.com/ofrohn/d3-celestial), which takes its stars from
-XHIP: An Extended Hipparcos Compilation, Anderson E., Francis C. (2012), VizieR V/137D.
-Changed here to a compact form, and the Milky Way outlines to a blurred image.
+== Stars ==
+Credit: ESA. The Hipparcos and Tycho Catalogues, ESA SP-1200, 1997,
+https://www.cosmos.esa.int/web/hipparcos/catalogues
+Licensed under Creative Commons Attribution-NonCommercial 3.0 IGO:
+https://creativecommons.org/licenses/by-nc/3.0/igo/
+Changed here: only the faint stars seen by the eye, moved to their places in 2000, in a compact form.
+This part of the site may not be used commercially without permission from ESA.
 
-Copyright (c) 2015, Olaf Frohn
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
-
-2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
-
-3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+== Milky Way ==
+Credit: ESO/S. Brunier. The Milky Way panorama, https://www.eso.org/public/images/eso0932a/
+Licensed under Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
+Changed here: the stars taken out, and the rest turned, blurred and made small.
 
 
 == City coordinates ==
