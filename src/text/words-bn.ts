@@ -352,7 +352,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   'The stars with names are those the Surya Siddhanta places itself': 'যে তারাগুলোর নাম লেখা, সেগুলোর কথা সূর্যসিদ্ধান্তেই আছে',
   ', in its eighth chapter: the junction star of each nakshatra, Abhijit, and seven more such as Agastya. A thread joins each to its place on the Sun’s path. Dhruva stands at the pole. They stay, translucent, by day.':
     ' (অষ্টম অধ্যায়ে)। প্রতিটি নক্ষত্রের যোগতারা, অভিজিৎ, আর অগস্ত্যের মতো আরও সাতটি তারা। সূর্যের পথে যার যেখানে জায়গা, সেখান থেকে তারাটি পর্যন্ত একটা সরু রেখা টানা আছে। ধ্রুবতারা আছে মেরুতে। দিনের আলোতেও এদের আবছা দেখা যায়।',
-  'Faint stars: Hipparcos catalogue, ESA. Milky Way: ESO/S. Brunier.': 'আবছা তারা: ইএসএ-র (ESA) হিপারকস তালিকা। ছায়াপথের ছবি: ESO/S. Brunier।',
+  'Faint stars: Hipparcos catalogue, ESA. Milky Way: ESO/S. Brunier.': 'আবছা তারা: হিপারকস তালিকা, ESA। ছায়াপথ: ESO/S. Brunier।',
   'The faint stars and the Milky Way behind them are only a background. They come from a modern catalogue, have no names here, and show at night.':
     'পিছনের আবছা তারাগুলো আর ছায়াপথ শুধু সাজানোর জন্য। এগুলো আধুনিক তারার তালিকা থেকে নেওয়া, তাই নাম লেখা নেই। শুধু রাতেই দেখা যায়।',
   'lists the day’s tithi, nakshatra, yoga and karana, with Barbela, Kalbela and the like.': 'বোতাম টিপলে সেদিনের তিথি, নক্ষত্র, যোগ, করণ, বারবেলা, কালবেলা সব পাবেন।',

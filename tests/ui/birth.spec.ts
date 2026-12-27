@@ -218,10 +218,10 @@ test('the Bengali page is in Bengali throughout', async ({ page }) => {
   await expect(page.locator('#tithi')).toHaveText('কৃষ্ণা দ্বিতীয়া');
   await expect(page.locator('#tithi-end')).toHaveText('রাত ৩:১৪ পর্যন্ত');
   await expect(page.locator('#notice')).toContainText('ব্রত আর পুজোর জন্য নিজের পঞ্জিকা মেনে চলুন।');
-  /** Words left in Latin letters, apart from names that have no other form. */
+  /** Words left in Latin letters, apart from names that have no other form, and credits that must be given as their owners write them. */
   const latin = async (selector: string) => {
     const text = await page.locator(selector).innerText();
-    return (text.match(/[A-Za-z]{2,}/g) ?? []).filter((w) => !['AM', 'PM', 'GMT', 'English', 'GitHub', 'IP', 'Allow', 'this', 'time'].includes(w));
+    return (text.match(/[A-Za-z]{2,}/g) ?? []).filter((w) => !['AM', 'PM', 'GMT', 'English', 'GitHub', 'IP', 'Allow', 'this', 'time', 'ESA', 'ESO', 'Brunier'].includes(w));
   };
   expect(await latin('body')).toEqual([]);
   for (const name of ['place', 'table', 'about', 'panjika', 'birth', 'coming', 'share']) {
