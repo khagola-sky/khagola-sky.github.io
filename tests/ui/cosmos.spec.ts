@@ -350,7 +350,34 @@ test('one moves freely among the eggs, and flies on through them until told to s
   await page.clock.runFor(2000);
   expect(await picture()).toBe(still);
   await button.click();
-  await page.locator('#cosmos-nearer').click();
-  await expect(page.locator('#cosmos-title')).toHaveText('The layer of the great principle');
+  await page.locator('#cosmos-further').click();
+  await expect(page.locator('#cosmos-title')).toHaveText('Vishnu, past all the eggs');
   await expect(button).toBeHidden();
+});
+
+test('a zoom into a gap between the eggs goes on through it, and does not jump to an egg', async ({ page }) => {
+  await open(page, '/', false, 'eggs');
+  await page.locator('#cosmos-fold').click();
+  await page.clock.runFor(300);
+  const box = await page.locator('#cosmos-names').boundingBox();
+  if (!box) throw new Error('Nothing on screen');
+  const dark = (x: number, y: number) => page.locator('#cosmos-names').evaluate((sheet: HTMLCanvasElement, [u, v]) => {
+    const size = 24;
+    const { data } = sheet.getContext('2d')?.getImageData(u * sheet.width - size / 2, v * sheet.height - size / 2, size, size) ?? { data: [1] };
+    return data.every((shade, i) => i % 4 === 3 || shade < 12);
+  }, [x, y] as const);
+  let zoomed = 0;
+  // Where an egg comes to lie under the pointer, it looks for another gap.
+  for (let i = 0; i < 120 && zoomed < 25; i++) {
+    const [x, y] = [0.5 + ((i * 5) % 12) * 0.04, 0.22 + ((i * 7) % 10) * 0.045];
+    await page.mouse.move(box.width * x, box.height * y);
+    while (zoomed < 25 && await dark(x, y)) {
+      await page.mouse.wheel(0, -100);
+      await page.clock.runFor(50);
+      zoomed++;
+    }
+  }
+  await page.clock.runFor(500);
+  expect(zoomed).toBe(25);
+  await expect(page.locator('#cosmos-title')).toHaveText('Eggs without number');
 });

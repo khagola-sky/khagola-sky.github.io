@@ -50,7 +50,7 @@ export class Eye {
   far = 200;
   screen: Screen = { width: 1, height: 1, top: 0, low: 0, left: 0 };
   /** How the view still runs on after the fingers left it, for each millisecond: round, up and out. */
-  private drift: { x: number; y: number; out: number; at: number; slide: boolean } | undefined;
+  private drift: { x: number; y: number; out: number; at: number; slide: boolean; zoom: (by: number) => void } | undefined;
   private glide: { from: Stand; to: Stand; start: number; length: number } | undefined;
 
   /** Towards the eye, to its right, and up. */
@@ -96,14 +96,19 @@ export class Eye {
 
   /** Where on the ground a place on the screen is, or undefined above the horizon. */
   ground(x: number, y: number): { x: number; y: number } | undefined {
+    const d = this.ray(x, y);
+    const from = this.place;
+    const t = -from[2] / d[2];
+    return t > 0 && Number.isFinite(t) ? { x: from[0] + d[0] * t, y: from[1] + d[1] * t } : undefined;
+  }
+
+  /** The way from the eye through a place on the screen, as long as it takes to go a distance of 1 inwards. */
+  private ray(x: number, y: number): Vector {
     const { back, right, up } = this.axes;
     const [w, h, shift] = this.lens;
     const across = ((2 * x) / this.screen.width - 1 - this.aside) * w;
     const upward = (1 - (2 * y) / this.screen.height - shift) * h;
-    const d = [0, 1, 2].map((i) => (right[i] ?? 0) * across + (up[i] ?? 0) * upward - (back[i] ?? 0));
-    const from = this.place;
-    const t = -from[2] / (d[2] ?? 0);
-    return t > 0 && Number.isFinite(t) ? { x: from[0] + (d[0] ?? 0) * t, y: from[1] + (d[1] ?? 0) * t } : undefined;
+    return [0, 1, 2].map((i) => (right[i] ?? 0) * across + (up[i] ?? 0) * upward - (back[i] ?? 0)) as unknown as Vector;
   }
 
   /** What there is to see from here. `above` is the open egg with its fourteen worlds. It hangs on where the eye is alone, so that fingers and buttons lead to the same views. */
@@ -175,8 +180,21 @@ export class Eye {
   zoom(by: number): void {
     this.move(() => {
       this.far = clamp(this.far * by, NEAREST, FARTHEST);
-      // Among the many eggs the way out has no middle of its own.
-      if (by < 1 || this.far < CELL) this.lean(1 - Math.exp(-2 * Math.abs(Math.log(by))));
+      // Only what lies in an egg has a middle that all is drawn towards.
+      if (this.far < CELL * 1.6) this.lean(1 - Math.exp(-2 * Math.abs(Math.log(by))));
+    });
+  }
+
+  /**
+   * Zooms on a place on the screen, which stays under the fingers. What is there lies this deep. `far` is how far
+   * ahead the middle of the view is from then on.
+   */
+  zoomOn(x: number, y: number, by: number, deep: number, far: number): void {
+    this.move(() => {
+      const [way, from, go] = [this.ray(x, y), this.place, deep * (1 - by)];
+      const { back } = this.axes;
+      this.far = clamp(far, NEAREST, FARTHEST);
+      this.at = [0, 1, 2].map((i) => (from[i] ?? 0) + (way[i] ?? 0) * go - (back[i] ?? 0) * this.far) as unknown as Vector;
     });
   }
 
@@ -204,9 +222,9 @@ export class Eye {
   }
 
   /** Lets the view run on as the fingers last moved it, slower and slower. */
-  fling(x: number, y: number, out: number, now: number, slide = false): void {
+  fling(x: number, y: number, out: number, now: number, slide = false, zoom = (by: number): void => { this.zoom(by); }): void {
     const cap = (v: number, most: number) => clamp(v, -most, most);
-    if (Math.hypot(x, y) > 0.06 || Math.abs(out) > 0.0004) this.drift = { x: cap(x, 2.5), y: cap(y, 2.5), out: cap(out, 0.006), at: now, slide };
+    if (Math.hypot(x, y) > 0.06 || Math.abs(out) > 0.0004) this.drift = { x: cap(x, 2.5), y: cap(y, 2.5), out: cap(out, 0.006), at: now, slide, zoom };
   }
 
   /** A finger put down holds the view still. */
@@ -228,12 +246,12 @@ export class Eye {
     const passed = clamp(now - drift.at, 0, 100);
     const left = Math.exp(-passed / SLOWING);
     const run = SLOWING * (1 - left);
-    if (drift.out) this.zoom(Math.exp(drift.out * run));
+    if (drift.out) drift.zoom(Math.exp(drift.out * run));
     if (drift.slide) this.slide(drift.x * run, drift.y * run);
     else this.turn(drift.x * run, drift.y * run);
     const [x, y, out] = [drift.x * left, drift.y * left, drift.out * left];
     // Turning by hand ends a drift, so it is set again here while there is any left.
-    this.drift = Math.hypot(x, y) > 0.015 || Math.abs(out) > 0.0001 ? { x, y, out, at: Math.max(now, drift.at), slide: drift.slide } : undefined;
+    this.drift = Math.hypot(x, y) > 0.015 || Math.abs(out) > 0.0001 ? { x, y, out, at: Math.max(now, drift.at), slide: drift.slide, zoom: drift.zoom } : undefined;
     return true;
   }
 

@@ -218,4 +218,69 @@ describe('the eggs without number', () => {
     eye.zoom(1.3);
     expect(eye.at).toEqual(middle);
   });
+
+  it('zooms into a gap for as long as one likes, and never into an egg beside it', () => {
+    const wander = (i: number) => [(i * 97) % SCREEN.width, SCREEN.top + ((i * 61) % (SCREEN.height - SCREEN.top - SCREEN.low))] as const;
+    let gaps = 0;
+    for (let i = 0; i < 30; i++) {
+      const [eye, eggs] = [at('eggs'), new Eggs()];
+      eggs.roaming = true;
+      const [x, y] = wander(i);
+      let through = 0;
+      for (let step = 0; step < 60; step++) {
+        const under = eggs.nearest(eye, x, y, 0);
+        // Where an egg comes to lie under the fingers, that egg is what they point at.
+        if (under) break;
+        const others = eggs.seen(eye).filter(({ alpha, open }) => alpha > 0.5 && !open);
+        eggs.zoom(eye, x, y, 0.9);
+        through++;
+        expect(eggs.many(eye)).toBe(1);
+        expect(STOPS[nearestStop(eye, 180, stop('eggs'))]?.card).toBe('eggs');
+        expect(others.length).toBeGreaterThan(3);
+        // All of them move away from the fingers, as they do when one goes on towards that place.
+        const after = new Map(eggs.seen(eye).map((egg) => [egg.cell.join(), egg]));
+        for (const egg of others) {
+          const now = after.get(egg.cell.join());
+          if (now) expect(Math.hypot(now.x - x, now.y - y)).toBeGreaterThan(Math.hypot(egg.x - x, egg.y - y));
+        }
+      }
+      if (through > 12) gaps++;
+    }
+    expect(gaps).toBeGreaterThan(5);
+  });
+
+  it('zooms into the egg under the fingers, which stays under them until it fills the view', () => {
+    for (let i = 0; i < 10; i++) {
+      const [eye, eggs] = [at('eggs'), new Eggs()];
+      const seen = eggs.seen(eye).filter(({ alpha, size, x, y }) => alpha > 0.6 && eggs.nearest(eye, x + size * 0.5, y, 0)?.x === x);
+      const egg = seen[(i * 3) % seen.length];
+      if (!egg) throw new Error('No egg');
+      const [x, y] = [egg.x + egg.size * 0.5, egg.y];
+      let size = egg.size;
+      while (eggs.free(eye, x, y)) {
+        eggs.zoom(eye, x, y, 0.9);
+        const now = eggs.seen(eye).find(({ cell }) => cell.join() === egg.cell.join());
+        if (!now) throw new Error('It is gone');
+        expect(now.size / size).toBeCloseTo(1 / 0.9, 6);
+        size = now.size;
+        expect(now.x + size * 0.5).toBeCloseTo(x, 4);
+        expect(now.y).toBeCloseTo(y, 4);
+      }
+      expect(eggs.home).toEqual(egg.cell);
+      while (eye.far > SHELL * 6) eye.zoom(0.9);
+      expect(Math.hypot(...eye.at)).toBeLessThan(SHELL * 0.05);
+    }
+  });
+
+  it('zooms out about the fingers, on to Vishnu', () => {
+    const [eye, eggs] = [at('eggs'), new Eggs()];
+    eye.slide(300, 200);
+    const before = eggs.seen(eye).find(({ alpha, open }) => alpha > 0.7 && !open);
+    if (!before) throw new Error('No egg');
+    eggs.zoom(eye, before.x, before.y, 1.05);
+    const after = eggs.seen(eye).find(({ cell }) => cell.join() === before.cell.join());
+    expect(Math.hypot((after?.x ?? 0) - before.x, (after?.y ?? 0) - before.y)).toBeLessThan(3);
+    for (let i = 0; i < 40 && eggs.free(eye, 180, 300); i++) eggs.zoom(eye, 180, 300, 1.1);
+    expect(eye.scenes.vishnu).toBeGreaterThanOrEqual(0.5);
+  });
 });

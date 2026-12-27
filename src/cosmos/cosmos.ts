@@ -152,7 +152,7 @@ export class Cosmos {
     this.back.addEventListener('click', () => { this.leave(); });
     this.fold.addEventListener('click', () => { this.slim(!this.folded); });
     this.title.addEventListener('click', () => { if (this.folded) this.slim(false); });
-    this.nearer.addEventListener('click', () => { this.visit(this.at - (this.strayed && this.eye.far > this.stand().far * 1.15 ? 0 : 1)); });
+    this.nearer.addEventListener('click', () => { if (!this.onward()) this.visit(this.at - (this.strayed && this.eye.far > this.stand().far * 1.15 ? 0 : 1)); });
     this.further.addEventListener('click', () => { this.visit(this.at + 1); });
     this.day.addEventListener('click', () => { 
       const on = this.passing === undefined;
@@ -270,7 +270,7 @@ export class Cosmos {
   }
 
   private go(length?: number, to = this.stand()): void {
-    this.strayed = this.opening = false;
+    this.strayed = this.opening = this.eggs.roaming = false;
     this.eye.go(to, this.host.calm(), performance.now(), length);
     this.schedule();
   }
@@ -292,6 +292,17 @@ export class Cosmos {
     // Whoever picks a world wants to read of it. Its card may leave more or less room.
     this.slim(false);
     this.go(undefined, closer(id, this.room));
+  }
+
+  /** Once the visitor has moved among the eggs, the button too goes straight ahead, not to an egg. Returns whether it did. */
+  private onward(): boolean {
+    if (!this.strayed || !this.among) return false;
+    if (this.host.calm()) {
+      this.zoom(0.5, ...this.middle);
+      this.follow();
+    } else this.eye.fling(0, 0, -0.0045, performance.now(), false, (by) => { this.zoom(by, ...this.middle); });
+    this.schedule();
+    return true;
   }
 
   /** Goes into an egg, through all its layers, until it stands open. */
@@ -411,6 +422,7 @@ export class Cosmos {
         const passed = Math.max(0, Math.min(elapsed, 500));
         if (!this.eggs.flying) this.ahead += passed * PLAY_SPEED;
         else if (!this.eye.gliding) {
+          this.strayed = true;
           this.eye.forward(passed * FLIGHT);
           this.eggs.settle(this.eye);
         }
@@ -488,6 +500,20 @@ export class Cosmos {
     return this.eggs.many(this.eye) > 0.5 && this.eye.scenes.vishnu < 0.5;
   }
 
+  /** Zooms on a place on the screen. */
+  private zoom(by: number, x: number, y: number): void {
+    if (this.eggs.free(this.eye, x, y)) {
+      this.eggs.roaming = true;
+      this.eggs.zoom(this.eye, x, y, by);
+    } else this.eye.zoom(by);
+  }
+
+  /** The middle of what the bars and the card leave free. */
+  private get middle(): readonly [number, number] {
+    const { width, height, top, low, left } = this.eye.screen;
+    return [(width + left) / 2, (top + height - low) / 2];
+  }
+
   /** The egg at a place on the screen, from where they are many. */
   private egg(x: number, y: number): Egg | undefined {
     return this.among ? this.eggs.nearest(this.eye, x, y, 24) : undefined;
@@ -520,6 +546,9 @@ export class Cosmos {
     let tap: { x: number; y: number; time: number } | undefined;
     /** The last moves of the fingers, from which the view runs on. */
     let trail: { time: number; x: number; y: number; out: number }[] = [];
+    /** Between the two fingers, and where the picture begins on the page. */
+    let pinched: readonly [number, number] = [0, 0];
+    let corner = { left: 0, top: 0 };
     const moved = () => {
       this.strayed = true;
       this.opening = false;
@@ -528,17 +557,6 @@ export class Cosmos {
       if (!this.folded) this.slim(true);
       this.hint.hidden = true;
       this.schedule();
-    };
-    /** Going in among the eggs leads into the one nearest the fingers. It is chosen once, as they begin to go in. */
-    let chosen = false;
-    const near = (out: number, x: number, y: number) => {
-      if (out > 0 || !this.among) chosen = false;
-      else if (!chosen && out < 0) {
-        const box = sheet.getBoundingClientRect();
-        const egg = this.eggs.nearest(eye, x - box.left, y - box.top, Infinity);
-        if (egg) this.eggs.enter(eye, egg);
-        chosen = true;
-      }
     };
     let resting: ReturnType<typeof setTimeout> | undefined;
     /** Wheels and keys do not say when they are done. */
@@ -550,6 +568,7 @@ export class Cosmos {
       tap = fingers.size === 0 ? { x: e.clientX, y: e.clientY, time: e.timeStamp } : undefined;
       sheet.setPointerCapture(e.pointerId);
       eye.hold();
+      corner = sheet.getBoundingClientRect();
       trail = [];
       fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     });
@@ -567,6 +586,7 @@ export class Cosmos {
       // Among the eggs one finger moves along with them, and two turn the view. In flight one finger steers.
       this.sliding = among && !other && !this.eggs.flying && !e.shiftKey && (e.buttons & 2) === 0;
       if (this.sliding) {
+        this.eggs.roaming = true;
         eye.slide(x, y);
         this.eggs.settle(eye);
       } else if (this.eggs.flying) eye.look(x, y);
@@ -574,9 +594,10 @@ export class Cosmos {
       if (other) {
         const span = (p: { x: number; y: number }) => Math.max(20, Math.hypot(p.x - other.x, p.y - other.y));
         // The islands double again and again, so a pinch reaches further here than in the sky.
-        out = 2 * Math.log(span(before) / span(after));
-        near(out, (after.x + other.x) / 2, (after.y + other.y) / 2);
-        eye.zoom(Math.exp(out));
+        pinched = [(after.x + other.x) / 2 - corner.left, (after.y + other.y) / 2 - corner.top];
+        // Among the eggs it reaches just as far as the fingers, so that what is under them stays there.
+        out = (this.eggs.free(eye, ...pinched) ? 1 : 2) * Math.log(span(before) / span(after));
+        this.zoom(Math.exp(out), ...pinched);
       }
       trail = [...trail.filter(({ time }) => e.timeStamp - time < 90), { time: e.timeStamp, x, y, out }];
       moved();
@@ -590,7 +611,7 @@ export class Cosmos {
           const [first, last] = [trail[0], trail.at(-1)];
           if (first && last && last.time > first.time && e.timeStamp - last.time < 60 && !this.host.calm()) {
             const each = (of: 'x' | 'y' | 'out') => trail.slice(1).reduce((sum, one) => sum + one[of], 0) / (last.time - first.time);
-            if (!this.eggs.flying) eye.fling(each('x'), each('y'), each('out'), performance.now(), this.sliding);
+            if (!this.eggs.flying) eye.fling(each('x'), each('y'), each('out'), performance.now(), this.sliding, (by) => { this.zoom(by, ...pinched); });
           }
           // The card waits until the view has come to rest.
           if (eye.drifting) this.request();
@@ -616,8 +637,8 @@ export class Cosmos {
     sheet.addEventListener('contextmenu', (e) => { e.preventDefault(); });
     sheet.addEventListener('wheel', (e) => {
       e.preventDefault();
-      near(e.deltaY, e.clientX, e.clientY);
-      eye.zoom(Math.exp(Math.max(-100, Math.min(100, e.deltaY)) * 0.004));
+      const box = sheet.getBoundingClientRect();
+      this.zoom(Math.exp(Math.max(-100, Math.min(100, e.deltaY)) * 0.004), e.clientX - box.left, e.clientY - box.top);
       moved();
       rested();
     }, { passive: false });
@@ -632,7 +653,7 @@ export class Cosmos {
       const moves: Record<string, () => void> = {
         ArrowLeft: () => { step(30, 0); }, ArrowRight: () => { step(-30, 0); },
         ArrowUp: () => { step(0, 30); }, ArrowDown: () => { step(0, -30); },
-        '+': () => { eye.zoom(0.7); }, '=': () => { eye.zoom(0.7); }, '-': () => { eye.zoom(1 / 0.7); },
+        '+': () => { this.zoom(0.7, ...this.middle); }, '=': () => { this.zoom(0.7, ...this.middle); }, '-': () => { this.zoom(1 / 0.7, ...this.middle); },
       };
       const act = moves[e.key];
       if (!act || e.ctrlKey || e.metaKey || e.altKey) return;

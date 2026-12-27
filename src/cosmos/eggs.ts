@@ -14,6 +14,8 @@ export interface Egg { readonly cell: Cell; readonly at: Vector; readonly x: num
 
 /** How many places on each side of the middle of the view are looked at for eggs. */
 const REACH = 8;
+/** Among the eggs the middle of the view stays at least this far ahead, so that there are always many to be seen. */
+const AHEAD = CELL * 2.6;
 const ACROSS = 2 * REACH + 1;
 /** How many places a heap of eggs, or a gap between heaps, is wide. */
 const HEAP = 7;
@@ -50,6 +52,8 @@ export class Eggs {
   home: Cell = [0, 0, 0];
   /** Whether the eye flies on. Then eggs come close before they fade. */
   flying = false;
+  /** Whether the visitor has moved among them by hand. Then too eggs come close before they fade. */
+  roaming = false;
   /** How far that has taken hold, from 0 to 1. */
   private swift = 0;
   private near: readonly { readonly cell: Cell; readonly at: Vector }[] = [];
@@ -85,10 +89,15 @@ export class Eggs {
     return this.near = near;
   }
 
+  /** Half the width of the open egg, as a share of the narrower side of the free screen. */
+  private share(eye: Eye): number {
+    const { width, height, top, low, left } = eye.screen;
+    return EGG / eye.far / eye.pixel / Math.min(width - left, height - top - low);
+  }
+
   /** How far the view has gone over from the one open egg to the many, which all look alike, from 0 to 1. */
   many(eye: Eye): number {
-    const { width, height, top, low, left } = eye.screen;
-    return 1 - between(EGG / eye.far / eye.pixel / Math.min(width - left, height - top - low), 0.17, 0.27);
+    return 1 - between(this.share(eye), 0.17, 0.27);
   }
 
   /** The eggs that can be seen, the farthest first. */
@@ -105,23 +114,23 @@ export class Eggs {
     for (const { cell, at } of this.round(eye)) {
       const from: Vector = [at[0] - place[0], at[1] - place[1], at[2] - place[2]];
       const deep = -dot(from, back);
-      if (deep < close) continue;
+      const home = at[0] === 0 && at[1] === 0 && at[2] === 0;
+      if (deep < (home ? far * 0.02 : close)) continue;
       const size = EGG / deep / pixel;
       const [x, y] = [x0 + dot(from, right) / deep / pixel, y0 - dot(from, up) / deep / pixel];
       if (x < -size || x > screen.width + size || y < -size || y > screen.height + size) continue;
-      const home = at[0] === 0 && at[1] === 0 && at[2] === 0;
       const off = Math.hypot(at[0] - eye.at[0], at[1] - eye.at[1], at[2] - eye.at[2]) / CELL;
       // Close to the open egg, one that stands between it and the eye gives way.
       const free = !home && open && deep < open.far ? Math.max(many, between(Math.hypot(x - open.x, y - open.y) - size, 0, (EGG / open.far / pixel) * 1.3)) : 1;
-      const alpha = shown * free * (home ? many : 1 - between(off, REACH * 0.5, REACH * 0.9)) * between(deep, close, clear);
-      if (alpha > 0.02) eggs.push({ cell, at, x, y, size, far: deep, alpha, open: home });
+      const alpha = shown * (home ? many : free * (1 - between(off, REACH * 0.5, REACH * 0.9)) * between(deep, close, clear));
+      if (home || alpha > 0.02) eggs.push({ cell, at, x, y, size, far: deep, alpha, open: home });
     }
     return eggs.sort((a, b) => b.far - a.far);
   }
 
   /** Goes over into flight, or out of it, bit by bit. Returns whether there is more to come. */
   step(): boolean {
-    const [to, from] = [Number(this.flying), this.swift];
+    const [to, from] = [Number(this.flying || this.roaming), this.swift];
     this.swift = Math.abs(to - from) < 0.02 ? to : from + (to - from) * 0.12;
     return this.swift !== from;
   }
@@ -132,10 +141,39 @@ export class Eggs {
     for (const egg of this.seen(eye)) {
       const gap = Math.max(0, Math.hypot(egg.x - x, egg.y - y) - egg.size);
       // What can hardly be seen is not what the visitor means. Where two overlap, the nearer to the eye is meant.
-      if (egg.alpha < 0.3 || gap > least) continue;
+      if ((egg.alpha < 0.3 && !egg.open) || gap > least) continue;
       [least, found] = [gap, egg];
     }
     return found;
+  }
+
+  /** Whether the zoom is free at a place on the screen. It is not on an egg that already fills most of the view, since all there is in it lies at its middle. */
+  free(eye: Eye, x: number, y: number): boolean {
+    if (eye.far < EGG * 1.4 || eye.scenes.vishnu >= 0.5) return false;
+    return this.share(eye) < 0.45 || !this.nearest(eye, x, y, 0)?.open;
+  }
+
+  /**
+   * Zooms on a place among the eggs, and on nothing else. On an egg it goes into that egg. On a gap it goes on into the
+   * gap, past the eggs beside it, for as long as one likes.
+   */
+  zoom(eye: Eye, x: number, y: number, by: number): void {
+    const { far } = eye;
+    const all = this.many(eye) === 1;
+    const egg = by < 1 ? this.nearest(eye, x, y, 0) : undefined;
+    // While the open egg is still seen as itself, it is left behind first.
+    const apart = Math.min(Math.max(far, AHEAD), far / by);
+    if (egg && (all || egg.open)) {
+      this.enter(eye, egg);
+      // The middle of the view comes to be as far as the egg.
+      const deep = egg.far * by;
+      eye.zoomOn(x, y, by, egg.far, deep > far ? far : Math.max(deep, far * by * by));
+      return;
+    }
+    if (egg) eye.zoomOn(x, y, by, egg.far, apart);
+    else if (by < 1) eye.zoomOn(x, y, by, far, far > AHEAD ? Math.max(AHEAD, far * by) : apart);
+    else eye.zoomOn(x, y, by, far, far * by);
+    this.settle(eye);
   }
 
   /** Makes another egg the open one. Nothing moves on the screen: only the point that all is measured from changes. */
@@ -147,6 +185,7 @@ export class Eggs {
 
   /** While the eye moves among them, the egg nearest the middle of the view becomes the one that would open. */
   settle(eye: Eye): void {
+    if (this.many(eye) < 1) return;
     const off = (at: Vector) => Math.hypot(at[0] - eye.at[0], at[1] - eye.at[1], at[2] - eye.at[2]);
     let [least, found]: [number, { readonly cell: Cell } | undefined] = [off([0, 0, 0]) - CELL * 0.2, undefined];
     for (const egg of this.round(eye)) {
