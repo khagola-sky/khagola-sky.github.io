@@ -140,6 +140,17 @@ for (const [path, width, height] of PAGES) {
         await page.locator(`#${opener}`).click();
         await page.locator('#forget-location').click();
       }
+      if (name === 'coming') {
+        await page.locator('#grahan-button').click();
+        await expect(page.locator('#grahan-list button').first()).toBeVisible();
+        await check('eclipses');
+        // One of the Sun that both have, with the widest table.
+        await page.locator('#grahan-list button', { has: page.locator('svg.sun') }).first().click();
+        await expect(page.locator('#grahan-times')).toBeVisible();
+        await check('an eclipse');
+        await page.locator('#grahan-dialog .close').click();
+        continue;
+      }
       await page.locator(`#${name}-dialog .close`).click();
     }
     await page.locator('#cosmos-button').click();

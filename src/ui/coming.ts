@@ -6,6 +6,7 @@ import { bestTime } from '../sky/best-time.ts';
 import type { Card } from './card.ts';
 import { closeDialog, showDialog } from './dialog.ts';
 import { byId } from './dom.ts';
+import type { GrahanPage } from './grahan.ts';
 import { BENGALI_MONTHS, bengaliDateText, civilDay, clock, day, fullDate, inZone, shortDate, toMinute, zone } from './format.ts';
 import { rashiName, tithiDevanagari, tithiName } from './names.ts';
 import { bengali, t } from './text.ts';
@@ -139,6 +140,18 @@ export function setUpComing({ place, method, show }: Host): ComingUp {
     });
   }
 
+  /** The eclipses have a page of their own, which brings the real ones with it. It is fetched once this list is open. */
+  let eclipses: GrahanPage | undefined;
+  const fetchEclipses = () => import('./grahan.ts').then(({ setUpGrahan }) => (eclipses ??= setUpGrahan({ place, method, show })));
+  byId('grahan-button').addEventListener('click', () => {
+    void fetchEclipses().then((page) => {
+      closeDialog(dialog);
+      page.open();
+    }).catch(() => {
+      // Without a connection it cannot be fetched. The button stays, to try again.
+    });
+  });
+
   byId('coming-more').addEventListener('click', () => {
     const before = list.childElementCount;
     until += AHEAD;
@@ -154,6 +167,7 @@ export function setUpComing({ place, method, show }: Host): ComingUp {
       fill();
       showDialog(dialog);
       dialog.scrollTop = 0;
+      void fetchEclipses().then((page) => { byId('grahan-next').textContent = page.next(); }).catch(() => undefined);
     },
     draw: () => {
       const { latitude, longitude, zone: clocks } = place();

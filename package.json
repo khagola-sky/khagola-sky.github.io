@@ -12,6 +12,7 @@
     "preview": "vite preview --port 4173 --strictPort",
     "sky": "node src/cli/main.ts",
     "compare": "node tests/panjika/compare.ts",
+    "eclipses": "node tests/grahan/compare.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.engine.json",
     "lint": "eslint .",
     "test": "vitest run",

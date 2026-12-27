@@ -90,3 +90,17 @@ export const PLANETS: Readonly<Record<PlanetId, PlanetConstants>> = {
   jupiter: { manda: { even: 33, odd: 32 }, sighra: { even: 70, odd: 72 }, apsis: 900, node: 174, latitude: 1, inner: false },
   saturn: { manda: { even: 49, odd: 48 }, sighra: { even: 39, odd: 40 }, apsis: 39, node: 662, latitude: 2, inner: false },
 };
+
+/** Widths of the Sun and the Moon in yojanas (iv. 1), and of the Earth (i. 59). */
+export const SUN_DIAMETER = 6500;
+export const MOON_DIAMETER = 480;
+export const EARTH_DIAMETER = 1600;
+
+/** Yojanas to a minute of arc at the distance of the Moon (iv. 3). */
+export const YOJANAS_PER_MINUTE = 15;
+
+/** The most that parallax moves the meeting of the Sun and Moon, in nadis (v. 7-8). */
+export const LAMBANA_NADIS = 4;
+
+/** The most that parallax pushes the Moon from the Sun's path, in minutes of arc (v. 10-11). */
+export const GREATEST_NATI = 49;

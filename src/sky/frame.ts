@@ -64,7 +64,7 @@ export function horizonRotation(localSiderealTime: number, latitude: number): Ro
   ];
 }
 
-function apply(rotation: Rotation, [x, y, z]: Vector): Vector {
+export function apply(rotation: Rotation, [x, y, z]: Vector): Vector {
   const row = ([a, b, c]: Vector) => a * x + b * y + c * z;
   return [row(rotation[0]), row(rotation[1]), row(rotation[2])];
 }

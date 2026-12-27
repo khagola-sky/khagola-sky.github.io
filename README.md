@@ -13,6 +13,7 @@ The positions are computed by the Surya Siddhanta, a classical Sanskrit work of 
 - see the sky as it stood at a birth, without anything you type being saved or sent
 - read the day's panjika: tithi, nakshatra, yoga, karana, barbela, kalbela and the rest
 - see when the next Ekadashi, Purnima, Amavasya and sankranti come, and the sky of each
+- see coming and past eclipses by the Surya Siddhanta, with the real times beside them, and watch the shadow cross
 - save or send a picture of tonight's sky or a birth sky
 - pick a day by the English or the Bengali calendar, side by side
 - use it all in Bengali, at https://khagola-sky.github.io/bn/
@@ -41,7 +42,7 @@ npm run sky -- --help
 ## Documents
 
 - [docs/PLAN.md](docs/PLAN.md): milestones, risks and open questions
-- [docs/VERIFICATION.md](docs/VERIFICATION.md): how the results compare with published tithi times
+- [docs/VERIFICATION.md](docs/VERIFICATION.md): how the results compare with published tithi times, and its eclipses with NASA's catalogue
 - [docs/SOURCES.md](docs/SOURCES.md): every constant, where it comes from, and whether it has been verified
 - [public/licences.txt](public/licences.txt): credits for stars, fonts, cities and software
 - [CLAUDE.md](CLAUDE.md): rules for the Claude Code sessions that build this

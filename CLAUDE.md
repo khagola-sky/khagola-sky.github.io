@@ -11,7 +11,7 @@ A free public website. It opens on a 3D sky. The visitor sees where the Sun, Moo
 Not now, and not to be built or scaffolded without the owner's go-ahead:
 
 - Phase 3: each visitor leaves a permanent light. This needs a server.
-- M11 and M12 (sky returns, tithi birthdays): planned in `docs/PLAN.md`. The owner OK'd building on 2026-12-27, with eclipses (M10) first. Stop after each one.
+- M11 and M12 (sky returns, tithi birthdays): planned in `docs/PLAN.md`. The owner OK'd building on 2026-12-27, one at a time. Eclipses (M10) are done. Stop after each one.
 
 ## How to work
 
@@ -28,7 +28,7 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 ## Stack
 
 - TypeScript, Vite and WebGL 1, drawn by our own small `src/sky/gl.ts`. It replaced Three.js on 2026-12-25, because the owner found loading too slow and that library was two thirds of the code. A static site on GitHub Pages. No backend, no accounts.
-- The engine lives in `src/engine` as pure functions with no DOM or drawing imports, tested with Vitest. `npm run check` runs the type check, lint and tests. `npm run sky` prints the engine's output, and `npm run compare` compares it with published tithi times.
+- The engine lives in `src/engine` as pure functions with no DOM or drawing imports, tested with Vitest. `npm run check` runs the type check, lint and tests. `npm run sky` prints the engine's output, `npm run compare` compares it with published tithi times, and `npm run eclipses` with NASA's catalogue of eclipses.
 - The site is served from the root of https://khagola-sky.github.io/, so the Vite base path is `/`.
 - `.github/workflows/pages.yml` runs `npm run check` and `npm run test:ui`, builds with Vite and deploys `dist/` on every push to `main`. If a check fails, nothing is published.
 - The page's Content-Security-Policy allows only files from the site itself: no inline styles or scripts, no `data:` URLs and no requests from code. Test on the built site (`npm run test:ui`), because the dev server runs without the policy.

@@ -131,6 +131,53 @@ export const WORDS: Readonly<Record<string, string>> = {
   'The sky is shown as at noon. What changed during that day is listed with the time of the change.': 'সময় জানা নেই বলে দুপুর ১২টার আকাশ দেখানো হচ্ছে। সেদিন তিথি বা নক্ষত্র বদলে থাকলে কখন বদলেছিল, তা পাশে লেখা আছে।',
   'Reckoned by the Surya Siddhanta. Another panjika may differ, most of all when the birth is close to a change.': 'হিসেব সূর্যসিদ্ধান্ত মতে। তিথি বা নক্ষত্র বদলানোর কাছাকাছি সময়ে জন্ম হলে অন্য পঞ্জিকায় আলাদা দেখাতে পারে।',
 
+  // Eclipses
+  Eclipses: 'গ্রহণ', 'Eclipse of the Moon': 'চন্দ্রগ্রহণ', 'Eclipse of the Sun': 'সূর্যগ্রহণ',
+  'Both have it': 'দুই হিসেবেই আছে', 'Only by the Surya Siddhanta': 'শুধু সূর্যসিদ্ধান্তের হিসেবে',
+  'Real, but the Surya Siddhanta misses it': 'আসলে হবে, কিন্তু সূর্যসিদ্ধান্তের হিসেবে ধরা পড়ে না',
+  'That day the real Sun is eclipsed only for other parts of the Earth, not from here.': 'সেদিন আসল সূর্যগ্রহণ পৃথিবীর অন্য জায়গা থেকে দেখা যায়, এখান থেকে নয়।',
+  'There is no real eclipse of the Sun that day.': 'সেদিন আসলে কোনও সূর্যগ্রহণ নেই।',
+  'There is no real eclipse of the Moon that day.': 'সেদিন আসলে কোনও চন্দ্রগ্রহণ নেই।',
+  'The real Moon meets only the faint outer shadow that day. The eye sees almost no change.': 'সেদিন আসল চাঁদ শুধু বাইরের হালকা ছায়াটুকু ছুঁয়ে যায়। খালি চোখে প্রায় কিছুই বোঝা যায় না।',
+  'It cannot be seen from here. The Moon is below the horizon.': 'এখান থেকে দেখা যাবে না। চাঁদ তখন দিগন্তের নীচে।',
+  'It can be seen from here, from beginning to end.': 'এখানে বসে শুরু থেকে শেষ পর্যন্ত দেখা যায়।',
+  'It can be seen from here in part. The Sun sets before it is over.': 'এখান থেকে খানিকটা দেখা যায়। গ্রহণ শেষ হওয়ার আগেই সূর্য ডুবে যায়।',
+  'It can be seen from here in part. It has begun when the Sun rises.': 'এখান থেকে খানিকটা দেখা যায়। সূর্য ওঠার আগেই গ্রহণ শুরু হয়ে যায়।',
+  'It can be seen from here in part. The Moon sets before it is over.': 'এখান থেকে খানিকটা দেখা যায়। গ্রহণ শেষ হওয়ার আগেই চাঁদ ডুবে যায়।',
+  'It can be seen from here in part. It has begun when the Moon rises.': 'এখান থেকে খানিকটা দেখা যায়। চাঁদ ওঠার আগেই গ্রহণ শুরু হয়ে যায়।',
+  'the same': 'একই সময়', '{0} min later': '{0} মিনিট পরে', '{0} min earlier': '{0} মিনিট আগে',
+  'Most covered': 'সবচেয়ে বেশি ঢাকা', 'Surya Siddhanta': 'সূর্যসিদ্ধান্ত', Real: 'আসল', Difference: 'তফাত',
+  'Wholly covered from': 'পুরো ঢাকা শুরু', 'Wholly covered until': 'পুরো ঢাকা শেষ',
+  'Middle part from': 'মাঝের পর্ব শুরু', 'Middle part until': 'মাঝের পর্ব শেষ', Greatest: 'গ্রহণের মাঝখান',
+  'Never look at the Sun with bare eyes, not even during an eclipse.': 'খালি চোখে কখনও সূর্যের দিকে তাকাবেন না, গ্রহণের সময়েও না।',
+  'Use proper eclipse glasses. Dark glasses, X-ray film and smoked glass do not protect the eyes.': 'গ্রহণ দেখার আসল চশমা পরুন। রোদচশমা, এক্স-রে প্লেট বা কালি মাখানো কাচে চোখ বাঁচে না।',
+  'Show 10 more years': 'আরও ১০ বছর দেখান',
+  'How these are reckoned, and how far they can be trusted': 'কীভাবে হিসেব হয়েছে, কতটা ভরসা করা যায়',
+  'The sizes of the Sun, the Moon and the Earth’s shadow, and the times, follow chapters 4 and 5 of the Surya Siddhanta. For an eclipse of the Sun it also reckons how the view shifts with your place.':
+    'সূর্য, চাঁদ আর পৃথিবীর ছায়ার মাপ, আর গ্রহণের সময়, সবই সূর্যসিদ্ধান্তের চতুর্থ আর পঞ্চম অধ্যায়ের নিয়মে। জায়গা বদলালে সূর্যগ্রহণ কতটা অন্যরকম দেখায়, সে হিসেবও ওই বইয়েই আছে।',
+  'Compared with NASA’s catalogue for 1950 to 2049, the text finds 129 of the 143 real eclipses of the Moon and misses 14, none of which covered more than a quarter of its width. It adds 38 on days when the Moon met only the faint outer shadow. Its times were from 80 minutes early to 52 late.':
+    'নাসার তালিকার সঙ্গে ১৯৫০ থেকে ২০৪৯ সাল পর্যন্ত মিলিয়ে দেখা হয়েছে। ১৪৩টা আসল চন্দ্রগ্রহণের মধ্যে ১২৯টা সূর্যসিদ্ধান্তে ধরা পড়ে, ১৪টা পড়ে না। সেই ১৪টার কোনওটাতেই চাঁদের চার ভাগের এক ভাগের বেশি ঢাকেনি। আরও ৩৮ দিন বইয়ের হিসেবে গ্রহণ, অথচ আসলে চাঁদ শুধু বাইরের হালকা ছায়াটুকু ছুঁয়েছে। সময়ের তফাত ৮০ মিনিট আগে থেকে ৫২ মিনিট পরে পর্যন্ত।',
+  'For the Sun, seen from Kanchrapara in the same years, it finds 36 of 42, misses 6 and adds 9. Its times were from 124 minutes early to 53 late.':
+    'ওই একই ১০০ বছরে কাঁচরাপাড়া থেকে দেখা যায় এমন ৪২টা সূর্যগ্রহণের মধ্যে ৩৬টা ধরা পড়ে, ৬টা পড়ে না, আর ৯টা বাড়তি। সময়ের তফাত ১২৪ মিনিট আগে থেকে ৫৩ মিনিট পরে পর্যন্ত।',
+  'The real times are by modern astronomy. The site shows them for eclipses only.': 'আসল সময়গুলো আধুনিক জ্যোতির্বিজ্ঞানের। শুধু গ্রহণের বেলাতেই এই সাইটে এগুলো দেখানো হয়।',
+  'The Surya Siddhanta’s eclipses, with the real times beside them. Tap one to watch it.': 'সূর্যসিদ্ধান্তের হিসেবে গ্রহণ, পাশে আসল সময়। যে কোনও একটা টিপলে গ্রহণটা চোখের সামনে দেখতে পাবেন।',
+  'Surya Siddhanta {0}, {1} covered': 'সূর্যসিদ্ধান্ত {0}, {1} ঢাকা', 'Real {0}, {1} covered': 'আসল {0}, {1} ঢাকা', 'Not to be seen from here': 'এখান থেকে দেখা যাবে না',
+  'Do not look at the Sun with bare eyes.': 'খালি চোখে সূর্যের দিকে তাকাবেন না।',
+  'Coming eclipses': 'সামনের গ্রহণ', 'Past eclipses': 'আগের গ্রহণ', 'All eclipses': 'সব গ্রহণ',
+  'By the Surya Siddhanta (vi. 13) so little of the Sun is covered that it cannot be made out.': 'সূর্যসিদ্ধান্ত (৬.১৩) বলছে, সূর্যের এত কম ঢাকা পড়লে চোখে বোঝা যায় না।',
+  'The Surya Siddhanta has no eclipse then, so there is nothing to play.': 'সূর্যসিদ্ধান্তের হিসেবে তখন কোনও গ্রহণ নেই, তাই দেখানোরও কিছু নেই।',
+  'To watch it, go by the real times.': 'গ্রহণ দেখতে হলে আসল সময়টা ধরুন।',
+  'The colours are those of the Surya Siddhanta (vi. 23): dusky while less than half is covered, black when more is, dark copper as the Moon comes out, and tawny when all of it is covered.':
+    'চাঁদের রং সূর্যসিদ্ধান্তে (৬.২৩) যেমন বলা আছে তেমনই। অর্ধেকের কম ঢাকলে ধোঁয়াটে, বেশি ঢাকলে কালো, ছায়া থেকে বেরোনোর সময় গাঢ় তামাটে, আর পুরো ঢাকলে পিঙ্গল।',
+  'The sizes are true to each other, and the top of the picture is the side towards overhead. The thin line or faint disc shows where the shadow or the Moon is. The eye cannot see it there.':
+    'ছবিতে সবকিছু ঠিক মাপে আঁকা, আর ছবির উপর দিকটা মাথার উপরের দিক। সরু দাগ বা আবছা চাকতিটা ছায়া বা চাঁদের জায়গা বোঝানোর জন্য, চোখে তা দেখা যায় না।',
+  'See the whole sky then': 'তখনকার গোটা আকাশ দেখুন', 'Time of the eclipse': 'গ্রহণের সময়',
+  'Not begun yet.': 'এখনও শুরু হয়নি।', 'It is over.': 'গ্রহণ শেষ।', 'The greatest: {0} covered.': 'সবচেয়ে বেশি: {0} ঢাকা।', '{0} covered.': '{0} ঢাকা।',
+  'The Moon is below the horizon here.': 'এখানে চাঁদ তখন দিগন্তের নীচে।', 'The Sun is below the horizon here.': 'এখানে সূর্য তখন দিগন্তের নীচে।',
+  'The Moon stands opposite the Sun, in the shadow of the Earth.': 'চাঁদ তখন সূর্যের ঠিক উল্টো দিকে, পৃথিবীর ছায়ায়।',
+  'In the whole sky the Sun and Moon are drawn larger than they are, so the shadow is not drawn on them. It is in the page of eclipses.': 'গোটা আকাশে সূর্য আর চাঁদ আসলের চেয়ে বড় করে আঁকা, তাই তাদের উপর ছায়া দেখানো হয়নি। ছায়াটা দেখতে পাবেন গ্রহণের পাতায়।',
+  'Times of the greatest eclipse. The real ones are by modern astronomy.': 'গ্রহণের মাঝখানের সময়। আসল সময়টা আধুনিক জ্যোতির্বিজ্ঞানের।',
+
   // Coming up
   'Coming up': 'সামনে কী আছে', 'Tap a day to see its sky.': 'যে কোনও একটার উপর আঙুল ছোঁয়ালেই সেদিনের আকাশ দেখতে পাবেন।', 'Show more': 'আরও দেখান',
   'At {0}. Times are {1}.': '{0}। ঘড়ির সময় {1}।',

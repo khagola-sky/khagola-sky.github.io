@@ -430,9 +430,9 @@ Pages 17 and 18 were read on page images on 2026-12-26 (`n32` and `n33` of the i
 
 The beginnings and ends are the Surya Siddhanta's, as elsewhere on the site.
 
-## Eclipses (M10, planned)
+## Eclipses (M10)
 
-Read on page images of Burgess on 2026-12-27. Nothing here is in the code yet.
+Read on page images of Burgess on 2026-12-27. The code is `src/engine/eclipse.ts`.
 
 | What | Value or rule | Verse | Page |
 |---|---|---|---|
@@ -449,9 +449,21 @@ Read on page images of Burgess on 2026-12-27. Nothing here is in the code yet.
 | Parallax in latitude | Sine of the ecliptic's zenith distance ÷ 70, in minutes, south or north | v. 10-12 | 293-295 |
 | Solar contacts | The parallax in longitude worked out again for each | v. 13-17 | 295-297 |
 | What can be seen | A twelfth of the Moon can be seen covered. Three minutes of the Sun cannot | vi. 13 | 304 |
+| Earth's diameter | 1,600 yojanas | i. 59 | |
 | Colour of the Moon | Dusky when less than half is covered, black when more, dark copper when emerging, tawny when total | vi. 23 | 306 |
 
 The Moon's greatest latitude, 270', and its node are already in use (i. 68, ii. 57).
+
+**What was read into them, or done in another way:**
+
+- Where the text repeats a reckoning until it settles, the code finds the settled moment directly.
+- The text's rules for the parallax use its sine table. The code uses exact sines, with the text's own greatest declination.
+- The Sun's hour at a place is that of the real Sun's own clock, which the text would take from the shadow of a gnomon.
+- An eclipse of the Sun is listed for a place when the Sun is above its horizon at the beginning, the greatest or the end.
+- The picture is turned by the sky as the site draws it, with overhead at the top, and not by the deflection of iv. 24-25.
+- The page gives the part of the face covered, worked out from the text's two circles, because the real figure is given so. The text itself measures the width.
+- The verse on colours names four. In the picture each passes into the next.
+- The warning about the eyes is not from the text. It follows NASA's advice on [eclipse glasses](https://science.nasa.gov/eclipses/safety/) and on [what does not protect](https://eclipse.gsfc.nasa.gov/SEhelp/safety2.html).
 
 **Worked examples to test against**, both in Burgess's appendix, with plain numbers and no bhujantara:
 
@@ -460,7 +472,7 @@ The Moon's greatest latitude, 270', and its node are already in use (i. 68, ii. 
 
 Burgess also found that the bija does not mend the first: the Moon's node is still nearly 2° off (p. 442).
 
-**Real eclipses:** `astronomy-engine`, already in the site, for the page. NASA's [lunar](https://eclipse.gsfc.nasa.gov/LEcat5/LE2001-2100.html) and [solar](https://eclipse.gsfc.nasa.gov/SEcat5/SE2001-2100.html) catalogues by Fred Espenak, for the tests. Both pages open from here.
+**Real eclipses:** `astronomy-engine`, already in the site, for the page (`src/modern/eclipse.ts`). NASA's [lunar](https://eclipse.gsfc.nasa.gov/LEcat5/LE2001-2100.html) and [solar](https://eclipse.gsfc.nasa.gov/SEcat5/SE2001-2100.html) catalogues by Fred Espenak, for the tests. Both pages open from here.
 
 ## Tithi birthday (M12, planned)
 

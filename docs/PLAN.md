@@ -14,7 +14,7 @@ Last updated 2026-12-27.
 | M7. The cosmos of Bhagavatam Canto 5 | Done, not yet tried on a real phone | M6 |
 | M9. Coming up, and sharing a sky | Done, not yet tried on a real phone | M8 |
 | M8. Point the phone at the sky | Lock to motion is done, and the owner finds it smooth on their phone. The camera view is done, not yet tried on a real phone | M7 |
-| M10. Grahan (eclipses) | Next. The owner said to build it on 2026-12-27, after the live location mode | M9 and the live location mode |
+| M10. Grahan (eclipses) | Done 2026-12-27, not yet tried on a real phone | M9 and the live location mode |
 | M11. When will this sky return? | Planned 2026-12-27, waiting for the owner's go | M6. Not M10 |
 | M12. Tithi birthday | Planned 2026-12-27, waiting for the owner's go | M6 and M9. Not M10 or M11 |
 
@@ -200,55 +200,28 @@ Which day a tithi is set against follows a printed rule: see [SOURCES.md](SOURCE
 
 ## M10. Grahan
 
-**Status: planned, not started.** Asked for on 2026-12-27.
+**Status: done 2026-12-27.** Asked for the same day.
 
-**What the visitor gets:** coming eclipses in "Coming up", and past ones behind a tap. A tap plays one in the sky: the shadow moves in, reaches the most it covers, and leaves. Each shows the Surya Siddhanta's time beside the real one, with the gap in minutes. For the Sun, it goes by the place already set and says when nothing can be seen from there.
+**What the visitor gets:** "Eclipses" in "Coming up". It lists every eclipse that the Surya Siddhanta or modern astronomy finds, 10 years ahead or back and 10 more on each tap, and says which of the two has it. A tap opens one and plays it close up: the shadow moves in, reaches the most it covers, and leaves. A slider stops it anywhere. Beside the text's times stand the real ones, with the difference in minutes. The page says whether the real one can be seen from the place set. One that the text misses shows its real times and does not play.
 
-**What a throwaway test found.** The rules of chapters iv and v were tried on 1950-2049, with real eclipses from `astronomy-engine`. The trial reproduced Burgess's lunar example of 1860: the same sizes, and the time within 90 seconds.
+**Choices made**
+- The defaults of the plan, which the owner approved, all hold.
+- The picture is drawn on a plain canvas and not with a shader, so nothing in it depends on Direct3D.
+- How much is covered is given as a part of the face for both, so that the two can be compared.
+- On a phone held sideways the playing waits until the picture is in sight. For a visitor who wants less motion it waits for a tap.
+- "See the whole sky then" turns the sky to that moment. There the Sun and Moon are drawn enlarged, so no shadow is drawn on them, and the card says so.
 
-| Gupta Press numbers | Real | Found | Missed | False |
-|---|---|---|---|---|
-| Moon, partial or total | 145 | 129 | 16 | 38, all of them on days when the Moon really met only the faint outer shadow |
-| Sun, seen from Kanchrapara | 36 | 31 | 5 | 7 |
+**Files:** `src/engine/eclipse.ts`, `src/modern/eclipse.ts` and `both.ts`, `src/sky/shadow.ts`, `src/ui/grahan.ts` and `grahan.css`, `src/ui/coming.ts`, `tests/engine/eclipse.test.ts`, `tests/grahan/`, `tests/ui/grahan.spec.ts`, `tests/fixtures/nasa-eclipses.ts`.
 
-- Lunar times: from 80 minutes early to 52 late. Solar: from 124 early to 53 late.
-- Of 87 real total lunar eclipses it calls 57 total, and it calls 12 partial ones total.
-- The plain numbers do worse: 23 lunar and 13 solar missed.
-- An example: on 2 August 2027 the Surya Siddhanta covers 0.71 of the Sun's width at Kanchrapara at 5:31 pm. In truth about 5% of its disc is covered, at 4:43 pm.
-- On 12 January 2028 it misses a real partial eclipse of the Moon.
+**Verified**
+- Burgess's lunar example of 1860: sizes, latitude, amount covered, and times within 3 minutes.
+- Every eclipse of 1950 to 2049 against NASA's catalogue. The text misses 14 of 143 of the Moon and adds 38. From Kanchrapara it misses 6 of 42 of the Sun and adds 9. Its times are up to 80 and 124 minutes off. Each one is listed in [VERIFICATION.md](VERIFICATION.md).
+- By tests in emulated browsers: the list, both times, the playing, the slider, the warnings, Bengali, London as the place, no request to anywhere else, and nothing left when the page is left. Screenshots at 360x800, 800x360 and 1440x900.
 
-So the text cannot be trusted alone to say that an eclipse will happen. This is why the page must show both.
-
-**Ready first**
-
-| Needs | Ready? |
-|---|---|
-| Chapters iv to vi on page images | Yes, read 2026-12-27. See [SOURCES.md](SOURCES.md#eclipses-m10-planned) |
-| Sun, Moon, node and tithi ends | Yes |
-| Real eclipses | Yes, in the package that gives sunrise. It adds to what is loaded, so only when the panel opens |
-| A published catalogue | Yes, NASA's pages open from here |
-| The shadow, the Moon's shift for the place, and true sizes in the drawing | No. The Sun and Moon are drawn enlarged, so they would touch too early |
-
-**Files:** new `src/engine/eclipse.ts`, `src/modern/eclipse.ts`, `src/ui/grahan.ts` and `src/sky/shadow.ts`. Changed: `src/panjika/coming.ts`, `src/ui/coming.ts`, `src/sky/` where the Sun and Moon are drawn, `index.html`, `src/style.css`, `src/text/words-bn.ts`. New tests `tests/engine/eclipse.test.ts` and `tests/ui/grahan.spec.ts`, with a fixture from the catalogue. The report of every miss goes into `docs/VERIFICATION.md`.
-
-**What could break**
-- Someone may trust the text's time and look at the Sun. The eye-safety line stands next to every solar eclipse, in both languages.
-- The shader for the shadow on Windows, which refuses some without saying so. The Windows check must draw it.
-- The size of the first load, and the smoothness of "Coming up", if eclipses are worked out before they are needed.
-- The rule against modern values on the site. `CLAUDE.md` now allows this one exception.
-
-**Testing on a phone:** open a lunar eclipse from the list and play it. Is it smooth? Pinch while it plays. Do the same for the Sun, from Kanchrapara and from London. Read both times without turning the phone.
-
-**Open questions**
-
-| Question | Default |
-|---|---|
-| Which eclipses are listed? | Every one that either finds, marked "both", "only by the Surya Siddhanta" or "real, but the Surya Siddhanta misses it" |
-| Which one plays? | The Surya Siddhanta's, as this is its sky. The real times stand beside it. One it misses shows its times and does not play |
-| Who says whether it can be seen from here? | The real one |
-| Which numbers? | Those in use on the site. Tests cover both sets |
-| How are they drawn? | Up close at true size, as a view of its own over the sky |
-| How far back and ahead? | 10 years each way, then more on a tap |
+**Not verified**
+- A real phone: whether it plays smoothly, and how long the list takes to open.
+- The reckoning for the Sun against a sound worked example. The only one found has errors by Burgess's own word.
+- The Bengali, by a fluent reader.
 
 ## M11. When will this sky return?
 
@@ -527,6 +500,8 @@ A few metres change nothing the eye can see in the sky: 1 km moves it by less th
 **Verified** by tests in emulation, with a made-up device and with Chrome's own test location: nothing starts before accepting, every reading is followed, it stops, rests and goes on as above, and the exact place is not stored, logged, sent or named in a shared picture. **Not verified:** a real phone, so how often it answers, how exact it is, and how much battery and heat it takes.
 
 ### Checklist for a real phone
+
+For eclipses: tap "Coming up", then "Eclipses". Does the list open at once? Tap the one of 31 December 2028. Does the shadow move smoothly? Drag the slider. Go back, tap "Past eclipses", and open one of the Sun. Turn the phone on its side.
 
 For live location, outdoors: tap the place, then "Live location", read the panel and accept. The numbers and "Updated at" should change as you walk. Switch to another app and back: it should go on. Then tap "Stop live location": the phone's own location sign should go out.
 

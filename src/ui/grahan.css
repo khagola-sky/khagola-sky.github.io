@@ -1,0 +1,30 @@
+/* The page of eclipses. Its code and styles are fetched when it is first opened. */
+#grahan-list { display: grid; border-top: 1px solid var(--edge); }
+#grahan-list button { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: start; gap: 0 12px; padding: 10px 2px; border: 0; border-bottom: 1px solid var(--edge); border-radius: 0; text-align: left; line-height: 1.35; }
+#grahan-list svg { width: 30px; height: 30px; margin-top: 1px; stroke: none; }
+#grahan-list .face { fill: #fff9e8; stroke: rgb(74 48 22 / .5); stroke-width: .8; }
+#grahan-list .sun .face { fill: #d98a1f; }
+#grahan-list .cover { fill: var(--ink); }
+@media (prefers-color-scheme: dark) { #grahan-list .moon .face { fill: #e9d3a4; } #grahan-list .cover { fill: #4a2015; } }
+#grahan-list .words { display: grid; }
+#grahan-list strong { font: 19px/1.25 var(--display); color: var(--head); }
+#grahan-list b { font-weight: 600; font-size: 15px; }
+#grahan-list small { font-size: 13px; color: var(--muted); }
+#grahan-list .who { color: var(--red); }
+#grahan-one { display: grid; gap: 12px; }
+#grahan-one h3 { font: 22px/1.2 var(--display); color: var(--head); margin: 0; }
+#grahan-one h3 span { display: block; margin-top: 2px; font: 14px/1.35 var(--text); color: var(--leaf); }
+#grahan-all { display: grid; gap: 12px; }
+#grahan-picture { grid-column: 1 / -1; display: block; width: 100%; height: min(52vw, 280px); border-radius: 10px; }
+@media (max-height: 520px) { #grahan-picture { height: 170px; } }
+#grahan-play { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 12px; }
+#grahan-play button { min-width: 92px; }
+#grahan-play input { width: 100%; min-width: 0; padding: 0; border: 0; background: none; accent-color: var(--button); touch-action: pan-y; }
+#grahan-moment { grid-column: 1 / -1; font-size: 14.5px; min-height: 2.8em; }
+#grahan-moment strong { font: 18px/1.3 var(--display); }
+#grahan-times { font-size: 14.5px; }
+#grahan-times :is(th, td) { padding: 7px 8px 7px 0; line-height: 1.3; }
+#grahan-times td:last-child, #grahan-times tr > :last-child { padding-right: 0; }
+#grahan-times tbody th { color: var(--ink); }
+#grahan-times td small { display: block; font-size: 12.5px; color: var(--muted); }
+#grahan-notes { display: grid; gap: 8px; }

@@ -11,6 +11,8 @@ export { longitudes } from './longitudes.ts';
 export type { Longitudes } from './longitudes.ts';
 export { GRAHAS, grahas } from './grahas.ts';
 export type { GrahaId, Place } from './grahas.ts';
+export { areaCovered, coveredAt, lunarEclipses, solarEclipses } from './eclipse.ts';
+export type { Eclipse } from './eclipse.ts';
 export { DEFAULT_METHOD, METHODS } from './method.ts';
 export type { Method } from './method.ts';
 export { TEXT_STARS, textStarPlace } from './stars.ts';
