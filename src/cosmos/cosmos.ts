@@ -14,7 +14,7 @@ import type { Screen, Stand } from './eye.ts';
 import { Eye } from './eye.ts';
 import { Eggs } from './eggs.ts';
 import type { Egg } from './eggs.ts';
-import { EGG, GOLD, hoursAt, JAMBUDVIPA, LAYERS, LOKALOKA, RINGS, SHELL, sunBearing } from './measures.ts';
+import { CELL, EGG, GOLD, hoursAt, JAMBUDVIPA, LAYERS, LOKALOKA, RINGS, SHELL, sunBearing } from './measures.ts';
 import { LIST } from './list.ts';
 import type { Values } from './plate.ts';
 import { Plate } from './plate.ts';
@@ -33,6 +33,8 @@ const DAY = 86_400_000;
 const TIP = t('Tap a name to read about it. Drag to turn. Pinch to go in or out.');
 /** While a day passes, one second shows two hours. */
 const PLAY_SPEED = 7200;
+/** Flying among the eggs, about one is passed each second. */
+const FLIGHT = CELL / 1100;
 
 type Attributes = Readonly<Record<string, string>>;
 function make<K extends keyof HTMLElementTagNameMap>(tag: K, id: string, attributes: Attributes = {}, ...content: (Node | string)[]): HTMLElementTagNameMap[K] {
@@ -106,6 +108,8 @@ export class Cosmos {
   private leaving: ReturnType<typeof setTimeout> | undefined;
   /** Whether the visitor has moved the eye since the last stop. */
   private strayed = false;
+  /** Whether the last move of the fingers took the view along among the eggs. */
+  private sliding = false;
   /** Whether the card is closed down to its title. It stays so until the visitor asks for words again. */
   private folded = false;
   /** What the bars and the card leave free. The eye's own idea of it follows smoothly. */
@@ -150,7 +154,12 @@ export class Cosmos {
     this.title.addEventListener('click', () => { if (this.folded) this.slim(false); });
     this.nearer.addEventListener('click', () => { this.visit(this.at - (this.strayed && this.eye.far > this.stand().far * 1.15 ? 0 : 1)); });
     this.further.addEventListener('click', () => { this.visit(this.at + 1); });
-    this.day.addEventListener('click', () => { this.pass(this.passing === undefined); });
+    this.day.addEventListener('click', () => { 
+      const on = this.passing === undefined;
+      this.pass(on);
+      // Whoever flies wants the view, not the words.
+      if (on && this.eggs.flying) this.slim(true);
+    });
     this.listen();
     const observer = new ResizeObserver(() => { this.resize(); });
     for (const part of [this.root, this.top, this.low]) observer.observe(part);
@@ -252,7 +261,8 @@ export class Cosmos {
     if (!this.open || at === this.at) return;
     this.at = at;
     const clear = this.root.classList.contains('clear');
-    if (!STOPS[at]?.sun) this.pass(false);
+    const flying = this.eggs.flying && STOPS[at]?.card === 'eggs';
+    if (!STOPS[at]?.sun && !flying) this.pass(false);
     this.show(STOPS[at]?.card ?? 'bharata');
     // Someone who has put the card away to look around does not want it back.
     this.root.classList.toggle('clear', clear);
@@ -285,8 +295,8 @@ export class Cosmos {
   }
 
   /** Goes into an egg, through all its layers, until it stands open. */
-  private into(egg: Egg | undefined): void {
-    if (egg) this.eggs.enter(this.eye, egg);
+  private into(egg: Egg): void {
+    this.eggs.enter(this.eye, egg);
     this.visit(STOPS.findIndex(({ card }) => card === 'shell'));
   }
 
@@ -312,15 +322,24 @@ export class Cosmos {
     this.count.textContent = t('{0} of {1}', this.at + 1, STOPS.length);
     this.nearer.disabled = this.at === 0;
     this.further.disabled = this.at === STOPS.length - 1;
-    this.day.hidden = !STOPS[this.at]?.sun || !this.plate;
+    this.day.hidden = !(STOPS[this.at]?.sun || STOPS[this.at]?.card === 'eggs') || !this.plate;
+    this.label();
     this.root.classList.remove('clear');
   }
 
   private pass(on: boolean): void {
     this.passing = on ? performance.now() : undefined;
+    this.eggs.flying = on && STOPS[this.at]?.card === 'eggs';
     this.day.setAttribute('aria-pressed', String(on));
-    this.dayName.textContent = on ? t('Stop the Sun') : t('Let a day pass');
+    this.label();
     this.schedule();
+  }
+
+  /** The same button lets the Sun go round, or among the eggs lets the eye fly on. */
+  private label(): void {
+    const on = this.passing !== undefined;
+    if (STOPS[this.at]?.card === 'eggs') this.dayName.textContent = on ? t('Stop here') : t('Fly on through the eggs');
+    else this.dayName.textContent = on ? t('Stop the Sun') : t('Let a day pass');
   }
 
   private readonly resize = (): void => {
@@ -376,8 +395,12 @@ export class Cosmos {
     if (this.opening) this.go(4200);
     const drifting = this.eye.drifting;
     let more = this.eye.step(now);
+    if (this.sliding && drifting) this.eggs.settle(this.eye);
     if (drifting && !this.eye.drifting) this.follow();
+    // Going into an egg, or out past them all, ends the flight.
+    if (this.eggs.flying && !this.among) this.pass(false);
     more = this.settleIn() || more;
+    more = this.eggs.step() || more;
     let changed = more || this.stale;
     this.stale = false;
     if (this.passing !== undefined) {
@@ -385,7 +408,12 @@ export class Cosmos {
       // With reduced motion the Sun moves in steps, twice a second.
       if (!this.host.calm() || elapsed >= 500) {
         this.passing = now;
-        this.ahead += Math.max(0, Math.min(elapsed, 500)) * PLAY_SPEED;
+        const passed = Math.max(0, Math.min(elapsed, 500));
+        if (!this.eggs.flying) this.ahead += passed * PLAY_SPEED;
+        else if (!this.eye.gliding) {
+          this.eye.forward(passed * FLIGHT);
+          this.eggs.settle(this.eye);
+        }
         changed = true;
       }
       if (this.ahead >= DAY) {
@@ -457,18 +485,12 @@ export class Cosmos {
 
   /** Whether the many eggs are what is seen. */
   private get among(): boolean {
-    const { eye } = this;
-    const { width, height } = eye.screen;
-    return EGG / eye.far / eye.pixel < Math.min(width, height) * 0.3 && eye.scenes.vishnu < 0.5;
+    return this.eggs.many(this.eye) > 0.5 && this.eye.scenes.vishnu < 0.5;
   }
 
-  /** The egg at a place on the screen, from where they are many: another, the open one, or none. */
-  private egg(x: number, y: number): { egg?: Egg } | undefined {
-    if (!this.among) return undefined;
-    const egg = this.eggs.nearest(this.eye, x, y, 24);
-    if (egg) return { egg };
-    const open = this.eye.project([0, 0, 0]);
-    return open && Math.hypot(open.x - x, open.y - y) < (EGG / open.far / this.eye.pixel) + 24 ? {} : undefined;
+  /** The egg at a place on the screen, from where they are many. */
+  private egg(x: number, y: number): Egg | undefined {
+    return this.among ? this.eggs.nearest(this.eye, x, y, 24) : undefined;
   }
 
   /** The land, sea or layer at a place on the screen. */
@@ -541,7 +563,14 @@ export class Cosmos {
       const share = other ? 0.5 : 1;
       const [x, y] = [(after.x - before.x) * share, (after.y - before.y) * share];
       let out = 0;
-      eye.turn(x, y);
+      const among = this.among;
+      // Among the eggs one finger moves along with them, and two turn the view. In flight one finger steers.
+      this.sliding = among && !other && !this.eggs.flying && !e.shiftKey && (e.buttons & 2) === 0;
+      if (this.sliding) {
+        eye.slide(x, y);
+        this.eggs.settle(eye);
+      } else if (this.eggs.flying) eye.look(x, y);
+      else eye.turn(x, y);
       if (other) {
         const span = (p: { x: number; y: number }) => Math.max(20, Math.hypot(p.x - other.x, p.y - other.y));
         // The islands double again and again, so a pinch reaches further here than in the sky.
@@ -561,7 +590,7 @@ export class Cosmos {
           const [first, last] = [trail[0], trail.at(-1)];
           if (first && last && last.time > first.time && e.timeStamp - last.time < 60 && !this.host.calm()) {
             const each = (of: 'x' | 'y' | 'out') => trail.slice(1).reduce((sum, one) => sum + one[of], 0) / (last.time - first.time);
-            eye.fling(each('x'), each('y'), each('out'), performance.now());
+            if (!this.eggs.flying) eye.fling(each('x'), each('y'), each('out'), performance.now(), this.sliding);
           }
           // The card waits until the view has come to rest.
           if (eye.drifting) this.request();
@@ -572,7 +601,7 @@ export class Cosmos {
         const [x, y] = [e.clientX - box.left, e.clientY - box.top];
         const one = this.egg(x, y);
         const found = this.root.classList.contains('clear') ? undefined : this.find(x, y);
-        if (one) this.into(one.egg);
+        if (one) this.into(one);
         else if (found?.leads) {
           this.reach(found.id, found.leads);
         } else if (found) {
@@ -583,6 +612,8 @@ export class Cosmos {
         this.resize();
       });
     }
+    // The other button of a mouse turns the view among the eggs.
+    sheet.addEventListener('contextmenu', (e) => { e.preventDefault(); });
     sheet.addEventListener('wheel', (e) => {
       e.preventDefault();
       near(e.deltaY, e.clientX, e.clientY);
@@ -591,9 +622,16 @@ export class Cosmos {
       rested();
     }, { passive: false });
     sheet.addEventListener('keydown', (e) => {
+      const step = (x: number, y: number) => {
+        if (this.eggs.flying) eye.look(x, y);
+        else if (this.among && !e.shiftKey) {
+          eye.slide(x * 2, y * 2);
+          this.eggs.settle(eye);
+        } else eye.turn(x, y);
+      };
       const moves: Record<string, () => void> = {
-        ArrowLeft: () => { eye.turn(30, 0); }, ArrowRight: () => { eye.turn(-30, 0); },
-        ArrowUp: () => { eye.turn(0, 30); }, ArrowDown: () => { eye.turn(0, -30); },
+        ArrowLeft: () => { step(30, 0); }, ArrowRight: () => { step(-30, 0); },
+        ArrowUp: () => { step(0, 30); }, ArrowDown: () => { step(0, -30); },
         '+': () => { eye.zoom(0.7); }, '=': () => { eye.zoom(0.7); }, '-': () => { eye.zoom(1 / 0.7); },
       };
       const act = moves[e.key];

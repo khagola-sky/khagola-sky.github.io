@@ -125,10 +125,10 @@ describe('the eggs without number', () => {
     const [eye, eggs] = [at('eggs'), new Eggs()];
     const seen = eggs.seen(eye);
     expect(seen.length).toBeGreaterThan(15);
-    for (const { at: place, size, far } of seen) {
+    for (const { size, far } of seen) {
       expect(size).toBeCloseTo(EGG / far / eye.pixel, 6);
-      expect(Math.hypot(...place)).toBeGreaterThan(EGG * 2);
     }
+    for (const a of seen) for (const b of seen) if (a !== b) expect(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1], a.at[2] - b.at[2])).toBeGreaterThan(EGG * 2);
     expect(at('shell').far).toBeLessThan(SHELL * 10);
     expect(eggs.seen(at('shell'))).toEqual([]);
   });
@@ -163,15 +163,59 @@ describe('the eggs without number', () => {
     }
   });
 
-  it('goes on without an end, however many eggs are passed through', () => {
-    const [eye, eggs] = [at('eggs'), new Eggs()];
-    for (let i = 0; i < 40; i++) {
-      const [far] = eggs.seen(eye).filter(({ at: [x] }) => x > CELL * 0.5);
-      if (!far) throw new Error('No egg that way');
-      eggs.enter(eye, far);
-      eye.at = [0, 0, 0];
-      expect(eggs.seen(eye).length).toBeGreaterThan(15);
+  it('goes on without an edge in every direction, and never looks empty', () => {
+    for (const [round, high] of [[0, 0], [90, 0], [205, 22], [310, -40], [20, 85]] as const) {
+      const [eye, eggs] = [at('eggs'), new Eggs()];
+      Object.assign(eye, { round, high });
+      let [few, many] = [Infinity, 0];
+      for (let i = 0; i < 300; i++) {
+        eye.forward(CELL * 0.8);
+        eggs.settle(eye);
+        const { length } = eggs.seen(eye).filter(({ alpha }) => alpha > 0.3);
+        [few, many] = [Math.min(few, length), Math.max(many, length)];
+      }
+      // The one that would open stays close to the middle of the view.
+      expect(Math.hypot(...eye.at)).toBeLessThan(CELL * 4);
+      expect(Math.hypot(...eggs.home)).toBeGreaterThan(200);
+      expect(few).toBeGreaterThan(5);
+      // They lie in heaps, with gaps between.
+      expect(many).toBeGreaterThan(few * 2);
     }
-    expect(eggs.home[0]).toBeGreaterThan(40);
+  });
+
+  it('keeps every egg in its place, however far one has gone and come back', () => {
+    const [eye, eggs] = [at('eggs'), new Eggs()];
+    const picture = () => eggs.seen(eye).map(({ cell, x, y }) => `${cell.join()} ${x.toFixed(1)} ${y.toFixed(1)}`).sort();
+    const before = picture();
+    for (const way of [1, -1]) for (let i = 0; i < 200; i++) {
+      eye.slide(way * 60, way * 25);
+      eggs.settle(eye);
+    }
+    // Which egg would open may differ on the way back, but not where any of them stands.
+    expect(picture()).toEqual(before);
+    // Billions of places out it still holds, with every egg where the one before says it is.
+    eggs.enter(eye, { cell: [2_000_000_000, -1_500_000_000, 7] });
+    eye.at = [0, 0, 0];
+    eggs.settle(eye);
+    const [one] = eggs.seen(eye).filter(({ open }) => !open);
+    if (!one) throw new Error('No egg out there');
+    eggs.enter(eye, one);
+    expect(eye.project([0, 0, 0])?.x).toBeCloseTo(one.x, 3);
+  });
+
+  it('moves with the finger, turns the head in flight, and goes out from where it is', () => {
+    const eye = at('eggs');
+    const mark = eye.project([0, 0, 0]);
+    eye.slide(40, -25);
+    const moved = eye.project([0, 0, 0]);
+    expect((moved?.x ?? 0) - (mark?.x ?? 0)).toBeCloseTo(40, 6);
+    expect((moved?.y ?? 0) - (mark?.y ?? 0)).toBeCloseTo(-25, 6);
+    const [from, { round }] = [eye.place, eye];
+    eye.look(50, 10);
+    expect(eye.round).not.toBe(round);
+    eye.place.forEach((v, i) => { expect(Math.abs(v - (from[i] ?? 0))).toBeLessThan(EGG * 1e-6); });
+    const { at: middle } = eye;
+    eye.zoom(1.3);
+    expect(eye.at).toEqual(middle);
   });
 });

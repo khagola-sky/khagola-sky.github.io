@@ -297,7 +297,8 @@ vec3 stuff(vec3 tint, vec3 p, float x) {
 vec3 wraps(vec3 o, vec3 d, float small) {
   vec3 e = o / uFar;
   vec3 p = e - d * dot(e, uBack) / min(dot(d, uBack), -0.05);
-  float r = length(p) * uFar;
+  // An egg behind the eye is not seen.
+  float r = length(p) * uFar + step(dot(e, uBack), 0.0) * ${n(EGG * 9)};
   float pixel = uPixel * uFar;
   float from = 0.0;
   float to = ${n(SHELL)};

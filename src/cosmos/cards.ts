@@ -182,8 +182,8 @@ export const CARDS: Readonly<Record<CardId, Card>> = {
   bhuvar: { title: t('Bhuvarloka, the air'), text: t('The air between the earth and the Sun. High in it, below Rahu, live the Siddhas, the Charanas and the Vidyadharas. Lower down, as far as the wind blows and the clouds reach, Yakshas, Rakshasas and ghosts roam.'), note: t('It fills all the space up to the Sun. The disc only marks its place.'), source: t('Srimad Bhagavatam {0}; Vishnu Purana {1}', '5.24.4-6', '2.7') },
   eggs: {
     title: t('Eggs without number'),
-    text: t('An egg with all its seven layers is like one atom among crores upon crores of others. They drift together like specks of dust in the open sky. Tap any egg, or spread two fingers over it, to go in.'),
-    note: t('The text tells of the inside of only one egg, so each opens the same here. The places of the eggs and the gaps between them are ours. From here on nothing has a measure.'),
+    text: t('An egg with all its seven layers is like one atom among crores upon crores of others, drifting like specks of dust in the open sky. Drag to move among them as far as you like. There is no end to them. Two fingers, or the right button of a mouse, turn the view. Tap any egg to go in.'),
+    note: t('The text tells of the inside of only one egg, so each opens the same here. The site works out new eggs as you go, so their places are ours. From here on nothing has a measure.'),
     source: t('Srimad Bhagavatam {0}', '3.11.41, 6.16.37, 10.87.41'),
   },
   vishnu: {

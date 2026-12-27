@@ -563,7 +563,7 @@ The cut through Lokaloka, seen from low down. The ladder of names under Meru fro
 
 The towers of the cities on Meru, the colours of its eight low mountains, white for Kailasa included, the place and size of the paintings, and the specks of light round Vishnu.
 
-The width and lotus look of the upper worlds. The places of the other eggs, the gaps between them and their look. The text tells of the inside of one egg, so each opens alike, with the same layers and the same size.
+The width and lotus look of the upper worlds. The places of the other eggs, the gaps between them and their look. The text tells of the inside of one egg, so each opens alike, with the same layers and the same size. The site works each place out from its own number as one comes to it, so the field has no edge. It lies in heaps with gaps between, for the "crores of heaps" of 3.11.41; how large the heaps are is ours.
 
 The colours of the lands and most seas, the shapes of peaks, the cross-section of Lokaloka, the straight course of the seven walls in each island, the places of the lights round their circle (all are above the Sun), the even spacing of the nakshatras, and the number of Ananta's heads. Lines, lights, names and Ananta are larger than scale. The four mountains that prop up Meru, with their trees and lakes (5.16.11-25), are not drawn.
 

@@ -4,7 +4,7 @@ import { t } from '../ui/text.ts';
 import type { CardId } from './cards.ts';
 import { Gallery } from './art.ts';
 import type { Painting } from './art.ts';
-import type { Eggs } from './eggs.ts';
+import type { Egg, Eggs } from './eggs.ts';
 import type { Eye } from './eye.ts';
 import { between, PAST } from './eye.ts';
 import { LAYER_NAMES, LIGHT_NAMES, LOWER_NAMES, RING_NAMES, WORLD_NAMES } from './names.ts';
@@ -43,7 +43,9 @@ export class Drawing {
   shown: Shown[] = [];
   private readonly pen: CanvasRenderingContext2D;
   private readonly gallery: Gallery;
-  private readonly egg = eggPicture();
+  private readonly egg = eggPicture(512);
+  /** For the many that are far off. */
+  private readonly small = eggPicture(96);
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly eye: Eye, private readonly eggs: Eggs, private readonly fonts: { readonly display: string; readonly text: string }, arrived: () => void) {
     this.gallery = new Gallery(arrived);
@@ -444,7 +446,7 @@ export class Drawing {
     rounds.forEach(({ id, text, outer }, i) => {
       const inner = rounds[i - 1]?.outer ?? 0;
       const [size, within] = [outer * scale, inner * scale];
-      if (size < 3 || within > height || EGG * scale < Math.min(eye.screen.width, height) * 0.3) return;
+      if (size < 3 || within > height || this.eggs.many(eye) > 0.5) return;
       const own = { id, text, from: 0, to: 9e99, lead: true, leads: id };
       if (size < 60) names.push({ ...own, at: [0, 0, 0], rise: -(size + 15) });
       // While the egg itself is open, its worlds are named instead.
@@ -453,34 +455,34 @@ export class Drawing {
     });
   }
 
-  /** The other eggs. Returns the names of the nearest. */
+  /** The many eggs. Returns the names of the nearest. */
   private others(): Name[] {
     const { pen, eye } = this;
     const open = eye.project([0, 0, 0]);
-    if (!open) return [];
     const eggs = this.eggs.seen(eye);
-    const draw = (before: boolean) => {
-      for (const { x, y, size, alpha, before: nearer } of eggs) {
-        if (nearer !== before) continue;
+    const many = this.eggs.many(eye);
+    const draw = (some: readonly Egg[]) => {
+      for (const { x, y, size, alpha } of some) {
         pen.globalAlpha = alpha;
-        pen.drawImage(this.egg, x - size, y - size, size * 2, size * 2);
+        pen.drawImage(size > 40 ? this.egg : this.small, x - size, y - size, size * 2, size * 2);
       }
     };
-    const { width, height } = eye.screen;
-    const size = (EGG / open.far / eye.lens[1]) * height * 0.5;
-    pen.save();
-    // The open one hides those behind it.
-    pen.beginPath();
-    pen.rect(0, 0, width, height);
-    pen.arc(open.x, open.y, size, 0, 7);
-    pen.clip('evenodd');
-    draw(false);
-    pen.restore();
-    draw(true);
+    if (open && many < 1) {
+      // The open one, drawn under these, hides those behind it.
+      pen.save();
+      pen.beginPath();
+      pen.rect(0, 0, eye.screen.width, eye.screen.height);
+      pen.arc(open.x, open.y, EGG / open.far / eye.pixel, 0, 7);
+      pen.clip('evenodd');
+      draw(eggs.filter(({ far }) => far > open.far));
+      pen.restore();
+      draw(eggs.filter(({ far }) => far <= open.far));
+    } else draw(eggs);
     pen.globalAlpha = 1;
-    if (eye.scenes.vishnu > 0 || size > 60) return [];
-    const near = eggs.filter((egg) => egg.alpha > 0.7 && Math.hypot(egg.x - open.x, egg.y + egg.size - open.y) > size + 14).slice(-6);
-    return [{ at: [0, 0, 0] as Vector, size }, ...near].map((egg) => ({ id: 'eggs' as const, text: t('Egg'), at: egg.at, rise: -(egg.size + 11), from: 0, to: 9e99 }));
+    if (eye.scenes.vishnu > 0 || many < 1 || this.eggs.flying) return [];
+    // A name is left out where a nearer egg lies over it.
+    return eggs.filter((egg, i) => egg.alpha > 0.7 && !eggs.slice(i + 1).some((one) => Math.hypot(egg.x - one.x, egg.y + egg.size - one.y) < one.size + 14)).slice(-7)
+      .map((egg) => ({ id: 'eggs' as const, text: t('Egg'), at: egg.at, rise: -(egg.size + 11), from: 0, to: 9e99 }));
   }
 
   /** From far out Svarga and the lower worlds are too small to see. Their names hang over and under Meru, and lead to them. */
@@ -618,11 +620,12 @@ export class Drawing {
 }
 
 /** An egg from afar, cut open like the one that is near: the outermost layer, and the next one deep inside, a tenth as wide. */
-function eggPicture(): HTMLCanvasElement {
+function eggPicture(size: number): HTMLCanvasElement {
   const picture = document.createElement('canvas');
-  picture.width = picture.height = 256;
+  picture.width = picture.height = size;
   const pen = picture.getContext('2d');
   if (!pen) return picture;
+  pen.scale(size / 256, size / 256);
   const css = ([r, g, b]: Colour, light: number) => `rgb(${String(Math.round(r * light * 255))} ${String(Math.round(g * light * 255))} ${String(Math.round(b * light * 255))})`;
   const { great, self } = LAYER_COLOURS;
   const body = pen.createRadialGradient(128, 128, 0, 128, 128, 126);

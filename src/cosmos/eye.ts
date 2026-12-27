@@ -50,7 +50,7 @@ export class Eye {
   far = 200;
   screen: Screen = { width: 1, height: 1, top: 0, low: 0, left: 0 };
   /** How the view still runs on after the fingers left it, for each millisecond: round, up and out. */
-  private drift: { x: number; y: number; out: number; at: number } | undefined;
+  private drift: { x: number; y: number; out: number; at: number; slide: boolean } | undefined;
   private glide: { from: Stand; to: Stand; start: number; length: number } | undefined;
 
   /** Towards the eye, to its right, and up. */
@@ -175,19 +175,47 @@ export class Eye {
   zoom(by: number): void {
     this.move(() => {
       this.far = clamp(this.far * by, NEAREST, FARTHEST);
-      this.lean(1 - Math.exp(-2 * Math.abs(Math.log(by))));
+      // Among the many eggs the way out has no middle of its own.
+      if (by < 1 || this.far < CELL) this.lean(1 - Math.exp(-2 * Math.abs(Math.log(by))));
     });
   }
 
+  /** Moves the whole view along with the fingers. */
+  slide(dx: number, dy: number): void {
+    this.move(() => {
+      const { right, up } = this.axes;
+      const size = this.pixel * this.far;
+      this.at = this.at.map((v, i) => v + ((up[i] ?? 0) * dy - (right[i] ?? 0) * dx) * size) as unknown as Vector;
+    });
+  }
+
+  /** Turns the head: the eye stays where it is, and looks another way. */
+  look(dx: number, dy: number): void {
+    const { place } = this;
+    this.turn(dx * 0.4, dy * 0.4);
+    const back = scale(this.axes.back, this.far);
+    this.at = [place[0] - back[0], place[1] - back[1], place[2] - back[2]];
+  }
+
+  /** Goes on the way it looks. */
+  forward(by: number): void {
+    const { back } = this.axes;
+    this.at = [this.at[0] - back[0] * by, this.at[1] - back[1] * by, this.at[2] - back[2] * by];
+  }
+
   /** Lets the view run on as the fingers last moved it, slower and slower. */
-  fling(x: number, y: number, out: number, now: number): void {
+  fling(x: number, y: number, out: number, now: number, slide = false): void {
     const cap = (v: number, most: number) => clamp(v, -most, most);
-    if (Math.hypot(x, y) > 0.06 || Math.abs(out) > 0.0004) this.drift = { x: cap(x, 2.5), y: cap(y, 2.5), out: cap(out, 0.006), at: now };
+    if (Math.hypot(x, y) > 0.06 || Math.abs(out) > 0.0004) this.drift = { x: cap(x, 2.5), y: cap(y, 2.5), out: cap(out, 0.006), at: now, slide };
   }
 
   /** A finger put down holds the view still. */
   hold(): void {
     this.drift = undefined;
+  }
+
+  get gliding(): boolean {
+    return this.glide !== undefined;
   }
 
   get drifting(): boolean {
@@ -201,10 +229,11 @@ export class Eye {
     const left = Math.exp(-passed / SLOWING);
     const run = SLOWING * (1 - left);
     if (drift.out) this.zoom(Math.exp(drift.out * run));
-    this.turn(drift.x * run, drift.y * run);
+    if (drift.slide) this.slide(drift.x * run, drift.y * run);
+    else this.turn(drift.x * run, drift.y * run);
     const [x, y, out] = [drift.x * left, drift.y * left, drift.out * left];
     // Turning by hand ends a drift, so it is set again here while there is any left.
-    this.drift = Math.hypot(x, y) > 0.015 || Math.abs(out) > 0.0001 ? { x, y, out, at: Math.max(now, drift.at) } : undefined;
+    this.drift = Math.hypot(x, y) > 0.015 || Math.abs(out) > 0.0001 ? { x, y, out, at: Math.max(now, drift.at), slide: drift.slide } : undefined;
     return true;
   }
 

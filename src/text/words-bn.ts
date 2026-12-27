@@ -462,10 +462,11 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Canto 8 describes Indra’s city without saying where it stands. We take it to be the one on Meru. The shapes of the towers are ours. The Vishnu Purana also calls the whole space from the Sun to Dhruva Svarloka.':
     'ইন্দ্রের পুরীর বর্ণনা আছে অষ্টম স্কন্ধে, তবে সেটা কোথায় তা বলা নেই। আমরা ধরে নিয়েছি, মেরুর উপরের পুরীটাই সেই পুরী। মন্দিরের চেহারা আমাদের কল্পনা। বিষ্ণুপুরাণ আবার সূর্য থেকে ধ্রুব পর্যন্ত পুরোটাকেই স্বর্লোক বলে।',
   'Brahma’s city': 'ব্রহ্মার পুরী',
-  'An egg with all its seven layers is like one atom among crores upon crores of others. They drift together like specks of dust in the open sky. Tap any egg, or spread two fingers over it, to go in.':
-    'সাতটা স্তর সমেত গোটা ব্রহ্মাণ্ডটাও যেন একটা পরমাণু, আশপাশে এমন আরও কোটি কোটি। খোলা আকাশে ধুলোর কণার মতো সবাই একসঙ্গে ভেসে চলেছে। ভিতরে যেতে যে কোনও ব্রহ্মাণ্ড ছোঁন, বা তার উপর দু’আঙুল রেখে ছড়িয়ে দিন।',
-  'The text tells of the inside of only one egg, so each opens the same here. The places of the eggs and the gaps between them are ours. From here on nothing has a measure.':
-    'ভিতরে কী আছে, ভাগবতে তা একটা ব্রহ্মাণ্ডেরই বলা আছে, তাই এখানে সবগুলোর ভিতরটা একই রকম। কোনটা কোথায় আর মাঝে কতটা ফাঁক, তা আমাদের কল্পনা। এর পর থেকে আর কিছুরই মাপ নেই।',
+  'An egg with all its seven layers is like one atom among crores upon crores of others, drifting like specks of dust in the open sky. Drag to move among them as far as you like. There is no end to them. Two fingers, or the right button of a mouse, turn the view. Tap any egg to go in.':
+    'সাতটা স্তর সমেত গোটা ব্রহ্মাণ্ডটাও যেন একটা পরমাণু, আশপাশে এমন আরও কোটি কোটি, খোলা আকাশে ধুলোর কণার মতো ভেসে চলেছে। আঙুল দিয়ে টেনে যত দূর খুশি চলে যান, এর কোনও শেষ নেই। দু’আঙুলে, বা মাউসের ডান বোতাম চেপে টানলে চারদিক ঘুরে দেখা যায়। ভিতরে যেতে যে কোনও ব্রহ্মাণ্ড ছোঁন।',
+  'The text tells of the inside of only one egg, so each opens the same here. The site works out new eggs as you go, so their places are ours. From here on nothing has a measure.':
+    'ভিতরে কী আছে, ভাগবতে তা একটা ব্রহ্মাণ্ডেরই বলা আছে, তাই এখানে সবগুলোর ভিতরটা একই রকম। আপনি যত এগোবেন, সাইট তত নতুন ব্রহ্মাণ্ড বসাবে, তাই কোনটা কোথায় তা আমাদের কল্পনা। এর পর থেকে আর কিছুরই মাপ নেই।',
+  'Fly on through the eggs': 'ব্রহ্মাণ্ডের ভিড়ে উড়ে চলুন', 'Stop here': 'এখানে থামুন',
   'The egg': 'ব্রহ্মাণ্ড',
   'Egg': 'ব্রহ্মাণ্ড',
   'The whole egg': 'গোটা ব্রহ্মাণ্ড',

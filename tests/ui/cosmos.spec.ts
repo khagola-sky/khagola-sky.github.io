@@ -309,3 +309,48 @@ test('any of the many eggs opens at a tap, and has its own worlds and layers', a
   await expect(page.locator('#cosmos-title')).toHaveText('The layer of earth');
   for (const text of await page.locator('#cosmos').allInnerTexts()) expect(text).not.toMatch(/our (own|egg|universe)/i);
 });
+
+test('one moves freely among the eggs, and flies on through them until told to stop', async ({ page }) => {
+  await open(page, '/', false, 'eggs');
+  const button = page.locator('#cosmos-day');
+  const picture = () => page.locator('#cosmos-names').evaluate((sheet: HTMLCanvasElement) => {
+    // A short sum of all its pixels, which tells one picture from another.
+    const { data } = sheet.getContext('2d')?.getImageData(0, 0, sheet.width, sheet.height) ?? { data: [] };
+    let sum = 0;
+    for (const v of data) sum = (Math.imul(sum, 31) + v) | 0;
+    return sum;
+  });
+  await page.locator('#cosmos-fold').click();
+  await page.clock.runFor(300);
+  const box = await page.locator('#cosmos-names').boundingBox();
+  if (!box) throw new Error('Nothing on screen');
+  const drag = async () => {
+    const before = await picture();
+    await page.mouse.move(box.width * 0.85, box.height * 0.45);
+    await page.mouse.down();
+    await page.mouse.move(box.width * 0.55, box.height * 0.4, { steps: 5 });
+    await page.mouse.up();
+    await page.clock.runFor(100);
+    expect(await picture()).not.toBe(before);
+    await expect(page.locator('#cosmos-title')).toHaveText('Eggs without number');
+  };
+  for (let i = 0; i < 4; i++) await drag();
+  await expect(button).toHaveText('Fly on through the eggs');
+  await button.click();
+  await expect(button).toHaveText('Stop here');
+  const before = await picture();
+  await page.clock.runFor(3000);
+  expect(await picture()).not.toBe(before);
+  // Steering does not stop it.
+  await drag();
+  await expect(button).toHaveText('Stop here');
+  await button.click();
+  await page.clock.runFor(1500);
+  const still = await picture();
+  await page.clock.runFor(2000);
+  expect(await picture()).toBe(still);
+  await button.click();
+  await page.locator('#cosmos-nearer').click();
+  await expect(page.locator('#cosmos-title')).toHaveText('The layer of the great principle');
+  await expect(button).toBeHidden();
+});
