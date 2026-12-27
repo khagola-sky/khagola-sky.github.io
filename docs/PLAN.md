@@ -14,7 +14,7 @@ Last updated 2026-12-27.
 | M7. The cosmos of Bhagavatam Canto 5 | Done, not yet tried on a real phone | M6 |
 | M9. Coming up, and sharing a sky | Done, not yet tried on a real phone | M8 |
 | M8. Point the phone at the sky | Lock to motion is done, and the owner finds it smooth on their phone. The camera view is done, not yet tried on a real phone | M7 |
-| M10. Grahan (eclipses) | Planned 2026-12-27, waiting for the owner's go | M9 |
+| M10. Grahan (eclipses) | Next. The owner said to build it on 2026-12-27, after the live location mode | M9 and the live location mode |
 | M11. When will this sky return? | Planned 2026-12-27, waiting for the owner's go | M6. Not M10 |
 | M12. Tithi birthday | Planned 2026-12-27, waiting for the owner's go | M6 and M9. Not M10 or M11 |
 
@@ -294,7 +294,7 @@ So the text cannot be trusted alone to say that an eclipse will happen. This is 
 
 **Status: planned, not started.** Asked for on 2026-12-27.
 
-**What the visitor gets:** from a birth sky, the date on which the birth tithi falls this year and in the years ahead, and why that day. It can be shared as a picture.
+**What the visitor gets:** from a birth sky, the date on which the birth tithi falls this year and in the years ahead, and why that day. It is given by both months (owner, 2026-12-27), each named in full: the tithi of the lunar month, and the tithi of the Bengali month. Where both fall on one date, it is shown once. It can be shared as a picture.
 
 **The rule.** Two old books were read, and they differ. The *Nirnayasindhu* takes the day at whose sunrise the tithi is running. The *Dharmasindhu* first looks for the day that also has the birth nakshatra, and takes the day before when the tithi runs less than 96 minutes past sunrise. Both are in [SOURCES.md](SOURCES.md#tithi-birthday-m12-planned). In a year when the birth month comes twice, it is the natural month and not the adhika.
 
@@ -304,6 +304,7 @@ So the text cannot be trusted alone to say that an eclipse will happen. This is 
 |---|---|
 | Birth sky, tithi ends, sunrises and the shared picture | Yes |
 | The rule for the day | Yes, with the gaps named in SOURCES.md |
+| Bengali months | Yes |
 | Lunar months, with adhika and kshaya | No. The site has only the Bengali solar months. The rule is read, and a test can use the table of adhika months in *The Indian Calendar* |
 
 **Files:** new `src/panjika/lunar-month.ts`, `src/panjika/tithi-birthday.ts` and `src/ui/birthday.ts`. Changed: `src/ui/card.ts`, `src/ui/share.ts`, `index.html`, `src/style.css`, `src/text/words-bn.ts`. New tests `tests/panjika/lunar-month.test.ts` and `tests/panjika/tithi-birthday.test.ts`, with additions to `tests/ui/share.spec.ts` and `tests/ui/birth.spec.ts`.
@@ -324,7 +325,7 @@ So the text cannot be trusted alone to say that an eclipse will happen. This is 
 | Tithi at no sunrise, on which both are silent | The day in which it begins and ends, as in "Coming up" |
 | Whose sunrise? | That of the place in use now, not of the birth |
 | Birth time not known | Every tithi that ran that day, each with its date |
-| Lunar month or Bengali solar month? | Lunar, as in both books. Whether families in Bengal keep it by the solar month was not settled, so the owner may know better |
+| The tithi comes twice in a Bengali month, or not at all, as the month is longer or shorter than the Moon's round | Twice: show both dates. Not at all: say so, and show the lunar one. No source for this was found |
 | Birth details in a shared picture | Hidden unless ticked, for this and for the birth sky, which shows them today |
 
 ## Risks
@@ -353,6 +354,7 @@ Each has a default. Unless the owner says otherwise, the default is used when it
 
 | Question | Answer |
 |---|---|
+| Is a tithi birthday kept by the lunar or the Bengali month? | Both, each named (owner, 2026-12-27) |
 | Is bhujantara applied? | Yes. The owner asked on 2026-12-25 for what the text itself prescribes (ii. 46) |
 | Which numbers are active when the site opens? | Those of the Gupta Press panjika: bija-corrected, Mercury +16, time counted from sunrise. The owner asked on 2026-12-27 to go by a Surya Siddhanta panjika. The plain numbers stay selectable |
 | Is the Sun's apogee fixed or computed? | Computed from 387 revolutions in a kalpa |
