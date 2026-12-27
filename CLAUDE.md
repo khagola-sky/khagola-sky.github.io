@@ -11,7 +11,7 @@ A free public website. It opens on a 3D sky. The visitor sees where the Sun, Moo
 Not now, and not to be built or scaffolded without the owner's go-ahead:
 
 - Phase 3: each visitor leaves a permanent light. This needs a server.
-- M11 and M12 (sky returns, tithi birthdays): planned in `docs/PLAN.md`. The owner OK'd building on 2026-12-27, one at a time. Eclipses (M10) are done. Stop after each one.
+- M12 (tithi birthdays): planned in `docs/PLAN.md`. The owner OK'd building on 2026-12-27, one at a time. Eclipses (M10) and sky returns (M11) are done. Stop after each one.
 
 ## How to work
 

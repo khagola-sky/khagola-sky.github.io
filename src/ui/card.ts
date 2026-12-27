@@ -19,6 +19,8 @@ export interface Card {
   readonly lines: readonly string[];
   readonly facts?: Facts;
   readonly verse?: Verse;
+  /** Something more to do from here. */
+  readonly action?: { readonly label: string; readonly run: () => void };
 }
 
 export interface Moment {

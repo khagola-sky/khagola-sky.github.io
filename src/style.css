@@ -227,6 +227,7 @@ body:not(.through) #camera-close { display: none; }
 #card > header .icon { margin: -8px -10px 0 0; border: 0; background: none; }
 #card-text { display: grid; gap: 4px; font-size: 14.5px; line-height: 1.4; }
 #card-text p:last-child:not(:first-child) { color: var(--muted); font-size: 13px; }
+#card-action { justify-self: start; }
 /* Next stays in reach when the text is longer than the card. */
 #card-tour { display: flex; align-items: center; gap: 8px; position: sticky; bottom: -14px; padding: 6px 0 14px; margin-bottom: -14px; background: var(--page); }
 #card-count { margin-right: auto; font-size: 13px; color: var(--muted); }
@@ -266,6 +267,12 @@ body:not(.through) #camera-close { display: none; }
 #tape { display: block; width: 100%; height: 88px; touch-action: none; cursor: ew-resize; }
 #transport { position: relative; width: min(100% - 24px, 620px); margin-inline: auto; display: grid; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: stretch; gap: 8px; }
 #transport button { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; font-size: 15px; background: rgb(42 29 19 / .85); }
+#transport #returns-button { grid-column: 1 / -1; }
+@media (max-height: 520px) and (min-width: 460px) {
+  /* A phone held sideways has room beside, not above. */
+  #transport { grid-template-columns: repeat(4, auto) minmax(0, 1.6fr); }
+  #transport #returns-button { grid-column: auto; }
+}
 #play .when-playing, #play[aria-pressed="true"] .when-paused { display: none; }
 #play[aria-pressed="true"] .when-playing { display: inline; }
 #meaning-text { display: grid; gap: 10px; }
@@ -484,3 +491,6 @@ a { color: var(--leaf); }
 @media (hover: hover) {
   button:hover { border-color: var(--leaf); }
 }
+/* The strip needs all the height there is on these, and on the smallest the button stands on the card of a birth alone. */
+@media (max-height: 340px), (max-width: 300px) { #kali-day { display: none; } }
+@media (max-height: 340px) and (max-width: 300px) { #transport #returns-button { display: none; } }

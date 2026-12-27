@@ -154,6 +154,22 @@ for (const [path, width, height] of PAGES) {
       }
       await page.locator(`#${name}-dialog .close`).click();
     }
+    // The very smallest screen has it on the card of a birth alone.
+    if (height > 320 || width > 240) {
+      await page.locator('#strip-button').click();
+      await page.locator('#returns-button').click();
+      // The search goes on through timers, which wait for this page's own clock.
+      await expect(async () => {
+        await page.clock.runFor(300);
+        await expect(page.locator('#returns-list button').first()).toBeVisible({ timeout: 200 });
+      }).toPass();
+      await check('sky returns');
+      await page.locator('#returns-list button').first().click();
+      await page.clock.runFor(300);
+      await check('the sky of a return');
+      await page.locator('#card-close').click();
+      await page.locator('#now').click();
+    }
     await page.locator('#cosmos-button').click();
     await expect(page.locator('#cosmos')).toBeVisible();
     await check('cosmos, the egg');

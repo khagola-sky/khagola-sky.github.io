@@ -474,6 +474,10 @@ Burgess also found that the bija does not mend the first: the Moon's node is sti
 
 **Real eclipses:** `astronomy-engine`, already in the site, for the page (`src/modern/eclipse.ts`). NASA's [lunar](https://eclipse.gsfc.nasa.gov/LEcat5/LE2001-2100.html) and [solar](https://eclipse.gsfc.nasa.gov/SEcat5/SE2001-2100.html) catalogues by Fred Espenak, for the tests. Both pages open from here.
 
+## Sky returns (M11)
+
+The places are those of the engine. The rule for what counts as a return is the site's own and has no source: Jupiter and Saturn back in the same rashis, and within that time the day on which most of the others match. It is in `src/panjika/returns.ts`. The search reckons that Jupiter never moves more than 0.28° in a day and Saturn never more than 0.15°, which a test checks over every day from 1600 to 2400.
+
 ## Tithi birthday (M12, planned)
 
 Read on page images on 2026-12-27. Nothing here is in the code yet.

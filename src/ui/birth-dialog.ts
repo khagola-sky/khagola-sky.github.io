@@ -8,6 +8,9 @@ import { readCoordinate } from './place-dialog.ts';
 import { bengali, digits, plainDigits, t } from './text.ts';
 import { timeFields } from './time-fields.ts';
 
+// The card of a birth is needed only after this form.
+export { birthCard } from './birth-card.ts';
+
 export interface Birth {
   readonly instant: number;
   /** Without a time, the instant is noon, and the card tells what changed during the day. */

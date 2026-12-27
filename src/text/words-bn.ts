@@ -131,6 +131,23 @@ export const WORDS: Readonly<Record<string, string>> = {
   'The sky is shown as at noon. What changed during that day is listed with the time of the change.': 'সময় জানা নেই বলে দুপুর ১২টার আকাশ দেখানো হচ্ছে। সেদিন তিথি বা নক্ষত্র বদলে থাকলে কখন বদলেছিল, তা পাশে লেখা আছে।',
   'Reckoned by the Surya Siddhanta. Another panjika may differ, most of all when the birth is close to a change.': 'হিসেব সূর্যসিদ্ধান্ত মতে। তিথি বা নক্ষত্র বদলানোর কাছাকাছি সময়ে জন্ম হলে অন্য পঞ্জিকায় আলাদা দেখাতে পারে।',
 
+  // When a sky returns
+  'When will this sky return?': 'এই আকাশ আবার কবে ফিরবে?', 'Back to the sky you asked about': 'যে আকাশের কথা জানতে চেয়েছিলেন, সেখানে ফিরুন',
+  'This tells only where the grahas stand. It is not a prediction.': 'এতে শুধু গ্রহেরা কোথায় আছে সেটুকুই বলা। এটা ভবিষ্যদ্বাণী নয়।',
+  'What counts as a return': 'কাকে ফিরে আসা বলছি',
+  'Brihaspati and Shani are the slowest, so a sky counts as back when both stand in the same rashis again. That is about once in 60 years. Within that time, the day on which most of the other grahas match is taken.':
+    'সবচেয়ে ধীরে চলে বৃহস্পতি আর শনি। তাই এই দুটো আবার একই রাশিতে এলে ধরা হয় আকাশটা ফিরেছে। মোটামুটি ৬০ বছরে একবার এমন হয়। সেই সময়ের মধ্যে যেদিন বাকি গ্রহ সবচেয়ে বেশি মেলে, সেই দিনটাই নেওয়া হয়েছে।',
+  'Each day is looked at, at the same hour, from 1600 to 2400. Where days match equally well, Rahu counts first, then Mangala, Surya, Shukra, Budha and Chandra. This rule is the site’s own, not from an old book. The places are by the Surya Siddhanta.':
+    '১৬০০ থেকে ২৪০০ সাল পর্যন্ত প্রতিদিন ওই একই সময়ে আকাশ মিলিয়ে দেখা হয়। একাধিক দিন সমান মিললে আগে রাহু, তার পর মঙ্গল, সূর্য, শুক্র, বুধ আর চন্দ্র ধরা হয়। এ নিয়ম এই সাইটের নিজের, কোনও পুরনো বইয়ের নয়। গ্রহের জায়গা সূর্যসিদ্ধান্ত মতে।',
+  '{0} of {1} grahas in the same rashis': '{1}টার মধ্যে {0}টা গ্রহ একই রাশিতে', '{0} years before': '{0} বছর আগে', '{0} years after': '{0} বছর পরে',
+  'A return of this sky': 'এই আকাশের ফিরে আসা', 'Same rashi': 'একই রাশিতে', 'Same rashi: {0}': 'একই রাশিতে: {0}', 'Elsewhere: {0}': 'অন্য রাশিতে: {0}',
+  '{0}, not {1}': '{0}, {1} নয়', '{0} in {1}': '{0} ({1})', 'All returns': 'সব ফিরে আসা',
+  'The closest match after it': 'পরে সবচেয়ে বেশি মিল', 'The closest match before it': 'আগে সবচেয়ে বেশি মিল', 'All of them, by date': 'তারিখ ধরে সবগুলো',
+  'All of its grahas come back to the same rashis together, which is rare.': 'সব গ্রহ একসঙ্গে একই রাশিতে ফিরে আসে, যা খুব কম হয়।',
+  'From 1600 to 2400 its grahas never all stand in the same rashis together again. These are the times that come closest.': '১৬০০ থেকে ২৪০০ সালের মধ্যে সব গ্রহ একসঙ্গে আর কখনও একই রাশিতে নেই। যে সময়গুলোয় সবচেয়ে বেশি মেলে, সেগুলো এখানে।',
+  'Looking through 800 years…': '৮০০ বছরের আকাশ মিলিয়ে দেখছি…',
+  '{0} changed rashi that day. Without a time of birth, it is left out.': 'সেদিন রাশি বদলেছিল: {0}। জন্মের সময় জানা নেই, তাই হিসেবে ধরা হয়নি।',
+
   // Eclipses
   Eclipses: 'গ্রহণ', 'Eclipse of the Moon': 'চন্দ্রগ্রহণ', 'Eclipse of the Sun': 'সূর্যগ্রহণ',
   'Both have it': 'দুই হিসেবেই আছে', 'Only by the Surya Siddhanta': 'শুধু সূর্যসিদ্ধান্তের হিসেবে',

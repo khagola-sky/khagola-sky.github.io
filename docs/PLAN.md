@@ -15,7 +15,7 @@ Last updated 2026-12-27.
 | M9. Coming up, and sharing a sky | Done, not yet tried on a real phone | M8 |
 | M8. Point the phone at the sky | Lock to motion is done, and the owner finds it smooth on their phone. The camera view is done, not yet tried on a real phone | M7 |
 | M10. Grahan (eclipses) | Done 2026-12-27, not yet tried on a real phone | M9 and the live location mode |
-| M11. When will this sky return? | Planned 2026-12-27, waiting for the owner's go | M6. Not M10 |
+| M11. When will this sky return? | Done 2026-12-27, not yet tried on a real phone | M6. Not M10 |
 | M12. Tithi birthday | Planned 2026-12-27, waiting for the owner's go | M6 and M9. Not M10 or M11 |
 
 Each milestone is built on a sub-branch, checked there, merged to `main` and pushed. There are no pull requests. Pushing to `main` publishes the site.
@@ -225,43 +225,31 @@ Which day a tithi is set against follows a printed rule: see [SOURCES.md](SOURCE
 
 ## M11. When will this sky return?
 
-**Status: planned, not started.** Asked for on 2026-12-27.
+**Status: done 2026-12-27.** Asked for the same day, and the owner gave the go after the eclipses.
 
-**What the visitor gets:** from the sky now or a birth sky, the days when the grahas last stood in the same rashis and will again. Each says which match and which do not. A tap opens that sky.
+**What the visitor gets:** "When will this sky return?" under the time strip and on the card of a birth. It gives the closest match after and before, then all of them from 1600 to 2400 by date. Each says how many of the nine grahas stand in the same rashis, which they are, and where the others stand. A tap opens that sky at the same hour, and from there one can go back to the list or to the sky asked about.
 
-**What a throwaway test found**, over 1600 to 2400, the years the site covers:
+**What counts as a return:** Jupiter and Saturn, the slow ones, in the same rashis. Within each such time, the day on which most of the others match. Where days tie, Rahu counts first, then Mars, the Sun, Venus, Mercury and the Moon. This rule is the site's own, and the page says so. No old book was found to give one.
 
-- All nine never match again, for tonight or for any of 96 sample dates from 1940 to 2035. Rahu and Ketu always face each other, so they count as one, which leaves eight.
-- Jupiter and Saturn return together 7 to 12 times for every sample date, about once in 60 years.
-- On the best day of those returns, 5 to 7 of the eight match. Every sample date had one still to come, and 95 of the 96 had one before it.
-- For 27 December 2026 the best is 20 December 1967: all but Rahu (with Ketu) and Mars. The next is 23 December 2086: all but Rahu, Mars and Venus.
+**Choices made**
+- The defaults of the plan, which the owner approved, all hold.
+- Rahu and Ketu always face each other, so they count once in ranking, but the page counts both among the nine.
+- Without a time of birth, whatever changed its rashi within half a day of noon is left out, and the page names it.
+- The page says that it is not a prediction.
+- The search skips the days on which Jupiter or Saturn cannot be back yet, so it looks at about 3,400 of 2,92,000 days, in slices of 8 ms.
+- To keep the first load small, the words of the panjika and of the birth card now come when they are first needed.
+- On the very smallest screens, 240x320, the button is on the card of a birth alone.
 
-**What counts as a return (proposed):** Jupiter and Saturn, the slow ones, in the same rashis. Within each such stretch of time, the day on which most of the others match. Where days tie, Rahu counts first, then Mars, the Sun, Venus, Mercury and the Moon. The best matches come first.
+**Files:** `src/panjika/returns.ts`, `src/ui/returns.ts` and `returns.css`, `src/main.ts`, `src/ui/card.ts`, `index.html`, `src/style.css`, `tests/panjika/returns.test.ts`, `tests/ui/returns.spec.ts`.
 
-**Ready first**
+**Verified**
+- For five dates the quick search finds the same returns, with as many matches, as a look at each of the 2,92,000 days.
+- For 27 December 2026 the closest are in December 1967, with six of nine, and December 2086, with five.
+- By tests in emulated browsers: opening a return, going back, a birth with and without a time, nothing left when the page is left, no wait of the page as long as a tenth of a second, and Bengali. Screenshots at 360x800, 800x360 and 1440x900.
 
-| Needs | Ready? |
-|---|---|
-| Places of all grahas on any date | Yes |
-| Opening the sky at a date, and birth skies | Yes |
-| A search that does not freeze a phone | No. 800 years day by day took 3 seconds here, so far longer on a phone. Finding the stretches of Jupiter and Saturn in steps of 10 days, and only then the days within them, is a small part of that. It runs in short slices, and results appear as they are found |
-
-**Files:** new `src/panjika/returns.ts` and `src/ui/returns.ts`. Changed: `index.html`, `src/main.ts`, `src/ui/card.ts`, `src/style.css`, `src/text/words-bn.ts`. New tests `tests/panjika/returns.test.ts`, which compares the quick search with the slow one, and `tests/ui/returns.spec.ts`, which measures the longest pause.
-
-**What could break**
-- "Return" can sound like a promise about a life. The words say only where the grahas stand.
-- A birth time that is not known moves the Moon across rashis. The Moon is then left out, and the page says so.
-- Changing the numbers in use changes the results. They are worked out again.
-
-**Testing on a phone:** ask from tonight's sky and drag the sky while it searches. Does it stick? Tap a result, look round, then go back to the list. Do the same from a birth.
-
-**Open questions**
-
-| Question | Default |
-|---|---|
-| Is Jupiter with Saturn the right test? | Yes. With Rahu as well, more than half of the dates tested never return |
-| How many are shown? | The best one before and the best one after, then all in order of date |
-| Where is the button? | On the birth card, and in the panel of the time strip |
+**Not verified**
+- A real phone, and how smooth the sky stays on it during the search.
+- The Bengali, by a fluent reader.
 
 ## M12. Tithi birthday
 
@@ -502,6 +490,8 @@ A few metres change nothing the eye can see in the sky: 1 km moves it by less th
 **Verified** by tests in emulation, with a made-up device and with Chrome's own test location: nothing starts before accepting, every reading is followed, it stops, rests and goes on as above, and the exact place is not stored, logged, sent or named in a shared picture. **Not verified:** a real phone, so how often it answers, how exact it is, and how much battery and heat it takes.
 
 ### Checklist for a real phone
+
+For returns: tap the time, then "When will this sky return?". Does the list come quickly? Tap a date, look round, then "All returns" and "Back to the sky you asked about". Do the same from a birth.
 
 For eclipses: tap "Coming up", then "Eclipses". Does the list open at once? Tap the one of 31 December 2028. Does the shadow move smoothly? Drag the slider. Go back, tap "Past eclipses", and open one of the Sun. Turn the phone on its side.
 

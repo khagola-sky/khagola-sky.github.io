@@ -20,7 +20,6 @@ import { Look } from './sky/look.ts';
 import type { Target } from './sky/scene.ts';
 import { SkyScene } from './sky/scene.ts';
 import { darkTime, stops } from './sky/tonight.ts';
-import { birthCard } from './ui/birth-card.ts';
 import type { Birth, BirthDialog } from './ui/birth-dialog.ts';
 import type { Card } from './ui/card.ts';
 import { describe } from './ui/card.ts';
@@ -32,10 +31,10 @@ import { showFacts } from './ui/facts.ts';
 import type { CameraView } from './ui/camera.ts';
 import { setUpMotion } from './ui/motion.ts';
 import { nakshatraName, tithiName } from './ui/names.ts';
-import { panjikaDay } from './ui/panjika.ts';
 import { drawPlaceButton, setUpPlaceDialog } from './ui/place-dialog.ts';
 import { positions } from './ui/table.ts';
 import { Pace, SETTLED } from './ui/pace.ts';
+import type { ReturnsPage } from './ui/returns.ts';
 import type { SharePicture } from './ui/share.ts';
 import { Tape } from './ui/tape.ts';
 import { bengali, t, verseNumber } from './ui/text.ts';
@@ -139,6 +138,9 @@ function fetchSunTimes(): void {
   });
 }
 
+/** The words of the panjika's day come when it is first opened. */
+let panjikaDay: typeof import('./ui/panjika.ts').panjikaDay | undefined;
+
 function currentSunTimes(): SunTimes | undefined | 'pending' {
   if (!sunTimes) return 'pending';
   const { latitude, longitude } = session.state.place;
@@ -186,9 +188,11 @@ function update(): void {
   if (chosen && (!playing || performance.now() - cardAt > 250)) drawCard(chosen);
   if (panjikaDialog.hasAttribute('open')) {
     fetchSunTimes();
-    const { dates, content } = panjikaDay(place, currentSunTimes(), method);
-    byId('panjika').replaceChildren(...content);
-    byId('panjika-date').replaceChildren(...dates.map((date) => Object.assign(document.createElement('span'), { textContent: date })));
+    if (panjikaDay) {
+      const { dates, content } = panjikaDay(place, currentSunTimes(), method);
+      byId('panjika').replaceChildren(...content);
+      byId('panjika-date').replaceChildren(...dates.map((date) => Object.assign(document.createElement('span'), { textContent: date })));
+    }
   }
   if (tableDialog.hasAttribute('open') || !scene) {
     fetchSunTimes();
@@ -251,6 +255,7 @@ function frame(now: number): void {
 }
 
 let cardAt = 0;
+let cardAction: (() => void) | undefined;
 function drawCard(target: Target): void {
   cardAt = performance.now();
   const { latitude, longitude } = session.state.place;
@@ -258,8 +263,8 @@ function drawCard(target: Target): void {
     fetchSunTimes();
     birth.sun = sunTimes?.(birth.of.instant, birth.place.latitude, birth.place.longitude);
   }
-  const { title, devanagari, kind, lines, facts, verse } = typeof telling === 'function' ? telling()
-    : telling && birth ? birthCard(birth.of, method, birth.sun)
+  const { title, devanagari, kind, lines, facts, verse, action } = typeof telling === 'function' ? telling()
+    : telling && birth && birthCard ? birthCard(birth.of, method, birth.sun)
     : describe(target, { instant, sky, method, latitude, longitude });
   text('card-title', title);
   text('card-deva', devanagari);
@@ -268,6 +273,9 @@ function drawCard(target: Target): void {
   text('verse-text', verse?.text ?? '');
   text('verse-source', verse ? t('Surya Siddhanta {0}, tr. Burgess', verseNumber(verse.source)) : '');
   text('card-kind', kind);
+  cardAction = telling === 'birth' ? askReturns : action?.run;
+  byId('card-action').hidden = !cardAction;
+  text('card-action', action?.label ?? t('When will this sky return?'));
   if (byId('card-text').innerText !== lines.join('\n')) {
     byId('card-text').replaceChildren(...lines.map((line) => Object.assign(document.createElement('p'), { textContent: line })));
   }
@@ -344,7 +352,7 @@ function leaveBirth(): void {
 }
 
 /** Turns the sky to a day that is coming. */
-function showComing(at: number, id: 'sun' | 'moon', card: () => Card): void {
+function showComing(at: number, id: GrahaId, card: () => Card): void {
   leaveBirth();
   tour = undefined;
   jump(at);
@@ -603,8 +611,11 @@ byId('time-button').addEventListener('click', () => {
 });
 
 let birthDialog: BirthDialog | undefined;
+let birthCard: typeof import('./ui/birth-card.ts').birthCard | undefined;
 byId('birth-button').addEventListener('click', () => {
-  void import('./ui/birth-dialog.ts').then(({ setUpBirthDialog }) => {
+  void import('./ui/birth-dialog.ts').then((module) => {
+    const { setUpBirthDialog } = module;
+    ({ birthCard } = module);
     birthDialog ??= setUpBirthDialog(showBirth);
     birthDialog.open();
   }).catch(() => {
@@ -621,6 +632,13 @@ window.addEventListener('pagehide', () => {
 byId('panjika-button').addEventListener('click', () => {
   showDialog(panjikaDialog);
   refresh();
+  if (panjikaDay) return;
+  void import('./ui/panjika.ts').then((module) => {
+    ({ panjikaDay } = module);
+    refresh();
+  }).catch(() => {
+    // Without a connection it cannot be fetched. The next tap tries again.
+  });
 });
 byId('panjika-back').addEventListener('click', () => { jump(instant - DAY); });
 byId('panjika-forward').addEventListener('click', () => { jump(instant + DAY); });
@@ -644,6 +662,33 @@ function fetchComing(): Promise<ComingUp> {
     show: showComing,
   })));
 }
+
+/** When this sky was last here, and will be again. */
+let returns: ReturnsPage | undefined;
+function askReturns(): void {
+  tape.stop();
+  if (playing) setPlaying(false);
+  void import('./ui/returns.ts').then(({ setUpReturns }) => {
+    returns ??= setUpReturns({
+      place: () => session.state.place,
+      method: () => method,
+      sky: () => ({ instant, birth: telling === 'birth' ? birth?.of : undefined }),
+      show: showComing,
+      back: (at, of) => {
+        if (of) showBirth(of);
+        else {
+          choose(undefined);
+          jump(at);
+        }
+      },
+    });
+    returns.ask();
+  }).catch(() => {
+    // Without a connection it cannot be fetched. The buttons stay, to try again.
+  });
+}
+byId('returns-button').addEventListener('click', askReturns);
+byId('card-action').addEventListener('click', () => cardAction?.());
 
 /** The picture to share is made by code that comes when it is first asked for. */
 let share: SharePicture | undefined;
