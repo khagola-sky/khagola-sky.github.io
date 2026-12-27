@@ -78,7 +78,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Last read at {0}. Not being accessed now': 'শেষ নেওয়া হয়েছে {0}। এখন আর নেওয়া হচ্ছে না',
   'Your device cannot find its location just now. It keeps trying. Near a window or outdoors is best.': 'এই মুহূর্তে লোকেশন পাওয়া যাচ্ছে না। চেষ্টা চলছে। জানলার কাছে বা খোলা জায়গায় গেলে সুবিধে হবে।',
   'Live location needs your OK': 'লাইভ লোকেশন চালু করতে আপনার সম্মতি চাই', 'It stays off until you accept.': 'আপনি রাজি না হওয়া পর্যন্ত এটা বন্ধই থাকবে।',
-  'You accept its battery use first': 'আগে আপনাকে রাজি হতে হবে, এতে ব্যাটারি বেশি খরচ হয়',
+  'You need to accept it first': 'আগে আপনাকে রাজি হতে হবে',
   'It keeps the sky set to where you are as you move. It rests while the screen is off, or while you are in another tab, another app or Cosmos, and goes on when you come back to the sky. Unless you are travelling, ‘Use my location’ is enough.':
     'আপনি যেখানে যান, আকাশটাও সেই জায়গার মতো করে বদলে যায়। স্ক্রিন বন্ধ থাকলে, অন্য ট্যাবে বা অ্যাপে গেলে, কিংবা ব্রহ্মাণ্ড দেখার সময় এটা থেমে থাকে। আকাশে ফিরে এলে আবার চলে। পথে না থাকলে ‘আমার লোকেশন ব্যবহার করুন’-ই যথেষ্ট।',
   'How often:': 'কতবার:', 'as often as your device allows, often about once a second, until you stop it.': 'আপনার ফোন যত ঘনঘন দিতে পারে, অনেক সময় সেকেন্ডে একবার। আপনি বন্ধ না করা পর্যন্ত চলতেই থাকে।',
