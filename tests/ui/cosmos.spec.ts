@@ -370,9 +370,9 @@ test('a zoom into a gap between the eggs goes on through it, and does not jump t
   // Where an egg comes to lie under the pointer, it looks for another gap.
   for (let i = 0; i < 120 && zoomed < 25; i++) {
     const [x, y] = [0.5 + ((i * 5) % 12) * 0.04, 0.22 + ((i * 7) % 10) * 0.045];
-    await page.mouse.move(box.width * x, box.height * y);
     while (zoomed < 25 && await dark(x, y)) {
-      await page.mouse.wheel(0, -100);
+      // Sent straight to the picture, because WebKit on a phone has no wheel for tests to turn.
+      await page.locator('#cosmos-names').dispatchEvent('wheel', { deltaY: -100, clientX: box.width * x, clientY: box.height * y });
       await page.clock.runFor(50);
       zoomed++;
     }
