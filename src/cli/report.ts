@@ -93,6 +93,8 @@ export function report(args: string[], now: number): string {
     t = tithiEnd(t, method);
     lines.push(`  ${String(number).padStart(2)}  ${ist(t)}  ${tithiName(number)}`);
   }
-  lines.push('', 'Not verified against a printed panjika. Do not use for vrata or parana.');
+  lines.push('', 'Calculated by the Surya Siddhanta.');
+  if (fromSunrise) lines.push('Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90).');
+  lines.push('For vrata and puja, follow your own panjika.');
   return lines.join('\n');
 }

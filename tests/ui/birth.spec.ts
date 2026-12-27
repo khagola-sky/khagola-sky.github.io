@@ -49,7 +49,7 @@ test('the panjika lists the day from sunrise to sunrise, with the parts that the
   // The third and fourth of eight parts of a Friday.
   await expect(row(page, 'Barbela')).toContainText('8:55 am to 10:16 am');
   await expect(row(page, 'Kalbela')).toContainText('10:16 am to 11:36 am');
-  await expect(page.locator('#panjika-dialog')).toContainText('Not verified against a printed panjika. Do not use for vrata or parana.');
+  await expect(page.locator('#panjika-dialog')).toContainText('Calculated by the Surya Siddhanta. Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90). For vrata and puja, follow your own panjika.');
   await page.locator('#panjika-forward').click();
   await settle(page, () => expect(page.locator('#panjika-day')).toHaveText('Saturday, 26 Dec 2026', { timeout: 200 }));
   await expect(row(page, 'Kalbela').locator('div')).toHaveCount(2);
@@ -217,7 +217,7 @@ test('the Bengali page is in Bengali throughout', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
   await expect(page.locator('#tithi')).toHaveText('কৃষ্ণা দ্বিতীয়া');
   await expect(page.locator('#tithi-end')).toHaveText('রাত ৩:১৪ পর্যন্ত');
-  await expect(page.locator('#notice')).toContainText('ছাপা পঞ্জিকার সঙ্গে মিলিয়ে দেখা হয়নি');
+  await expect(page.locator('#notice')).toContainText('ব্রত আর পুজোর জন্য নিজের পঞ্জিকা মেনে চলুন।');
   /** Words left in Latin letters, apart from names that have no other form. */
   const latin = async (selector: string) => {
     const text = await page.locator(selector).innerText();

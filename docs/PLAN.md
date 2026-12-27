@@ -50,7 +50,7 @@ The first plan was 30 days from a printed bija-corrected panjika. The owner has 
 
 1. **Plain mode, the real test.** Run the engine without bija against 30 consecutive tithis from the Uttaradi Math panchanga, 10 December 2026 to 8 January 2027.
 2. **Bija mode, a rough comparison only.** Compare with six October 2026 times quoted in news reports.
-3. **The notice stays.** The site keeps saying "Not verified against a printed panjika. Do not use for vrata or parana."
+3. **The notice stays.** The site keeps saying "Not verified against a printed panjika. Do not use for vrata or parana." (Reworded on 2026-12-27, below.)
 
 For tithis, bija changes only one number, the Moon's apogee. A pass in plain mode therefore tests most of the calculation but leaves that number unproven.
 
@@ -377,6 +377,10 @@ The owner's phone showed an empty strip under the notice. Firefox there reports 
 ### Going by the Gupta Press panjika, 2026-12-27
 
 The owner asked for the site to rest on a bija-corrected Surya Siddhanta panjika. A scan of the Gupta Press for 1989-90 was found and read. The site took over its Mercury and its way of counting time from sunrise. **Verified:** the places of the grahas on three days within 2′, and 56 tithi ends within 8 minutes, where they had been up to 22 away. **Not verified:** other years and panjikas, and the cause of the last minutes. See [VERIFICATION.md](VERIFICATION.md).
+
+### The notice about vrata and puja, 2026-12-27
+
+"Not verified against a printed panjika" had become untrue, so the owner approved new words and asked for them to be easy to see. On the sky, "For vrata and puja, follow your own panjika." stands in yellow under the panel, with the comparison in smaller letters above it. In the panels it stands above the times, and shared pictures carry it. **Verified:** the browser tests and screenshots at 360x800, 360x641, 800x360 and 1440x900, in an emulated browser. **Not verified:** a real phone, and a fluent reader's view of the Bengali.
 
 ### Checklist for a real phone
 

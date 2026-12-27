@@ -63,7 +63,7 @@ test('Coming up lists the next days, and a tap shows the sky of one', async ({ p
   await expect(rows.first()).toContainText(/Krishna Ekadashi\s*Sun,? 3 Jan 2027\s*2 Jan, 5:2\d\spm to 3 Jan, 6:1\d\spm/);
   await expect(rows.first()).toContainText('In 8 days');
   await expect(rows.nth(2)).toContainText(/Makara Sankranti.*The last day of Poush/);
-  await expect(page.locator('#coming-dialog')).toContainText('Not verified against a printed panjika. Do not use for vrata or parana.');
+  await expect(page.locator('#coming-dialog')).toContainText('Calculated by the Surya Siddhanta. Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90). For vrata and puja, follow your own panjika.');
   const count = await rows.count();
   await page.locator('#coming-more').click();
   expect(await rows.count()).toBeGreaterThan(count + 5);
@@ -95,7 +95,7 @@ test('shares tonight’s sky as a picture, and puts the page’s own sky back', 
   expect(tonight).toMatch(/Sat,? 26 Dec 2026, 8:\d\d\spm/);
   expect(tonight).toContain('10 Poush 1433 · Kanchrapara');
   expect(tonight).toContain('Chandra');
-  expect(tonight).toContain('Not verified against a printed panjika. Do not use for vrata or parana.');
+  expect(tonight).toContain('For vrata and puja, follow your own panjika');
   expect(await colours(page)).toBeGreaterThan(200);
   expect(await page.locator('#view').evaluate((c) => c instanceof HTMLCanvasElement && [c.width, c.height])).toEqual(before);
   await expect(page.locator('#clock')).toHaveText('10:30 am');

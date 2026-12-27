@@ -87,7 +87,7 @@ The owner asked on 2026-12-26 for a sky that can be sent as a picture.
 
 1. The picture is made on the device in `src/ui/share.ts`. Nothing is uploaded, and only the visitor's tap hands it to another app or saves it.
 2. Never name a place read from the device, or its coordinates, in it. A birth can be shared without its date, time and place.
-3. It carries the "not verified" notice and the site's address, and drops with the page.
+3. It carries the notice about vrata and puja and the site's address, and drops with the page.
 4. `tests/ui/share.spec.ts` proves these.
 
 ## Astronomy
@@ -100,7 +100,7 @@ The owner asked on 2026-12-26 for a sky that can be sent as a picture.
 - Engine order: ahargana, mean longitudes, manda correction, sighra correction for the five planets, then tithi (Moon minus Sun, 12 degrees each) and nakshatra (13 degrees 20 minutes each).
 - Keep the SS sidereal zodiac and the modern tropical zodiac separate. Document the ayanamsha used to place SS longitudes on the visible sky.
 - Tithi end times are instants, so location does not change them. Location changes sunrise, what is above the horizon, and so which tithi rules a day.
-- The owner has no printed panjika and will not be supplying one. The Gupta Press scan for 1989-90 agrees within 8 minutes, which is not a match for rites. Until it is, show "Not verified against a printed panjika. Do not use for vrata or parana." in the UI.
+- The owner has no printed panjika and will not be supplying one. The Gupta Press scan for 1989-90 agrees within 8 minutes, which can still move a tithi to another day, and the site does not apply the extra rules of fasts. So the UI says "Calculated by the Surya Siddhanta. Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90). For vrata and puja, follow your own panjika." The last sentence must be easy to see on the sky and above the times in each panel, without spoiling the view (owner, 2026-12-27). The middle one shows only with the numbers that were compared.
 
 ## Definition of done
 

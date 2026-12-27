@@ -19,7 +19,7 @@ const SITE = `https://khagola-sky.github.io/${bengali ? 'bn/' : ''}`;
 /** The picture in the units its words are set in, and how many pixels each has: 1080x1350 in all, which chats show whole. */
 const [WIDTH, HEIGHT, SCALE] = [432, 540, 2.5];
 /** The leaf at the foot of the picture, with its margin. It is always the light one, as it leaves this device. */
-const LEAF = { x: 10, height: 182, ink: '#2a1c12', red: '#8e2a1c', paper: '#ecdcb6', muted: '#6a5136', rule: 'rgb(142 42 28 / .42)' };
+const LEAF = { x: 10, height: 201, ink: '#2a1c12', red: '#8e2a1c', paper: '#ecdcb6', muted: '#6a5136', rule: 'rgb(142 42 28 / .42)' };
 
 interface Shown {
   readonly instant: number;
@@ -46,6 +46,8 @@ interface Words {
   readonly title: string;
   readonly lines: readonly string[];
   readonly readings: readonly (readonly [label: string, value: string])[];
+  /** Whether the numbers in use are those compared with a printed panjika. */
+  readonly compared: boolean;
 }
 
 /** What the leaf says. A place read from the device, or typed as numbers, is never named. */
@@ -71,6 +73,7 @@ function wordsOf({ instant, method, place, birth, title }: Shown, tonight: boole
       [t('Nakshatra'), reading('nakshatra', nakshatraAt, nakshatraName)],
       ...(birth ? [[t('Moon’s rashi'), reading('rashi', moonRashiAt, rashiName)] as const] : []),
     ],
+    compared: method.fromSunrise === true,
   };
 }
 
@@ -85,7 +88,7 @@ function eveningTime({ method, place: { latitude, longitude } }: Shown): number 
 }
 
 /** Lays the words on the leaf. */
-function drawLeaf(pen: CanvasRenderingContext2D, { title, lines, readings }: Words): void {
+function drawLeaf(pen: CanvasRenderingContext2D, { title, lines, readings, compared }: Words): void {
   const style = getComputedStyle(document.documentElement);
   const [display, plain] = ['--display', '--text'].map((name) => style.getPropertyValue(name));
   const { x, height, ink, red, paper, muted, rule } = LEAF;
@@ -130,11 +133,12 @@ function drawLeaf(pen: CanvasRenderingContext2D, { title, lines, readings }: Wor
     write(value, left + i * share, below + 28, 18, display, ink, share - 14);
   });
   pen.fillStyle = rule;
-  pen.fillRect(left, b - 41, right - left, 1);
-  write(SITE.replace(/^https:\/\/|\/$/g, ''), left, b - 24, 13, plain, red, 260, 600);
-  write(t('Not verified against a printed panjika. Do not use for vrata or parana.'), left, b - 9, 10.5, plain, muted);
+  pen.fillRect(left, b - 60, right - left, 1);
+  write(SITE.replace(/^https:\/\/|\/$/g, ''), left, b - 43, 13, plain, red, 260, 600);
+  write([t('Calculated by the Surya Siddhanta.'), ...(compared ? [t('Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90).')] : [])].join(' '), left, b - 27, 10.5, plain, muted);
+  write(t('For vrata and puja, follow your own panjika.'), left, b - 11, 13, plain, ink, right - left, 600);
   pen.textAlign = 'right';
-  write(bengali ? 'খগোল' : 'खगोल', right, b - 20, 20, `"Khagola Wordmark", ${display ?? 'serif'}`, ink, 80);
+  write(bengali ? 'খগোল' : 'खगोल', right, b - 40, 20, `"Khagola Wordmark", ${display ?? 'serif'}`, ink, 80);
 }
 
 /** Writes the names on the sky as the page does, in the style it gives them. */
@@ -214,7 +218,7 @@ export function setUpShare({ scene, look, shown, redraw }: Host): SharePicture {
     drawNames(pen, names);
     drawLeaf(pen, words);
     redraw();
-    canvas.setAttribute('aria-label', [words.title, ...words.lines, ...words.readings.map((r) => r.join(': '))].join('. '));
+    canvas.setAttribute('aria-label', [words.title, ...words.lines, ...words.readings.map((r) => r.join(': ')), t('For vrata and puja, follow your own panjika.').replace(/[.।]$/, '')].join('. '));
 
     canvas.toBlob((blob) => {
       if (mine !== attempt || !blob) return;

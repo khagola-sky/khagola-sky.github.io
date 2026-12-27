@@ -23,7 +23,7 @@ The positions differ from modern astronomy, sometimes by hours in the end time o
 
 - It does not ask for your location when it opens, and it does not store or send it.
 - It uses no analytics, trackers or accounts. GitHub hosts the site, so GitHub can see visitors' IP addresses.
-- It does not replace a panjika. Its results were compared with one printed panjika, the Gupta Press for 1989-90, and tithis ended up to 8 minutes apart. Do not use it for vrata or parana.
+- It does not replace a panjika. Its results were compared with one printed panjika, the Gupta Press for 1989-90, and tithis ended up to 8 minutes apart. For vrata and puja, follow your own panjika.
 
 ## Run it
 

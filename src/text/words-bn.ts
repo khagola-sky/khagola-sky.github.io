@@ -32,7 +32,9 @@ export const WORDS: Readonly<Record<string, string>> = {
   'It is day here. Daylight is off, so you can see the stars.': 'এখানে এখন দিন। তারা যাতে দেখা যায়, তাই দিনের আলো বন্ধ রাখা আছে।',
   OK: 'ঠিক আছে', 'Back to now': 'এখনকার আকাশে ফিরুন', Back: 'আগেরটি', Next: 'পরেরটি', Done: 'শেষ করুন',
   Play: 'চালান', Pause: 'থামান', 'Pick date': 'তারিখ বাছুন', Tonight: 'আজ রাতে', Panjika: 'পঞ্জিকা', 'Birth sky': 'জন্মের আকাশ',
-  'Not verified against a printed panjika. Do not use for vrata or parana.': 'ছাপা পঞ্জিকার সঙ্গে মিলিয়ে দেখা হয়নি। এই সময় ধরে ব্রত বা পারণ করবেন না।',
+  'Calculated by the Surya Siddhanta.': 'সূর্যসিদ্ধান্ত মতে হিসেব করা।',
+  'Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90).': 'ছাপা গুপ্তপ্রেস পঞ্জিকার (১৯৮৯-৯০) সঙ্গে মিলিয়ে তিথির সময়ে তফাত ৮ মিনিটের মধ্যে।',
+  'For vrata and puja, follow your own panjika.': 'ব্রত আর পুজোর জন্য নিজের পঞ্জিকা মেনে চলুন।',
   'The sky': 'আকাশ',
   'Sky view. Drag, or use the arrow keys, to look around. Tap something to learn what it is. Pinch, scroll, or press plus and minus to zoom.':
     'আকাশের ছবি। চারপাশ দেখতে টানুন, বা তীরচিহ্ন দেওয়া কি টিপুন। কোনও কিছুর কথা জানতে তার উপর আঙুল ছোঁয়ান। কাছে বা দূরে দেখতে দু’আঙুলে টানুন, স্ক্রোল করুন, বা প্লাস ও মাইনাস টিপুন।',

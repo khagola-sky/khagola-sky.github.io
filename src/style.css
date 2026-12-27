@@ -210,7 +210,11 @@ body:not(.through) #camera-close { display: none; }
 #coming-button svg { width: 18px; height: 18px; color: var(--red); }
 #language { color: inherit; border: 1px solid var(--edge); border-radius: 8px; touch-action: manipulation; }
 #language:lang(bn) { font-family: "Bangla Word", "Tiro Bangla", "Noto Sans Bengali", sans-serif; }
-#notice { font-size: 11.5px; line-height: 1.3; text-align: center; color: var(--muted); }
+/* Always on the sky. What to do stands out, and why is quieter. */
+#notice { font-size: 11.5px; line-height: 1.3; text-align: center; color: var(--muted); text-wrap: balance; }
+#notice strong { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: #ffd27a; }
+/* The numbers without bija were not compared with that panjika. */
+.plain .compared { display: none; }
 
 #card { padding: 12px 20px 14px; border-radius: 10px; display: grid; gap: 6px; overflow: auto; }
 #panel > #card { flex: 0 1 auto; min-height: 0; }
@@ -298,6 +302,9 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 .sheet h3 { font-size: 16px; font-weight: 600; margin-top: 8px; }
 .sheet ul { padding-left: 20px; display: grid; gap: 6px; }
 .quiet { color: var(--muted); font-size: 14px; }
+/* Above the times it speaks of, so that it is read with them. */
+.heed { border-left: 3px solid var(--red); padding: 2px 0 2px 12px; font-size: 14px; color: var(--muted); }
+.heed strong { display: block; font-size: 16px; font-weight: 600; color: var(--ink); }
 .problem { color: var(--warn); font-weight: 600; }
 #place-current { display: flex; align-items: center; gap: 10px; }
 #place-current svg { color: var(--red); width: 26px; height: 26px; }

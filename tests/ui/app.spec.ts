@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-const NOTICE = 'Not verified against a printed panjika. Do not use for vrata or parana.';
+const NOTICE = 'For vrata and puja, follow your own panjika.';
 
 async function open(page: Page, time = '2026-12-25T21:30:00+05:30'): Promise<void> {
   // Stop the clock once the page is up, so that only runFor moves it, however slow the machine.
@@ -39,6 +39,12 @@ test('shows the computed tithi and nakshatra, the notice and the numbers in use'
   await expect(page.locator('#nakshatra')).toHaveText('Punarvasu');
   await expect(page.locator('#nakshatra-end')).toHaveText('until 2:55 am');
   await expect(page.locator('#notice').getByText(NOTICE)).toBeVisible();
+  // Only the numbers that were compared with a panjika say so.
+  const compared = page.locator('#notice .compared');
+  await expect(compared).toHaveText('Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90).');
+  await page.locator('#about-button').click();
+  await page.getByLabel('Plain Surya Siddhanta (no bija)').check();
+  await expect(compared).toHaveCSS('display', 'none');
 });
 
 test('tapping an empty part of the sky clears all but the notice, and brings it back', async ({ page }) => {

@@ -721,6 +721,7 @@ for (const choice of METHODS) {
   });
   radio.addEventListener('change', () => {
     method = choice;
+    document.body.classList.toggle('plain', !method.fromSunrise);
     refresh();
   });
   label.append(radio, t(choice.revolutions.name));

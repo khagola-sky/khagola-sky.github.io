@@ -14,7 +14,7 @@ The site now follows the numbers of a printed Bengal panjika, the Gupta Press fo
 
 **What is left over.** The last minutes change with the season. The book's own places of the Sun and Moon at sunrise do not lead exactly to the tithi ends it prints, so it probably takes them from separate tables. That is not proved.
 
-**Not verified:** any other year or panjika, and nakshatra, yoga and karana ends. Mercury with +16 is up to 14° from its real place in the 2020s, against 6° with Burgess's -16. The notice stays.
+**Not verified:** any other year or panjika, and nakshatra, yoga and karana ends. Mercury with +16 is up to 14° from its real place in the 2020s, against 6° with Burgess's -16. The site still says: "For vrata and puja, follow your own panjika."
 
 `npm run compare` lists every time.
 

@@ -7,7 +7,8 @@ describe('command-line report', () => {
   it('names the active set and carries the notice', () => {
     expect(report([], NOW)).toContain('With bija, as in the Gupta Press panjika');
     expect(report(['--bija', 'plain'], NOW)).toContain('Plain Surya Siddhanta (no bija)');
-    expect(report([], NOW)).toContain('Not verified against a printed panjika. Do not use for vrata or parana.');
+    expect(report([], NOW)).toContain('within 8 minutes of a printed Gupta Press panjika (1989-90).\nFor vrata and puja, follow your own panjika.');
+    expect(report(['--bija', 'plain'], NOW)).not.toContain('within 8 minutes');
   });
 
   it('says whether bhujantara is applied', () => {
