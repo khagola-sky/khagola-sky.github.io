@@ -1,6 +1,7 @@
 import { ABHIJIT, nakshatraTradition } from '../data/traditions.ts';
 import type { GrahaId, Method, TextStar } from '../engine/index.ts';
 import { daysAt, DEFAULT_METHOD, grahas, TEXT_STARS, tithiAt } from '../engine/index.ts';
+import { isDrik } from './system.ts';
 import type { Sky, Vector } from '../sky/frame.ts';
 import { direction, frameAt, nextCrossing, skyAt, STAR_NAMES, starVector } from '../sky/frame.ts';
 import type { Target } from '../sky/scene.ts';
@@ -87,6 +88,12 @@ function graha(id: GrahaId, m: Moment): Card {
     const lit = Math.round((50 * (1 - Math.cos((elongation * Math.PI) / 180))));
     lines.push(t('{0}% lit, in the tithi {1}. It crosses one nakshatra in about a day.', lit, tithiName(tithiAt(instant, method).number)));
   } else lines.push(ABOUT[id]);
+  if (isDrik(method)) {
+    const [x, y, z] = body.vector;
+    const [a, b, c] = skyAt(instant, m.latitude, m.longitude, DEFAULT_METHOD).bodies[id].vector;
+    const apart = Math.acos(Math.min(1, a * x + b * y + c * z)) * (180 / Math.PI);
+    lines.push(t('The Surya Siddhanta puts it {0}° from here.', apart.toFixed(1)));
+  }
   const node = id === 'rahu' || id === 'ketu';
   return { title: grahaName(id), devanagari: grahaDevanagari(id), kind: node ? t('Node of the Moon') : bengali ? '' : englishName(id), lines, ...(verse && { verse }) };
 }
@@ -105,13 +112,13 @@ function star(index: number, m: Moment): Card {
   const name = STAR_NAMES[index] ?? '';
   const title = t(name);
   const given = TEXT_STARS[index];
-  const { ayanamsha } = m.sky;
-  const heightAt = (t: number) => starVector(index, ayanamsha, frameAt(t, m.latitude, m.longitude))[1];
-  const up = where(starVector(index, ayanamsha, m.sky), heightAt, m.instant);
+  const heightAt = (t: number) => starVector(index, m.sky, frameAt(t, m.latitude, m.longitude))[1];
+  const up = where(starVector(index, m.sky, m.sky), heightAt, m.instant);
+  const real = m.method.ephemeris?.starNames[index];
   if (!given) {
     return {
       title, devanagari: starDevanagari(name), kind: t('Pole star'),
-      lines: [up, t('The whole sky turns about this point. The site puts it exactly at the pole, as the verse has it.')], verse: POLE_STARS,
+      lines: [up, real ? t('Shown at the real star: {0}. The whole sky turns about a point beside it.', t(real)) : t('The whole sky turns about this point. The site puts it exactly at the pole, as the verse has it.')], verse: POLE_STARS,
     };
   }
   const { nakshatra } = given;
@@ -120,7 +127,7 @@ function star(index: number, m: Moment): Card {
     title,
     devanagari: nakshatra ? nakshatraDevanagari(nakshatra) : starDevanagari(name),
     kind: nakshatra ? t('Junction star of the nakshatra') : t('Star'),
-    lines: [up, placeInText(given), ...(name === 'Abhijit' ? [t('A 28th nakshatra, outside the 27 equal parts.')] : [])],
+    lines: [up, ...(real ? [t('Shown at the real star: {0}. Burgess takes it to be the one meant by the text.', t(real))] : []), placeInText(given), ...(name === 'Abhijit' ? [t('A 28th nakshatra, outside the 27 equal parts.')] : [])],
     ...(told && { facts: nakshatraFacts(told) }),
     ...(name === 'Revati' && { verse: REVATI }),
   };

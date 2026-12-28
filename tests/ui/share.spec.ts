@@ -63,7 +63,7 @@ test('Coming up lists the next days, and a tap shows the sky of one', async ({ p
   await expect(rows.first()).toContainText(/Krishna Ekadashi\s*Sun,? 3 Jan 2027\s*2 Jan, 5:2\d\spm to 3 Jan, 6:1\d\spm/);
   await expect(rows.first()).toContainText('In 8 days');
   await expect(rows.nth(2)).toContainText(/Makara Sankranti.*The last day of Poush/);
-  await expect(page.locator('#coming-dialog')).toContainText('Calculated by the Surya Siddhanta. Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90). For vrata and puja, follow your own panjika.');
+  await expect(page.locator('#coming-dialog')).toContainText('Calculated by the Surya Siddhanta. Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90). For vrata and puja, follow your own panjika.', { useInnerText: true });
   const count = await rows.count();
   await page.locator('#coming-more').click();
   expect(await rows.count()).toBeGreaterThan(count + 5);

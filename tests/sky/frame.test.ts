@@ -61,7 +61,7 @@ describe('stars of the text', () => {
     const t = Date.UTC(2000, 0, 1, 12);
     const sky = skyAt(t, 23.18, 75.77, DEFAULT_METHOD);
     for (const [name, ra, dec] of stars) {
-      const [a, b, c] = starVector(STAR_NAMES.indexOf(name), sky.ayanamsha, sky);
+      const [a, b, c] = starVector(STAR_NAMES.indexOf(name), sky, sky);
       const rows = sky.equatorialToWorld;
       const v = [Math.cos(dec * RAD) * Math.cos(ra * RAD), Math.cos(dec * RAD) * Math.sin(ra * RAD), Math.sin(dec * RAD)];
       const [x = 0, y = 0, z = 0] = rows.map((row) => row.reduce((sum, k, i) => sum + k * (v[i] ?? 0), 0));
@@ -71,7 +71,7 @@ describe('stars of the text', () => {
 
   it('has the pole star at the pole, as high as the latitude', () => {
     const sky = skyAt(Date.UTC(2026, 11, 25), 23.18, 75.77, DEFAULT_METHOD);
-    const { altitude, azimuth } = direction(starVector(STAR_NAMES.indexOf('Dhruva'), sky.ayanamsha, sky));
+    const { altitude, azimuth } = direction(starVector(STAR_NAMES.indexOf('Dhruva'), sky, sky));
     expect(altitude).toBeCloseTo(23.18, 6);
     expect(Math.cos(azimuth * RAD)).toBeCloseTo(1, 9);
   });

@@ -49,7 +49,7 @@ test('the panjika lists the day from sunrise to sunrise, with the parts that the
   // The third and fourth of eight parts of a Friday.
   await expect(row(page, 'Barbela')).toContainText('8:55 am to 10:16 am');
   await expect(row(page, 'Kalbela')).toContainText('10:16 am to 11:36 am');
-  await expect(page.locator('#panjika-dialog')).toContainText('Calculated by the Surya Siddhanta. Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90). For vrata and puja, follow your own panjika.');
+  await expect(page.locator('#panjika-dialog')).toContainText('Calculated by the Surya Siddhanta. Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90). For vrata and puja, follow your own panjika.', { useInnerText: true });
   await page.locator('#panjika-forward').click();
   await settle(page, () => expect(page.locator('#panjika-day')).toHaveText('Saturday, 26 Dec 2026', { timeout: 200 }));
   await expect(row(page, 'Kalbela').locator('div')).toHaveCount(2);

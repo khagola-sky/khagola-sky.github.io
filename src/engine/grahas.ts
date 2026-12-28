@@ -17,6 +17,8 @@ export interface Place {
   readonly longitude: number;
   /** North of the ecliptic is positive. */
   readonly latitude: number;
+  /** From the middle of the Earth, in its radii, where it is near enough for the place on Earth to matter. */
+  readonly distance?: number;
 }
 
 /** Degrees of latitude from a sine of latitude; these are small enough to be their own arcs. */
@@ -50,6 +52,7 @@ function planet(id: PlanetId, days: number, set: RevolutionSet): Place {
  * @param days fractional days since the Kali epoch, from ahargana()
  */
 export function grahas(days: number, method: Method): Readonly<Record<GrahaId, Place>> {
+  if (method.ephemeris) return method.ephemeris.grahas(days);
   const set = method.revolutions;
   const { sun, moon, meanSun } = longitudes(days, method);
   const share = method.bhujantara ? signed(sun - meanSun) / 360 : 0;

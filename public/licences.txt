@@ -10,6 +10,9 @@ https://creativecommons.org/licenses/by-nc/3.0/igo/
 Changed here: only the faint stars seen by the eye, moved to their places in 2000, in a compact form.
 This part of the site may not be used commercially without permission from ESA.
 
+== Places of the named and the bright stars (Drik Siddhanta) ==
+Wikidata, https://www.wikidata.org/, CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
 == Milky Way ==
 Credit: ESO/S. Brunier. The Milky Way panorama, https://www.eso.org/public/images/eso0932a/
 Licensed under Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/

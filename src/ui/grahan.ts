@@ -1,15 +1,17 @@
 import './grahan.css';
 import type { Eclipse, Method } from '../engine/index.ts';
-import { areaCovered } from '../engine/index.ts';
+import { areaCovered, DEFAULT_METHOD } from '../engine/index.ts';
 import type { Place } from '../location/session.ts';
 import type { Grahan } from '../modern/both.ts';
 import { agreement, grahans, middleOf } from '../modern/both.ts';
 import type { RealEclipse } from '../modern/eclipse.ts';
+import { asWatched } from '../modern/eclipse.ts';
 import { drawEclipse, seenAt } from '../sky/shadow.ts';
 import type { Card } from './card.ts';
 import { closeDialog, showDialog } from './dialog.ts';
 import { civilDay, clock, day, fullDate, inZone, toMinute, zone } from './format.ts';
 import { make } from './make.ts';
+import { isDrik } from './system.ts';
 import { digits, t } from './text.ts';
 
 const MINUTE = 60_000;
@@ -44,6 +46,8 @@ function shape(tag: string, attributes: Readonly<Record<string, string | number>
 
 const nameOf = ({ of }: Pick<Grahan, 'of'>) => (of === 'moon' ? t('Eclipse of the Moon') : t('Eclipse of the Sun'));
 const percent = (area: number) => digits(area > 0 && area < 0.01 ? '<1%' : area < 1 && area > 0.99 ? '99%' : `${String(Math.round(area * 100))}%`);
+/** The moment to go by, which is the real one by Drik Siddhanta. */
+const middleIn = (g: Grahan): number => (isDrik() ? g.real?.middle : undefined) ?? middleOf(g);
 const lastOf = ({ text, real }: Grahan) => Math.max(text?.last ?? -Infinity, real && real.kind !== 'faint' ? real.last : -Infinity);
 
 const whoFinds = (g: Grahan): string => ({
@@ -66,7 +70,8 @@ function fromHere(g: Grahan): string {
 }
 
 /** A small drawing of the most that is covered. */
-function picture({ of, text, real }: Grahan): SVGElement {
+function picture({ of, text: ours, real }: Grahan): SVGElement {
+  const text = isDrik() ? undefined : ours;
   // The covering circle comes from the upper left until so much of the width is left.
   const width = text ? Math.min(1, text.covered) : Math.sqrt(real?.area ?? 0);
   const size = of === 'moon' ? 20 : 11;
@@ -93,7 +98,7 @@ const at = (instant: number, beside: number): Child[] => {
 function times(g: Grahan): HTMLTableElement {
   const { text } = g;
   const real = agreement(g) === 'text' ? undefined : g.real;
-  const middle = middleOf(g);
+  const middle = middleIn(g);
   const row = (name: string, ours: number | undefined, theirs: number | undefined) => {
     const cells = [make('th', { scope: 'row', textContent: name })] as HTMLElement[];
     if (text) cells.push(make('td', {}, ...(ours === undefined ? ['–'] : at(ours, middle))));
@@ -134,9 +139,10 @@ export function setUpGrahan({ place, method, show }: Host): GrahanPage {
     make('p', { className: 'quiet', textContent: t('The sizes of the Sun, the Moon and the Earth’s shadow, and the times, follow chapters 4 and 5 of the Surya Siddhanta. For an eclipse of the Sun it also reckons how the view shifts with your place.') }),
     make('p', { className: 'quiet compared', textContent: t('Compared with NASA’s catalogue for 1950 to 2049, the text finds 129 of the 143 real eclipses of the Moon and misses 14, none of which covered more than a quarter of its width. It adds 38 on days when the Moon met only the faint outer shadow. Its times were from 80 minutes early to 52 late.') }),
     make('p', { className: 'quiet compared', textContent: t('For the Sun, seen from Kanchrapara in the same years, it finds 36 of 42, misses 6 and adds 9. Its times were from 124 minutes early to 53 late.') }),
-    make('p', { className: 'quiet', textContent: t('The real times are by modern astronomy. The site shows them for eclipses only.') }));
+    make('p', { className: 'quiet', textContent: t('The real times are by modern astronomy, as is Drik Siddhanta.') }));
+  const intro = make('p');
   const all = make('div', { id: 'grahan-all', className: 'sheet-part' },
-    make('p', { textContent: t('The Surya Siddhanta’s eclipses, with the real times beside them. Tap one to watch it.') }),
+    intro,
     where, make('p', { className: 'heed' }, make('strong', { textContent: t('For vrata and puja, follow your own panjika.') })), eyes(), list,
     make('div', { className: 'row' }, more, turn), about);
   const one = make('div', { id: 'grahan-one', hidden: true });
@@ -150,7 +156,10 @@ export function setUpGrahan({ place, method, show }: Host): GrahanPage {
 
   const find = (from: number, to: number) => {
     const { latitude, longitude } = place();
-    return grahans(Math.max(EARLIEST, from), Math.min(LATEST, to), latitude, longitude, method());
+    const drik = isDrik(method());
+    const all = grahans(Math.max(EARLIEST, from), Math.min(LATEST, to), latitude, longitude, drik ? DEFAULT_METHOD : method());
+    // By Drik Siddhanta there are only the real ones.
+    return drik ? all.filter((g) => agreement(g) !== 'text').sort((a, b) => middleIn(a) - middleIn(b)) : all;
   };
   const wanted = () => {
     const now = Date.now();
@@ -159,13 +168,13 @@ export function setUpGrahan({ place, method, show }: Host): GrahanPage {
   };
 
   function row(g: Grahan): HTMLElement {
-    const middle = middleOf(g);
+    const middle = middleIn(g);
     const real = agreement(g) === 'text' ? undefined : g.real;
     const ours = g.text ? t('Surya Siddhanta {0}, {1} covered', clock(toMinute(g.text.middle)), percent(areaCovered(g.text, g.text.middle))) : '';
     const theirs = real ? t('Real {0}, {1} covered', clock(toMinute(real.middle)), percent(real.area)) : '';
     const words = make('span', { className: 'words' },
       make('strong', { textContent: nameOf(g) }), ' ', make('b', { textContent: fullDate(middle) }), ' ',
-      ...[ours, theirs].filter(Boolean).flatMap((textContent) => [make('small', { textContent }), ' ']),
+      ...(isDrik() ? [theirs, ours] : [ours, theirs]).filter(Boolean).flatMap((textContent) => [make('small', { textContent }), ' ']),
       make('small', { className: 'who', textContent: whoFinds(g) }), ' ',
       ...(real?.heights.every((h) => h <= 0) ? [make('small', { textContent: t('Not to be seen from here') }), ' '] : []),
       ...(g.of === 'sun' ? [make('small', { textContent: t('Do not look at the Sun with bare eyes.') })] : []));
@@ -178,6 +187,9 @@ export function setUpGrahan({ place, method, show }: Host): GrahanPage {
     const { name, zone: clocks } = place();
     inZone(clocks, () => {
       const found = wanted();
+      intro.textContent = isDrik()
+        ? t('The real eclipses, with the Surya Siddhanta’s times beside them. Tap one to watch it.')
+        : t('The Surya Siddhanta’s eclipses, with the real times beside them. Tap one to watch it.');
       where.textContent = t('At {0}. Times are {1}.', t(name), zone(Date.now()));
       list.replaceChildren(...found.map(row));
       turn.textContent = past ? t('Coming eclipses') : t('Past eclipses');
@@ -201,12 +213,13 @@ export function setUpGrahan({ place, method, show }: Host): GrahanPage {
     inZone(here.zone, () => {
       const back = make('button', { type: 'button', id: 'grahan-back', textContent: t('All eclipses') });
       back.addEventListener('click', () => { close(from); });
-      const middle = middleOf(g);
-      const { text } = g;
+      const middle = middleIn(g);
+      const drik = isDrik(method());
+      const text = drik && g.real ? asWatched(g.real, here.latitude, here.longitude) : g.text;
       const notes: string[] = [];
-      if (text && text.of === 'sun' && text.covered * text.other <= TOO_LITTLE) notes.push(t('By the Surya Siddhanta (vi. 13) so little of the Sun is covered that it cannot be made out.'));
+      if (!drik && text?.of === 'sun' && text.covered * text.other <= TOO_LITTLE) notes.push(t('By the Surya Siddhanta (vi. 13) so little of the Sun is covered that it cannot be made out.'));
       if (!text) notes.unshift(t('The Surya Siddhanta has no eclipse then, so there is nothing to play.'));
-      if (agreement(g) !== 'text') notes.push(t('To watch it, go by the real times.'));
+      if (!drik && agreement(g) !== 'text') notes.push(t('To watch it, go by the real times.'));
       if (text?.of === 'moon') notes.push(t('The colours are those of the Surya Siddhanta (vi. 23): dusky while less than half is covered, black when more is, dark copper as the Moon comes out, and tawny when all of it is covered.'));
       if (text) notes.push(t('The sizes are true to each other, and the top of the picture is the side towards overhead. The thin line or faint disc shows where the shadow or the Moon is. The eye cannot see it there.'));
       const player = text && play(text, here);
@@ -334,6 +347,7 @@ export function setUpGrahan({ place, method, show }: Host): GrahanPage {
   /** The card under the whole sky. */
   function cardOf(eclipse: Eclipse, real: RealEclipse | undefined): Card {
     const shown = real && real.kind !== 'faint' ? real : undefined;
+    const drik = isDrik(method());
     return {
       title: nameOf(eclipse), devanagari: '', kind: fullDate(eclipse.middle),
       lines: [
@@ -341,7 +355,7 @@ export function setUpGrahan({ place, method, show }: Host): GrahanPage {
         t('In the whole sky the Sun and Moon are drawn larger than they are, so the shadow is not drawn on them. It is in the page of eclipses.'),
       ],
       facts: {
-        rows: [[t('Surya Siddhanta'), clock(toMinute(eclipse.middle))], ...(shown ? [[t('Real'), `${clock(toMinute(shown.middle))}, ${gap(eclipse.middle, shown.middle)}`] as const] : [])],
+        rows: [[drik ? t('Real') : t('Surya Siddhanta'), clock(toMinute(eclipse.middle))], ...(shown && !drik ? [[t('Real'), `${clock(toMinute(shown.middle))}, ${gap(eclipse.middle, shown.middle)}`] as const] : [])],
         source: t('Times of the greatest eclipse. The real ones are by modern astronomy.'),
       },
     };
@@ -383,7 +397,7 @@ export function setUpGrahan({ place, method, show }: Host): GrahanPage {
     next: () => inZone(place().zone, () => {
       const now = Date.now();
       const [first] = find(now - 86_400_000, now + YEARS / 4).filter((g) => lastOf(g) > now);
-      return first ? `${nameOf(first)}, ${fullDate(middleOf(first))}` : '';
+      return first ? `${nameOf(first)}, ${fullDate(middleIn(first))}` : '';
     }),
   };
 }

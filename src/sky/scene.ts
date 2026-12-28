@@ -1,5 +1,5 @@
 import milkyWayUrl from '../assets/milky-way.webp';
-import type { GrahaId } from '../engine/index.ts';
+import type { GrahaId, Place } from '../engine/index.ts';
 import { GRAHAS, TEXT_STARS, textStarPlace } from '../engine/index.ts';
 import { grahaName, nakshatraName, starLabel } from '../ui/names.ts';
 import { t } from '../ui/text.ts';
@@ -110,7 +110,26 @@ function faintStars(base64: string): Shape {
   return { kind: 'points', corners: { position: [3, positions], aMagnitude: [1, magnitudes], aColor: [1, colors] } };
 }
 
+/** Stars bright enough to know the sky by, in the same form as the faint ones. */
+function brightStars(rows: readonly number[]): Shape {
+  const count = rows.length / 3;
+  const column = (at: number) => Array.from({ length: count }, (_, i) => rows[i * 3 + at] ?? 0);
+  const [declinations, ascensions] = [column(2), column(1)];
+  return {
+    kind: 'points',
+    corners: {
+      position: numbers(3, ascensions.flatMap((ra, i) => scale(onSphere(ra, declinations[i] ?? 0), 80))),
+      aMagnitude: numbers(1, column(0)), aColor: numbers(1, column(0).fill(0.4)),
+    },
+  };
+}
+
+/** Named stars, by their places in STAR_NAMES. */
+const named = (places: readonly Vector[], first = 0): Shape =>
+  ({ kind: 'points', corners: { position: placed(places, 69), aStar: numbers(1, places.map((_, i) => first + i)) } });
+
 const NO_STARS: Shape = { kind: 'points', corners: { position: numbers(3, []), aMagnitude: numbers(1, []), aColor: numbers(1, []) } };
+const NO_NAMED = named([]);
 /** A square facing the eye, for discs. */
 const SQUARE: Shape = {
   kind: 'triangles',
@@ -168,6 +187,10 @@ export class SkyScene {
   /** What is drawn over a camera's picture: no sky, ground or background stars, for the picture has the real ones. */
   private readonly overlay: readonly Drawing[];
   private through = false;
+  /** Whether the stars stand at their real places. */
+  private real = false;
+  /** Puts the named stars where a sky has them. */
+  private showStars: (stars: readonly Place[]) => void = () => undefined;
   /** Height at the top where no names are written. */
   private topRow = TOP_ROW;
   private readonly camera = new Camera();
@@ -216,6 +239,11 @@ export class SkyScene {
     const { shared, uniforms } = this;
     const on = (axes: keyof SkyScene['turns']) => () => this.turns[axes];
 
+    const textStars = named(TEXT_PLACES.map(({ at }) => at));
+    const pole = named([[0, 0, 1]], TEXT_PLACES.length);
+    let realStars: Shape | undefined;
+    let brightShape = NO_STARS;
+
     const map: Uniform = { value: null };
     this.painter.picture(milkyWayUrl, map, onReady);
     const faint: Drawing = {
@@ -229,9 +257,8 @@ export class SkyScene {
       onReady();
     });
 
-    const starsOf = (axes: 'sidereal' | 'equatorial', places: readonly Vector[], first: number): Drawing => ({
-      shape: { kind: 'points', corners: { position: placed(places, 69), aStar: numbers(1, places.map((_, i) => first + i)) } },
-      place: on(axes),
+    const starsOf = (axes: 'sidereal' | 'equatorial', shape: Shape): Drawing => ({
+      shape, place: on(axes),
       uniforms: { uScale: uniforms.starScale, uSeen: uniforms.seen, uCurrent: uniforms.moonStar },
       vertex: shaders.TEXT_STAR_VERTEX, fragment: shaders.TEXT_STAR_FRAGMENT,
     });
@@ -242,6 +269,23 @@ export class SkyScene {
       uTint: { value: tint }, uBands: { value: bands }, uRing: { value: ring }, uEmpty: { value: empty }, uSeen: uniforms.seen,
     }));
 
+    const namedStars = [starsOf('sidereal', textStars), starsOf('equatorial', pole)] as const;
+    const bright: Drawing = { ...faint, shape: NO_STARS };
+    this.showStars = (stars) => {
+      const real = stars.length > TEXT_PLACES.length;
+      this.real = real;
+      // With its own place, the pole star is among the others.
+      namedStars[0].shape = real ? realStars ??= named(stars.map((s) => onSphere(s.longitude, s.latitude))) : textStars;
+      namedStars[1].shape = real ? NO_NAMED : pole;
+      bright.shape = real ? brightShape : NO_STARS;
+      if (!real || brightShape !== NO_STARS) return;
+      void import('../data/bright-stars.ts').then(({ BRIGHT_STARS }) => {
+        brightShape = brightStars(BRIGHT_STARS);
+        if (this.real) bright.shape = brightShape;
+        onReady();
+      }).catch(() => undefined);
+    };
+
     // From the back to the front.
     const background: Drawing[] = [
       { shape: dome(1, 100), place: on('world'), uniforms: { ...shared }, vertex: shaders.SKY_VERTEX, fragment: shaders.DOME_FRAGMENT },
@@ -249,7 +293,7 @@ export class SkyScene {
         shape: sphere(90), glows: true, place: on('j2000'), uniforms: { uMap: map, uStrength: uniforms.milkyWay },
         vertex: shaders.MILKY_WAY_VERTEX, fragment: shaders.MILKY_WAY_FRAGMENT,
       },
-      faint,
+      faint, bright,
     ];
     const figures: Drawing[] = [
       {
@@ -271,8 +315,7 @@ export class SkyScene {
         shape: ribbon(-1.7, 1.7, 70), place: on('sidereal'), uniforms: { uCurrent: uniforms.nakshatra, uInk: { value: IVORY }, uFade: uniforms.fade },
         vertex: shaders.RIBBON_VERTEX, fragment: shaders.NAKSHATRA_FRAGMENT,
       },
-      starsOf('sidereal', TEXT_PLACES.map(({ at }) => at), 0),
-      starsOf('equatorial', [[0, 0, 1]], TEXT_PLACES.length),
+      ...namedStars,
       {
         shape: ribbon(-3.2, -2.85, 70), place: on('tithi'),
         uniforms: { uElongation: uniforms.elongation, uDone: { value: IVORY }, uNow: { value: VERMILION }, uFade: uniforms.fade },
@@ -389,6 +432,7 @@ export class SkyScene {
   }
 
   setSky(sky: Sky, nakshatra: number): void {
+    if (sky.stars.length > TEXT_PLACES.length !== this.real) this.showStars(sky.stars);
     const equatorial = sky.equatorialToWorld;
     const ecliptic = after(equatorial, aboutX(sky.obliquity));
     const { sun, moon } = sky.bodies;
@@ -420,7 +464,8 @@ export class SkyScene {
     for (const id of GRAHAS) this.discs[id].middle = scale(sky.bodies[id].vector, FAR);
     this.uniforms.seen.value = dark;
     this.uniforms.fade.value = 0.55 + 0.45 * dark;
-    this.uniforms.threads.value = dark;
+    // The threads belong to the way the text places its stars.
+    this.uniforms.threads.value = this.real ? 0 : dark;
     this.uniforms.moonStar.value = TEXT_STARS.findIndex((s) => s.nakshatra === nakshatra);
     this.uniforms.sunLow.value = Math.max(0, 1 - Math.abs(sun.vector[1]) / 0.25);
     this.uniforms.night.value = dark;
@@ -436,7 +481,7 @@ export class SkyScene {
       l.element.classList.toggle('current', i === nakshatra - 1);
     });
     labels.stars.forEach((l, i) => {
-      l.at = starVector(i, sky.ayanamsha, sky);
+      l.at = starVector(i, sky, sky);
       l.element.classList.toggle('current', i === this.uniforms.moonStar.value);
     });
     for (const l of [...Object.values(labels.bodies), ...labels.nakshatras, ...labels.stars]) {

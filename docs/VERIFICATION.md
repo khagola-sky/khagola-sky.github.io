@@ -1,5 +1,7 @@
 # Comparison with published tithi end times
 
+For the positions of modern astronomy, see [Drik Siddhanta](#drik-siddhanta-2026-12-28). The rest is about the Surya Siddhanta.
+
 ## The Gupta Press panjika, 2026-12-27
 
 The site now follows the numbers of a printed Bengal panjika, the Gupta Press for 1989-90, and counts time from sunrise as it does. The scan is in [SOURCES.md](SOURCES.md#gupta-press-panjika-1989-90).
@@ -169,6 +171,25 @@ Burgess's worked yoga for 1 January 1860, Parigha, also comes out, with its end 
 - **Published calendar:** all 24 month beginnings from January 2026 to December 2027 fall on the days that prokerala.com gives for West Bengal, read on 2026-12-25. It is a website, not a printed panjika.
 - **Worked example:** 20 Phalguna, Saka 1776 expired, comes out as Saturday 3 March 1855, as in *The Indian Calendar*, p. 88.
 - **Not compared:** other years. A month whose sankranti falls close to midnight could begin a day apart from a given panjika.
+
+## Drik Siddhanta, 2026-12-28
+
+Compared in private with the Government of India's Rashtriya Panchang for 2026-27, whose tables are its copyright and are not copied here.
+
+| What | How many | Largest difference |
+|---|---|---|
+| Ends of tithis | 402 | 0.71 minutes |
+| Ends of nakshatras | 391 | 0.69 minutes |
+| Ends of yogas | 420 | 0.66 minutes |
+| Places of the planets, 22 and 29 December 2026 | 2 days | 10″ (Saturn) |
+| Mean Rahu | 2 days | none, to the second |
+| Beginnings of the Bengali months of 1433 | 12 | none |
+
+- **JPL Horizons:** the Sun, Moon and five planets at five moments from 1950 to 2099 are within 0.01°, and in 2099 the Moon within 0.03°, where the two guess otherwise at how the Earth's turning will slow. These values are in `tests/modern/drik.test.ts`.
+- **NASA's eclipses, 1950 to 2049:** new and full Moon fall on each of them.
+- **Against the Surya Siddhanta:** from 2020 to 2032 the end of a tithi differs by up to 6.2 hours. In the years 1420 to 1449 the Surya Siddhanta's sankranti comes up to 16.9 hours later, and 135 of the 360 Bengali months begin a day later. None begins earlier.
+- **Eclipses played:** in 2000 to 2050 the cover and the first and last touch agree with the library within 0.1% of the disc and 0.07′.
+- **Not compared:** other years of a printed drik panjika, and the ends of karanas.
 
 ## Eclipses, 1950 to 2049 (M10, 2026-12-27)
 

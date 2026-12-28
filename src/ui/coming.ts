@@ -9,6 +9,7 @@ import { byId } from './dom.ts';
 import type { GrahanPage } from './grahan.ts';
 import { BENGALI_MONTHS, bengaliDateText, civilDay, clock, day, fullDate, inZone, shortDate, toMinute, zone } from './format.ts';
 import { rashiName, tithiDevanagari, tithiName } from './names.ts';
+import { nameOf as methodName, reckonedBy } from './system.ts';
 import { bengali, t } from './text.ts';
 
 const DAY = 86_400_000;
@@ -97,7 +98,7 @@ function cardOf(c: Coming, shown: number): Card {
     devanagari: c.kind === 'tithi' ? tithiDevanagari(c.number) : '',
     kind: `${inZone('UTC', () => fullDate(c.day * DAY))}, ${bengaliDateText(c.day)}`,
     lines,
-    facts: { rows, source: t('Reckoned by the Surya Siddhanta. Another panjika may differ.') },
+    facts: { rows, source: reckonedBy() },
   };
 }
 
@@ -173,7 +174,7 @@ export function setUpComing({ place, method, show }: Host): ComingUp {
     draw: () => {
       const { latitude, longitude, zone: clocks } = place();
       // A live location changes every second, by too little to matter here.
-      const key = `${latitude.toFixed(2)} ${longitude.toFixed(2)} ${method().revolutions.name} ${String(Math.floor(Date.now() / 60_000))}`;
+      const key = `${latitude.toFixed(2)} ${longitude.toFixed(2)} ${methodName(method())} ${String(Math.floor(Date.now() / 60_000))}`;
       if (key === written) return;
       written = key;
       const next = find(Date.now() + 20 * DAY)[0];

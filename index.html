@@ -59,6 +59,10 @@
           <svg class="more" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" /></svg>
           <span class="visually-hidden">Change place</span>
         </button>
+        <div id="system" role="group" aria-label="Which reckoning places the sky">
+          <button type="button" value="text" aria-pressed="true">Surya Siddhanta</button>
+          <button type="button" value="drik" aria-pressed="false">Drik Siddhanta</button>
+        </div>
         <button id="daylight" class="icon" type="button" aria-pressed="false" aria-label="Daylight">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" /></svg><span>Day</span>
         </button>
@@ -121,7 +125,7 @@
             <a id="language" href="/bn/" lang="bn" hreflang="bn">বাংলা</a>
           </nav>
         </div>
-        <p id="notice"><span>Calculated by the Surya Siddhanta.</span> <span class="compared">Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90).</span> <strong>For vrata and puja, follow your own panjika.</strong></p>
+        <p id="notice"><span class="by-text">Calculated by the Surya Siddhanta.</span><span class="by-drik">Calculated by Drik Siddhanta.</span> <span class="by-text compared">Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90).</span><span class="by-drik">Tithi times were within 1 minute of India’s Rashtriya Panchang (2026-27).</span> <strong>For vrata and puja, follow your own panjika.</strong></p>
       </section>
     </main>
 
@@ -185,7 +189,8 @@
         <p>Point your phone anywhere, and see the grahas and nakshatras drawn over what its back camera sees.</p>
         <ul>
           <li><b>Where the picture goes:</b> nowhere. It only shows on your screen. Nothing is recorded, kept or sent.</li>
-          <li><b>How well it fits:</b> these are the Surya Siddhanta’s places, so the real ones stand a little apart: the Moon by up to about 5°, Mercury 14°. A phone’s compass can add some degrees.</li>
+          <li class="by-text"><b>How well it fits:</b> these are the Surya Siddhanta’s places, so the real ones stand a little apart: the Moon by up to about 5°, Mercury 14°. A phone’s compass can add some degrees.</li>
+          <li class="by-drik"><b>How well it fits:</b> these are the real places, by Drik Siddhanta. A phone’s compass can still be off by some degrees.</li>
           <li><b>Take care:</b> do not look straight at the Sun.</li>
         </ul>
         <p>Your browser will ask first. Choose ‘Allow this time’ if it offers that.</p>
@@ -201,7 +206,7 @@
           <button id="panjika-date" type="button" aria-haspopup="dialog"></button>
           <button id="panjika-forward" type="button" aria-label="The day after"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6" /></svg></button>
         </div>
-        <p class="heed"><span>Calculated by the Surya Siddhanta.</span> <span class="compared">Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90).</span> <strong>For vrata and puja, follow your own panjika.</strong></p>
+        <p class="heed"><span class="by-text">Calculated by the Surya Siddhanta.</span><span class="by-drik">Calculated by Drik Siddhanta.</span> <span class="by-text compared">Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90).</span><span class="by-drik">Tithi times were within 1 minute of India’s Rashtriya Panchang (2026-27).</span> <strong>For vrata and puja, follow your own panjika.</strong></p>
         <div id="panjika"></div>
         <details>
           <summary>What these mean, and where they come from</summary>
@@ -213,7 +218,7 @@
             <li><b>Barbela and Kalbela:</b> the day from sunrise to sunset is cut into 8 equal parts. The weekday decides which of them are these. <b>Kalratri</b> is the same for the night.</li>
             <li><b>Kulikbela and Kulikratri:</b> the same, with the day or the night cut into 15.</li>
           </ul>
-          <p class="quiet">Tithi, nakshatra, yoga and karana are reckoned by the Surya Siddhanta, ii. 64-69. Where that text puts the karana Naga before Chatushpada, panjikas in use have them the other way round.</p>
+          <p class="quiet">Tithi, nakshatra, yoga and karana are counted as in the Surya Siddhanta, ii. 64-69, from the places of the Sun and Moon by the reckoning you choose. Where that text puts the karana Naga before Chatushpada, panjikas in use have them the other way round.</p>
           <p class="quiet">Barbela, Kalbela, Kalratri and the Kuliks are not in the Surya Siddhanta. Their rules are from the Jyotistattva of Raghunandana, p. 579-580 of the Smrititattva, volume 1 (ed. Jivananda Vidyasagara, Calcutta, 1895), which calls them unfit for good work.</p>
           <p class="quiet">Sunrise and sunset are modern, when the upper edge of the Sun meets a flat horizon. A panjika that reckons them in another way will differ by a few minutes.</p>
           <p class="quiet">Amritayoga and Mahendrayoga are left out, because no book with their rule has been found yet.</p>
@@ -226,7 +231,7 @@
         <header><h2 id="coming-title">Coming up</h2><button class="close icon" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button></header>
         <p>Tap a day to see its sky.</p>
         <p id="coming-where" class="quiet"></p>
-        <p class="heed"><span>Calculated by the Surya Siddhanta.</span> <span class="compared">Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90).</span> <strong>For vrata and puja, follow your own panjika.</strong></p>
+        <p class="heed"><span class="by-text">Calculated by the Surya Siddhanta.</span><span class="by-drik">Calculated by Drik Siddhanta.</span> <span class="by-text compared">Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90).</span><span class="by-drik">Tithi times were within 1 minute of India’s Rashtriya Panchang (2026-27).</span> <strong>For vrata and puja, follow your own panjika.</strong></p>
         <button id="grahan-button" type="button" aria-haspopup="dialog"><span><strong>Eclipses</strong> <small id="grahan-next"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6" /></svg></button>
         <div id="coming-list"></div>
         <button id="coming-more" type="button">Show more</button>
@@ -234,7 +239,7 @@
           <summary>How the dates are chosen</summary>
           <p class="quiet">Ekadashi, Purnima and Amavasya begin and end at the times shown. The date is that of the day on which the tithi is running at sunrise at your place. If it is running at two sunrises, both days are named. If at none, it is the day in which it begins. The rule is from Sewell and Dikshit, The Indian Calendar (1896), p. 16-18.</p>
           <p class="quiet">Many rites go by another time of day, such as midday or moonrise, and fasts have further rules. So they can fall on the day before or after. This page does not work those out.</p>
-          <p class="quiet">A sankranti is when the Sun of the Surya Siddhanta enters a new rashi. The date is the last day of the Bengali month. If the Sun enters after midnight, that is the day after the night in question.</p>
+          <p class="quiet">A sankranti is when the Sun enters a new rashi. The Surya Siddhanta and Drik Siddhanta differ over that by up to about 17 hours. The date is the last day of the Bengali month. If the Sun enters after midnight, that is the day after the night in question.</p>
         </details>
       </div>
     </dialog>
@@ -280,7 +285,7 @@
         </div>
         <details>
           <summary>How Bengali dates are counted</summary>
-          <p class="quiet">A Bengali month begins on the morning after the Sun of the Surya Siddhanta enters a new rashi, or a morning later if that happens after midnight. The rule is from Sewell and Dikshit, The Indian Calendar (1896), p. 12. The day runs from sunrise to sunrise, so before sunrise the Bengali date is still that of the day before.</p>
+          <p class="quiet">A Bengali month begins on the morning after the Sun enters a new rashi, or a morning later if that happens after midnight. By Drik Siddhanta some months begin a day earlier than by the Surya Siddhanta. The rule is from Sewell and Dikshit, The Indian Calendar (1896), p. 12. The day runs from sunrise to sunrise, so before sunrise the Bengali date is still that of the day before.</p>
           <p class="quiet">Bangladesh’s calendar and India’s national calendar count their days in other ways, and can differ from this one.</p>
         </details>
       </div>
@@ -343,7 +348,7 @@
           </tbody>
         </table>
         <div id="meaning-text"></div>
-        <p class="heed"><span>Calculated by the Surya Siddhanta.</span> <span class="compared">Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90).</span> <strong>For vrata and puja, follow your own panjika.</strong></p>
+        <p class="heed"><span class="by-text">Calculated by the Surya Siddhanta.</span><span class="by-drik">Calculated by Drik Siddhanta.</span> <span class="by-text compared">Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90).</span><span class="by-drik">Tithi times were within 1 minute of India’s Rashtriya Panchang (2026-27).</span> <strong>For vrata and puja, follow your own panjika.</strong></p>
         <button id="meaning-table" type="button" aria-haspopup="dialog">Table of positions</button>
       </div>
     </dialog>
@@ -358,19 +363,25 @@
     <dialog id="about-dialog" aria-labelledby="about-title">
       <div class="sheet folio">
         <header><h2 id="about-title">About this sky</h2><button class="close icon" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button></header>
-        <p>The Sun, Moon, planets, Rahu and Ketu are placed by the Surya Siddhanta, a classical Sanskrit work of astronomy, as translated by Ebenezer Burgess in 1860.</p>
+        <p>The sky can be placed in two ways. Change between them at the top of the sky, or here.</p>
+        <ul>
+          <li><b>Surya Siddhanta:</b> where the Sun, Moon, planets, Rahu and Ketu stand by a classical Sanskrit work of astronomy, as translated by Ebenezer Burgess in 1860.</li>
+          <li><b>Drik Siddhanta:</b> where they really stand, by modern astronomy. Drik means “seen”. The Government of India’s Rashtriya Panchang is reckoned this way.</li>
+        </ul>
+        <p>The tithi, nakshatra, panjika, Bengali date and everything else follow your choice. A tithi can end up to about 6 hours apart in the two, so some fall on another day.</p>
         <button id="about-table" type="button" aria-haspopup="dialog">Table of positions</button>
         <fieldset id="method">
           <legend>Numbers in use</legend>
         </fieldset>
-        <p class="quiet">Bija is a later correction to the numbers in the text. In this set it changes the Moon’s apogee, which moves tithi times by up to about 20 minutes, and the motions of Mercury, Venus, Jupiter, Saturn, Rahu and Ketu. It is the set of Bengal’s Gupta Press panjika, and time is counted from sunrise as there. In the panjika of 1989-90, 56 tithis end within 8 minutes of ours. Other panjikas can differ. Both choices include bhujantara, a correction for the Sun’s uneven motion, as verse ii. 46 directs.</p>
+        <p class="quiet">Bija is a later correction to the numbers in the Surya Siddhanta. In this set it changes the Moon’s apogee, which moves tithi times by up to about 20 minutes, and the motions of Mercury, Venus, Jupiter, Saturn, Rahu and Ketu. It is the set of Bengal’s Gupta Press panjika, and time is counted from sunrise as there. In the panjika of 1989-90, 56 tithis end within 8 minutes of ours. Other panjikas can differ. Both sets of the Surya Siddhanta include bhujantara, a correction for the Sun’s uneven motion, as verse ii. 46 directs.</p>
+        <p class="quiet">Drik Siddhanta uses the software library Astronomy Engine. Its zodiac begins where that of the Rashtriya Panchang does, which is called the Lahiri ayanamsha. All 402 tithi endings we compared with that panchang, from March 2026 to April 2027, agree within 1 minute. Rahu and Ketu are the mean ones.</p>
 
         <h3>What you are seeing</h3>
         <ul>
           <li>Drag to look around, pinch to zoom, and tap anything to learn what it is. Tap an empty part of the sky to clear the screen, and again to bring the controls back.</li>
           <li><b>Lock to motion</b>, on a phone, turns the sky as you turn the phone, so you see what is up where you point it. The compass finds north, corrected from magnetic to true north for your place. Phone compasses are often some degrees off, more so near metal, so slide sideways to set it right. <b>Unlock</b> goes back to dragging. For the sky over your head, set your place as well.</li>
           <li><b>Camera</b> shows the same sky over what your phone’s back camera sees. Find something with the search button, and an arrow leads you to it. Most phone cameras see about as wide as we assume. With others, things stand right in the middle of the screen and less so near its edges.</li>
-          <li><b>The stars with names are those the Surya Siddhanta places itself</b>, in its eighth chapter: the junction star of each nakshatra, Abhijit, and seven more such as Agastya. A thread joins each to its place on the Sun’s path. Dhruva stands at the pole. They stay, translucent, by day.</li>
+          <li><b>The stars with names are those the Surya Siddhanta places itself</b>, in its eighth chapter: the junction star of each nakshatra, Abhijit, and seven more such as Agastya. A thread joins each to its place on the Sun’s path. Dhruva stands at the pole. They stay, translucent, by day. By Drik Siddhanta they move to the real stars that Burgess takes them to be, the threads go, and the other bright stars appear.</li>
           <li>The faint stars and the Milky Way behind them are only a background. They come from a modern catalogue, have no names here, and show at night.</li>
           <li><b>Panjika</b> lists the day’s tithi, nakshatra, yoga and karana, with Barbela, Kalbela and the like. <b>Birth sky</b> turns the sky to any date, time and town.</li>
           <li><b>Coming up</b> lists the next Ekadashi, Purnima, Amavasya and sankranti. Tap one to see its sky.</li>
@@ -386,7 +397,8 @@
         <p><b>Cosmos</b>, or zooming out with two fingers when the sky is already as wide as it goes, leaves the sky for another picture of the world: that of Srimad Bhagavatam, Canto 5, as one egg cut open, with its fourteen worlds drawn to scale. From there you can go in to the earth and Meru, or out through its seven layers to the other eggs and beyond. It is not the Surya Siddhanta’s, and the two are never mixed. Each card names its verse.</p>
         <h3>How far to trust it</h3>
         <ul>
-          <li>The nine grahas and the named stars stand where the Surya Siddhanta puts them, so they are not exactly where you will see them. In the 2020s the Sun is up to about 2° off, Jupiter 1°, the Moon and Saturn 5°, Mars 7°, Venus 13° and Mercury 14°. The turning of the sky, the horizon, and sunrise in the table are modern.</li>
+          <li>By the Surya Siddhanta, the nine grahas and the named stars are not exactly where you will see them. In the 2020s the Sun is up to about 2° off, Jupiter 1°, the Moon and Saturn 5°, Mars 7°, Venus 13° and Mercury 14°. The turning of the sky, the horizon, and sunrise in the table are modern.</li>
+          <li>By Drik Siddhanta, they stand where you will see them, closer than the eye can tell. Low down, the air lifts them by up to about half a degree, which is left out.</li>
           <li>The Sun, Moon and planets are drawn far larger than life. Rahu and Ketu are points, drawn as rings.</li>
           <li>Rising and setting times leave out the bending of light by the air, which shifts them by a few minutes.</li>
           <li>The deities and symbols of the nakshatras are from Burgess’s notes, and those of the tithis from the Brihat Samhita. Each panel names its page. Other books can differ.</li>
@@ -397,7 +409,7 @@
         <p>This site uses no analytics, trackers or accounts, and sends nothing you enter anywhere. A birth date, time and place stay in this tab and go when you leave the page. Your location is read only when you ask, is kept only in this tab, and is dropped when you leave the page. If you turn on live location, it is read again and again until you stop it or leave the page, and rests while the page is hidden. The motion sensors and compass are read only while the sky is locked to motion, and nothing of them is kept or sent. The camera opens only when you ask and closes when you leave the page. Its picture only shows on your screen, and is not recorded, kept or sent. A picture you share is made on your device and goes only where you send it. It does not name the place if that was read from your device. GitHub hosts the site, so GitHub can see visitors’ IP addresses.</p>
         <h3>Sources</h3>
         <p>Every number and its verse is listed in the <a href="https://github.com/khagola-sky/khagola-sky.github.io/blob/main/docs/SOURCES.md" rel="noreferrer">sources</a>. The <a href="https://github.com/khagola-sky/khagola-sky.github.io/blob/main/docs/VERIFICATION.md" rel="noreferrer">comparison with published tithi times</a> shows how close the results come. Stars, fonts, city coordinates and software are credited in the <a href="/licences.txt">licences</a>.</p>
-        <p>Faint stars: Hipparcos catalogue, ESA. Milky Way: ESO/S. Brunier.</p>
+        <p>Faint stars: Hipparcos catalogue, ESA. Real places of the named and bright stars: Wikidata. Milky Way: ESO/S. Brunier.</p>
         <h3>Who made this</h3>
         <p>Khagola is made by <a id="maker" href="https://github.com/Anubhab-Dey" rel="author noreferrer">Anubhab Dey, on GitHub</a>.</p>
       </div>

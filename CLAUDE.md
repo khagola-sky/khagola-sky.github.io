@@ -4,7 +4,7 @@ Read this first, then `docs/PLAN.md` for status and open questions, and `docs/SO
 
 ## What it is
 
-A free public website. It opens on a 3D sky. The visitor sees where the Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu are now, computed by the bija-corrected Surya Siddhanta (SS). They can scrub time, watch tithi and nakshatra change, and read what each one means. The owner dropped the modern astronomy overlay on 2026-12-25. Eclipses are the one exception (owner, 2026-12-27): there the real times stand beside the text's. The substance is the point: every effect must come from a computed value.
+A free public website. It opens on a 3D sky. The visitor sees where the Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu are now, computed by the bija-corrected Surya Siddhanta (SS). They can scrub time, watch tithi and nakshatra change, and read what each one means. A switch at the top of the sky goes over to **Drik Siddhanta**, the places by modern astronomy, and back (owner, 2026-12-28). It opens by the SS. The two are never drawn together, but the eclipses show both times side by side. The substance is the point: every effect must come from a computed value.
 
 **Cosmos** (built 2026-12-25) is a zoom out into the world of Srimad-Bhagavatam Canto 5, in `src/cosmos`. It is a different model from the SS, so it stays a clearly labelled change of view, never blended into one map. Its measures come from Canto 5, and above Dhruva from the Vishnu Purana. Other cantos describe Kailasa, Svarga, the other eggs, Vishnu, Vaikuntha and Shivaloka. Each has its verse in docs/SOURCES.md, and its cards say what the text leaves open.
 
@@ -76,7 +76,7 @@ The owner asked on 2026-12-26 for the sky over the phone's camera, kept as smoot
 1. Open the camera only after a tap. The first tap on each visit shows our own panel: where the picture goes, and how far these places are from the real sky.
 2. Once open it stays, whatever is tapped or opened, until the visitor closes it or leaves the site (owner, 2026-12-26). Shut it while the page is hidden or the cosmos is open, and open it again when the sky is back. Leaving the page ends it for good.
 3. The picture goes from the browser straight to the screen. Never read, record, store or send it, and never ask for sound. All opening is in `src/sky/viewfinder.ts`.
-4. While it shows, the screen says that the places are the Surya Siddhanta's and the real ones can be some degrees away.
+4. While it shows, the screen says that the places are the Surya Siddhanta's and the real ones can be some degrees away. By Drik Siddhanta it says that they are the real ones, and that the compass can be off.
 5. Refusal, no back camera and a camera in use each get a clear message, and the sky keeps working.
 6. Keep it light: 1280x720 at 30 frames at most, no daylight, ground, Milky Way or faint stars drawn over it, and its code fetched on the first tap.
 7. `tests/ui/camera.spec.ts` and `tests/sky/viewfinder.test.ts` prove these.
@@ -104,6 +104,8 @@ The owner asked on 2026-12-26 for a sky that can be sent as a picture.
 ## Astronomy
 
 - Main source: Ebenezer Burgess's translation of the Surya Siddhanta (1860, public domain). Record the chapter and verse for every constant and formula in docs/SOURCES.md. Check each value against page images, since archive.org OCR has digit errors.
+- Drik Siddhanta (`src/modern/drik.ts`): `astronomy-engine`, the Lahiri ayanamsha of the Government of India's Rashtriya Panchang, and the mean node for Rahu. Everything follows the switch: sky, stars, tithis, Bengali dates, panjika, birth sky, returns, eclipses, camera words and shared pictures. The choice is in `src/ui/system.ts`, in memory only. New code must take its places from the `Method` in use, and new words must be true by both.
+- That panchang is Government copyright. Compare with it in private, and never put its tables or words in this public repository.
 - Civil days in a mahayuga: 1,57,79,17,828.
 - Revolutions per mahayuga, plain and with bija, are in docs/SOURCES.md. Change a number there first, then in code.
 - Those numbers were read on page images of Burgess on 2026-12-25. Bija sets differ between traditions: Burgess has Mercury -16, and the Gupta Press panjika +16. The site goes by the Gupta Press (owner, 2026-12-27): its set, and time counted from sunrise (`src/engine/clock.ts`). Keep each bija set as named, swappable data, and show the active set in the UI.
@@ -111,7 +113,7 @@ The owner asked on 2026-12-26 for a sky that can be sent as a picture.
 - Engine order: ahargana, mean longitudes, manda correction, sighra correction for the five planets, then tithi (Moon minus Sun, 12 degrees each) and nakshatra (13 degrees 20 minutes each).
 - Keep the SS sidereal zodiac and the modern tropical zodiac separate. Document the ayanamsha used to place SS longitudes on the visible sky.
 - Tithi end times are instants, so location does not change them. Location changes sunrise, what is above the horizon, and so which tithi rules a day.
-- The owner has no printed panjika and will not be supplying one. The Gupta Press scan for 1989-90 agrees within 8 minutes, which can still move a tithi to another day, and the site does not apply the extra rules of fasts. So the UI says "Calculated by the Surya Siddhanta. Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90). For vrata and puja, follow your own panjika." The last sentence must be easy to see on the sky and above the times in each panel, without spoiling the view (owner, 2026-12-27). The middle one shows only with the numbers that were compared.
+- The owner has no printed panjika and will not be supplying one. The Gupta Press scan for 1989-90 agrees within 8 minutes, which can still move a tithi to another day, and the site does not apply the extra rules of fasts. So the UI says "Calculated by the Surya Siddhanta. Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90). For vrata and puja, follow your own panjika." The last sentence must be easy to see on the sky and above the times in each panel, without spoiling the view (owner, 2026-12-27). The middle one shows only with the numbers that were compared. By Drik Siddhanta the first two are "Calculated by Drik Siddhanta. Tithi times were within 1 minute of India’s Rashtriya Panchang (2026-27)."
 
 ## Definition of done
 

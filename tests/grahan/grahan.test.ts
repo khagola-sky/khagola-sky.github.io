@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_METHOD, METHODS } from '../../src/engine/index.ts';
+import { areaCovered, DEFAULT_METHOD, METHODS } from '../../src/engine/index.ts';
 import { agreement, grahans } from '../../src/modern/both.ts';
-import { realLunar, realSolar } from '../../src/modern/eclipse.ts';
+import { asWatched, realLunar, realSolar } from '../../src/modern/eclipse.ts';
 import { frameAt } from '../../src/sky/frame.ts';
 import { compassAt, shadowColour } from '../../src/sky/shadow.ts';
 import { compareLunar, compareSolar, FROM, lateness, nasaLunar, nasaSolar, PLACE, TO } from './compare.ts';
@@ -18,6 +18,17 @@ describe('the real eclipses', () => {
     }
     // Whatever a place sees is in the list for the whole Earth, some hours before or after.
     for (const r of realSolar(FROM, TO, ...PLACE)) expect(nasaSolar.some((n) => Math.abs(n.middle - r.middle) < 4 * 3_600_000)).toBe(true);
+  });
+});
+
+describe('a real eclipse to watch', () => {
+  it('covers as much, and touches at the same moments, as the library says', () => {
+    for (const real of [...realLunar(FROM, TO, ...PLACE).filter((r) => r.kind !== 'faint'), ...realSolar(FROM, TO, ...PLACE)]) {
+      const e = asWatched(real, ...PLACE);
+      const name = new Date(real.middle).toISOString();
+      expect(Math.abs(areaCovered(e, e.middle) - real.area), name).toBeLessThan(0.002);
+      for (const contact of [e.first, e.last]) expect(Math.abs(Math.hypot(...e.offset(contact)) - (e.moon + e.other) / 2), name).toBeLessThan(0.2);
+    }
   });
 });
 

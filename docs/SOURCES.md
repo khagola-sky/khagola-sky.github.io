@@ -206,7 +206,7 @@ What the site draws by modern astronomy, not by the Surya Siddhanta:
 
 ### The stars of the text
 
-These are the only stars the site names. All were read on page images on 2026-12-25. Longitude and latitude are polar: measured along the ecliptic to the circle through the pole and the star, then along that circle. `src/engine/stars.ts` converts them with the text's obliquity of 24°. The conversion and the ayanamsha are applied as for the grahas. The text does not say how these places change with time (Burgess, pp. 323 and 356), so moving them with the ayanamsha is this site's choice. The last column of stars is Burgess's identification and is not used to place anything.
+These are the only stars the site names. All were read on page images on 2026-12-25. Longitude and latitude are polar: measured along the ecliptic to the circle through the pole and the star, then along that circle. `src/engine/stars.ts` converts them with the text's obliquity of 24°. The conversion and the ayanamsha are applied as for the grahas. The text does not say how these places change with time (Burgess, pp. 323 and 356), so moving them with the ayanamsha is this site's choice. The last column of stars is Burgess's identification. It places the stars only by Drik Siddhanta.
 
 | Star | Polar longitude | Polar latitude | Burgess compares | Where |
 |---|---|---|---|---|
@@ -247,6 +247,7 @@ These are the only stars the site names. All were read on page images on 2026-12
 | Âpas | 180°00′ | 9°00′ N | δ Virginis | viii. 21, p. 362 |
 
 - Burgess doubts his own identification of Ardra, Hasta, Vishakha and both Bhadrapadas (pp. 330-342, 362).
+- For Uttara-Bhâdrapadâ he names two stars. By Drik Siddhanta the site stands it at α Andromedæ, the brighter.
 - He questions whether viii. 20-21 (Prajapati, Apamvatsa, Apas) were in the original text (p. 363). Verse 20 also allows 60° for Prajapati; the site uses 57°, as he does.
 - Dhruva: "directly over Meru" are the two pole-stars, xii. 43, p. 390. The site draws the northern one exactly at the pole.
 
@@ -411,7 +412,7 @@ Read on page images on 2026-12-25.
 
 The first book is archive.org item `indiancalendarwi00sewerich`, images `n27` and `n58`. The second is `HistoryOfCalendarPanchangaCommittee`, PDF page 103.
 
-Our choices: the Sun is the Surya Siddhanta's, with bhujantara. Midnight is that of Kolkata (88.36° E) everywhere, so that a date does not depend on the place. For the tithi test, sunrise is taken at 6. A day runs from sunrise at the visitor's place. `src/panjika/risen.ts` finds that sunrise with a short modern formula, within two minutes of the one the panjika shows.
+Our choices: the Sun is that of the reckoning in use, the Surya Siddhanta's with bhujantara or Drik Siddhanta's. Midnight is that of Kolkata (88.36° E) everywhere, so that a date does not depend on the place. For the tithi test, sunrise is taken at 6. A day runs from sunrise at the visitor's place. `src/panjika/risen.ts` finds that sunrise with a short modern formula, within two minutes of the one the panjika shows.
 
 Bangladesh's calendar and India's national (Saka) calendar use other rules and are not shown.
 
@@ -646,3 +647,22 @@ The Bengali is our own translation, in `src/text/words-bn.ts`. Verses are transl
 [`astronomy-engine`](https://www.npmjs.com/package/astronomy-engine) on npm, MIT licence. Version 2.1.19 reproduced the prototype's modern column to the minute.
 
 The difference between magnetic and true north is from the World Magnetic Model 2025 of the US National Centers for Environmental Information and the British Geological Survey, valid from 2025 to 2030. Its coefficients in `src/modern/wmm-2025.ts` were copied by a script from the published file `WMM2025.COF`, and its [published test values](https://www.ncei.noaa.gov/sites/default/files/2025-02/WMM2025_TEST_VALUES.txt) are in `tests/modern/declination.test.ts`.
+
+## Drik Siddhanta
+
+The places by modern astronomy, asked for by the owner on 2026-12-28. Code: `src/modern/drik.ts`.
+
+| What | Value or rule | Where from |
+|---|---|---|
+| Sun, Moon and planets | Geocentric and apparent, with light time and aberration, from the mean equinox of the date | `astronomy-engine`. Compared with JPL Horizons, see VERIFICATION.md |
+| Start of the zodiac | 23°15′0.658″ from the true equinox at the beginning of 21 March 1956, which is 23.245524743° from the mean one | The Lahiri ayanamsha of the *Report of the Calendar Reform Committee*, 1955, in its later form. It gives the values of the Rashtriya Panchang 2026-27 to the second |
+| Precession | 5028.796195″ T + 1.1054348″ T² | IAU 2006 |
+| Rahu | Mean ascending node, 125.0445479° − 1934.1362891° T + 0.0020754° T² + T³/467441. Ketu is opposite | Meeus, *Astronomical Algorithms*, 47.7. The Rashtriya Panchang prints the mean node too |
+| Named stars | At the star that Burgess compares, in the table above | Places of J2000 from Wikidata, CC0. Three were read from the star names of the International Astronomical Union: Aldebaran, Pollux and Alpheratz |
+| Other bright stars | 298, brighter than magnitude 3.6 | Wikidata, CC0 |
+
+- The lengths of tithi, nakshatra, yoga and karana, their names, and the rules for months and days are the same in both.
+- For speed, places are worked out 8 times a day for the Moon and once for the others, and joined by a cubic curve, within 1″.
+- The Moon is drawn as seen from the place, which can move it by a degree. Its longitude, and so the tithi, is from the middle of the Earth, as in panjikas.
+- Left out: the lift of the air near the horizon, up to about half a degree, and the stars' own motions.
+- The Rashtriya Panchang takes other stars than Burgess for Punarvasu, Ashlesha, Vishakha, Uttara Phalguni and Purva Bhadrapada. The site keeps to Burgess's.

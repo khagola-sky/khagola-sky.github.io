@@ -107,9 +107,11 @@ test('the sky follows the phone, and a finger only slides it sideways', async ({
   expect((await place(page, 'N'))?.x).toBeLessThan(middle - 40);
   await face(page, 0, 0);
 
-  await page.mouse.move(middle, 110);
+  // On an upright phone the switch between the reckonings is above this.
+  const from = (viewport?.width ?? 0) < 700 ? 200 : 110;
+  await page.mouse.move(middle, from);
   await page.mouse.down();
-  await page.mouse.move(middle + 50, 150, { steps: 4 });
+  await page.mouse.move(middle + 50, from + 40, { steps: 4 });
   await page.mouse.up();
   await page.clock.runFor(1000);
   await face(page, 0, 0.5);

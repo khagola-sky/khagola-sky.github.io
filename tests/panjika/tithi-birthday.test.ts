@@ -98,7 +98,7 @@ describe('tithi birthdays', () => {
     for (let year = 1400; year < 1500; year++) {
       const { bengali } = birthdayOf(of, year, KOLKATA, M);
       counts[bengali.length] = (counts[bengali.length] ?? 0) + 1;
-      for (const { day } of bengali) expect(day >= monthStart(year, of.bengali) && day < monthStart(year, of.bengali + 1)).toBe(true);
+      for (const { day } of bengali) expect(day >= monthStart(year, of.bengali, M) && day < monthStart(year, of.bengali + 1, M)).toBe(true);
     }
     expect(counts[1]).toBeGreaterThan(80);
     expect(counts[2]).toBeGreaterThan(0);

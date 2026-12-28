@@ -9,6 +9,7 @@ import type { Birth } from './birth-dialog.ts';
 import type { Card } from './card.ts';
 import { bengaliDateText, civilDay, clock, fromInput, fullDate, toInput, toMinute, zone } from './format.ts';
 import { karanaName, nakshatraName, rashiName, tithiName, weekdayName, yogaName } from './names.ts';
+import { isDrik } from './system.ts';
 import { t } from './text.ts';
 
 /** What the sky was at a birth. Times are in the zone of that place, which must be the one shown. */
@@ -43,6 +44,8 @@ export function birthCard({ instant, timeKnown, place }: Birth, method: Method, 
     devanagari: '',
     kind: t(place.name),
     lines,
-    facts: { rows: facts, source: t('Reckoned by the Surya Siddhanta. Another panjika may differ, most of all when the birth is close to a change.') },
+    facts: { rows: facts, source: isDrik(method)
+      ? t('Reckoned by Drik Siddhanta. Another panjika may differ, most of all when the birth is close to a change.')
+      : t('Reckoned by the Surya Siddhanta. Another panjika may differ, most of all when the birth is close to a change.') },
   };
 }

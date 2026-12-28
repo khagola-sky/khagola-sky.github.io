@@ -4,9 +4,10 @@
  * The Surya Siddhanta gives sidereal longitudes on the ecliptic. Its own
  * ayanamsha (iii. 9-10) makes them tropical. From there to the horizon this
  * uses the modern sidereal time and obliquity, so that the horizon, the stars
- * and the turning of the sky are the real ones.
+ * and the turning of the sky are the real ones. By Drik Siddhanta the places are
+ * the real ones too, and the Moon is shifted as it is for someone at the place.
  */
-import { daysAt, ayanamsha, GRAHAS, grahas, TEXT_STARS, textStarPlace } from '../engine/index.ts';
+import { daysAt, ayanamsha as textAyanamsha, GRAHAS, grahas, TEXT_STARS, textStarPlace } from '../engine/index.ts';
 import type { GrahaId, Method, Place } from '../engine/index.ts';
 
 const RAD = Math.PI / 180;
@@ -40,8 +41,10 @@ export interface Body extends Place {
 
 export interface Sky extends Frame {
   readonly ayanamsha: number;
-  /** The nine grahas by the Surya Siddhanta. */
+  /** The nine grahas, by the method in use. */
   readonly bodies: Readonly<Record<GrahaId, Body>>;
+  /** Where the stars of STAR_NAMES stand among the nakshatras. One without a place is at the pole. */
+  readonly stars: readonly Place[];
 }
 
 function centuriesSinceJ2000(instant: number): number {
@@ -97,33 +100,39 @@ export function frameAt(instant: number, latitude: number, longitude: number): F
   };
 }
 
+/** Something near seems lower from the ground than from the middle of the Earth, whose radius the distance is in. */
+function fromSurface([x, y, z]: Vector, distance: number): Vector {
+  const up = y - 1 / distance;
+  const length = Math.hypot(x, up, z);
+  return [x / length, up / length, z / length];
+}
+
 export function skyAt(instant: number, latitude: number, longitude: number, method: Method): Sky {
   const days = daysAt(instant, method);
   const places = grahas(days, method);
-  const shift = ayanamsha(days);
+  const shift = (method.ephemeris?.ayanamsha ?? textAyanamsha)(days);
   const frame = frameAt(instant, latitude, longitude);
-  const body = (id: GrahaId): Body => ({
-    ...places[id],
-    vector: apply(
-      frame.equatorialToWorld,
-      eclipticToEquatorial(places[id].longitude + shift, places[id].latitude, frame.obliquity),
-    ),
-  });
+  const body = (id: GrahaId): Body => {
+    const { longitude: along, latitude: aside, distance } = places[id];
+    const vector = apply(frame.equatorialToWorld, eclipticToEquatorial(along + shift, aside, frame.obliquity));
+    return { ...places[id], vector: distance ? fromSurface(vector, distance) : vector };
+  };
   return {
     ...frame,
     ayanamsha: shift,
+    stars: method.ephemeris?.stars ?? TEXT_PLACES,
     bodies: Object.fromEntries(GRAHAS.map((id) => [id, body(id)])) as Record<GrahaId, Body>,
   };
 }
 
-const STAR_PLACES = TEXT_STARS.map(textStarPlace);
+const TEXT_PLACES: readonly Place[] = TEXT_STARS.map(textStarPlace);
 
 /** The stars of the text, and after them the pole star, Dhruva (xii. 43). */
 export const STAR_NAMES: readonly string[] = [...TEXT_STARS.map(({ name }) => name), 'Dhruva'];
 
 /** Direction of a star, by its place in STAR_NAMES. */
-export function starVector(index: number, shift: number, { equatorialToWorld, obliquity }: Frame): Vector {
-  const place = STAR_PLACES[index];
+export function starVector(index: number, { ayanamsha: shift, stars }: Pick<Sky, 'ayanamsha' | 'stars'>, { equatorialToWorld, obliquity }: Frame): Vector {
+  const place = stars[index];
   if (!place) return apply(equatorialToWorld, [0, 0, 1]);
   return apply(equatorialToWorld, eclipticToEquatorial(place.longitude + shift, place.latitude, obliquity));
 }

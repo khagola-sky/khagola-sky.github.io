@@ -55,7 +55,7 @@ export function panjikaDay(place: Place, sun: SunTimes | undefined | 'pending', 
         heading,
         element('p', t('At {0}, from sunrise to the next sunrise. Times are {1}.', t(place.name), zone(sunrise)), 'quiet'),
         rows([
-          [t('Bengali date'), [bengaliDateText(day), t('Shakabda {0}', bengaliDate(day).year + 515)]],
+          [t('Bengali date'), [bengaliDateText(day), t('Shakabda {0}', bengaliDate(day, method).year + 515)]],
           [t('Sunrise'), [clock(toMinute(sunrise))]],
           [t('Sunset'), [clock(toMinute(sunset))]],
           ...LIMBS.map(([kind, label, name]) =>

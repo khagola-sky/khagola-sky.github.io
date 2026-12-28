@@ -1,5 +1,6 @@
 import { bengaliDate } from '../panjika/bengali-date.ts';
 import type { Direction } from '../sky/frame.ts';
+import { method } from './system.ts';
 import { bengali, digits, named, t } from './text.ts';
 
 const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -96,7 +97,7 @@ export const ENGLISH_MONTHS = MONTHS.map((name) => t(name));
 
 /** A date in Bengal's calendar, such as 9 Poush 1433. */
 export function bengaliDateText(day: number): string {
-  const { year, month, day: number } = bengaliDate(day);
+  const { year, month, day: number } = bengaliDate(day, method());
   return `${digits(String(number))} ${BENGALI_MONTHS[month - 1] ?? ''} ${digits(String(year))}`;
 }
 

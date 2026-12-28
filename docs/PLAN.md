@@ -17,6 +17,7 @@ Last updated 2026-12-27.
 | M10. Grahan (eclipses) | Done 2026-12-27, not yet tried on a real phone | M9 and the live location mode |
 | M11. When will this sky return? | Done 2026-12-27, not yet tried on a real phone | M6. Not M10 |
 | M12. Tithi birthday | Done 2026-12-27, not yet tried on a real phone | M6 and M9. Not M10 or M11 |
+| M13. Drik Siddhanta switch | Done 2026-12-28, not yet tried on a real phone | All before it |
 
 Each milestone is built on a sub-branch, checked there, merged to `main` and pushed. There are no pull requests. Pushing to `main` publishes the site.
 
@@ -96,7 +97,7 @@ A mobile-first sky with the Sun, Moon, horizon and time scrubber, plus the full 
 
 ## M5. Traditional meanings of nakshatras and tithis
 
-This replaces the modern astronomy overlay, which the owner dropped on 2026-12-25: they want the Surya Siddhanta's own sky.
+This replaces the modern astronomy overlay, which the owner dropped on 2026-12-25 (modern places came back as a switch in M13): they want the Surya Siddhanta's own sky.
 
 **Status: done 2026-12-25.**
 
@@ -284,6 +285,18 @@ Which day a tithi is set against follows a printed rule: see [SOURCES.md](SOURCE
 
 **Testing on a phone:** enter a birth, tap "Tithi birthday", and compare with a date the family keeps. Share it to WhatsApp and check that no birth details are in the picture. Then share a plain birth sky and check the same.
 
+## M13. Drik Siddhanta switch
+
+The owner asked on 2026-12-28 for Drik Siddhanta, the accurate places, in this site, with a switch between the two. This ends the rule of 2026-12-25 against modern places.
+
+**What the visitor gets:** "Surya Siddhanta | Drik Siddhanta" at the top of the sky, and in About. The site opens by the Surya Siddhanta. A tap moves the grahas and named stars to their real places and shows the other bright stars. Tithi, nakshatra, panjika, Bengali date, coming days, birth sky, returns, tithi birthdays, eclipses and shared pictures all follow, and the notice says which is in use. The choice lasts until it is changed or the page is left. On screens under 700 px wide and 520 px high the switch is only in About.
+
+**Verified:** the comparisons in VERIFICATION.md. By tests in emulated browsers: it opens by the Surya Siddhanta, goes over and back, stores nothing, asks no other site for anything, plays eclipses the text misses, and speaks Bengali. Screenshots at 360x800, 800x360 and 1440x900.
+
+**Not verified:** a real phone, the camera view by Drik Siddhanta against the real sky, and the Bengali by a fluent reader.
+
+**Testing on a phone:** tap "Drik Siddhanta" and see the tithi's end change. Outdoors at night, set your own place, open the camera and point at the Moon or Jupiter: the drawn one should stand on it, but for the compass. Then tap "Surya Siddhanta" and see how far off it is.
+
 ## Risks
 
 | Risk | What we do about it |
@@ -310,13 +323,14 @@ Each has a default. Unless the owner says otherwise, the default is used when it
 
 | Question | Answer |
 |---|---|
+| Are modern places shown? | Yes, by the switch to Drik Siddhanta (owner, 2026-12-28). The site opens by the Surya Siddhanta, which was our default |
 | Is a tithi birthday kept by the lunar or the Bengali month? | Both, each named (owner, 2026-12-27) |
 | Is bhujantara applied? | Yes. The owner asked on 2026-12-25 for what the text itself prescribes (ii. 46) |
 | Which numbers are active when the site opens? | Those of the Gupta Press panjika: bija-corrected, Mercury +16, time counted from sunrise. The owner asked on 2026-12-27 to go by a Surya Siddhanta panjika. The plain numbers stay selectable |
 | Is the Sun's apogee fixed or computed? | Computed from 387 revolutions in a kalpa |
 | Which meridian is Ujjain? | 75.77° E |
 | How close must plain mode be in M2? | 4 minutes from the Dubai edition, without bhujantara. Met |
-| Which ayanamsha places the bodies on the visible sky? | The Surya Siddhanta's own (iii. 9-10) |
+| Which ayanamsha places the bodies on the visible sky? | The Surya Siddhanta's own (iii. 9-10). By Drik Siddhanta, the Rashtriya Panchang's (Lahiri) |
 | Is sunrise by the Surya Siddhanta or modern? | Modern, labelled as such in the table of positions |
 | What language is the interface? | English, with Sanskrit terms in Latin letters, and Bengali at `/bn/`. Hindi was not asked for |
 

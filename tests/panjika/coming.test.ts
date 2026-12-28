@@ -53,7 +53,7 @@ describe('what is coming up', () => {
   });
 
   it('sets a sankranti against the last day of a Bengali month', () => {
-    for (const c of year) if (c.kind === 'sankranti') expect(bengaliDate(c.day + 1)).toMatchObject({ month: c.rashi, day: 1 });
+    for (const c of year) if (c.kind === 'sankranti') expect(bengaliDate(c.day + 1, DEFAULT_METHOD)).toMatchObject({ month: c.rashi, day: 1 });
   });
 
   it('keeps today’s until the day is over, though its tithi has ended', () => {

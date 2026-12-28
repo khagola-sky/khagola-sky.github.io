@@ -64,7 +64,7 @@ export function dayOfTithi({ start, end }: Run, nakshatra: number | undefined, {
 
 /** What a birth is remembered by. With no time known, one for each tithi that ran between two moments. */
 export function birthTithis(from: number, to: number, bengaliDay: number, method: Method): BirthTithi[] {
-  const bengali = bengaliDate(bengaliDay).month;
+  const bengali = bengaliDate(bengaliDay, method).month;
   let start = from;
   return spans('tithi', from, Math.max(to, from + 1), method).map(({ number, end }) => {
     const until = Math.max(Math.min(end, to), start + 1);
@@ -86,7 +86,7 @@ export interface Birthday {
 export function birthdayOf({ number, nakshatra, lunar, bengali }: BirthTithi, year: number, where: Where, method: Method): Birthday {
   const { twice, shared, doubtful, ...month } = naturalMonth(year, lunar.month, method);
   const keep = (run: Run) => dayOfTithi(run, nakshatra, where, method);
-  const [first, next] = [monthStart(year, bengali), monthStart(year, bengali + 1)];
+  const [first, next] = [monthStart(year, bengali, method), monthStart(year, bengali + 1, method)];
   return {
     year,
     lunar: { ...keep(tithiOf(number, month, method)), twice, shared, doubtful },
@@ -97,7 +97,7 @@ export function birthdayOf({ number, nakshatra, lunar, bengali }: BirthTithi, ye
 
 /** Those still to come, by year, and the last that has passed. */
 export function birthdaysFrom(of: BirthTithi, today: number, years: number, where: Where, method: Method): { readonly past: Birthday | undefined; readonly coming: readonly Birthday[] } {
-  const { year } = bengaliDate(today);
+  const { year } = bengaliDate(today, method);
   const latest = (b: Birthday) => Math.max(b.lunar.day, ...b.bengali.map(({ day }) => day));
   const all: Birthday[] = [];
   for (let y = year - 2; all.filter((b) => latest(b) >= today).length < years; y++) all.push(birthdayOf(of, y, where, method));

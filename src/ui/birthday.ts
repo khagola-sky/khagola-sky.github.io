@@ -12,6 +12,8 @@ import { closeDialog, showDialog } from './dialog.ts';
 import { BENGALI_MONTHS, bengaliDateText, civilDay, fullDate, inZone, onDay, zone } from './format.ts';
 import { make, makeCloser } from './make.ts';
 import { tithiName } from './names.ts';
+import { heed } from './heed.ts';
+import { reckonedBy } from './system.ts';
 import { digits, t } from './text.ts';
 
 const DAY = 86_400_000;
@@ -80,10 +82,7 @@ export function setUpBirthdays({ place, method, show, back }: Host): BirthdayPag
   const dialog = make('dialog', { id: 'birthday-dialog' }, make('div', { className: 'sheet folio' },
     make('header', {}, make('h2', { id: 'birthday-title', textContent: t('Tithi birthday') }), closer),
     where,
-    make('p', { className: 'heed' },
-      make('span', { textContent: t('Calculated by the Surya Siddhanta.') }), ' ',
-      make('span', { className: 'compared', textContent: t('Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90).') }), ' ',
-      make('strong', { textContent: t('For vrata and puja, follow your own panjika.') })),
+    heed(),
     list, again,
     make('details', {}, make('summary', { textContent: t('How the day is chosen') }),
       make('p', { className: 'quiet', textContent: t('A tithi birthday is the day on which the tithi of the birth comes round again. Some families count it by the lunar month, and some by the Bengali month, so both are given.') }),
@@ -103,7 +102,7 @@ export function setUpBirthdays({ place, method, show, back }: Host): BirthdayPag
     return {
       title: t('Tithi birthday'), devanagari: '', kind: date,
       lines: [...names.map((name) => t('{0}.', name)), ...notes, t('The sky is shown as at {0} ({1}).', when(shown), zone(shown))],
-      facts: { rows: [[t('Begins'), when(kept.start)], [t('Ends'), when(kept.end)]], source: t('Reckoned by the Surya Siddhanta. Another panjika may differ.') },
+      facts: { rows: [[t('Begins'), when(kept.start)], [t('Ends'), when(kept.end)]], source: reckonedBy() },
       action: { label: t('All tithi birthdays'), run: () => { again.hidden = false; showDialog(dialog); } },
       picture: { title: t('Tithi birthday'), lines: [date, names.length > 1 ? t('{0}: lunar {1}, Bengali {2}', tithiName(of.number), monthName(of.lunar.month), monthName(of.bengali)) : names[0] ?? ''] },
     };

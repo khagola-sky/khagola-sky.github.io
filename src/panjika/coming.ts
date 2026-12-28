@@ -53,13 +53,13 @@ export function comingUp(now: number, until: number, latitude: number, longitude
     start = end;
   }
 
-  const { year, month } = bengaliDate(today);
+  const { year, month } = bengaliDate(today, method);
   for (let key = year * 12 + month - 1; ; key++) {
     const [y, m] = [Math.floor(key / 12), (key % 12) + 1];
-    const at = monthEntry(y, m);
+    const at = monthEntry(y, m, method);
     if (at >= until) break;
     // The last day of the month before.
-    found.push({ kind: 'sankranti', rashi: m, start: at, end: at, day: monthStart(y, m) - 1 });
+    found.push({ kind: 'sankranti', rashi: m, start: at, end: at, day: monthStart(y, m, method) - 1 });
   }
 
   return found

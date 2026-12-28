@@ -11,6 +11,7 @@ import { closeDialog, showDialog } from './dialog.ts';
 import { clock, fullDate, inZone, zone } from './format.ts';
 import { make, makeCloser } from './make.ts';
 import { grahaName, rashiName } from './names.ts';
+import { reckonedBy } from './system.ts';
 import { t } from './text.ts';
 
 const DAY = 86_400_000;
@@ -60,7 +61,7 @@ export function setUpReturns({ place, method, sky, show, back }: Host): ReturnsP
     said, list, again,
     make('details', {}, make('summary', { textContent: t('What counts as a return') }),
       make('p', { className: 'quiet', textContent: t('Brihaspati and Shani are the slowest, so a sky counts as back when both stand in the same rashis again. That is about once in 60 years. Within that time, the day on which most of the other grahas match is taken.') }),
-      make('p', { className: 'quiet', textContent: t('Each day is looked at, at the same hour, from 1600 to 2400. Where days match equally well, Rahu counts first, then Mangala, Surya, Shukra, Budha and Chandra. This rule is the site’s own, not from an old book. The places are by the Surya Siddhanta.') }))));
+      make('p', { className: 'quiet', textContent: t('Each day is looked at, at the same hour, from 1600 to 2400. Where days match equally well, Rahu counts first, then Mangala, Surya, Shukra, Budha and Chandra. This rule is the site’s own, not from an old book.') }))));
   dialog.setAttribute('aria-labelledby', 'returns-title');
   document.body.append(dialog);
 
@@ -89,7 +90,7 @@ export function setUpReturns({ place, method, sky, show, back }: Host): ReturnsP
           [t('Same rashi'), names(inOrder(withKetu(found.same)))],
           ...away.map(({ id, was, now }) => [grahaName(id), t('{0}, not {1}', rashiName(now), rashiName(was))] as const),
         ],
-        source: t('Reckoned by the Surya Siddhanta. Another panjika may differ.'),
+        source: reckonedBy(),
       },
       action: { label: t('All returns'), run: reopen },
     };

@@ -5,6 +5,7 @@ import { closeDialog, showDialog } from './dialog.ts';
 import { byId } from './dom.ts';
 import { BENGALI_MONTHS, bengaliDateText, coordinates, ENGLISH_MONTHS, fullDate, inZone, knowsZone, onDay } from './format.ts';
 import { readCoordinate } from './place-dialog.ts';
+import { method } from './system.ts';
 import { bengali, digits, plainDigits, t } from './text.ts';
 import { timeFields } from './time-fields.ts';
 
@@ -67,7 +68,7 @@ export function setUpBirthDialog(shown: (birth: Birth) => void): BirthDialog {
   const typedDay = (): number | undefined => {
     const [d, m, y] = numbers();
     if (![d, m, y].every(Number.isInteger) || d < 1 || m < 1 || y < (byBengali ? 1008 : 1601) || y > (byBengali ? 1806 : 2399)) return undefined;
-    if (byBengali) return dayOf({ year: y, month: m, day: d });
+    if (byBengali) return dayOf({ year: y, month: m, day: d }, method());
     const at = new Date(Date.UTC(y, m - 1, d));
     return at.getUTCDate() === d ? at.getTime() / DAY : undefined;
   };
@@ -99,7 +100,7 @@ export function setUpBirthDialog(shown: (birth: Birth) => void): BirthDialog {
       byBengali = next;
       drawCalendar();
       // What is typed is turned into the other calendar, or its month and year would mean something else.
-      const date = on === undefined ? undefined : next ? bengaliDate(on) : { year: new Date(on * DAY).getUTCFullYear(), month: new Date(on * DAY).getUTCMonth() + 1, day: new Date(on * DAY).getUTCDate() };
+      const date = on === undefined ? undefined : next ? bengaliDate(on, method()) : { year: new Date(on * DAY).getUTCFullYear(), month: new Date(on * DAY).getUTCMonth() + 1, day: new Date(on * DAY).getUTCDate() };
       if (date) day.value = digits(String(date.day));
       month.value = String(date?.month ?? 0);
       year.value = date ? digits(String(date.year)) : '';

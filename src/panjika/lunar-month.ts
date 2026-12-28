@@ -5,7 +5,7 @@
  * which the Sun is in the month's own rashi.
  */
 import type { Method } from '../engine/index.ts';
-import { daysAt, longitudes, tithiAt, tithiEnd } from '../engine/index.ts';
+import { daysAt, sunAndMoon, tithiAt, tithiEnd } from '../engine/index.ts';
 import { monthEntry } from './bengali-date.ts';
 
 const DAY = 86_400_000;
@@ -25,7 +25,7 @@ export function tithiNear(number: number, near: number, method: Method): Run {
   const target = (number - 1) * 12;
   let at = near;
   for (let i = 0; i < 30; i++) {
-    const { moon, sun } = longitudes(daysAt(at, method), method);
+    const { moon, sun } = sunAndMoon(daysAt(at, method), method);
     const short = ((((target - moon + sun) % 360) + 540) % 360) - 180;
     at += (short / 360) * SYNODIC;
     if (Math.abs(short) < 0.5) break;
@@ -57,7 +57,7 @@ export interface LunarMonth extends Run {
 
 /** The new moons with the Sun in the rashi of a month. Its lunar month begins at the last of them. The Sun's entries can be moved, to see what hangs on them. */
 function beginnings(year: number, month: number, method: Method, moved: number): number[] {
-  const entry = (m: number) => monthEntry(year + Math.floor((m - 1) / 12), ((m - 1) % 12) + 1) + moved;
+  const entry = (m: number) => monthEntry(year + Math.floor((m - 1) / 12), ((m - 1) % 12) + 1, method) + moved;
   return tithiRuns(1, entry(month), entry(month + 1), method).map(({ start }) => start);
 }
 
@@ -95,11 +95,11 @@ export function lunarMonth(instant: number, method: Method): LunarMonth {
   if (start > instant) ({ start } = tithiNear(1, start - SYNODIC, method));
   const { start: end } = tithiNear(1, start + SYNODIC, method);
   if (end <= instant) return lunarMonth(end + DAY, method);
-  const rashi = (at: number) => Math.floor(longitudes(daysAt(at, method), method).sun / 30);
+  const rashi = (at: number) => Math.floor(sunAndMoon(daysAt(at, method), method).sun / 30);
   const [first, last] = [rashi(start), rashi(end)];
   // The year whose month of that name has this new moon in it.
-  const about = Math.round(1433 + (start - monthEntry(1433, first + 1)) / (365.2587 * DAY));
-  const year = [about - 1, about, about + 1].find((y) => start >= monthEntry(y, first + 1) - DAY && start < monthEntry(y, first + 1) + 33 * DAY) ?? about;
+  const about = Math.round(1433 + (start - monthEntry(1433, first + 1, method)) / (365.2587 * DAY));
+  const year = [about - 1, about, about + 1].find((y) => start >= monthEntry(y, first + 1, method) - DAY && start < monthEntry(y, first + 1, method) + 33 * DAY) ?? about;
   const entered = (last - first + 12) % 12;
   return { start, end, year, month: first + 1, adhika: entered === 0, kshaya: entered === 2 };
 }

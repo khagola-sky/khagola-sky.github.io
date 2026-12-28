@@ -33,10 +33,10 @@ import type { CameraView } from './ui/camera.ts';
 import { setUpMotion } from './ui/motion.ts';
 import { nakshatraName, tithiName } from './ui/names.ts';
 import { drawPlaceButton, setUpPlaceDialog } from './ui/place-dialog.ts';
-import { positions } from './ui/table.ts';
 import { Pace, SETTLED } from './ui/pace.ts';
 import type { ReturnsPage } from './ui/returns.ts';
 import type { SharePicture } from './ui/share.ts';
+import { goBy, isDrik, nameOf } from './ui/system.ts';
 import { Tape } from './ui/tape.ts';
 import { bengali, t, verseNumber } from './ui/text.ts';
 
@@ -195,15 +195,26 @@ function update(): void {
       byId('panjika-date').replaceChildren(...dates.map((date) => Object.assign(document.createElement('span'), { textContent: date })));
     }
   }
-  if (tableDialog.hasAttribute('open') || !scene) {
-    fetchSunTimes();
-    const sun = currentSunTimes();
-    const table = byId(scene ? 'table' : 'fallback-table');
-    // Redrawing must not take the keyboard focus away from a name in the table.
-    const focused = table.contains(document.activeElement) ? document.activeElement?.textContent : undefined;
-    table.replaceChildren(...positions(instant, sky, method, session.state, sun, scene && find));
-    if (focused) [...table.querySelectorAll('button')].find((b) => b.textContent === focused)?.focus();
+  if (tableDialog.hasAttribute('open') || !scene) drawTable();
+}
+
+/** The table comes when it is first opened. */
+let positions: typeof import('./ui/table.ts').positions | undefined;
+function drawTable(): void {
+  fetchSunTimes();
+  if (!positions) {
+    void import('./ui/table.ts').then((module) => {
+      ({ positions } = module);
+      drawTable();
+    });
+    return;
   }
+  const sun = currentSunTimes();
+  const table = byId(scene ? 'table' : 'fallback-table');
+  // Redrawing must not take the keyboard focus away from a name in the table.
+  const focused = table.contains(document.activeElement) ? document.activeElement?.textContent : undefined;
+  table.replaceChildren(...positions(instant, sky, method, session.state, sun, scene && find));
+  if (focused) [...table.querySelectorAll('button')].find((b) => b.textContent === focused)?.focus();
 }
 
 function frame(now: number): void {
@@ -536,7 +547,8 @@ const motion = scene && setUpMotion({
     refresh();
   },
   standing: () => (document.body.classList.contains('through')
-    ? t('Placed by the Surya Siddhanta. The real Moon and planets can be some degrees away.') : ''),
+    ? isDrik() ? t('Placed by Drik Siddhanta, where they really are. If they do not line up, it is the phone’s compass.')
+      : t('Placed by the Surya Siddhanta. The real Moon and planets can be some degrees away.') : ''),
   schedule,
 });
 
@@ -793,19 +805,50 @@ for (const dialog of document.querySelectorAll<HTMLElement>('dialog')) {
   dialog.addEventListener('click', (e) => { if (e.target === dialog) closeDialog(dialog); });
 }
 
-for (const choice of METHODS) {
+/** The Surya Siddhanta's numbers to go back to from Drik Siddhanta. */
+let ofText = method;
+const systems = [...byId('system').querySelectorAll('button')];
+const radios = [...METHODS, undefined].map((choice) => {
   const label = document.createElement('label');
-  const radio = Object.assign(document.createElement('input'), {
-    type: 'radio', name: 'method', checked: choice === method,
-  });
-  radio.addEventListener('change', () => {
-    method = choice;
-    document.body.classList.toggle('plain', !method.fromSunrise);
-    refresh();
-  });
-  label.append(radio, t(choice.revolutions.name));
+  const radio = Object.assign(document.createElement('input'), { type: 'radio', name: 'method' });
+  radio.addEventListener('change', () => { switchTo(choice); });
+  label.append(radio, choice ? t(nameOf(choice)) : t('Drik Siddhanta (modern positions)'));
   byId('method').append(label);
+  return { radio, choice };
+});
+
+function drawSystem(): void {
+  for (const button of systems) button.setAttribute('aria-pressed', String((button.value === 'drik') === isDrik()));
+  for (const { radio, choice } of radios) radio.checked = choice ? choice === method : isDrik();
 }
+
+/** Counts what is asked for, so that a slow answer does not undo a later choice. */
+let switches = 0;
+/** Goes by one of the text's sets of numbers, or without one by Drik Siddhanta, which is fetched when it is first asked for. */
+function switchTo(choice: Method | undefined): void {
+  const mine = ++switches;
+  const go = (next: Method) => {
+    if (mine !== switches) return;
+    method = next;
+    if (!isDrik(next)) ofText = next;
+    goBy(next);
+    byId('system').removeAttribute('aria-busy');
+    drawSystem();
+    clockChanged();
+  };
+  if (choice) {
+    go(choice);
+    return;
+  }
+  byId('system').setAttribute('aria-busy', 'true');
+  void import('./modern/drik.ts').then(({ DRIK }) => { go(DRIK); }).catch(() => {
+    // Without a connection it cannot be fetched. Everything stays as it was, to try again.
+    if (mine === switches) byId('system').removeAttribute('aria-busy');
+    drawSystem();
+  });
+}
+for (const button of systems) button.addEventListener('click', () => { switchTo(button.value === 'drik' ? undefined : ofText); });
+drawSystem();
 
 setInterval(() => {
   if (!live || document.hidden) return;

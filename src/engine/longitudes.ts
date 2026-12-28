@@ -51,8 +51,13 @@ function corrected(days: number, set: RevolutionSet): Longitudes {
   };
 }
 
+/** The true Sun and Moon by whatever the method goes by. */
+export function sunAndMoon(days: number, method: Method): { readonly sun: number; readonly moon: number } {
+  return method.ephemeris ? method.ephemeris.sunAndMoon(days) : longitudes(days, method);
+}
+
 /**
- * Mean and true longitudes of the Sun and Moon.
+ * Mean and true longitudes of the Sun and Moon, by the text.
  *
  * @param days fractional days since the Kali epoch, from ahargana()
  */

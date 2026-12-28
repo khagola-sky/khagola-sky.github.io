@@ -7,6 +7,7 @@ import {
   BENGALI_MONTHS, bengaliDateText, civilDay, clock, ENGLISH_MONTHS, fullDate, inZone, onDay, showTwelveHours, twelveHours,
 } from './format.ts';
 import { weekdayName } from './names.ts';
+import { method } from './system.ts';
 import { bengali, digits, plainDigits, t } from './text.ts';
 import { timeFields } from './time-fields.ts';
 
@@ -36,7 +37,12 @@ const CALENDARS = {
     start: (year: number, month: number) => dayNumber(year, month, 1),
     length: (year: number, month: number) => dayNumber(year, month + 1, 1) - dayNumber(year, month, 1),
   },
-  bengali: { months: BENGALI_MONTHS, of: bengaliDate, start: monthStart, length: monthLength },
+  bengali: {
+    months: BENGALI_MONTHS,
+    of: (day: number) => bengaliDate(day, method()),
+    start: (year: number, month: number) => monthStart(year, month, method()),
+    length: (year: number, month: number) => monthLength(year, month, method()),
+  },
 };
 
 const dialog = byId('calendar-dialog');

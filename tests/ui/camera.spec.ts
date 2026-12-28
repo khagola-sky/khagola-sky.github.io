@@ -183,7 +183,9 @@ test('the picture shows behind the sky, and says how the places differ', async (
   await face(page, 0, 60);
   await expect(page.locator('#motion-text')).toContainText('The real Moon and planets can be some degrees away', { timeout: 15_000 });
   await expect.poll(() => cameras(page)).toEqual({ asked: 1, live: 1 });
-  const shot = (await page.screenshot({ clip: { x: 0, y: 70, width: viewport?.width ?? 0, height: 60 } })).toString('base64');
+  // Under the place and the switch, which has a row of its own on an upright phone.
+  const top = (viewport?.width ?? 0) < 700 ? 130 : 70;
+  const shot = (await page.screenshot({ clip: { x: 0, y: top, width: viewport?.width ?? 0, height: 60 } })).toString('base64');
   const blue = await page.evaluate(async (data) => {
     // The page's own policy lets it read no such picture, so it is unpacked by hand.
     const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: 'image/png' }));

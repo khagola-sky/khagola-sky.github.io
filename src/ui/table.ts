@@ -7,6 +7,7 @@ import type { Sky } from '../sky/frame.ts';
 import { direction } from '../sky/frame.ts';
 import { dayBySunrise } from '../panjika/risen.ts';
 import { englishName, grahaDevanagari, grahaName, nakshatraName, tithiName } from './names.ts';
+import { isDrik, nameOf } from './system.ts';
 import { t } from './text.ts';
 import { bengaliDateText, clock, clockNear, coordinates, degrees, fullDate, whereabouts, zone } from './format.ts';
 
@@ -72,8 +73,8 @@ export function positions(
       [t('Sunrise (modern)'), sunTime((s) => clockNear(s.sunrise, instant))],
       [t('Tithi at that sunrise'), sunTime((s) => tithiName(tithiAt(s.sunrise, method).number))],
       [t('Sunset (modern)'), sunTime((s) => clockNear(s.sunset, instant))],
-      [t('Ayanamsha'), t('{0}, by the Surya Siddhanta', degrees(sky.ayanamsha))],
-      [t('Numbers in use'), t(method.revolutions.name)],
+      [t('Ayanamsha'), isDrik(method) ? t('{0}, as in the Rashtriya Panchang (Lahiri)', degrees(sky.ayanamsha)) : t('{0}, by the Surya Siddhanta', degrees(sky.ayanamsha))],
+      [t('Numbers in use'), t(nameOf(method))],
     ]),
   ];
 }

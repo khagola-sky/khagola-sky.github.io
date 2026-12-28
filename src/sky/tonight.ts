@@ -31,7 +31,7 @@ export function stops(sky: Sky): Target[] {
   const ofMoon = TEXT_STARS.find((s) => s.nakshatra === nakshatra)?.name ?? '';
   const stars = [...new Set([ofMoon, ...PREFERRED])]
     .map((name) => STAR_NAMES.indexOf(name))
-    .filter((index) => index >= 0 && isUp(starVector(index, sky.ayanamsha, sky)))
+    .filter((index) => index >= 0 && isUp(starVector(index, sky, sky)))
     .slice(0, 3)
     .map((index): Target => ({ kind: 'star', index }));
   return [...bodies, ...stars];

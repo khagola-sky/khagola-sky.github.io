@@ -2,6 +2,8 @@ import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ABHIJIT, nakshatraTradition, tithiTradition } from '../../src/data/traditions.ts';
 import { CITIES } from '../../src/data/cities.ts';
+import { REAL_STARS } from '../../src/data/real-stars.ts';
+import { DRIK } from '../../src/modern/drik.ts';
 import { GRAHAS, karanaName, nakshatraName, rashiName, REVOLUTION_SETS, tithiName, yogaName } from '../../src/engine/index.ts';
 import { STAR_NAMES } from '../../src/sky/frame.ts';
 import { bengaliPage, textsOf } from '../../src/text/page.ts';
@@ -33,6 +35,8 @@ describe('the Bengali word list', () => {
 
   it('has every name', () => {
     expect(missing([
+      DRIK.ephemeris?.name ?? '',
+      ...REAL_STARS.map(([, name]) => name).filter((name) => name.includes(',')),
       ...upTo(30).flatMap((n) => tithiName(n).split(' ').map((w) => `tithi: ${w}`)),
       ...upTo(27).flatMap((n) => [nakshatraName(n), `yoga: ${yogaName(n)}`]),
       ...upTo(12).flatMap((n) => [`month: ${BENGALI_MONTHS[n - 1] ?? ''}`, ENGLISH_MONTHS[n - 1] ?? '']),

@@ -103,8 +103,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   'the day from sunrise to sunset is cut into 8 equal parts. The weekday decides which of them are these.': 'সূর্যোদয় থেকে সূর্যাস্ত পর্যন্ত সময়কে সমান ৮ ভাগ করা হয়। কোন ভাগ বারবেলা আর কোনটা কালবেলা, তা ঠিক হয় কী বার তাই দিয়ে।',
   'is the same for the night.': 'রাতের বেলায় একই নিয়মে।',
   'Kulikbela and Kulikratri:': 'কুলিকবেলা ও কুলিকরাত্রি:', 'the same, with the day or the night cut into 15.': 'একই নিয়ম, শুধু দিন বা রাতকে ৮-এর বদলে ১৫ ভাগ করা হয়।',
-  'Tithi, nakshatra, yoga and karana are reckoned by the Surya Siddhanta, ii. 64-69. Where that text puts the karana Naga before Chatushpada, panjikas in use have them the other way round.':
-    'তিথি, নক্ষত্র, যোগ ও করণ সূর্যসিদ্ধান্তের ২.৬৪-৬৯ শ্লোকের নিয়মে হিসেব করা। ওই বইয়ে নাগ করণ আগে, চতুষ্পাদ পরে। চলতি পঞ্জিকায় ঠিক উল্টো।',
+  'Tithi, nakshatra, yoga and karana are counted as in the Surya Siddhanta, ii. 64-69, from the places of the Sun and Moon by the reckoning you choose. Where that text puts the karana Naga before Chatushpada, panjikas in use have them the other way round.': 'তিথি, নক্ষত্র, যোগ ও করণ গোনা হয় সূর্যসিদ্ধান্তের ২.৬৪-৬৯ শ্লোকের নিয়মে। সূর্য আর চাঁদ কোথায় আছে, তা ধরা হয় আপনার বেছে নেওয়া হিসেবে। ওই বইয়ে নাগ করণ আগে, চতুষ্পাদ পরে। চলতি পঞ্জিকায় ঠিক উল্টো।',
   'Barbela, Kalbela, Kalratri and the Kuliks are not in the Surya Siddhanta. Their rules are from the Jyotistattva of Raghunandana, p. 579-580 of the Smrititattva, volume 1 (ed. Jivananda Vidyasagara, Calcutta, 1895), which calls them unfit for good work.':
     'বারবেলা, কালবেলা, কালরাত্রি বা কুলিকের কথা সূর্যসিদ্ধান্তে নেই। এগুলোর নিয়ম রঘুনন্দনের জ্যোতিস্তত্ত্ব থেকে নেওয়া (স্মৃতিতত্ত্ব, প্রথম খণ্ড, জীবানন্দ বিদ্যাসাগর সম্পাদিত, কলিকাতা, ১৮৯৫, পৃ. ৫৭৯-৫৮০)। সেখানে এই সময়ে শুভ কাজ করতে বারণ করা হয়েছে।',
   'Sunrise and sunset are modern, when the upper edge of the Sun meets a flat horizon. A panjika that reckons them in another way will differ by a few minutes.':
@@ -130,6 +129,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   'The Bengali date and the weekday are the panjika’s, which begin at sunrise. Tap anything in the sky to see where it stood.': 'পঞ্জিকায় দিন শুরু হয় সূর্যোদয় থেকে। বাংলা তারিখ আর বার সেই নিয়মে দেওয়া। আকাশে যে কোনও গ্রহ বা তারায় আঙুল ছোঁয়ালে দেখবেন, তখন সেটা কোথায় ছিল।',
   'The sky is shown as at noon. What changed during that day is listed with the time of the change.': 'সময় জানা নেই বলে দুপুর ১২টার আকাশ দেখানো হচ্ছে। সেদিন তিথি বা নক্ষত্র বদলে থাকলে কখন বদলেছিল, তা পাশে লেখা আছে।',
   'Reckoned by the Surya Siddhanta. Another panjika may differ, most of all when the birth is close to a change.': 'হিসেব সূর্যসিদ্ধান্ত মতে। তিথি বা নক্ষত্র বদলানোর কাছাকাছি সময়ে জন্ম হলে অন্য পঞ্জিকায় আলাদা দেখাতে পারে।',
+  'Reckoned by Drik Siddhanta. Another panjika may differ, most of all when the birth is close to a change.': 'হিসেব দৃকসিদ্ধান্ত মতে। তিথি বা নক্ষত্র বদলানোর কাছাকাছি সময়ে জন্ম হলে অন্য পঞ্জিকায় আলাদা দেখাতে পারে।',
 
   // Tithi birthdays
   'Tithi birthday': 'তিথি মতে জন্মদিন', 'All tithi birthdays': 'সব ক’টা তারিখ', 'Back to the birth sky': 'জন্মের আকাশে ফিরুন', 'Already past': 'যেগুলো পেরিয়ে গেছে',
@@ -162,8 +162,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   'What counts as a return': 'কাকে ফিরে আসা বলছি',
   'Brihaspati and Shani are the slowest, so a sky counts as back when both stand in the same rashis again. That is about once in 60 years. Within that time, the day on which most of the other grahas match is taken.':
     'সবচেয়ে ধীরে চলে বৃহস্পতি আর শনি। তাই এই দুটো আবার একই রাশিতে এলে ধরা হয় আকাশটা ফিরেছে। মোটামুটি ৬০ বছরে একবার এমন হয়। সেই সময়ের মধ্যে যেদিন বাকি গ্রহ সবচেয়ে বেশি মেলে, সেই দিনটাই নেওয়া হয়েছে।',
-  'Each day is looked at, at the same hour, from 1600 to 2400. Where days match equally well, Rahu counts first, then Mangala, Surya, Shukra, Budha and Chandra. This rule is the site’s own, not from an old book. The places are by the Surya Siddhanta.':
-    '১৬০০ থেকে ২৪০০ সাল পর্যন্ত প্রতিদিন ওই একই সময়ে আকাশ মিলিয়ে দেখা হয়। একাধিক দিন সমান মিললে আগে রাহু, তার পর মঙ্গল, সূর্য, শুক্র, বুধ আর চন্দ্র ধরা হয়। এ নিয়ম এই সাইটের নিজের, কোনও পুরনো বইয়ের নয়। গ্রহের জায়গা সূর্যসিদ্ধান্ত মতে।',
+  'Each day is looked at, at the same hour, from 1600 to 2400. Where days match equally well, Rahu counts first, then Mangala, Surya, Shukra, Budha and Chandra. This rule is the site’s own, not from an old book.': '১৬০০ থেকে ২৪০০ সাল পর্যন্ত প্রতিদিন ওই একই সময়ে আকাশ মিলিয়ে দেখা হয়। একাধিক দিন সমান মিললে আগে রাহু, তার পর মঙ্গল, সূর্য, শুক্র, বুধ আর চন্দ্র ধরা হয়। এ নিয়ম এই সাইটের নিজের, কোনও পুরনো বইয়ের নয়।',
   '{0} of {1} grahas in the same rashis': '{1}টার মধ্যে {0}টা গ্রহ একই রাশিতে', '{0} years before': '{0} বছর আগে', '{0} years after': '{0} বছর পরে',
   'A return of this sky': 'এই আকাশের ফিরে আসা', 'Same rashi': 'একই রাশিতে', 'Same rashi: {0}': 'একই রাশিতে: {0}', 'Elsewhere: {0}': 'অন্য রাশিতে: {0}',
   '{0}, not {1}': '{0}, {1} নয়', '{0} in {1}': '{0} ({1})', 'All returns': 'সব ফিরে আসা',
@@ -201,8 +200,9 @@ export const WORDS: Readonly<Record<string, string>> = {
     'নাসার তালিকার সঙ্গে ১৯৫০ থেকে ২০৪৯ সাল পর্যন্ত মিলিয়ে দেখা হয়েছে। ১৪৩টা আসল চন্দ্রগ্রহণের মধ্যে ১২৯টা সূর্যসিদ্ধান্তে ধরা পড়ে, ১৪টা পড়ে না। সেই ১৪টার কোনওটাতেই চাঁদের চার ভাগের এক ভাগের বেশি ঢাকেনি। আরও ৩৮ দিন বইয়ের হিসেবে গ্রহণ, অথচ আসলে চাঁদ শুধু বাইরের হালকা ছায়াটুকু ছুঁয়েছে। সময়ের তফাত ৮০ মিনিট আগে থেকে ৫২ মিনিট পরে পর্যন্ত।',
   'For the Sun, seen from Kanchrapara in the same years, it finds 36 of 42, misses 6 and adds 9. Its times were from 124 minutes early to 53 late.':
     'ওই একই ১০০ বছরে কাঁচরাপাড়া থেকে দেখা যায় এমন ৪২টা সূর্যগ্রহণের মধ্যে ৩৬টা ধরা পড়ে, ৬টা পড়ে না, আর ৯টা বাড়তি। সময়ের তফাত ১২৪ মিনিট আগে থেকে ৫৩ মিনিট পরে পর্যন্ত।',
-  'The real times are by modern astronomy. The site shows them for eclipses only.': 'আসল সময়গুলো আধুনিক জ্যোতির্বিজ্ঞানের। শুধু গ্রহণের বেলাতেই এই সাইটে এগুলো দেখানো হয়।',
+  'The real times are by modern astronomy, as is Drik Siddhanta.': 'আসল সময়গুলো আধুনিক জ্যোতির্বিজ্ঞানের, দৃকসিদ্ধান্তও তা-ই।',
   'The Surya Siddhanta’s eclipses, with the real times beside them. Tap one to watch it.': 'সূর্যসিদ্ধান্তের হিসেবে গ্রহণ, পাশে আসল সময়। যে কোনও একটা টিপলে গ্রহণটা চোখের সামনে দেখতে পাবেন।',
+  'The real eclipses, with the Surya Siddhanta’s times beside them. Tap one to watch it.': 'সত্যিকারের গ্রহণ, পাশে সূর্যসিদ্ধান্তের সময়। যে কোনও একটা টিপলে গ্রহণটা চোখের সামনে দেখতে পাবেন।',
   'Surya Siddhanta {0}, {1} covered': 'সূর্যসিদ্ধান্ত {0}, {1} ঢাকা', 'Real {0}, {1} covered': 'আসল {0}, {1} ঢাকা', 'Not to be seen from here': 'এখান থেকে দেখা যাবে না',
   'Do not look at the Sun with bare eyes.': 'খালি চোখে সূর্যের দিকে তাকাবেন না।',
   'Coming eclipses': 'সামনের গ্রহণ', 'Past eclipses': 'আগের গ্রহণ', 'All eclipses': 'সব গ্রহণ',
@@ -229,13 +229,13 @@ export const WORDS: Readonly<Record<string, string>> = {
   'The Moon stands beside the Sun, so it cannot be seen. It ends at new moon.': 'চাঁদ এখন সূর্যের একেবারে কাছে, তাই তাকে দেখা যায় না। এর শেষেই অমাবস্যা পূর্ণ হয়।',
   'The sky is shown as at {0} ({1}).': 'এখানে {0}-এর আকাশ দেখানো হচ্ছে ({1})।',
   'Reckoned by the Surya Siddhanta. Another panjika may differ.': 'হিসেব সূর্যসিদ্ধান্ত মতে। অন্য পঞ্জিকায় সময় একটু আলাদা হতে পারে।',
+  'Reckoned by Drik Siddhanta. Another panjika may differ.': 'হিসেব দৃকসিদ্ধান্ত মতে। অন্য পঞ্জিকায় সময় একটু আলাদা হতে পারে।',
   'How the dates are chosen': 'কোন তারিখ কেন দেওয়া',
   'Ekadashi, Purnima and Amavasya begin and end at the times shown. The date is that of the day on which the tithi is running at sunrise at your place. If it is running at two sunrises, both days are named. If at none, it is the day in which it begins. The rule is from Sewell and Dikshit, The Indian Calendar (1896), p. 16-18.':
     'একাদশী, পূর্ণিমা ও অমাবস্যা কখন লাগছে আর কখন ছাড়ছে, তা পাশেই লেখা আছে। আপনার জায়গায় যেদিন সূর্যোদয়ের সময় তিথিটা চলছে, সেই দিনের তারিখই দেওয়া হয়েছে। পরপর দু’দিন সূর্যোদয়ে একই তিথি থাকলে দু’দিনেরই তারিখ আছে। কোনও সূর্যোদয়েই না থাকলে যেদিন তিথি লাগছে, সেই দিন। নিয়মটা সিওয়েল ও দীক্ষিতের ‘দি ইন্ডিয়ান ক্যালেন্ডার’ (১৮৯৬) বইয়ের ১৬-১৮ পৃষ্ঠা থেকে নেওয়া।',
   'Many rites go by another time of day, such as midday or moonrise, and fasts have further rules. So they can fall on the day before or after. This page does not work those out.':
     'অনেক পুজো বা ক্রিয়াকর্মে সূর্যোদয় নয়, দুপুর বা চাঁদ ওঠার সময় তিথি আছে কি না দেখা হয়। উপোসেরও আলাদা নিয়ম আছে। তাই সেগুলো এক দিন আগে বা পরে পড়তে পারে। এখানে সেই হিসেব করা হয়নি।',
-  'A sankranti is when the Sun of the Surya Siddhanta enters a new rashi. The date is the last day of the Bengali month. If the Sun enters after midnight, that is the day after the night in question.':
-    'সূর্যসিদ্ধান্ত মতে সূর্য যখন নতুন রাশিতে ঢোকে, তখনই সংক্রান্তি। তারিখটা বাংলা মাসের শেষ দিনের। রাত ১২টার পরে ঢুকলে সংক্রান্তি ধরা হয় সেই রাত পোহালে যে দিন, সেই দিন।',
+  'A sankranti is when the Sun enters a new rashi. The Surya Siddhanta and Drik Siddhanta differ over that by up to about 17 hours. The date is the last day of the Bengali month. If the Sun enters after midnight, that is the day after the night in question.': 'সূর্য যখন নতুন রাশিতে ঢোকে, তখনই সংক্রান্তি। সেটা কখন, তা নিয়ে সূর্যসিদ্ধান্ত আর দৃকসিদ্ধান্তে প্রায় ১৭ ঘণ্টা পর্যন্ত তফাত হয়। তারিখটা বাংলা মাসের শেষ দিনের। রাত ১২টার পরে ঢুকলে সংক্রান্তি ধরা হয় সেই রাত পোহালে যে দিন, সেই দিন।',
   'lists the next Ekadashi, Purnima, Amavasya and sankranti. Tap one to see its sky.': 'থেকে জানা যাবে এর পরের একাদশী, পূর্ণিমা, অমাবস্যা আর সংক্রান্তি কবে। যে কোনও একটা ছুঁলে সেদিনের আকাশ দেখা যাবে।',
 
   // Share
@@ -253,8 +253,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   Clock: 'ঘড়ি', '12-hour clock': '১২ ঘণ্টার ঘড়ি', '24-hour clock': '২৪ ঘণ্টার ঘড়ি', Hour: 'ঘণ্টা', Minute: 'মিনিট', 'am or pm': 'AM বা PM', am: 'AM', pm: 'PM',
   'month: Baisakh': 'বৈশাখ', 'month: Jyaistha': 'জ্যৈষ্ঠ', 'month: Asharh': 'আষাঢ়', 'month: Shraban': 'শ্রাবণ', 'month: Bhadra': 'ভাদ্র', 'month: Ashwin': 'আশ্বিন', 'month: Kartik': 'কার্তিক', 'month: Agrahayan': 'অগ্রহায়ণ', 'month: Poush': 'পৌষ', 'month: Magh': 'মাঘ', 'month: Phalgun': 'ফাল্গুন', 'month: Chaitra': 'চৈত্র',
   'How Bengali dates are counted': 'বাংলা তারিখের হিসেব কীভাবে হয়',
-  'A Bengali month begins on the morning after the Sun of the Surya Siddhanta enters a new rashi, or a morning later if that happens after midnight. The rule is from Sewell and Dikshit, The Indian Calendar (1896), p. 12. The day runs from sunrise to sunrise, so before sunrise the Bengali date is still that of the day before.':
-    'সূর্য যেদিন নতুন রাশিতে ঢোকে, সেদিন সংক্রান্তি। পরদিন সকাল থেকে নতুন বাংলা মাস। রাত ১২টার পরে ঢুকলে মাস শুরু হতে আরও এক দিন দেরি হয়। এখানে সূর্যের হিসেব সূর্যসিদ্ধান্ত মতে, আর মাস শুরুর নিয়মটি সিউয়েল ও দীক্ষিতের The Indian Calendar (১৮৯৬) বইয়ের ১২ পৃষ্ঠা থেকে। বাংলা মতে দিন শুরু হয় সূর্যোদয়ে, তাই ভোরের আগে পর্যন্ত আগের দিনের তারিখই চলে।',
+  'A Bengali month begins on the morning after the Sun enters a new rashi, or a morning later if that happens after midnight. By Drik Siddhanta some months begin a day earlier than by the Surya Siddhanta. The rule is from Sewell and Dikshit, The Indian Calendar (1896), p. 12. The day runs from sunrise to sunrise, so before sunrise the Bengali date is still that of the day before.': 'সূর্য যেদিন নতুন রাশিতে ঢোকে, সেদিন সংক্রান্তি। পরদিন সকাল থেকে নতুন বাংলা মাস। রাত ১২টার পরে ঢুকলে মাস শুরু হতে আরও এক দিন দেরি হয়। দৃকসিদ্ধান্ত মতে কোনও কোনও মাস সূর্যসিদ্ধান্তের চেয়ে এক দিন আগে শুরু হয়। মাস শুরুর নিয়মটি সিউয়েল ও দীক্ষিতের The Indian Calendar (১৮৯৬) বইয়ের ১২ পৃষ্ঠা থেকে। বাংলা মতে দিন শুরু হয় সূর্যোদয়ে, তাই ভোরের আগে পর্যন্ত আগের দিনের তারিখই চলে।',
   'Bangladesh’s calendar and India’s national calendar count their days in other ways, and can differ from this one.': 'বাংলাদেশের বাংলা ক্যালেন্ডার আর ভারতের সরকারি শকাব্দ ক্যালেন্ডারের নিয়ম আলাদা। তাই সেখানকার তারিখের সঙ্গে না-ও মিলতে পারে।',
 
   // Cards
@@ -278,6 +277,25 @@ export const WORDS: Readonly<Record<string, string>> = {
   'The Surya Siddhanta ({0}) places it at {1}, {2} north of the Sun’s path.': 'সূর্যসিদ্ধান্ত ({0}) মতে এর জায়গা {1}, সূর্যের পথ থেকে {2} উত্তরে।',
   'The Surya Siddhanta ({0}) places it at {1}, {2} south of the Sun’s path.': 'সূর্যসিদ্ধান্ত ({0}) মতে এর জায়গা {1}, সূর্যের পথ থেকে {2} দক্ষিণে।',
   'The whole sky turns about this point. The site puts it exactly at the pole, as the verse has it.': 'গোটা আকাশ একে ঘিরে ঘোরে। শ্লোকে যেমন আছে, এখানেও ধ্রুবতারাকে ঠিক মেরুতে বসানো হয়েছে।',
+  'Shown at the real star: {0}. The whole sky turns about a point beside it.': 'আসল তারাটার জায়গায় দেখানো হয়েছে: {0}। গোটা আকাশ ঘোরে এর ঠিক পাশের একটা বিন্দুকে ঘিরে।',
+  'Shown at the real star: {0}. Burgess takes it to be the one meant by the text.': 'আসল তারাটার জায়গায় দেখানো হয়েছে: {0}। বার্জেসের মতে, বইয়ে এই তারার কথাই বলা আছে।',
+  'The Surya Siddhanta puts it {0}° from here.': 'সূর্যসিদ্ধান্ত মতে এর জায়গা এখান থেকে {0}° দূরে।',
+  'Alcyone, η Tauri': 'অ্যালসাইওনি, η Tauri',
+  'Aldebaran, α Tauri': 'অ্যালডেবারান, α Tauri',
+  'Betelgeuse, α Orionis': 'বিটেলজুস, α Orionis',
+  'Pollux, β Geminorum': 'পোলাক্স, β Geminorum',
+  'Regulus, α Leonis': 'রেগুলাস, α Leonis',
+  'Denebola, β Leonis': 'ডেনেবোলা, β Leonis',
+  'Spica, α Virginis': 'স্পাইকা, α Virginis',
+  'Arcturus, α Bootis': 'আর্কটুরাস, α Bootis',
+  'Antares, α Scorpii': 'অ্যান্টারিস, α Scorpii',
+  'Vega, α Lyrae': 'ভেগা, α Lyrae',
+  'Altair, α Aquilae': 'অল্টেয়ার, α Aquilae',
+  'Alpheratz, α Andromedae': 'আলফেরাটজ, α Andromedae',
+  'Canopus, α Carinae': 'ক্যানোপাস, α Carinae',
+  'Sirius, α Canis Majoris': 'সিরিয়াস, α Canis Majoris',
+  'Capella, α Aurigae': 'ক্যাপেলা, α Aurigae',
+  'Polaris, α Ursae Minoris': 'পোলারিস, α Ursae Minoris',
   'A 28th nakshatra, outside the 27 equal parts.': '২৭ নক্ষত্রের বাইরে আরও একটি, আঠাশতম নক্ষত্র।',
   'Nakshatra {0} of 27': '২৭ নক্ষত্রের {0} নম্বর', 'From {0} to {1} on the Sun’s path.': 'সূর্যের পথে {0} থেকে {1} পর্যন্ত।',
   'In it now: {0}.': 'এখন এখানে আছে {0}।', 'None of the nine grahas is in it now.': 'নবগ্রহের কেউই এখন এখানে নেই।',
@@ -297,6 +315,8 @@ export const WORDS: Readonly<Record<string, string>> = {
   'None near this time': 'এই সময়ের আশপাশে নেই', '{0}, {1} {2}, from {3}': '{0}, {1} ({2}), {3} থেকে', 'In the sky': 'আকাশে কোথায়', Sidereal: 'স্ফুট (নিরয়ণ)', '{0}, ends {1}': '{0}, শেষ {1}',
   'Sunrise (modern)': 'সূর্যোদয় (আধুনিক হিসেব)', 'Tithi at that sunrise': 'সূর্যোদয়ের সময়ের তিথি', 'Sunset (modern)': 'সূর্যাস্ত (আধুনিক হিসেব)', Ayanamsha: 'অয়নাংশ',
   '{0}, by the Surya Siddhanta': '{0}, সূর্যসিদ্ধান্ত মতে', 'Numbers in use': 'কোন হিসেব চলছে',
+  '{0}, as in the Rashtriya Panchang (Lahiri)': '{0}, রাষ্ট্রীয় পঞ্চাঙ্গের মতো (লাহিড়ী)',
+  'Drik Siddhanta (modern positions)': 'দৃকসিদ্ধান্ত (আধুনিক হিসেব)',
   'With bija, as in the Gupta Press panjika': 'বীজ-সংস্কার সহ (গুপ্তপ্রেস পঞ্জিকার মতো)', 'Bija from Burgess (1860), after Bentley': 'বীজ-সংস্কার সহ (বার্জেস, ১৮৬০; বেন্টলির মতে)', 'Plain Surya Siddhanta (no bija)': 'মূল সূর্যসিদ্ধান্ত (বীজ-সংস্কার ছাড়া)',
 
   // Verses, put into Bengali from Burgess's English
@@ -315,10 +335,19 @@ export const WORDS: Readonly<Record<string, string>> = {
 
   // About
   'About this sky': 'এই আকাশ সম্পর্কে',
-  'The Sun, Moon, planets, Rahu and Ketu are placed by the Surya Siddhanta, a classical Sanskrit work of astronomy, as translated by Ebenezer Burgess in 1860.':
-    'এখানে সূর্য, চন্দ্র, গ্রহ, রাহু ও কেতুর অবস্থান দেখানো হয়েছে সূর্যসিদ্ধান্ত মতে। এটি সংস্কৃতে লেখা প্রাচীন জ্যোতির্বিজ্ঞানের বই। আমরা এবেনেজার বার্জেসের ১৮৬০ সালের ইংরেজি অনুবাদ ধরে হিসেব করেছি।',
-  'Bija is a later correction to the numbers in the text. In this set it changes the Moon’s apogee, which moves tithi times by up to about 20 minutes, and the motions of Mercury, Venus, Jupiter, Saturn, Rahu and Ketu. It is the set of Bengal’s Gupta Press panjika, and time is counted from sunrise as there. In the panjika of 1989-90, 56 tithis end within 8 minutes of ours. Other panjikas can differ. Both choices include bhujantara, a correction for the Sun’s uneven motion, as verse ii. 46 directs.':
-    'মূল বইয়ের সংখ্যাগুলো পরে সামান্য শুধরে নেওয়া হয়েছিল। তারই নাম বীজ-সংস্কার। এখানকার বীজে চাঁদের মন্দোচ্চ বদলায়, তাতে তিথির সময় ২০ মিনিট পর্যন্ত এদিক-ওদিক হয়। বুধ, শুক্র, বৃহস্পতি, শনি, রাহু আর কেতুর গতিও একটু বদলায়। গুপ্তপ্রেস পঞ্জিকায় এই বীজই আছে, আর সেখানকার মতো এখানেও সময় ধরা হয় সূর্যোদয় থেকে। ১৩৯৬ সনের ওই পঞ্জিকার ৫৬টি তিথির শেষ সময় মিলিয়ে দেখা হয়েছে, তফাত ৮ মিনিটের কম। অন্য পঞ্জিকায় সময় আলাদা হতে পারে। সূর্যের গতি সমান নয় বলে ২.৪৬ শ্লোকে ভুজান্তর নামে আর একটি সংস্কারের কথা আছে। দু’রকম হিসেবেই সেটা ধরা হয়েছে।',
+  'The sky can be placed in two ways. Change between them at the top of the sky, or here.': 'দু’রকম হিসেবে আকাশ দেখা যায়। আকাশের উপরের দিকে বা এখান থেকে বদলে নিন।',
+  'Which reckoning places the sky': 'কোন হিসেবে আকাশ দেখবেন',
+  'Drik Siddhanta': 'দৃকসিদ্ধান্ত',
+  'Calculated by Drik Siddhanta.': 'দৃকসিদ্ধান্ত মতে হিসেব করা।',
+  'Tithi times were within 1 minute of India’s Rashtriya Panchang (2026-27).': 'ভারত সরকারের রাষ্ট্রীয় পঞ্চাঙ্গের (২০২৬-২৭) সঙ্গে তিথির সময়ে তফাত ১ মিনিটের কম।',
+  'Surya Siddhanta:': 'সূর্যসিদ্ধান্ত:',
+  'where the Sun, Moon, planets, Rahu and Ketu stand by a classical Sanskrit work of astronomy, as translated by Ebenezer Burgess in 1860.': 'সংস্কৃতে লেখা প্রাচীন জ্যোতির্বিজ্ঞানের বই মতে সূর্য, চন্দ্র, গ্রহ, রাহু ও কেতু যেখানে থাকে। আমরা এবেনেজার বার্জেসের ১৮৬০ সালের ইংরেজি অনুবাদ ধরে হিসেব করেছি।',
+  'Drik Siddhanta:': 'দৃকসিদ্ধান্ত:',
+  'where they really stand, by modern astronomy. Drik means “seen”. The Government of India’s Rashtriya Panchang is reckoned this way.': 'আধুনিক জ্যোতির্বিজ্ঞানের হিসেবে এরা সত্যি যেখানে আছে। দৃক মানে যা চোখে দেখা যায়। ভারত সরকারের রাষ্ট্রীয় পঞ্চাঙ্গ এই মতেই তৈরি।',
+  'The tithi, nakshatra, panjika, Bengali date and everything else follow your choice. A tithi can end up to about 6 hours apart in the two, so some fall on another day.': 'তিথি, নক্ষত্র, পঞ্জিকা, বাংলা তারিখ, সবই চলে আপনার বেছে নেওয়া হিসেবে। তিথি শেষের সময়ে দুই মতে প্রায় ৬ ঘণ্টা পর্যন্ত তফাত হতে পারে। তাই কোনও কোনও তিথি অন্য দিনে পড়ে।',
+  'Drik Siddhanta uses the software library Astronomy Engine. Its zodiac begins where that of the Rashtriya Panchang does, which is called the Lahiri ayanamsha. All 402 tithi endings we compared with that panchang, from March 2026 to April 2027, agree within 1 minute. Rahu and Ketu are the mean ones.': 'দৃকসিদ্ধান্তের হিসেব হয় অ্যাস্ট্রোনমি ইঞ্জিন নামের একটি সফটওয়্যার দিয়ে। রাশিচক্রের শুরু ধরা হয়েছে রাষ্ট্রীয় পঞ্চাঙ্গের মতোই, যাকে বলে লাহিড়ী অয়নাংশ। মার্চ ২০২৬ থেকে এপ্রিল ২০২৭ পর্যন্ত ওই পঞ্চাঙ্গের ৪০২টি তিথির শেষ সময় মিলিয়ে দেখা হয়েছে, তফাত ১ মিনিটের কম। রাহু আর কেতুর মধ্যম অবস্থান ধরা হয়েছে।',
+  'By Drik Siddhanta, they stand where you will see them, closer than the eye can tell. Low down, the air lifts them by up to about half a degree, which is left out.': 'দৃকসিদ্ধান্ত বাছলে সব ঠিক সেখানেই, যেখানে চোখে দেখবেন। খালি চোখে তফাত ধরা যাবে না। শুধু দিগন্তের কাছে হাওয়ার জন্য গ্রহ-তারা আধ ডিগ্রি পর্যন্ত উঁচুতে দেখায়, সেটা এখানে ধরা হয়নি।',
+  'Bija is a later correction to the numbers in the Surya Siddhanta. In this set it changes the Moon’s apogee, which moves tithi times by up to about 20 minutes, and the motions of Mercury, Venus, Jupiter, Saturn, Rahu and Ketu. It is the set of Bengal’s Gupta Press panjika, and time is counted from sunrise as there. In the panjika of 1989-90, 56 tithis end within 8 minutes of ours. Other panjikas can differ. Both sets of the Surya Siddhanta include bhujantara, a correction for the Sun’s uneven motion, as verse ii. 46 directs.': 'সূর্যসিদ্ধান্তের সংখ্যাগুলো পরে সামান্য শুধরে নেওয়া হয়েছিল। তারই নাম বীজ-সংস্কার। এখানকার বীজে চাঁদের মন্দোচ্চ বদলায়, তাতে তিথির সময় ২০ মিনিট পর্যন্ত এদিক-ওদিক হয়। বুধ, শুক্র, বৃহস্পতি, শনি, রাহু আর কেতুর গতিও একটু বদলায়। গুপ্তপ্রেস পঞ্জিকায় এই বীজই আছে, আর সেখানকার মতো এখানেও সময় ধরা হয় সূর্যোদয় থেকে। ১৩৯৬ সনের ওই পঞ্জিকার ৫৬টি তিথির শেষ সময় মিলিয়ে দেখা হয়েছে, তফাত ৮ মিনিটের কম। অন্য পঞ্জিকায় সময় আলাদা হতে পারে। সূর্যের গতি সমান নয় বলে ২.৪৬ শ্লোকে ভুজান্তর নামে আর একটি সংস্কারের কথা আছে। বীজ থাকুক বা না থাকুক, সূর্যসিদ্ধান্তের হিসেবে সেটা ধরা হয়েছে।',
   'What you are seeing': 'কী কী দেখছেন',
   'Drag to look around, pinch to zoom, and tap anything to learn what it is. Tap an empty part of the sky to clear the screen, and again to bring the controls back.':
     'টেনে চারপাশ দেখুন, দু’আঙুলে কাছে আনুন বা দূরে সরান। কোনও কিছুর কথা জানতে হলে তার উপর আঙুল ছোঁয়ান। আকাশের ফাঁকা জায়গায় ছোঁয়ালে সব বোতাম সরে গিয়ে শুধু আকাশ থাকে। আর একবার ছোঁয়ালে বোতাম ফিরে আসে।',
@@ -329,6 +358,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   'Where the picture goes:': 'ছবি কোথায় যায়:',
   'nowhere. It only shows on your screen. Nothing is recorded, kept or sent.': 'কোথাও না। শুধু আপনার স্ক্রিনেই দেখা যায়। কিছু রেকর্ড হয় না, জমা থাকে না, পাঠানোও হয় না।',
   'How well it fits:': 'কতটা মেলে:',
+  'these are the real places, by Drik Siddhanta. A phone’s compass can still be off by some degrees.': 'এখানে সব দৃকসিদ্ধান্তের হিসেবে, মানে আসল জায়গায়। তবু ফোনের কম্পাসে কয়েক ডিগ্রি ভুল থাকতে পারে।',
   'these are the Surya Siddhanta’s places, so the real ones stand a little apart: the Moon by up to about 5°, Mercury 14°. A phone’s compass can add some degrees.':
     'এখানে গ্রহদের জায়গা সূর্যসিদ্ধান্তের হিসেবে, তাই আসল আকাশের সঙ্গে একটু তফাত থাকে। চাঁদের বেলায় তা প্রায় ৫° পর্যন্ত, বুধের বেলায় ১৪°। ফোনের কম্পাসেও কয়েক ডিগ্রি ভুল থাকতে পারে।',
   'Take care:': 'সাবধান:', 'do not look straight at the Sun.': 'সূর্যের দিকে সরাসরি তাকাবেন না।',
@@ -338,6 +368,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   'No camera was found on the back of this device.': 'এই ফোনের পিছনে কোনও ক্যামেরা পাওয়া গেল না।',
   'The camera stopped, or another app is using it. Try again.': 'ক্যামেরা বন্ধ হয়ে গেছে, বা অন্য কোনও অ্যাপ সেটা ব্যবহার করছে। আবার চেষ্টা করুন।',
   'Placed by the Surya Siddhanta. The real Moon and planets can be some degrees away.': 'সূর্যসিদ্ধান্তের হিসেবে আঁকা। আসল চাঁদ আর গ্রহ কয়েক ডিগ্রি সরে থাকতে পারে।',
+  'Placed by Drik Siddhanta, where they really are. If they do not line up, it is the phone’s compass.': 'দৃকসিদ্ধান্তের হিসেবে আঁকা, সবই আসল জায়গায়। না মিললে সেটা ফোনের কম্পাসের ভুল।',
   'shows the same sky over what your phone’s back camera sees. Find something with the search button, and an arrow leads you to it. Most phone cameras see about as wide as we assume. With others, things stand right in the middle of the screen and less so near its edges.':
     'বোতাম টিপলে ফোনের পিছনের ক্যামেরার ছবির উপরে এই আকাশটাই দেখা যায়। খোঁজার বোতামে টিপে কিছু বাছলে তির দেখিয়ে দেবে কোন দিকে ঘুরতে হবে। বেশির ভাগ ফোনের ক্যামেরা যতটা চওড়া দেখে, আমরা সেটাই ধরে নিয়েছি। আপনার ফোনে তা আলাদা হলে স্ক্রিনের মাঝখানে সব ঠিক থাকবে, ধারের দিকে একটু সরে যাবে।',
   'Lock to motion': 'ফোন ঘুরিয়ে দেখুন', Unlock: 'আনলক করুন',
@@ -350,9 +381,8 @@ export const WORDS: Readonly<Record<string, string>> = {
     ' বোতামটি ফোনে থাকে। টিপলে ফোন যেদিকে ধরবেন, সেদিকের আকাশ দেখা যাবে। উত্তর দিক ঠিক হয় ফোনের কম্পাস দিয়ে। কম্পাস দেখায় চৌম্বক উত্তর, আপনার জায়গা অনুযায়ী সেটা শুধরে আসল উত্তর করা হয়। ফোনের কম্পাসে প্রায়ই কয়েক ডিগ্রি ভুল থাকে, কাছে লোহা থাকলে আরও বেশি। তখন পাশে আঙুল টেনে মিলিয়ে নিন।',
   'goes back to dragging. For the sky over your head, set your place as well.': 'টিপলে আবার আঙুল দিয়ে টেনে দেখা যাবে। নিজের মাথার উপরের আকাশ দেখতে হলে জায়গাটাও ঠিক করে নিন।',
   'The stars with names are those the Surya Siddhanta places itself': 'যে তারাগুলোর নাম লেখা, সেগুলোর কথা সূর্যসিদ্ধান্তেই আছে',
-  ', in its eighth chapter: the junction star of each nakshatra, Abhijit, and seven more such as Agastya. A thread joins each to its place on the Sun’s path. Dhruva stands at the pole. They stay, translucent, by day.':
-    ' (অষ্টম অধ্যায়ে)। প্রতিটি নক্ষত্রের যোগতারা, অভিজিৎ, আর অগস্ত্যের মতো আরও সাতটি তারা। সূর্যের পথে যার যেখানে জায়গা, সেখান থেকে তারাটি পর্যন্ত একটা সরু রেখা টানা আছে। ধ্রুবতারা আছে মেরুতে। দিনের আলোতেও এদের আবছা দেখা যায়।',
-  'Faint stars: Hipparcos catalogue, ESA. Milky Way: ESO/S. Brunier.': 'আবছা তারা: হিপারকস তালিকা, ESA। ছায়াপথ: ESO/S. Brunier।',
+  ', in its eighth chapter: the junction star of each nakshatra, Abhijit, and seven more such as Agastya. A thread joins each to its place on the Sun’s path. Dhruva stands at the pole. They stay, translucent, by day. By Drik Siddhanta they move to the real stars that Burgess takes them to be, the threads go, and the other bright stars appear.': ' (অষ্টম অধ্যায়ে)। প্রতিটি নক্ষত্রের যোগতারা, অভিজিৎ, আর অগস্ত্যের মতো আরও সাতটি তারা। সূর্যের পথে যার যেখানে জায়গা, সেখান থেকে তারাটি পর্যন্ত একটা সরু রেখা টানা আছে। ধ্রুবতারা আছে মেরুতে। দিনের আলোতেও এদের আবছা দেখা যায়। দৃকসিদ্ধান্ত বাছলে এরা চলে যায় সত্যিকারের তারার জায়গায় (কোনটা কোন তারা, তা বার্জেসের মত)। তখন সরু রেখাগুলো থাকে না, আর বাকি উজ্জ্বল তারাগুলোও দেখা যায়।',
+  'Faint stars: Hipparcos catalogue, ESA. Real places of the named and bright stars: Wikidata. Milky Way: ESO/S. Brunier.': 'আবছা তারা: হিপারকস তালিকা, ESA। নাম লেখা আর উজ্জ্বল তারার আসল জায়গা: উইকিডাটা। ছায়াপথ: ESO/S. Brunier।',
   'The faint stars and the Milky Way behind them are only a background. They come from a modern catalogue, have no names here, and show at night.':
     'পিছনের আবছা তারাগুলো আর ছায়াপথ শুধু সাজানোর জন্য। এগুলো আধুনিক তারার তালিকা থেকে নেওয়া, তাই নাম লেখা নেই। শুধু রাতেই দেখা যায়।',
   'lists the day’s tithi, nakshatra, yoga and karana, with Barbela, Kalbela and the like.': 'বোতাম টিপলে সেদিনের তিথি, নক্ষত্র, যোগ, করণ, বারবেলা, কালবেলা সব পাবেন।',
@@ -365,8 +395,7 @@ export const WORDS: Readonly<Record<string, string>> = {
     'তার পাশের কাটা কাটা রেখাটা সূর্য থেকে চাঁদ পর্যন্ত গেছে। এক-একটা টুকরো এক-একটা তিথি, মাপ ১২°। লাল টুকরোটা এখনকার তিথি।',
   'The ground is see-through, so you can find what has set.': 'মাটির ভিতর দিয়েও দেখা যায়, তাই যা অস্ত গেছে তা-ও খুঁজে পাবেন।',
   'How far to trust it': 'কতটা ভরসা করা যায়',
-  'The nine grahas and the named stars stand where the Surya Siddhanta puts them, so they are not exactly where you will see them. In the 2020s the Sun is up to about 2° off, Jupiter 1°, the Moon and Saturn 5°, Mars 7°, Venus 13° and Mercury 14°. The turning of the sky, the horizon, and sunrise in the table are modern.':
-    'নবগ্রহ আর নাম লেখা তারাগুলোকে বসানো হয়েছে সূর্যসিদ্ধান্ত মতে। তাই সত্যিকারের আকাশে ঠিক সেই জায়গায় দেখবেন না, একটু সরে থাকবে। এই দশকে (২০২০-২০২৯) সূর্যের তফাত ২° পর্যন্ত, বৃহস্পতির ১°, চাঁদ ও শনির ৫°, মঙ্গলের ৭°, শুক্রের ১৩° আর বুধের ১৪°। আকাশের ঘোরা, দিগন্ত আর সূর্যোদয়ের হিসেব আধুনিক।',
+  'By the Surya Siddhanta, the nine grahas and the named stars are not exactly where you will see them. In the 2020s the Sun is up to about 2° off, Jupiter 1°, the Moon and Saturn 5°, Mars 7°, Venus 13° and Mercury 14°. The turning of the sky, the horizon, and sunrise in the table are modern.': 'সূর্যসিদ্ধান্ত বাছলে নবগ্রহ আর নাম লেখা তারাগুলো এখানে যেখানে দেখছেন, সত্যিকারের আকাশে ঠিক সেখানে পাবেন না, একটু সরে থাকবে। এই দশকে (২০২০-২০২৯) সূর্যের তফাত ২° পর্যন্ত, বৃহস্পতির ১°, চাঁদ ও শনির ৫°, মঙ্গলের ৭°, শুক্রের ১৩° আর বুধের ১৪°। আকাশের ঘোরা, দিগন্ত আর সূর্যোদয়ের হিসেব আধুনিক।',
   'The Sun, Moon and planets are drawn far larger than life. Rahu and Ketu are points, drawn as rings.': 'ভালো করে দেখা যাতে যায়, তাই সূর্য, চাঁদ আর গ্রহদের আসলের চেয়ে অনেক বড় করে আঁকা হয়েছে। রাহু ও কেতু আসলে বিন্দু, গোল দাগ দিয়ে দেখানো।',
   'Rising and setting times leave out the bending of light by the air, which shifts them by a few minutes.': 'গ্রহ-তারার উদয়-অস্তের সময়ে কয়েক মিনিটের হেরফের থাকবে। বাতাসে আলো একটু বেঁকে যায়, সেটা এই হিসেবে ধরা হয়নি।',
   'The deities and symbols of the nakshatras are from Burgess’s notes, and those of the tithis from the Brihat Samhita. Each panel names its page. Other books can differ.':

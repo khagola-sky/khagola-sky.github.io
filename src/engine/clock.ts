@@ -59,7 +59,7 @@ function sunriseGap(instant: number, set: Method['revolutions']): number {
  * panjika's own clock. Kolkata's sunrise serves everywhere, so that a tithi
  * ends at one moment for all.
  */
-export function daysAt(instant: number, { revolutions, fromSunrise }: Method): number {
+export function daysAt(instant: number, { revolutions, fromSunrise, ephemeris }: Method): number {
   const days = ahargana(instant);
-  return fromSunrise ? days - sunriseGap(instant, revolutions) / MINUTES_PER_DAY : days;
+  return fromSunrise && !ephemeris ? days - sunriseGap(instant, revolutions) / MINUTES_PER_DAY : days;
 }

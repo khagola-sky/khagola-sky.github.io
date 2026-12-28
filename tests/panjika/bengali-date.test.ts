@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_METHOD as M } from '../../src/engine/index.ts';
 import { sunTimes } from '../../src/modern/sunrise.ts';
 import { bengaliDate, dayOf, monthLength, monthStart } from '../../src/panjika/bengali-date.ts';
 import { dayBySunrise } from '../../src/panjika/risen.ts';
@@ -18,26 +19,26 @@ const PUBLISHED = [
 describe('Bengali dates', () => {
   it('begin every month of two years on the published day', () => {
     // January 2026 holds the start of Magh 1432, the tenth month.
-    expect(PUBLISHED.map((_, i) => monthStart(1432, 10 + i))).toEqual(PUBLISHED.map(on));
+    expect(PUBLISHED.map((_, i) => monthStart(1432, 10 + i, M))).toEqual(PUBLISHED.map(on));
   });
 
   it('agree with the example worked by Sewell and Dikshit, p. 88 and 95', () => {
     // 20 Phalguna of Saka 1776 expired, which is 1261 of the Bengali San, was 3 March 1855.
-    expect(bengaliDate(on('1855-03-03'))).toEqual({ year: 1261, month: 11, day: 20 });
+    expect(bengaliDate(on('1855-03-03'), M)).toEqual({ year: 1261, month: 11, day: 20 });
     expect(new Date(on('1855-03-03') * DAY).getUTCDay()).toBe(6);
   });
 
   it('run on without a gap, and back again, over eight centuries', () => {
     for (let year = 1007; year < 1807; year += 7) {
       for (let month = 1; month <= 12; month++) {
-        const length = monthLength(year, month);
+        const length = monthLength(year, month, M);
         expect(length).toBeGreaterThanOrEqual(29);
         expect(length).toBeLessThanOrEqual(32);
-        const start = monthStart(year, month);
-        expect(bengaliDate(start)).toEqual({ year, month, day: 1 });
-        expect(bengaliDate(start + length - 1)).toEqual({ year, month, day: length });
-        expect(dayOf({ year, month, day: length })).toBe(start + length - 1);
-        expect(dayOf({ year, month, day: length + 1 })).toBeUndefined();
+        const start = monthStart(year, month, M);
+        expect(bengaliDate(start, M)).toEqual({ year, month, day: 1 });
+        expect(bengaliDate(start + length - 1, M)).toEqual({ year, month, day: length });
+        expect(dayOf({ year, month, day: length }, M)).toBe(start + length - 1);
+        expect(dayOf({ year, month, day: length + 1 }, M)).toBeUndefined();
       }
     }
   });

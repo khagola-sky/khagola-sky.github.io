@@ -1,7 +1,8 @@
 /** The real eclipses, by modern astronomy. Only the eclipse page uses them. */
 import {
-  Body, Equator, Horizon, NextGlobalSolarEclipse, NextLocalSolarEclipse, NextLunarEclipse, Observer, SearchGlobalSolarEclipse, SearchLocalSolarEclipse, SearchLunarEclipse,
+  Body, Ecliptic, Equator, GeoVector, Horizon, KM_PER_AU, NextGlobalSolarEclipse, NextLocalSolarEclipse, NextLunarEclipse, Observer, SearchGlobalSolarEclipse, SearchLocalSolarEclipse, SearchLunarEclipse,
 } from 'astronomy-engine';
+import type { Eclipse } from '../engine/index.ts';
 
 const MINUTE = 60_000;
 
@@ -67,4 +68,35 @@ export function realSolarAnywhere(from: number, to: number): number[] {
   const found: number[] = [];
   for (let e = SearchGlobalSolarEclipse(new Date(from)); time(e.peak) < to; e = NextGlobalSolarEclipse(e.peak)) found.push(time(e.peak));
   return found;
+}
+
+const RAD = Math.PI / 180;
+const [MOON_KM, SUN_KM] = [1737.4, 695_700];
+/** The Earth with its air, as wide as the library takes it for the Moon's eclipses. */
+const EARTH_WITH_AIR_KM = 6459;
+/** Width of a ball seen from so far, in minutes of arc. */
+const width = (radius: number, distance: number) => (120 * Math.asin(radius / distance)) / RAD;
+
+/** The same eclipse in the form of the text's, so that it can be drawn and watched. For the Sun, as it is seen from the place. */
+export function asWatched({ of, first, middle, last, whole }: RealEclipse, latitude: number, longitude: number): Eclipse {
+  const observer = new Observer(latitude, longitude, 0);
+  /** Along and beside the ecliptic, and how far, in km. */
+  const spot = (body: Body, instant: number) => {
+    const at = new Date(instant);
+    const { elon, elat, vec } = Ecliptic(of === 'moon' ? GeoVector(body, at, true) : Equator(body, at, observer, false, true).vec);
+    return { elon, elat, far: vec.Length() * KM_PER_AU };
+  };
+  const offset = (instant: number): readonly [number, number] => {
+    const [moon, sun] = [spot(Body.Moon, instant), spot(Body.Sun, instant)];
+    // The shadow lies opposite the Sun.
+    const [along, beside] = of === 'moon' ? [sun.elon + 180, -sun.elat] : [sun.elon, sun.elat];
+    const east = ((((moon.elon - along) % 360) + 540) % 360) - 180;
+    return [east * 60 * Math.cos(moon.elat * RAD), (moon.elat - beside) * 60];
+  };
+  const [moon, sun] = [spot(Body.Moon, middle), spot(Body.Sun, middle)];
+  const moonWidth = width(MOON_KM, moon.far);
+  const shadow = SUN_KM - (1 + moon.far / sun.far) * (SUN_KM - EARTH_WITH_AIR_KM);
+  const other = of === 'moon' ? width(shadow, moon.far) : width(SUN_KM, sun.far);
+  const covered = ((moonWidth + other) / 2 - Math.hypot(...offset(middle))) / (of === 'moon' ? moonWidth : other);
+  return { of, first, middle, last, whole, moon: moonWidth, other, covered, offset };
 }

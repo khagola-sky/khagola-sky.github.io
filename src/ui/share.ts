@@ -14,6 +14,7 @@ import { closeDialog, showDialog } from './dialog.ts';
 import { byId } from './dom.ts';
 import { bengaliDateText, civilDay, clock, fullDate, onDay } from './format.ts';
 import { nakshatraName, rashiName, tithiName } from './names.ts';
+import { isDrik } from './system.ts';
 import { bengali, t } from './text.ts';
 
 const SITE = `https://khagola-sky.github.io/${bengali ? 'bn/' : ''}`;
@@ -49,8 +50,8 @@ interface Words {
   readonly title: string;
   readonly lines: readonly string[];
   readonly readings: readonly (readonly [label: string, value: string])[];
-  /** Whether the numbers in use are those compared with a printed panjika. */
-  readonly compared: boolean;
+  /** By what it is calculated, and how that compares with a printed panjika, if it was compared. */
+  readonly by: string;
 }
 
 /** What the leaf says. A place read from the device, or typed as numbers, is never named. */
@@ -76,7 +77,9 @@ function wordsOf({ instant, method, place, birth, title, picture }: Shown, tonig
       [t('Nakshatra'), reading('nakshatra', nakshatraAt, nakshatraName)],
       ...(birth ? [[t('Moon’s rashi'), reading('rashi', moonRashiAt, rashiName)] as const] : []),
     ],
-    compared: method.fromSunrise === true,
+    by: isDrik(method)
+      ? `${t('Calculated by Drik Siddhanta.')} ${t('Tithi times were within 1 minute of India’s Rashtriya Panchang (2026-27).')}`
+      : [t('Calculated by the Surya Siddhanta.'), ...(method.fromSunrise ? [t('Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90).')] : [])].join(' '),
   };
 }
 
@@ -91,7 +94,7 @@ function eveningTime({ method, place: { latitude, longitude } }: Shown): number 
 }
 
 /** Lays the words on the leaf. */
-function drawLeaf(pen: CanvasRenderingContext2D, { title, lines, readings, compared }: Words): void {
+function drawLeaf(pen: CanvasRenderingContext2D, { title, lines, readings, by }: Words): void {
   const style = getComputedStyle(document.documentElement);
   const [display, plain] = ['--display', '--text'].map((name) => style.getPropertyValue(name));
   const { x, height, ink, red, paper, muted, rule } = LEAF;
@@ -138,7 +141,7 @@ function drawLeaf(pen: CanvasRenderingContext2D, { title, lines, readings, compa
   pen.fillStyle = rule;
   pen.fillRect(left, b - 60, right - left, 1);
   write(SITE.replace(/^https:\/\/|\/$/g, ''), left, b - 43, 13, plain, red, 260, 600);
-  write([t('Calculated by the Surya Siddhanta.'), ...(compared ? [t('Tithi times were within 8 minutes of a printed Gupta Press panjika (1989-90).')] : [])].join(' '), left, b - 27, 10.5, plain, muted);
+  write(by, left, b - 27, 10.5, plain, muted);
   write(t('For vrata and puja, follow your own panjika.'), left, b - 11, 13, plain, ink, right - left, 600);
   pen.textAlign = 'right';
   write(bengali ? 'খগোল' : 'खगोल', right, b - 40, 20, `"Khagola Wordmark", ${display ?? 'serif'}`, ink, 80);
