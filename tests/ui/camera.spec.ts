@@ -177,6 +177,25 @@ test('the picture and the sky share one middle and grow together', async ({ page
   await expect.poll(() => page.locator('#camera').evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).a)).toBe(1);
 });
 
+test('by Drik Siddhanta it says how to line the sky up, and a finger does so', async ({ page, viewport }) => {
+  await open(page);
+  await page.locator('#system button[value=drik]').click();
+  await start(page);
+  await expect(page.locator('#motion-text')).toContainText('slide the sky sideways', { timeout: 15_000 });
+  const north = page.locator('.label', { hasText: /^N$/ });
+  const middle = async () => { const box = await north.boundingBox(); return (box?.x ?? NaN) + (box?.width ?? 0) / 2; };
+  const [before, from] = [await middle(), (viewport?.width ?? 0) / 2];
+  const y = from < 350 ? 200 : 110;
+  await page.mouse.move(from, y);
+  await page.mouse.down();
+  await page.mouse.move(from + 60, y, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(middle).not.toBe(before);
+  // It stays there while the phone goes on reading its compass.
+  await face(page, 0, 0.5);
+  await expect.poll(async () => Math.abs((await middle()) - before - 60)).toBeLessThan(15);
+});
+
 test('the picture shows behind the sky, and says how the places differ', async ({ page, viewport }) => {
   await open(page);
   await start(page);

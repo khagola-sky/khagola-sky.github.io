@@ -295,6 +295,8 @@ The owner asked on 2026-12-28 for Drik Siddhanta, the accurate places, in this s
 
 **Not verified:** a real phone, the camera view by Drik Siddhanta against the real sky, and the Bengali by a fluent reader.
 
+**On the owner's phone, 2026-12-28:** the camera view by Drik Siddhanta drew the Sun about 11° from the real one, under a steel shed with overhead wires. The Sun worked out for that minute equals the library's, so this fits the compass. The line on the screen now says to slide the sky sideways.
+
 **Testing on a phone:** tap "Drik Siddhanta" and see the tithi's end change. Outdoors at night, set your own place, open the camera and point at the Moon or Jupiter: the drawn one should stand on it, but for the compass. Then tap "Surya Siddhanta" and see how far off it is.
 
 ## Risks

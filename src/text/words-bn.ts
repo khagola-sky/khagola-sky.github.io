@@ -368,7 +368,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   'No camera was found on the back of this device.': 'এই ফোনের পিছনে কোনও ক্যামেরা পাওয়া গেল না।',
   'The camera stopped, or another app is using it. Try again.': 'ক্যামেরা বন্ধ হয়ে গেছে, বা অন্য কোনও অ্যাপ সেটা ব্যবহার করছে। আবার চেষ্টা করুন।',
   'Placed by the Surya Siddhanta. The real Moon and planets can be some degrees away.': 'সূর্যসিদ্ধান্তের হিসেবে আঁকা। আসল চাঁদ আর গ্রহ কয়েক ডিগ্রি সরে থাকতে পারে।',
-  'Placed by Drik Siddhanta, where they really are. If they do not line up, it is the phone’s compass.': 'দৃকসিদ্ধান্তের হিসেবে আঁকা, সবই আসল জায়গায়। না মিললে সেটা ফোনের কম্পাসের ভুল।',
+  'These are the real places, by Drik Siddhanta. If the compass is off, slide the sky sideways.': 'দৃকসিদ্ধান্ত মতে সব আসল জায়গায়। কম্পাস ভুল দেখালে আঙুল দিয়ে আকাশটা পাশে সরান।',
   'shows the same sky over what your phone’s back camera sees. Find something with the search button, and an arrow leads you to it. Most phone cameras see about as wide as we assume. With others, things stand right in the middle of the screen and less so near its edges.':
     'বোতাম টিপলে ফোনের পিছনের ক্যামেরার ছবির উপরে এই আকাশটাই দেখা যায়। খোঁজার বোতামে টিপে কিছু বাছলে তির দেখিয়ে দেবে কোন দিকে ঘুরতে হবে। বেশির ভাগ ফোনের ক্যামেরা যতটা চওড়া দেখে, আমরা সেটাই ধরে নিয়েছি। আপনার ফোনে তা আলাদা হলে স্ক্রিনের মাঝখানে সব ঠিক থাকবে, ধারের দিকে একটু সরে যাবে।',
   'Lock to motion': 'ফোন ঘুরিয়ে দেখুন', Unlock: 'আনলক করুন',

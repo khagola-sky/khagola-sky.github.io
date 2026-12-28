@@ -547,7 +547,7 @@ const motion = scene && setUpMotion({
     refresh();
   },
   standing: () => (document.body.classList.contains('through')
-    ? isDrik() ? t('Placed by Drik Siddhanta, where they really are. If they do not line up, it is the phone’s compass.')
+    ? isDrik() ? t('These are the real places, by Drik Siddhanta. If the compass is off, slide the sky sideways.')
       : t('Placed by the Surya Siddhanta. The real Moon and planets can be some degrees away.') : ''),
   schedule,
 });
