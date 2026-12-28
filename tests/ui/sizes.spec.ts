@@ -39,8 +39,8 @@ const faults = (page: Page) => page.evaluate(() => {
     const down = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
     if (across > 1 && down > 1) found.push(`${a} covers ${b}`);
   };
-  for (const top of ['#place-button', '#about-button']) for (const low of ['#card', '#strip', '#bar', '#opening .big']) apart(top, low);
-  for (const top of ['#place-button', '#about-button', '#card', '#card-close']) for (const low of ['#motion-button', '#camera-button', '#share-button', '#motion-note']) apart(top, low);
+  for (const top of ['#place-button', '#about-button', '#system']) for (const low of ['#strip', '#bar', '#opening .big', ...(top === '#system' ? [] : ['#card'])]) apart(top, low);
+  for (const top of ['#place-button', '#about-button', '#system', '#card', '#card-close']) for (const low of ['#motion-button', '#camera-button', '#share-button', '#motion-note']) apart(top, low);
   for (const [a, b] of [['#place-button', '#camera-close'], ['#camera-close', '#table-button'], ['#motion-note', '#motion-button'], ['#motion-note', '#camera-button'], ['#motion-button', '#camera-button'], ['#share-button', '#camera-button'], ['#card', '#bar'], ['#readings', '#menu'], ['#opening .kali', '#bar'], ['#opening .how', '#bar']] as const) apart(a, b);
   for (const [a, b] of [['#cosmos-back', '#cosmos-measures'], ['#cosmos-back', '#cosmos-card'], ['#cosmos-what', '#cosmos-card'], ['#cosmos-what', '#cosmos-day'], ['#cosmos-back', '#cosmos-day'], ['#cosmos-words', '#cosmos-steps']] as const) apart(a, b);
   const words = one('#cosmos-words');

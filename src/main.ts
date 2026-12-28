@@ -452,6 +452,8 @@ function shareRoom(screen: number): void {
     return offsetHeight > 0 ? offsetHeight + 8 : 0;
   };
   const top = byId('place-button').offsetTop + byId('place-button').offsetHeight + 8;
+  // On an upright phone the switch between the reckonings has a row of its own under that.
+  const clear = Math.max(top, byId('system').getBoundingClientRect().bottom + 8);
   // On Android the panel also stands clear of the phone's own buttons, which some browsers lay over the page. Its last 8 px are counted with the notice.
   const phone = Math.max(0, parseFloat(getComputedStyle(byId('panel')).paddingBottom) - 8);
   const low = heightOf('bar') + heightOf('notice') + heightOf('now') + phone;
@@ -461,11 +463,12 @@ function shareRoom(screen: number): void {
   const tight = top + low + opened > screen;
   document.body.classList.toggle('tight', tight);
   style.setProperty('--top', `${String(tight ? 0 : top)}px`);
+  style.setProperty('--clear', `${String(tight ? 0 : clear)}px`);
   style.setProperty('--low', `${String(low + (beside ? 0 : heightOf('strip')))}px`);
 
   // What floats above the panel must fit between the two.
-  const room = screen - byId('panel').offsetHeight - top;
-  document.body.classList.toggle('cramped', room < 48);
+  const room = screen - byId('panel').offsetHeight - clear;
+  document.body.classList.toggle('cramped', room < 60);
   document.body.classList.toggle('scant', room < 100);
   style.setProperty('--room', `${String(Math.max(0, room))}px`);
 
@@ -474,9 +477,9 @@ function shareRoom(screen: number): void {
   // The opening drops what does not fit, the least needed first.
   const parts = [...opening.children].filter((e): e is HTMLElement => e instanceof HTMLElement);
   for (const part of parts) part.hidden = false;
-  for (const name of ['.how', '.name', 'blockquote', '.kali', '.big']) {
+  for (const name of ['.name', '.how', 'blockquote', '.kali', '.big']) {
     const [from, to] = [parts[0]?.getBoundingClientRect().top ?? 0, Math.max(...parts.map((e) => e.getBoundingClientRect().bottom))];
-    if (to - from <= screen - top - low) break;
+    if (to - from <= screen - clear - low) break;
     const part = opening.querySelector<HTMLElement>(name);
     if (part) part.hidden = true;
   }
