@@ -235,7 +235,7 @@ export function setUpCompass({ look, sensor, place, calm, through, camera, say, 
       holder,
       make('p', { id: 'sun-warning', textContent: t('Never look at the Sun, and never point the phone at it, not even for a moment. It can harm your eyes for good.') }),
       make('ol', {}, ...[
-        t('Stand in the sunshine with your back to the Sun.'),
+        t('Stand in direct sunshine, with your back to the Sun. Soft light in a room makes no clear shadow.'),
         t('Hold the phone up in front of you, a little to one side, so that its shadow is clear of your own. A pale floor or a wall shows it best.'),
         t('Point the camera at the phone’s shadow.'),
       ].map((words) => make('li', { textContent: words }))),
@@ -312,7 +312,7 @@ export function setUpCompass({ look, sensor, place, calm, through, camera, say, 
   }
 
   function aimAtShadow(): void {
-    begin('middle', t('Keep your back to the Sun. Bring the phone’s shadow into the ring, with the end where its camera is in the middle. Hold still, then tap.'), () => { void fitTo('sun', grahaName('sun')); });
+    begin('middle', t('Keep your back to the Sun. Put the camera end of the phone’s dark shadow in the ring, hold still and tap. No clear shadow? Go where the Sun shines directly.'), () => { void fitTo('sun', grahaName('sun')); });
   }
 
   async function fitTo(id: TargetId, name: string): Promise<void> {
