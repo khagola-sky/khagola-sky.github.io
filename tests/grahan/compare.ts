@@ -1,7 +1,8 @@
 /** Compares the Surya Siddhanta's eclipses with NASA's catalogue. Run it with `npm run eclipses`. */
 import { pathToFileURL } from 'node:url';
 import type { Eclipse, Method } from '../../src/engine/index.ts';
-import { DEFAULT_METHOD, METHODS, lunarEclipses, solarEclipses } from '../../src/engine/index.ts';
+import { lunarEclipses, solarEclipses } from '../../src/engine/eclipse.ts';
+import { DEFAULT_METHOD, METHODS } from '../../src/engine/index.ts';
 import type { RealEclipse } from '../../src/modern/eclipse.ts';
 import { realSolar } from '../../src/modern/eclipse.ts';
 import { LUNAR, SOLAR } from '../fixtures/nasa-eclipses.ts';

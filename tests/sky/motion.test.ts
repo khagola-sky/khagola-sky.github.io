@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Facing } from '../../src/sky/motion.ts';
 import { facing, Motion, pose, yawBetween } from '../../src/sky/motion.ts';
+import { TurnCheck } from '../../src/sky/turn-check.ts';
 
 const at = (alpha: number, beta: number, gamma: number, screen = 0) => facing(pose(alpha, beta, gamma, screen));
 const near = (found: Facing | undefined, wanted: Facing) => {
@@ -108,6 +109,59 @@ describe('listening', () => {
     near(moved.at(-1), { azimuth: 115, altitude: 10, roll: 0 });
   });
 
+  it('is lined up with something known, sideways and in height, and keeps that after unlocking', () => {
+    const motion = motionWith();
+    motion.start();
+    say('deviceorientationabsolute', { alpha: 330, beta: 110, gamma: 3 });
+    run(500);
+    motion.lineUp('Moon', { azimuth: 42, altitude: 23 });
+    run(500);
+    expect(moved.at(-1)?.azimuth).toBeCloseTo(42, 1);
+    expect(moved.at(-1)?.altitude).toBeCloseTo(23, 1);
+    expect([motion.lined, motion.corrected]).toEqual(['Moon', true]);
+    motion.stop();
+    motion.start();
+    say('deviceorientationabsolute', { alpha: 330, beta: 110, gamma: 3 });
+    run(16);
+    expect(moved.at(-1)?.azimuth).toBeCloseTo(42, 1);
+    motion.nudge(1, 1);
+    expect(motion.lined).toBe('Moon');
+    motion.nudge(5);
+    expect(motion.lined).toBeUndefined();
+    motion.straighten();
+    run(500);
+    expect(motion.corrected).toBe(false);
+    expect(moved.at(-1)?.altitude).toBeCloseTo(20, 0);
+  });
+
+  it('lets a correction of the height rest while the phone lies on its side, and turns it over upside down', () => {
+    let turned = 0;
+    const motion = new Motion({ events, request: undefined, screen: () => turned, azimuth: () => 0, moved: (f) => { moved.push(f); }, wake: () => undefined, changed: () => undefined });
+    current = motion;
+    motion.start();
+    motion.nudge(0, 4);
+    say('deviceorientationabsolute', { alpha: 0, beta: 90, gamma: 0 });
+    run(16);
+    near(moved.at(-1), { azimuth: 0, altitude: 4, roll: 0 });
+    turned = 90;
+    say('deviceorientationabsolute', { alpha: 0, beta: 0, gamma: -90 });
+    run(3000);
+    near(moved.at(-1), { azimuth: 90, altitude: 0, roll: 0 });
+  });
+
+  it('tells an iPhone’s own word on its compass, and compares where a phone gives both readings', () => {
+    const motion = motionWith();
+    motion.start();
+    const heard: number[] = [];
+    motion.compared = ({ offset, level }) => { if (level) heard.push(offset); };
+    say('deviceorientation', { alpha: 200, beta: 10, gamma: 0, absolute: false });
+    say('deviceorientationabsolute', { alpha: 180, beta: 10, gamma: 0 });
+    expect(heard[0]).toBeCloseTo(20, 6);
+    expect(motion.given).toBeUndefined();
+    say('deviceorientation', { alpha: 200, beta: 40, gamma: 0, webkitCompassHeading: 75, webkitCompassAccuracy: 15 });
+    expect(motion.given).toBe(15);
+  });
+
   it('wakes the drawing for a real turn, and lets it rest when the phone lies still', () => {
     const motion = motionWith();
     motion.start();
@@ -213,5 +267,36 @@ describe('listening', () => {
     motion.stop();
     await vi.advanceTimersByTimeAsync(0);
     expect([motion.on, total()]).toEqual([false, 0]);
+  });
+});
+
+describe('a full turn to check the compass', () => {
+  /** Turns slowly, with a compass pulled aside by metal in the phone and a sense of turning that drifts. */
+  const check = ({ pull = 0, drift = 0, steady = 0, speed = 30, tip = () => true }: { pull?: number; drift?: number; steady?: number; speed?: number; tip?: (at: number) => boolean }) => {
+    const turn = new TurnCheck();
+    for (let at = 0; at < 60_000 && turn.result === undefined; at += 50) {
+      const bearing = (at * speed) / 1000;
+      const real = bearing + 77;
+      const offset = 77 + steady + pull * Math.sin(real * Math.PI / 180) - (drift * bearing) / 360 + 0.4 * Math.sin(at);
+      turn.add({ bearing: bearing % 360, offset: ((offset + 180) % 360) - 180, level: tip(at), at });
+    }
+    return turn;
+  };
+
+  it('finds how far the compass is pulled aside, and not the drift', () => {
+    expect(check({}).result).toBeLessThan(1);
+    for (const pull of [4, 10, 25]) expect(Math.abs((check({ pull }).result ?? 0) - pull)).toBeLessThan(1);
+    expect(Math.abs((check({ pull: 8, drift: 6 }).result ?? 0) - 8)).toBeLessThan(1);
+    expect(Math.abs((check({ pull: 8, speed: -30 }).result ?? 0) - 8)).toBeLessThan(1);
+  });
+
+  it('does not see an error that is the same all round', () => {
+    expect(check({ steady: 20 }).result).toBeLessThan(1);
+  });
+
+  it('asks for a flat and slow phone, and goes round again for what it missed', () => {
+    expect(check({ speed: 200 })).toMatchObject({ result: undefined, hint: 'slow' });
+    expect(check({ tip: () => false })).toMatchObject({ result: undefined, hint: 'level' });
+    expect(Math.abs((check({ pull: 8, tip: (at) => at < 4000 || at > 8000 }).result ?? 0) - 8)).toBeLessThan(1.2);
   });
 });

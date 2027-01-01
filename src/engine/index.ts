@@ -11,7 +11,7 @@ export { longitudes, sunAndMoon } from './longitudes.ts';
 export type { Longitudes } from './longitudes.ts';
 export { GRAHAS, grahas } from './grahas.ts';
 export type { GrahaId, Place } from './grahas.ts';
-export { areaCovered, coveredAt, lunarEclipses, solarEclipses } from './eclipse.ts';
+// The eclipses are not listed here: eclipse.ts is fetched only with the page that needs it.
 export type { Eclipse } from './eclipse.ts';
 export { DEFAULT_METHOD, METHODS } from './method.ts';
 export type { Ephemeris, Method } from './method.ts';

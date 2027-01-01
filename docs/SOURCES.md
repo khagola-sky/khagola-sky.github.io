@@ -658,6 +658,7 @@ The places by modern astronomy, asked for by the owner on 2026-12-28. Code: `src
 | Start of the zodiac | 23°15′0.658″ from the true equinox at the beginning of 21 March 1956, which is 23.245524743° from the mean one | The Lahiri ayanamsha of the *Report of the Calendar Reform Committee*, 1955, in its later form. It gives the values of the Rashtriya Panchang 2026-27 to the second |
 | Precession | 5028.796195″ T + 1.1054348″ T² | IAU 2006 |
 | Rahu | Mean ascending node, 125.0445479° − 1934.1362891° T + 0.0020754° T² + T³/467441. Ketu is opposite | Meeus, *Astronomical Algorithms*, 47.7. The Rashtriya Panchang prints the mean node too |
+| The air’s lifting, over the camera’s picture | 1.02′ / tan(h + 10.3° / (h + 5.11°)), for the height h without air | Saemundsson’s formula (Meeus, 16.4), written from memory of it and checked against `astronomy-engine`’s own within 0.03° |
 | Named stars | At the star that Burgess compares, in the table above | Places of J2000 from Wikidata, CC0. Three were read from the star names of the International Astronomical Union: Aldebaran, Pollux and Alpheratz |
 | Lines to the named stars | From the Sun's path at the star's own longitude, square to the path. By the Surya Siddhanta they follow the text's polar places instead | Our choice. It is how modern longitudes are measured |
 | Other bright stars | 298, brighter than magnitude 3.6 | Wikidata, CC0 |

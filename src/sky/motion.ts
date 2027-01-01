@@ -11,6 +11,10 @@ const NORTH_MS = 800;
 /** A turn smaller than this does not wake a sky at rest, and this near to its goal it rests again. */
 const STILL = 0.05;
 const ARRIVED = 0.01;
+/** The cosine of how far a phone that lies flat may be tipped. */
+const LEVEL = 0.85;
+/** Sliding the sky further than this undoes what was lined up. */
+const LINED = 3;
 /** How quickly the compass steers the phone's own turning, in milliseconds. */
 const STEADY_MS = 1500;
 
@@ -60,6 +64,13 @@ function top(alpha: number, beta: number, gamma: number, flat: boolean): number 
   return flat ? bearing(y[0], y[1]) : bearing(y[0] - z[0], y[1] - z[1]);
 }
 
+/** The view tipped up on the screen, for a camera or a tilt sensor that is not square to the phone. */
+function raise({ ahead, up }: Pose, degrees: number): Pose {
+  const [s, c] = [Math.sin(degrees * RAD), Math.cos(degrees * RAD)];
+  const mix = (a: Vector, b: Vector, p: number, q: number): Vector => [a[0] * p + b[0] * q, a[1] * p + b[1] * q, a[2] * p + b[2] * q];
+  return { ahead: mix(ahead, up, c, s), up: mix(up, ahead, c, -s) };
+}
+
 /** Between two directions, a part of the way. */
 function between(from: Vector, to: Vector, part: number): Vector {
   const v = [0, 1, 2].map((i) => (from[i] ?? 0) + ((to[i] ?? 0) - (from[i] ?? 0)) * part);
@@ -94,6 +105,17 @@ interface Reading extends Event {
   readonly webkitCompassHeading?: number;
   readonly webkitCompassAccuracy?: number;
 }
+/** The compass beside the phone's own sense of turning, at one moment. */
+export interface Comparison {
+  /** Which way the top of the phone points by its own turning, from a zero of its own. */
+  readonly bearing: number;
+  /** From there to what the compass says. It would stay the same if the compass were perfect. */
+  readonly offset: number;
+  /** Whether the phone lies flat. */
+  readonly level: boolean;
+  readonly at: number;
+}
+
 const EVENTS = ['deviceorientationabsolute', 'deviceorientation'] as const;
 
 export interface MotionHost {
@@ -115,8 +137,19 @@ export class Motion {
   problem: MotionProblem | undefined;
   /** How far east of true north the compass points. */
   declination = 0;
-  /** Added by the visitor's own sliding, to line the sky up. */
-  private nudged = 0;
+  /** How sure an iPhone says its compass is, in degrees. Other phones do not tell. */
+  given: number | undefined;
+  /** The same as found by turning the phone round, and when. */
+  measured: { readonly degrees: number; readonly at: number } | undefined;
+  /** What the sky was last lined up with. */
+  lined: string | undefined;
+  /** Told of each reading that can be compared, while a check runs. */
+  compared: ((comparison: Comparison) => void) | undefined;
+  /** Added by the visitor to line the sky up: to the compass, which stays, and to a phone that has none. */
+  private nudges = { north: 0, loose: 0 };
+  /** How far the view is tipped up, and how the page was turned when that was set. It belongs to the phone, not to the page. */
+  private raised = { by: 0, screen: 0 };
+  private slid = 0;
   /** From the phone's own zero to magnetic north, or to where the sky faced. */
   private offset: number | undefined;
   /** The offset as drawn, which glides to the offset. */
@@ -128,7 +161,7 @@ export class Motion {
   private stepped = -Infinity;
   private resting = true;
   /** The phone's own turning, without north but free of the compass's trembling, if it is given. */
-  private own: { readonly pose: Pose; readonly at: number } | undefined;
+  private own: { readonly pose: Pose; readonly bearing: number; readonly at: number } | undefined;
   private steered = 0;
   private attempt = 0;
   private startedAt = 0;
@@ -147,7 +180,6 @@ export class Motion {
     const attempt = ++this.attempt;
     this.state = 'waiting';
     this.problem = undefined;
-    this.nudged = 0;
     this.host.changed();
     if (!this.host.request) {
       this.listen();
@@ -178,15 +210,65 @@ export class Motion {
     else this.listen();
   }
 
-  nudge(degrees: number): void {
-    this.nudged += degrees;
+  /** Slid by hand, sideways and up. */
+  nudge(sideways: number, up = 0): void {
+    this.nudges[this.state === 'loose' ? 'loose' : 'north'] += sideways;
+    if (up) this.raiseTo(this.height + up);
+    this.slid += Math.abs(sideways) + Math.abs(up);
+    if (this.slid > LINED) this.lined = undefined;
+  }
+
+  /** Whether anything was set right by hand. */
+  get corrected(): boolean {
+    return Math.abs(half(this.nudges[this.state === 'loose' ? 'loose' : 'north'])) > 0.01 || this.raised.by !== 0;
+  }
+
+  /** Forgets what was set right by hand. */
+  straighten(): void {
+    this.nudges = { north: 0, loose: 0 };
+    this.raised = { by: 0, screen: 0 };
+    this.lined = undefined;
+    this.stir();
+  }
+
+  /** Where the middle of the view points now. */
+  get facing(): Facing | undefined {
+    return this.smooth && this.turnedTo(this.smooth);
+  }
+
+  /** Something known stands in the middle of the view. The sky is set right by it, sideways and in height. */
+  lineUp(name: string, { azimuth, altitude }: { readonly azimuth: number; readonly altitude: number }): void {
+    // A tipped phone turns a little sideways as it is raised, so it takes a few rounds.
+    for (let i = 0; i < 4; i++) {
+      const { facing: now } = this;
+      if (!now) return;
+      this.raiseTo(this.height + (altitude - now.altitude));
+      this.nudges[this.state === 'loose' ? 'loose' : 'north'] += half(azimuth - (this.facing ?? now).azimuth);
+    }
+    this.lined = name;
+    this.slid = 0;
+    this.stir();
+  }
+
+  /** What was set upright does nothing to the height once the phone lies on its side. */
+  private get height(): number {
+    return this.raised.by * Math.cos((this.host.screen() - this.raised.screen) * RAD);
+  }
+
+  private raiseTo(by: number): void {
+    this.raised = { by: Math.max(-30, Math.min(30, by)), screen: this.host.screen() };
+  }
+
+  /** Draws again, though the phone has not moved. */
+  private stir(): void {
+    if (!this.goal) return;
+    this.resting = false;
+    this.host.wake();
   }
 
   private listen(): void {
     if (this.paused) return;
     this.startedAt = performance.now();
-    // Without a compass it goes on from where the sky faces, with any sliding already in that.
-    if (this.state === 'loose') this.nudged = 0;
     for (const type of EVENTS) this.host.events.addEventListener(type, this.hear);
     this.timer = setTimeout(() => { this.stop('silent'); }, SILENT_MS);
   }
@@ -213,7 +295,11 @@ export class Motion {
     if (typeof alpha === 'number' && (type === 'deviceorientationabsolute' || absolute === true)) {
       // The compass trembles, so where the phone also gives its own turning, this only tells that where north is.
       if (this.own) {
-        if (now - this.own.at < 200) this.steer(yawBetween(this.own.pose, at), now);
+        if (now - this.own.at < 200) {
+          const offset = yawBetween(this.own.pose, at);
+          this.steer(offset, now);
+          this.compared?.({ bearing: this.own.bearing, offset, level: Math.cos(beta * RAD) * Math.cos(gamma * RAD) > LEVEL, at: now });
+        }
         this.goal = this.own.pose;
       } else {
         this.offset = this.drawnOffset = 0;
@@ -227,11 +313,12 @@ export class Motion {
       // Held up, the top of the phone points at the sky and hardly any way along the ground.
       if (flat || this.offset === undefined) this.steer(heading - top(angle, beta, gamma, flat), now);
       this.goal = at;
+      this.given = sure;
       this.heard('north');
       return;
     }
     const first = !this.own;
-    this.own = { pose: at, at: now };
+    this.own = { pose: at, bearing: top(angle, beta, gamma, true), at: now };
     if (first && this.goal) {
       // It takes over from the compass, facing the same way.
       this.offset = this.drawnOffset = yawBetween(at, this.goal);
@@ -240,6 +327,9 @@ export class Motion {
       // A compass may still be coming.
       if (now - this.startedAt < NORTH_MS) return;
       this.offset = this.drawnOffset = this.host.azimuth() - facing(at).azimuth;
+      // Any sliding is already in the way the sky faces.
+      this.nudges.loose = 0;
+      this.lined = undefined;
     }
     this.goal = at;
     this.heard(this.state === 'north' ? 'north' : 'loose');
@@ -258,8 +348,6 @@ export class Motion {
 
   private heard(state: 'north' | 'loose'): void {
     clearTimeout(this.timer);
-    // When north becomes known late, what was lined up by hand no longer counts.
-    if (state === 'north' && this.state === 'loose') this.nudged = 0;
     if (this.state !== state) {
       this.state = state;
       this.host.changed();
@@ -293,9 +381,14 @@ export class Motion {
     }
     this.smooth = smooth;
     this.drawnOffset += (offset - this.drawnOffset) * (1 - Math.exp(-elapsed / 120));
-    const at = facing(smooth);
-    const magnetic = this.state === 'north' ? this.declination : 0;
-    this.host.moved({ ...at, azimuth: (((at.azimuth + this.drawnOffset + magnetic + this.nudged) % 360) + 360) % 360 });
+    this.host.moved(this.turnedTo(smooth));
     return !this.resting;
+  }
+
+  /** From the phone's own pose to the sky, with all that corrects it. */
+  private turnedTo(smooth: Pose): Facing {
+    const at = facing(this.raised.by ? raise(smooth, this.height) : smooth);
+    const by = this.state === 'loose' ? this.nudges.loose : this.declination + this.nudges.north;
+    return { ...at, azimuth: (((at.azimuth + this.drawnOffset + by) % 360) + 360) % 360 };
   }
 }

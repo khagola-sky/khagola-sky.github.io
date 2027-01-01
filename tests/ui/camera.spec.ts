@@ -181,7 +181,7 @@ test('by Drik Siddhanta it says how to line the sky up, and a finger does so', a
   await open(page);
   await page.locator('#system button[value=drik]').click();
   await start(page);
-  await expect(page.locator('#motion-text')).toContainText('slide the sky sideways', { timeout: 15_000 });
+  await expect(page.locator('#motion-text')).toContainText('slide the sky to fit', { timeout: 15_000 });
   const north = page.locator('.label', { hasText: /^N$/ });
   const middle = async () => { const box = await north.boundingBox(); return (box?.x ?? NaN) + (box?.width ?? 0) / 2; };
   const [before, from] = [await middle(), (viewport?.width ?? 0) / 2];

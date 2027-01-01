@@ -55,6 +55,10 @@ export function starLabel(name: string, nakshatra: number | undefined): string {
   return bengali ? t(name) : STARS[name] ?? name;
 }
 
+const POINTS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+/** The nearest of the eight directions. */
+export const pointName = (azimuth: number) => t(POINTS[Math.round(azimuth / 45) % 8] ?? '');
+
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 /** Counted from 0 for Sunday. */
 export const weekdayName = (number: number) => t(WEEKDAYS[number] ?? '');

@@ -15,7 +15,7 @@ import { HOME, LocationSession } from './location/session.ts';
 import type { SunTimes } from './modern/sunrise.ts';
 import { dayBySunrise } from './panjika/risen.ts';
 import type { Sky, Vector } from './sky/frame.ts';
-import { direction, skyAt } from './sky/frame.ts';
+import { direction, lifted, skyAt } from './sky/frame.ts';
 import { Look } from './sky/look.ts';
 import type { Target } from './sky/scene.ts';
 import { SkyScene } from './sky/scene.ts';
@@ -30,6 +30,7 @@ import type { ComingUp } from './ui/coming.ts';
 import { closeDialog, showDialog } from './ui/dialog.ts';
 import { showFacts } from './ui/facts.ts';
 import type { CameraView } from './ui/camera.ts';
+import type { CompassPage } from './ui/compass.ts';
 import { setUpMotion } from './ui/motion.ts';
 import { nakshatraName, tithiName } from './ui/names.ts';
 import { drawPlaceButton, setUpPlaceDialog } from './ui/place-dialog.ts';
@@ -161,9 +162,17 @@ const text = (id: string, value: string) => {
   if (element.textContent !== value) element.textContent = value;
 };
 
+/** Whether the camera's picture stands behind the sky. */
+const isThrough = () => document.body.classList.contains('through');
+
 function update(): void {
   const { place } = session.state;
   sky = skyAt(instant, place.latitude, place.longitude, method);
+  // The real sky is seen through the air, which lifts what is low. On the camera's picture that shows.
+  if (isDrik(method) && isThrough()) {
+    const bodies = Object.fromEntries(Object.entries(sky.bodies).map(([id, body]) => [id, { ...body, vector: lifted(body.vector) }])) as Sky['bodies'];
+    sky = { ...sky, bodies };
+  }
   const tithi = tithiAt(instant, method);
   const nakshatra = nakshatraAt(instant, method);
   scene?.setSky(sky, nakshatra.number);
@@ -541,6 +550,7 @@ try {
 const motion = scene && setUpMotion({
   look,
   place: () => session.state.place,
+  through: isThrough,
   sought: () => {
     const turn = chosen && scene?.bearingTo(chosen);
     return turn === undefined ? undefined : { name: byId('card-title').textContent, turn };
@@ -549,8 +559,8 @@ const motion = scene && setUpMotion({
     camera?.motionChanged();
     refresh();
   },
-  standing: () => (document.body.classList.contains('through')
-    ? isDrik() ? t('These are the real places, by Drik Siddhanta. If the compass is off, slide the sky sideways.')
+  standing: () => (isThrough()
+    ? isDrik() ? t('These are the real places, by Drik Siddhanta. If they are off, slide the sky to fit.')
       : t('Placed by the Surya Siddhanta. The real Moon and planets can be some degrees away.') : ''),
   schedule,
 });
@@ -570,10 +580,35 @@ cameraButton.addEventListener('click', () => {
       look, motion,
       over: (picture) => {
         scene?.setThrough(picture);
+        compass?.seen(picture);
         refresh();
       },
     });
     camera.toggle();
+  }).catch(() => {
+    // Without a connection it cannot be fetched. The button stays, to try again.
+  });
+});
+
+/** The compass's panel and its guide. Fetched when it is first opened. */
+let compass: CompassPage | undefined;
+byId('compass-button').addEventListener('click', () => {
+  if (!motion) return;
+  if (compass) {
+    compass.open();
+    return;
+  }
+  void import('./ui/compass.ts').then(({ setUpCompass }) => {
+    compass ??= setUpCompass({
+      look, calm,
+      sensor: motion.sensor,
+      place: () => session.state.place,
+      through: isThrough,
+      camera: () => camera,
+      say: motion.say,
+      changed: refresh,
+    });
+    compass.open();
   }).catch(() => {
     // Without a connection it cannot be fetched. The button stays, to try again.
   });

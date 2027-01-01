@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { enlarged, fieldOver, LONG_SIDE, Viewfinder } from '../../src/sky/viewfinder.ts';
+import { enlarged, fieldFrom, fieldOver, LONG_SIDE, longSideOf, Viewfinder } from '../../src/sky/viewfinder.ts';
 
 const tan = (degrees: number) => Math.tan((degrees * Math.PI) / 180);
 
@@ -14,6 +14,18 @@ describe('the size of the sky over the picture', () => {
       const sky = (tan(10) / tan(fieldOver({ width: pw, height: ph }, { width: w, height: h }) / 2)) * (h / 2);
       expect(sky).toBeCloseTo(up, 6);
     }
+  });
+  it('is found from one far thing seen high and then low on the screen', () => {
+    for (const long of [50, 66, 84]) {
+      const [picture, screen] = [{ width: 720, height: 1280 }, { width: 360, height: 640 }];
+      const field = fieldOver(picture, screen, long);
+      const aside = Math.atan(0.6 * tan(field / 2)) * 180 / Math.PI;
+      const found = fieldFrom({ altitude: 12 - aside, roll: 0, above: 0.6 }, { altitude: 12 + aside, roll: 0, above: -0.6 });
+      expect(found).toBeCloseTo(field, 1);
+      expect(longSideOf(picture, screen, found ?? 0)).toBeCloseTo(long, 1);
+    }
+    // The phone did not move, or the wrong way.
+    for (const altitude of [12, 0]) expect(fieldFrom({ altitude: 12, roll: 0, above: 0.6 }, { altitude, roll: 0, above: -0.6 })).toBeUndefined();
   });
   it('grows the picture with the sky', () => {
     expect(enlarged(66, 66)).toBe(1);

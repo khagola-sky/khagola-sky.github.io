@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Eclipse } from '../../src/engine/index.ts';
-import { areaCovered, coveredAt, DEFAULT_METHOD, lunarEclipses, PLAIN, solarEclipses, tithiAt } from '../../src/engine/index.ts';
-import { solarParallax } from '../../src/engine/eclipse.ts';
+import { DEFAULT_METHOD, PLAIN, tithiAt } from '../../src/engine/index.ts';
+import { areaCovered, coveredAt, lunarEclipses, solarEclipses, solarParallax } from '../../src/engine/eclipse.ts';
 
 const MINUTE = 60_000;
 const DAY = 86_400_000;

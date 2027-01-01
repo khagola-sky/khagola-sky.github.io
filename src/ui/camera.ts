@@ -1,7 +1,7 @@
 import type { Look } from '../sky/look.ts';
 import { MAX_FOV } from '../sky/look.ts';
 import type { CameraProblem } from '../sky/viewfinder.ts';
-import { enlarged, fieldOver, Viewfinder } from '../sky/viewfinder.ts';
+import { enlarged, fieldOver, LONG_SIDE, longSideOf, Viewfinder } from '../sky/viewfinder.ts';
 import { closeDialog, showDialog } from './dialog.ts';
 import { byId } from './dom.ts';
 import type { MotionLock } from './motion.ts';
@@ -36,6 +36,11 @@ export interface CameraView {
   readonly fit: () => void;
   /** Keeps the picture as large as the sky, with every frame drawn. */
   readonly draw: () => void;
+  /** Takes in how tall a piece of the world the whole screen was found to show. Returns whether a phone's camera can be like that. */
+  readonly measured: (field: number) => boolean;
+  readonly isMeasured: () => boolean;
+  /** Goes back to the usual width of view. */
+  readonly unmeasure: () => void;
 }
 
 /** Shows the picture of the phone's camera behind the sky. Fetched when it is first asked for. */
@@ -56,6 +61,7 @@ export function setUpCamera({ look, motion, over }: Host): CameraView {
   let video: HTMLVideoElement | undefined;
   let fovBefore = look.fov;
   let shown = 1;
+  let longSide = LONG_SIDE;
 
   const label = () => {
     button.setAttribute('aria-pressed', String(wanted));
@@ -114,9 +120,21 @@ export function setUpCamera({ look, motion, over }: Host): CameraView {
   function fit(): void {
     if (!video?.videoWidth || !document.body.classList.contains('through')) return;
     const whole = look.fov >= look.widest;
-    look.widest = fieldOver({ width: video.videoWidth, height: video.videoHeight }, { width: sky.clientWidth, height: sky.clientHeight });
+    look.widest = fieldOver(...sizes(video), longSide);
     look.fov = whole ? look.widest : Math.min(look.fov, look.widest);
     over(true);
+  }
+
+  const sizes = ({ videoWidth, videoHeight }: HTMLVideoElement) =>
+    [{ width: videoWidth, height: videoHeight }, { width: sky.clientWidth, height: sky.clientHeight }] as const;
+
+  function measured(field: number): boolean {
+    if (!video?.videoWidth) return false;
+    const found = longSideOf(...sizes(video), field);
+    if (found < 35 || found > 100) return false;
+    longSide = found;
+    fit();
+    return true;
   }
 
   function draw(): void {
@@ -200,6 +218,11 @@ export function setUpCamera({ look, motion, over }: Host): CameraView {
       else if (explained) open();
       else showDialog(dialog);
     },
-    leave, back, motionChanged, fit, draw,
+    leave, back, motionChanged, fit, draw, measured,
+    isMeasured: () => longSide !== LONG_SIDE,
+    unmeasure: () => {
+      longSide = LONG_SIDE;
+      fit();
+    },
   };
 }

@@ -13,10 +13,37 @@ interface Size { readonly width: number; readonly height: number }
  * How tall a piece of the world the screen shows, in degrees, when the picture is laid over it with the edges cut off.
  * A sky drawn just as tall falls on the picture at the same size.
  */
-export function fieldOver(picture: Size, screen: Size): number {
-  const focal = Math.max(picture.width, picture.height) / 2 / Math.tan((LONG_SIDE * RAD) / 2);
-  const grown = Math.max(screen.width / picture.width, screen.height / picture.height);
-  return (2 * Math.atan(screen.height / 2 / (focal * grown))) / RAD;
+export function fieldOver(picture: Size, screen: Size, longSide = LONG_SIDE): number {
+  const focal = Math.max(picture.width, picture.height) / 2 / Math.tan((longSide * RAD) / 2);
+  return (2 * Math.atan(screen.height / 2 / (focal * grown(picture, screen)))) / RAD;
+}
+const grown = (picture: Size, screen: Size) => Math.max(screen.width / picture.width, screen.height / picture.height);
+
+/** The other way round: how wide the camera sees along its long side, from the height of the world on the screen. */
+export const longSideOf = (picture: Size, screen: Size, field: number) =>
+  (2 * Math.atan((Math.max(picture.width, picture.height) * grown(picture, screen) * Math.tan((field * RAD) / 2)) / screen.height)) / RAD;
+
+/** Where the middle of the view pointed when something was seen some way above it. Ways are parts of half the screen's height. */
+export interface Sighting { readonly altitude: number; readonly roll: number; readonly above: number }
+
+/**
+ * How tall a piece of the world the screen shows, from one far thing seen high on it and then low on it. It did not
+ * move, so the phone's tilt between the two tells the angle that lies between those places. Undefined if none fits.
+ */
+export function fieldFrom(high: Sighting, low: Sighting): number | undefined {
+  const heightOf = ({ altitude, roll, above }: Sighting, field: number) => {
+    const y = above * Math.tan((field * RAD) / 2);
+    return Math.asin((Math.sin(altitude * RAD) + y * Math.cos(roll * RAD) * Math.cos(altitude * RAD)) / Math.hypot(1, y)) / RAD;
+  };
+  const gap = (field: number) => heightOf(high, field) - heightOf(low, field);
+  let [narrow, wide] = [5, 130];
+  if (gap(narrow) > 0 || gap(wide) < 0) return undefined;
+  while (wide - narrow > 0.01) {
+    const middle = (narrow + wide) / 2;
+    if (gap(middle) < 0) narrow = middle;
+    else wide = middle;
+  }
+  return narrow;
 }
 
 /** How much larger the picture must be shown when the sky is zoomed in from its widest. */

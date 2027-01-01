@@ -1,6 +1,6 @@
 # Plan
 
-Last updated 2026-12-27.
+Last updated 2027-01-01.
 
 | Milestone | Status | Needs first |
 |---|---|---|
@@ -18,6 +18,7 @@ Last updated 2026-12-27.
 | M11. When will this sky return? | Done 2026-12-27, not yet tried on a real phone | M6. Not M10 |
 | M12. Tithi birthday | Done 2026-12-27, not yet tried on a real phone | M6 and M9. Not M10 or M11 |
 | M13. Drik Siddhanta switch | Done 2026-12-28, not yet tried on a real phone | All before it |
+| M14. Compass accuracy, and fitting the sky to the camera | Done 2027-01-01, not yet tried on a real phone | M8 and M13 |
 
 Each milestone is built on a sub-branch, checked there, merged to `main` and pushed. There are no pull requests. Pushing to `main` publishes the site.
 
@@ -502,7 +503,24 @@ A few metres change nothing the eye can see in the sky: 1 km moves it by less th
 
 **Verified** by tests in emulation, with a made-up device and with Chrome's own test location: nothing starts before accepting, every reading is followed, it stops, rests and goes on as above, and the exact place is not stored, logged, sent or named in a shared picture. **Not verified:** a real phone, so how often it answers, how exact it is, and how much battery and heat it takes.
 
+### M14, 2027-01-01: compass accuracy, and fitting the sky to the camera
+
+The owner asked to see how good the compass is and for a way to make it better, and sent a screenshot in which the real Sun stood about 2.4 degrees above the drawn one (give or take 0.8, as leaves hid it). Their third floor does not matter: 10 m moves the Sun by nothing and the horizon by 0.1 degrees. The Surya Siddhanta's Sun was drawn 1.3 degrees too high, so about 3.6 degrees are left for the camera's width of view, a camera or tilt sensor that is not square to the phone, and the picture's delay. One screenshot cannot tell these apart.
+
+While the sky is locked to motion, a button tells how sure the compass is. iPhones say so themselves. Other phones do not tell a website, so a guide measures it. Its steps:
+
+1. A figure of eight, which makes most phones set their compass right.
+2. One slow turn with the phone flat. The compass is compared with the phone's own sense of turning (`src/sky/turn-check.ts`).
+3. The real Moon, Venus or Jupiter in a ring over the camera's picture sets the sky right, sideways and in height. It refuses when the phone points more than 10 degrees from the height where the thing should be.
+4. One far thing in a ring high on the screen, and then low, measures how wide the camera sees.
+
+Over the camera a finger now slides the sky up and down too, and a pinch no longer slides it. By Drik Siddhanta the air's lifting of what is low is allowed for there. What was set right used to be lost after the cosmos, and now stays until it is undone or the site is left.
+
+**Verified** with made-up readings and a made-up camera: the turn finds errors of 4, 10 and 25 degrees within 1 degree, also with a drift of 6 degrees; lining up puts the Moon in the middle, and it stays there after the cosmos; the last step finds cameras of 50, 66 and 84 degrees; the real places agree with the drawn ones of Drik Siddhanta within 0.03 degrees; every screen size. **Not verified:** any real phone, so whether the owner's gap closes, whether their browser gives both readings that the turn needs, and how well the figure of eight helps. An error that is the same all round does not show in the turn, and the panel says so. The mark for a poor compass, 12 degrees, is a guess. What is set right with the phone upright does not correct the height when it lies on its side.
+
 ### Checklist for a real phone
+
+For the compass and the camera, outdoors, with your own place set: tap "Lock to motion" and wait for the small compass button. Tap it, then "Begin", and go through the four steps when the Moon, Venus or Jupiter is up. Then look at the Moon by Drik Siddhanta in the camera view: the drawn one should stand on the real one, in the middle and near the top of the screen. Open Cosmos and come back: it should still fit.
 
 For returns: tap the time, then "When will this sky return?". Does the list come quickly? Tap a date, look round, then "All returns" and "Back to the sky you asked about". Do the same from a birth.
 
