@@ -68,7 +68,7 @@ The owner asked on 2026-12-25 for the sky to lock to the phone's compass and mot
 2. Keep readings in memory only, and never send or store them. All listening is in `src/sky/motion.ts`.
 3. Locking never reads the location. It may offer "Use my location", which opens the usual panel.
 4. Phones without a compass, or that refuse, get a clear message, and dragging keeps working.
-5. While locked, a button tells how sure the compass is: an iPhone's own word, or what one slow turn found. Never give a figure that was not read or measured. Its guide (`src/ui/compass.ts`) sets the sky right by the real Moon, Venus or Jupiter, never the Sun (owner, 2027-01-01).
+5. While locked, a button tells how sure the compass is: an iPhone's own word, or what one slow turn found. Never give a figure that was not read or measured. Its guide (`src/ui/compass.ts`) sets the sky right by the real Moon, Venus or Jupiter, or by the Sun through the phone's own shadow (owner, 2027-01-01). Nobody is ever asked to face the Sun or point the phone at it, and the warning shows before the camera opens.
 6. What was set right, by the guide or by sliding, stays through the cosmos and unlocking, until the visitor undoes it or leaves the site. Keep it in memory only: the owner was asked whether to save it on the phone and has not chosen.
 7. `tests/ui/motion.spec.ts`, `tests/ui/compass.spec.ts` and `tests/sky/motion.test.ts` prove these.
 

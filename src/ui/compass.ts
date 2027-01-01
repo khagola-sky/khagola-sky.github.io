@@ -43,7 +43,7 @@ export interface CompassPage {
   readonly seen: (picture: boolean) => void;
 }
 
-type Step = 'about' | 'eight' | 'turn' | 'line' | 'lens';
+type Step = 'about' | 'eight' | 'turn' | 'line' | 'shadow' | 'lens';
 const SVG = 'http://www.w3.org/2000/svg';
 function draw(tag: string, attributes: Readonly<Record<string, string>>, ...children: Element[]): SVGElement {
   const element = document.createElementNS(SVG, tag);
@@ -206,17 +206,41 @@ export function setUpCompass({ look, sensor, place, calm, through, camera, say, 
     void import('../modern/targets.ts').then(({ targets }) => {
       const list = targets(Date.now(), here.latitude, here.longitude);
       found.replaceChildren(...(list.length === 0
-        ? [line(t('The Moon, Venus and Jupiter are not in a good place now. Try again later, or slide the sky with a finger until it fits.'))]
+        ? [line(t('The Sun, Moon, Venus and Jupiter are not in a good place now. Try again later, or slide the sky with a finger until it fits.'))]
         : [
-          line(t('Put it in the ring on the camera’s picture, and the sky moves to fit. Choose one you can see:')),
+          line(t('Put it in the ring on the camera’s picture, and the sky moves to fit. Choose one:')),
           ...list.map((target) => {
-            const choice = button('', () => { withCamera(() => { aimAt(target); }); }, true);
-            choice.append(make('b', { textContent: grahaName(target.id) }), ' ', make('span', { textContent: t('{0}° up in the {1}', Math.round(target.altitude), pointName(target.azimuth)) }));
+            const choice = button('', () => { if (target.id === 'sun') show('shadow'); else withCamera(() => { aimAt(target); }); }, true);
+            choice.append(make('b', { textContent: grahaName(target.id) }), ' ', make('span', { textContent: target.id === 'sun' ? t('by your phone’s shadow') : t('{0}° up in the {1}', Math.round(target.altitude), pointName(target.azimuth)) }));
             return choice;
           }),
         ]));
     }).catch(() => { found.replaceChildren(line(t('This needs a connection the first time. Try again.'))); });
-    return [found, quiet(t('This goes by where they really stand, also while the sky shows the Surya Siddhanta. The Sun is left out, for the sake of your eyes.')), skip()];
+    return [found, quiet(t('This goes by where they really stand, also while the sky shows the Surya Siddhanta.')), skip()];
+  }
+
+  /** The Sun is never faced. Its light, past the phone, points the way as well. */
+  function shadow(): HTMLElement[] {
+    const picture = draw('svg', { id: 'shadow', viewBox: '0 0 200 104', 'aria-hidden': 'true' },
+      draw('path', { class: 'ray', d: 'M34 20L164 95' }),
+      draw('circle', { class: 'sun', cx: '20', cy: '12', r: '8' }),
+      draw('path', { class: 'ground', d: 'M6 96H194' }),
+      // Someone seen from the side, with their back to the Sun and the phone held out in front.
+      draw('path', { class: 'body', d: 'M76 96L79 72V58M84 96L79 72M79 61L97 58' }),
+      draw('circle', { class: 'head', cx: '79', cy: '52', r: '5' }),
+      draw('path', { class: 'phone', d: 'M96 62L100 52' }));
+    const holder = make('div', {});
+    holder.append(picture);
+    return [
+      holder,
+      make('p', { id: 'sun-warning', textContent: t('Never look at the Sun, and never point the phone at it, not even for a moment. It can harm your eyes for good.') }),
+      make('ol', {}, ...[
+        t('Stand in the sunshine with your back to the Sun.'),
+        t('Hold the phone up in front of you, a little to one side, so that its shadow is clear of your own. A pale floor or a wall shows it best.'),
+        t('Point the camera at the phone’s shadow.'),
+      ].map((words) => make('li', { textContent: words }))),
+      row(button(t('My back is to the Sun'), () => { withCamera(aimAtShadow); }, true), button(t('Back'), () => { show('line'); })),
+    ];
   }
 
   function lens(): HTMLElement[] {
@@ -232,6 +256,7 @@ export function setUpCompass({ look, sensor, place, calm, through, camera, say, 
     eight: [t('Step 1 of 4: figure of eight'), eight],
     turn: [t('Step 2 of 4: turn round'), turn],
     line: [t('Step 3 of 4: line up'), lineUp],
+    shadow: [t('Step 3 of 4: by your phone’s shadow'), shadow],
     lens: [t('Step 4 of 4: your camera'), lens],
   };
 
@@ -286,14 +311,19 @@ export function setUpCompass({ look, sensor, place, calm, through, camera, say, 
     begin('middle', t('Turn the phone until the real {0} is in the ring. Hold still, then tap.', name), () => { void fitTo(id, name); });
   }
 
+  function aimAtShadow(): void {
+    begin('middle', t('Keep your back to the Sun. Bring the phone’s shadow into the ring, with the end where its camera is in the middle. Hold still, then tap.'), () => { void fitTo('sun', grahaName('sun')); });
+  }
+
   async function fitTo(id: TargetId, name: string): Promise<void> {
     const { latitude, longitude } = place();
-    const { placeOf } = await import('../modern/targets.ts');
+    const { placeOf, shadowOf } = await import('../modern/targets.ts');
     const { facing } = sensor;
     if (aim.hidden || !facing) return;
-    const real = placeOf(id, Date.now(), latitude, longitude);
+    const body = placeOf(id, Date.now(), latitude, longitude);
+    const real = id === 'sun' ? shadowOf(body) : body;
     if (Math.abs(real.altitude - facing.altitude) > WRONG) {
-      aimText.textContent = t('That does not look like {0}. It should be {1}° up, and the phone points {2}° up.', name, Math.round(real.altitude), Math.round(facing.altitude));
+      aimText.textContent = id === 'sun' ? t('That cannot be the phone’s shadow. Keep your back to the Sun and point the camera {0}° down.', Math.round(body.altitude)) : t('That does not look like {0}. It should be {1}° up, and the phone points {2}° up.', name, Math.round(real.altitude), Math.round(facing.altitude));
       return;
     }
     sensor.lineUp(name, real);
