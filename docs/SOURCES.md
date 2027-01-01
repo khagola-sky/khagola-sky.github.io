@@ -660,6 +660,7 @@ The places by modern astronomy, asked for by the owner on 2026-12-28. Code: `src
 | Rahu | Mean ascending node, 125.0445479° − 1934.1362891° T + 0.0020754° T² + T³/467441. Ketu is opposite | Meeus, *Astronomical Algorithms*, 47.7. The Rashtriya Panchang prints the mean node too |
 | The air’s lifting, over the camera’s picture | 1.02′ / tan(h + 10.3° / (h + 5.11°)), for the height h without air | Saemundsson’s formula (Meeus, 16.4), written from memory of it and checked against `astronomy-engine`’s own within 0.03° |
 | Named stars | At the star that Burgess compares, in the table above | Places of J2000 from Wikidata, CC0. Three were read from the star names of the International Astronomical Union: Aldebaran, Pollux and Alpheratz |
+| Lines to the named stars | From the Sun's path at the star's own longitude, square to the path. By the Surya Siddhanta they follow the text's polar places instead | Our choice. It is how modern longitudes are measured |
 | Other bright stars | 298, brighter than magnitude 3.6 | Wikidata, CC0 |
 
 - The lengths of tithi, nakshatra, yoga and karana, their names, and the rules for months and days are the same in both.

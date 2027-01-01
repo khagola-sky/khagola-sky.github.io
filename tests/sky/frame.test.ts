@@ -1,9 +1,10 @@
 import { Body, Equator, Horizon, Observer, SiderealTime } from 'astronomy-engine';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_METHOD } from '../../src/engine/index.ts';
+import { DEFAULT_METHOD, TEXT_STARS } from '../../src/engine/index.ts';
+import { DRIK } from '../../src/modern/drik.ts';
 import { darkTime, stops } from '../../src/sky/tonight.ts';
 import { sunTimes } from '../../src/modern/sunrise.ts';
-import { direction, eclipticToEquatorial, horizonRotation, nextCrossing, siderealTime, skyAt, STAR_NAMES, starVector, toVector } from '../../src/sky/frame.ts';
+import { direction, eclipticToEquatorial, horizonRotation, nextCrossing, siderealTime, skyAt, STAR_NAMES, starLines, starVector, toVector } from '../../src/sky/frame.ts';
 
 const RAD = Math.PI / 180;
 const TIMES = ['2026-12-25T10:00Z', '2026-06-21T02:30Z', '1950-03-01T18:00Z', '2100-09-09T00:00Z'].map((t) => new Date(t));
@@ -120,5 +121,23 @@ describe('sunrise', () => {
 
   it('has none in the polar night', () => {
     expect(sunTimes(Date.UTC(2026, 11, 25), 80, 0)).toBeUndefined();
+  });
+});
+
+describe('lines from the Sun\'s path to the stars', () => {
+  const turned = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+
+  it('leave the path at the longitude the text gives, or by Drik Siddhanta at that of the real star', () => {
+    for (const method of [DEFAULT_METHOD, DRIK]) {
+      const { stars } = skyAt(Date.UTC(2026, 11, 30), 22.95, 88.43, method);
+      const lines = starLines(stars);
+      expect(lines).toHaveLength(TEXT_STARS.length);
+      lines.forEach(({ at, foot }, i) => {
+        const along = Math.atan2(foot[1], foot[0]) / RAD;
+        expect(foot[2]).toBe(0);
+        expect(turned(along, (method === DRIK ? stars[i] : TEXT_STARS[i])?.longitude ?? NaN)).toBeLessThan(1e-9);
+        expect(Math.asin(at[2]) / RAD).toBeCloseTo(stars[i]?.latitude ?? NaN, 9);
+      });
+    }
   });
 });

@@ -86,3 +86,47 @@ test('speaks Bengali', async ({ page }) => {
   await button(page, 'drik').dispatchEvent('click');
   await expect(page.locator('#notice')).toContainText('দৃকসিদ্ধান্ত মতে হিসেব করা', { useInnerText: true });
 });
+
+test('ends every line on its star, by both systems and after going back', async ({ page }) => {
+  // Notes the corners of the lines and of the named stars as they are handed to the graphics card.
+  await page.addInitScript(() => {
+    const gl = WebGLRenderingContext.prototype;
+    const seen = { lines: [] as number[], stars: [] as number[] };
+    Object.assign(window, { seen });
+    const stored = new WeakMap<WebGLBuffer, number[]>();
+    let bound: WebGLBuffer | null = null;
+    let corners: number[] = [];
+    const { bindBuffer, bufferData, vertexAttribPointer, drawArrays } = gl;
+    gl.bindBuffer = function (target, buffer) {
+      if (target === this.ARRAY_BUFFER) bound = buffer;
+      bindBuffer.call(this, target, buffer);
+    };
+    gl.bufferData = function (this: WebGLRenderingContext, target: number, data: Float32Array<ArrayBuffer>, usage: number) {
+      if (target === this.ARRAY_BUFFER && bound) stored.set(bound, [...data]);
+      bufferData.call(this, target, data, usage);
+    } as typeof bufferData;
+    gl.vertexAttribPointer = function (at, size, ...rest) {
+      if (size === 3 && bound) corners = stored.get(bound) ?? [];
+      vertexAttribPointer.call(this, at, size, ...rest);
+    };
+    gl.drawArrays = function (mode, first, count) {
+      if (mode === this.LINES) seen.lines = corners;
+      if (mode === this.POINTS && (count === 35 || count === 36)) seen.stars = corners;
+      drawArrays.call(this, mode, first, count);
+    };
+  });
+  await open(page);
+  const check = async () => {
+    const { lines, stars } = await page.evaluate(() => (window as unknown as { seen: { lines: number[]; stars: number[] } }).seen);
+    expect(lines).toHaveLength(35 * 4 * 3);
+    // Each line has four corners, and the last is its star.
+    const ends = Array.from({ length: 35 }, (_, i) => lines.slice(i * 12 + 9, i * 12 + 12));
+    expect(ends).toEqual(Array.from({ length: 35 }, (_, i) => stars.slice(i * 3, i * 3 + 3)));
+    return stars;
+  };
+  const before = await check();
+  await choose(page, 'drik');
+  expect((await check()).slice(0, 3)).not.toEqual(before.slice(0, 3));
+  await choose(page, 'text');
+  expect(await check()).toEqual(before);
+});

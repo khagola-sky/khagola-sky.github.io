@@ -298,6 +298,8 @@ The owner asked on 2026-12-28 for Drik Siddhanta, the accurate places, in this s
 
 **On the owner's phone, 2026-12-28:** the camera view by Drik Siddhanta drew the Sun about 11° from the real one, under a steel shed with overhead wires. The Sun worked out for that minute equals the library's, so this fits the compass. The line on the screen now says to slide the sky sideways.
 
+**Lines to the stars, 2027-01-01:** the owner saw lines from the Sun's path miss their stars. By Drik Siddhanta the stars had moved, but the line to the tapped star and that of the Moon's nakshatra still ended at the text's places, 0.9° to 8.6° away. Stars and lines are now made from the same places, and all the lines show by both systems. By Drik Siddhanta eight of them start in the nakshatra next to their own, such as Ardra's, because the real stars stand there. By the Surya Siddhanta nothing changed. **Verified:** a browser test that every line ends on its star by both systems and after going back, which fails on the code before. **Not verified:** a real phone, and the new Bengali sentence by a fluent reader.
+
 **Testing on a phone:** tap "Drik Siddhanta" and see the tithi's end change. Outdoors at night, set your own place, open the camera and point at the Moon or Jupiter: the drawn one should stand on it, but for the compass. Then tap "Surya Siddhanta" and see how far off it is.
 
 ## Risks
