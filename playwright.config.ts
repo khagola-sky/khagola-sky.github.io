@@ -21,6 +21,8 @@ export default defineConfig({
   fullyParallel: true,
   // The sky is drawn in software there, and GitHub's machines differ in speed by half or more.
   timeout: 90_000,
+  // The view glides by frames, and at the slowest it was still on its way after the usual 5 seconds.
+  expect: { timeout: process.env['CI'] ? 20_000 : 5000 },
   forbidOnly: !!process.env['CI'],
   reporter: 'list',
   use: {
