@@ -518,6 +518,10 @@ Over the camera a finger now slides the sky up and down too, and a pinch no long
 
 **Verified** with made-up readings and a made-up camera: the turn finds errors of 4, 10 and 25 degrees within 1 degree, also with a drift of 6 degrees; lining up puts the Moon in the middle, and it stays there after the cosmos; the last step finds cameras of 50, 66 and 84 degrees; the real places agree with the drawn ones of Drik Siddhanta within 0.03 degrees; every screen size. **Not verified:** any real phone, so whether the owner's gap closes, whether their browser gives both readings that the turn needs, and how well the figure of eight helps. An error that is the same all round does not show in the turn, and the panel says so. The mark for a poor compass, 12 degrees, is a guess. What is set right with the phone upright does not correct the height when it lies on its side.
 
+### Pages left open during an update, 2027-01-01
+
+After M14 was published, Camera and the switch to Drik Siddhanta did nothing on the owner's phone, until they reloaded. The page was from before, and the parts it asks for on a tap had gone with the update. Now the parts of the last 8 releases are published too, and whatever still cannot be fetched says so and offers to reload. **Verified:** the fault was reproduced on the live site with an old page; a test takes the parts away and checks the message on the buttons; the parts of old releases, built again, have the names the live site used. **Not verified:** a page older than 8 releases gets the message only if it is from this release or later.
+
 ### Checklist for a real phone
 
 For the compass and the camera, outdoors, with your own place set: tap "Lock to motion" and wait for the small compass button. Tap it, then "Begin", and go through the four steps when the Moon, Venus or Jupiter is up. Then look at the Moon by Drik Siddhanta in the camera view: the drawn one should stand on the real one, in the middle and near the top of the screen. Open Cosmos and come back: it should still fit.

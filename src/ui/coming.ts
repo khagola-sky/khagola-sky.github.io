@@ -11,6 +11,7 @@ import { BENGALI_MONTHS, bengaliDateText, civilDay, clock, day, fullDate, inZone
 import { rashiName, tithiDevanagari, tithiName } from './names.ts';
 import { nameOf as methodName, reckonedBy } from './system.ts';
 import { bengali, t } from './text.ts';
+import { unfetched } from './unfetched.ts';
 
 const DAY = 86_400_000;
 /** How far ahead the list looks at first, and how much each tap on "Show more" adds. */
@@ -150,7 +151,7 @@ export function setUpComing({ place, method, show }: Host): ComingUp {
       closeDialog(dialog);
       page.open();
     }).catch(() => {
-      // Without a connection it cannot be fetched. The button stays, to try again.
+      unfetched();
     });
   });
 

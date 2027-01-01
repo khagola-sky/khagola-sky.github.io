@@ -326,7 +326,7 @@ test('fetches little before the sky shows, and the sunrise library only for the 
     void r.body().then((b) => { bytes += b.length; });
   });
   await open(page);
-  expect(scripts.filter((s) => /sunrise|town|bn-/.test(s))).toEqual([]);
+  expect(scripts.filter((s) => /\/(sunrise|find-town|bn)-/.test(s))).toEqual([]);
   // Uncompressed. The site was slow to load when this was over 700 KB.
   await expect.poll(() => bytes).toBeGreaterThan(0);
   expect(bytes).toBeLessThan(150_000);

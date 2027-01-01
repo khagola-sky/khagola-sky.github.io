@@ -30,6 +30,7 @@ Not now, and not to be built or scaffolded without the owner's go-ahead:
 - The engine lives in `src/engine` as pure functions with no DOM or drawing imports, tested with Vitest. `npm run check` runs the type check, lint and tests. `npm run sky` prints the engine's output, `npm run compare` compares it with published tithi times, and `npm run eclipses` with NASA's catalogue of eclipses.
 - The site is served from the root of https://khagola-sky.github.io/, so the Vite base path is `/`.
 - `.github/workflows/pages.yml` runs `npm run check` and `npm run test:ui`, builds with Vite and deploys `dist/` on every push to `main`. If a check fails, nothing is published.
+- Parts fetched on a tap have names that change with each release, so `scripts/keep-old-parts.sh` also publishes those of the last 8. Without them the buttons of a page that was already open did nothing (owner, 2027-01-01). Every fetch for a tap ends in `.catch(unfetched)`, which says so and offers to reload.
 - The page's Content-Security-Policy allows only files from the site itself: no inline styles or scripts, no `data:` URLs and no requests from code. Test on the built site (`npm run test:ui`), because the dev server runs without the policy.
 - Sunrise and sunset use the `astronomy-engine` npm package, bundled with the site.
 

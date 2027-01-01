@@ -371,6 +371,8 @@ export const WORDS: Readonly<Record<string, string>> = {
   'These are the real places, by Drik Siddhanta. If they are off, slide the sky to fit.': 'দৃকসিদ্ধান্ত মতে সব আসল জায়গায়। না মিললে আঙুল দিয়ে আকাশটা সরিয়ে মিলিয়ে নিন।',
   'shows the same sky over what your phone’s back camera sees. Find something with the search button, and an arrow leads you to it. Most phone cameras see about as wide as we assume. With others, things stand right in the middle of the screen and less so near its edges, until you measure yours in the compass’s guide. If the sky does not fit the picture, slide it sideways, up or down.':
     'বোতাম টিপলে ফোনের পিছনের ক্যামেরার ছবির উপরে এই আকাশটাই দেখা যায়। খোঁজার বোতামে টিপে কিছু বাছলে তির দেখিয়ে দেবে কোন দিকে ঘুরতে হবে। বেশির ভাগ ফোনের ক্যামেরা যতটা চওড়া দেখে, আমরা সেটাই ধরে নিয়েছি। আপনার ফোনে তা আলাদা হলে স্ক্রিনের মাঝখানে সব ঠিক থাকবে, ধারের দিকে একটু সরে যাবে। কম্পাসের বোতামে গিয়ে নিজের ক্যামেরা মেপে নিলে সেটুকুও ঠিক হয়ে যায়। ছবির সঙ্গে আকাশ না মিললে আঙুল দিয়ে পাশে, উপরে বা নীচে সরিয়ে নিন।',
+  'This part could not be loaded. Check your connection. If the site was updated while open, reload the page.': 'এই অংশটা খোলা গেল না। ইন্টারনেট চলছে কি না দেখুন। সাইট খোলা থাকতে থাকতে নতুন কিছু যোগ হয়ে থাকলে পাতাটা আবার লোড করুন।',
+  Reload: 'আবার লোড করুন',
   // The compass and its guide
   Compass: 'কম্পাস', 'Compass ±{0}°': 'কম্পাস ±{0}°', 'Check compass': 'কম্পাস দেখে নিন', 'No compass': 'কম্পাস নেই', 'Lined up': 'মেলানো আছে',
   'The sky is lined up with {0}.': '{0} দেখে আকাশ মিলিয়ে নেওয়া হয়েছে।',
