@@ -479,7 +479,7 @@ A link to the site sent in a chat now shows a picture, a title and one line abou
 
 Both pages have a title and a description in the words people search with (today's sky, tithi, nakshatra, panjika), one canonical address each, and links to the other language. `public/sitemap.xml` lists them and `public/robots.txt` names it. The site's name is given as schema.org data in the page, which the Content-Security-Policy allows because it is not code. A new page for visitors must be added to the sitemap. About links to the owner's GitHub, as they asked.
 
-**Verified:** `tests/text/search.test.ts` checks these on both pages. With WebGL off, the built site still shows its positions, tithi and nakshatra as text. **Not verified:** whether search engines list the site, or where. The owner has to ask Google for that in Search Console.
+**Verified:** `tests/text/search.test.ts` checks these on both pages. With WebGL off, the built site still shows its positions, tithi and nakshatra as text. **Not verified:** whether search engines list the site, or where. The owner asks Google for that in Search Console, which knows them by the `google-site-verification` tag in `index.html`. The tag must stay.
 
 ### Empty strip in Firefox on Android, 2026-12-26
 
