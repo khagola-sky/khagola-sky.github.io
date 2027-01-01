@@ -4,7 +4,7 @@
  * picture has its top overhead, as seen from the place.
  */
 import type { Eclipse, Method } from '../engine/index.ts';
-import { areaCovered, coveredAt } from '../engine/index.ts';
+import { areaCovered, coveredAt } from '../engine/eclipse.ts';
 import type { Frame, Vector } from './frame.ts';
 import { apply, direction, eclipticToEquatorial, skyAt } from './frame.ts';
 

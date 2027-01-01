@@ -1,6 +1,6 @@
 /** Sets the eclipses of the Surya Siddhanta beside the real ones. */
 import type { Eclipse, Method } from '../engine/index.ts';
-import { lunarEclipses, solarEclipses } from '../engine/index.ts';
+import { lunarEclipses, solarEclipses } from '../engine/eclipse.ts';
 import type { RealEclipse } from '../modern/eclipse.ts';
 import { realLunar, realSolar, realSolarAnywhere } from '../modern/eclipse.ts';
 

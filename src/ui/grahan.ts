@@ -1,6 +1,7 @@
 import './grahan.css';
 import type { Eclipse, Method } from '../engine/index.ts';
-import { areaCovered, DEFAULT_METHOD } from '../engine/index.ts';
+import { areaCovered } from '../engine/eclipse.ts';
+import { DEFAULT_METHOD } from '../engine/index.ts';
 import type { Place } from '../location/session.ts';
 import type { Grahan } from '../modern/both.ts';
 import { agreement, grahans, middleOf } from '../modern/both.ts';

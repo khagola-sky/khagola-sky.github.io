@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { areaCovered, DEFAULT_METHOD, METHODS } from '../../src/engine/index.ts';
+import { areaCovered } from '../../src/engine/eclipse.ts';
+import { DEFAULT_METHOD, METHODS } from '../../src/engine/index.ts';
 import { agreement, grahans } from '../../src/modern/both.ts';
 import { asWatched, realLunar, realSolar } from '../../src/modern/eclipse.ts';
 import { frameAt } from '../../src/sky/frame.ts';
