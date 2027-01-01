@@ -27,6 +27,10 @@ describe.each([['English', english, SITE], ['Bengali', bengali, `${SITE}bn/`]])(
     expect(data).toMatchObject({ '@type': 'WebSite', name: 'Khagola', url: SITE });
   });
 
+  it('keeps the tag by which Google knows the owner', () => {
+    expect(page).toContain('<meta name="google-site-verification" content="3LPrlySlizXKD2wTXaUuF5oxxAEE9eVK9vosNHt3ptE" />');
+  });
+
   it('links to the maker’s GitHub in About', () => {
     expect(page.slice(page.indexOf('id="about-dialog"'))).toContain('href="https://github.com/Anubhab-Dey"');
   });
