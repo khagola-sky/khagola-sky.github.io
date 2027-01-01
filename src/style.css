@@ -181,6 +181,16 @@ body:not(.through) #camera-close { display: none; }
   display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; font-size: 13px; line-height: 1.35; background: rgb(26 17 11 / .86); border-radius: 6px;
 }
 
+/* A part of the site could not be fetched. Over everything, as the tap that asked for it may have been anywhere. */
+#unfetched {
+  position: fixed; z-index: 6; top: calc(var(--top) + env(safe-area-inset-top)); left: 0; right: 0; width: min(100% - 24px, 440px); margin-inline: auto;
+  display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px; border: 1px solid rgb(245 234 210 / .3); border-radius: 10px; background: rgb(26 17 11 / .96); font-size: 14.5px; line-height: 1.35;
+}
+#unfetched[hidden] { display: none; }
+#unfetched p { flex: 1 1 100%; }
+#unfetched button { flex: 1; }
+#unfetched .main { background: #e2c78f; color: #2a1c12; }
+
 #system { flex: none; display: flex; padding: 2px; border: 1px solid rgb(245 234 210 / .22); border-radius: 26px; background: rgb(26 17 11 / .72); }
 #system button { padding: 0 13px; border: 0; border-radius: 22px; background: none; font-size: 14px; line-height: 1.15; color: var(--muted); }
 #system [aria-pressed="true"] { background: #e2c78f; color: #2a1c12; font-weight: 600; }

@@ -162,6 +162,37 @@ test('the real Moon in the ring sets the sky right, and that stays after the cos
   await expect(page.locator('#compass-undo')).toBeHidden();
 });
 
+test('the phone’s shadow sets the sky right by the Sun, with a warning first', async ({ page }) => {
+  await open(page);
+  await page.clock.setFixedTime(new Date('2027-01-01T09:30:00+05:30'));
+  await choosePlace(page);
+  await page.locator('#system button[value=drik]').click();
+  await throughCamera(page);
+  await compass(page).click();
+  await step(page, 3);
+  await page.locator('#compass-targets button', { hasText: 'Surya' }).click();
+  await expect(page.locator('#sun-warning')).toContainText('Never look at the Sun');
+  await page.getByRole('button', { name: 'My back is to the Sun' }).click();
+  await expect(page.locator('#aim-text')).toContainText('Keep your back to the Sun');
+  // The Sun is 34 degrees up in the south-east, at 143. Pointing at it is refused.
+  await face(page, 143, 34);
+  await expect(async () => {
+    await page.locator('#aim-done').click();
+    await expect(page.locator('#aim-text')).toContainText('cannot be the phone’s shadow', { timeout: 500 });
+  }).toPass();
+  // A compass 8 degrees off, looking down at the shadow in the north-west.
+  await face(page, 331, -34);
+  await page.waitForTimeout(1200);
+  await page.locator('#aim-done').click();
+  await expect(page.locator('#compass-dialog')).toContainText('The sky is lined up with Surya.');
+  await page.getByRole('button', { name: 'Finish' }).click();
+  await expect(compass(page)).toHaveText('Lined up');
+  // What the phone calls 8 degrees is the real north.
+  const sky = await page.locator('#sky').boundingBox();
+  await face(page, 8, 0);
+  await expect.poll(async () => Math.abs(((await height(page, 'N'))?.x ?? 0) - (sky?.width ?? 0) / 2)).toBeLessThan(12);
+});
+
 test('one far thing high and then low on the screen measures the camera', async ({ page, viewport }) => {
   await open(page);
   await throughCamera(page);

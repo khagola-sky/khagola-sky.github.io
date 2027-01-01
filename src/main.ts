@@ -40,6 +40,7 @@ import type { SharePicture } from './ui/share.ts';
 import { goBy, isDrik, nameOf } from './ui/system.ts';
 import { Tape } from './ui/tape.ts';
 import { bengali, t, verseNumber } from './ui/text.ts';
+import { unfetched } from './ui/unfetched.ts';
 
 const DAY = 86_400_000;
 const EARLIEST = Date.UTC(1600, 0, 2);
@@ -215,7 +216,7 @@ function drawTable(): void {
     void import('./ui/table.ts').then((module) => {
       ({ positions } = module);
       drawTable();
-    });
+    }).catch(unfetched);
     return;
   }
   const sun = currentSunTimes();
@@ -446,7 +447,7 @@ const tape = new Tape(tapeCanvas, calm, {
       text('meaning-length', length);
       byId('meaning-text').replaceChildren(...lines.map((line) => Object.assign(document.createElement('p'), { textContent: line })));
       showDialog(byId('meaning-dialog'));
-    });
+    }).catch(unfetched);
   },
 });
 
@@ -585,9 +586,7 @@ cameraButton.addEventListener('click', () => {
       },
     });
     camera.toggle();
-  }).catch(() => {
-    // Without a connection it cannot be fetched. The button stays, to try again.
-  });
+  }).catch(unfetched);
 });
 
 /** The compass's panel and its guide. Fetched when it is first opened. */
@@ -609,9 +608,7 @@ byId('compass-button').addEventListener('click', () => {
       changed: refresh,
     });
     compass.open();
-  }).catch(() => {
-    // Without a connection it cannot be fetched. The button stays, to try again.
-  });
+  }).catch(unfetched);
 });
 drawPlaceButton(session);
 const jump = (to: number | undefined) => {
@@ -659,7 +656,7 @@ byId('time-button').addEventListener('click', () => {
       place: session.state.place, day: civilDay(instant), minutes: minutesOf(instant),
       picked: (day, minutes) => { jump(onDay(day, minutes)); },
     }, clockChanged);
-  });
+  }).catch(unfetched);
 });
 
 let birthDialog: BirthDialog | undefined;
@@ -670,9 +667,7 @@ byId('birth-button').addEventListener('click', () => {
     ({ birthCard } = module);
     birthDialog ??= setUpBirthDialog(showBirth);
     birthDialog.open();
-  }).catch(() => {
-    // Without a connection it cannot be fetched. The button stays, to try again.
-  });
+  }).catch(unfetched);
 });
 // A page restored later must not come back with somebody's birth in it.
 window.addEventListener('pagehide', () => {
@@ -688,9 +683,7 @@ byId('panjika-button').addEventListener('click', () => {
   void import('./ui/panjika.ts').then((module) => {
     ({ panjikaDay } = module);
     refresh();
-  }).catch(() => {
-    // Without a connection it cannot be fetched. The next tap tries again.
-  });
+  }).catch(unfetched);
 });
 byId('panjika-back').addEventListener('click', () => { jump(instant - DAY); });
 byId('panjika-forward').addEventListener('click', () => { jump(instant + DAY); });
@@ -702,10 +695,10 @@ byId('panjika-date').addEventListener('click', () => {
       // Noon is inside the panjika's day of that date, whatever the season.
       picked: (day, noon) => { jump(inZone(place.zone, () => onDay(day, noon))); },
     }, clockChanged);
-  });
+  }).catch(unfetched);
 });
 
-byId('coming-button').addEventListener('click', () => { void fetchComing().then(({ open }) => { open(); }).catch(() => undefined); });
+byId('coming-button').addEventListener('click', () => { void fetchComing().then(({ open }) => { open(); }).catch(unfetched); });
 function fetchComing(): Promise<ComingUp> {
   return import('./ui/coming.ts').then(({ setUpComing }) => (coming ??= setUpComing({
     // A birth is somewhere else and long ago, so what is coming is told for the place before it.
@@ -735,9 +728,7 @@ function askReturns(): void {
       },
     });
     returns.ask();
-  }).catch(() => {
-    // Without a connection it cannot be fetched. The buttons stay, to try again.
-  });
+  }).catch(unfetched);
 }
 
 /** The days on which a birth tithi falls each year. */
@@ -748,9 +739,7 @@ byId('birthday-button').addEventListener('click', () => {
   void import('./ui/birthday.ts').then(({ setUpBirthdays }) => {
     birthdays ??= setUpBirthdays({ place: () => birth?.before ?? session.state.place, method: () => method, show: showComing, back: showBirth });
     birthdays.open(of);
-  }).catch(() => {
-    // Without a connection it cannot be fetched. The button stays, to try again.
-  });
+  }).catch(unfetched);
 });
 byId('returns-button').addEventListener('click', askReturns);
 byId('card-action').addEventListener('click', () => cardAction?.());
@@ -776,9 +765,7 @@ for (const id of ['share-button', 'card-share']) {
         },
       });
       share.open();
-    }).catch(() => {
-      // Without a connection it cannot be fetched. The button stays, to try again.
-    });
+    }).catch(unfetched);
   });
 }
 
@@ -818,7 +805,7 @@ function openCosmos(): void {
     document.body.classList.add('far');
     cosmos.enter();
   }).catch(() => {
-    // Without a connection it cannot be fetched. The button stays, to try again.
+    unfetched();
   }).then(() => {
     cosmosAsked = false;
     byId('cosmos-button').removeAttribute('aria-busy');
@@ -880,7 +867,7 @@ function switchTo(choice: Method | undefined): void {
   }
   byId('system').setAttribute('aria-busy', 'true');
   void import('./modern/drik.ts').then(({ DRIK }) => { go(DRIK); }).catch(() => {
-    // Without a connection it cannot be fetched. Everything stays as it was, to try again.
+    unfetched();
     if (mine === switches) byId('system').removeAttribute('aria-busy');
     drawSystem();
   });
