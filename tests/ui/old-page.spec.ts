@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 test('says so when a part of the site cannot be fetched, and offers to load the page again', async ({ page, hasTouch }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'DeviceOrientationEvent', { value: class extends Event {} });
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 });
     Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.reject(new Error()) } });
   });
   await page.goto('/');
