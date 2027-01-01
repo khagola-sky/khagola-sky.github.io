@@ -107,6 +107,16 @@ function fromSurface([x, y, z]: Vector, distance: number): Vector {
   return [x / length, up / length, z / length];
 }
 
+/**
+ * As seen through the air, which lifts what is low by up to half a degree (Saemundsson's formula, in Meeus,
+ * Astronomical Algorithms, 16.4). Only the camera's picture shows the difference.
+ */
+export function lifted(vector: Vector): Vector {
+  const { altitude, azimuth } = direction(vector);
+  if (altitude < -1) return vector;
+  return toVector({ altitude: altitude + 1.02 / Math.tan((altitude + 10.3 / (altitude + 5.11)) * RAD) / 60, azimuth });
+}
+
 export function skyAt(instant: number, latitude: number, longitude: number, method: Method): Sky {
   const days = daysAt(instant, method);
   const places = grahas(days, method);

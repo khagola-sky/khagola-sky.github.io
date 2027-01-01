@@ -8,7 +8,7 @@ import type { Target } from '../sky/scene.ts';
 import type { Facts } from './facts.ts';
 import { nakshatraFacts } from './facts.ts';
 import { clockNear, degrees } from './format.ts';
-import { englishName, grahaDevanagari, grahaName, nakshatraDevanagari, nakshatraName, starDevanagari, tithiName } from './names.ts';
+import { englishName, grahaDevanagari, grahaName, nakshatraDevanagari, nakshatraName, starDevanagari, tithiName, pointName } from './names.ts';
 import { bengali, t, verseNumber } from './text.ts';
 import type { Verse } from './verses.ts';
 import { EIGHT_MOTIONS, FORMS, POLE_STARS, RAHU, REVATI, REVOLUTIONS, SLOW, SWIFT, WIND } from './verses.ts';
@@ -34,7 +34,6 @@ export interface Moment {
   readonly longitude: number;
 }
 
-const POINTS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 const ARC = 360 / 27;
 
 /** Years for one round of the zodiac, from the revolutions in a mahayuga of the text. */
@@ -58,7 +57,7 @@ const VERSES: Readonly<Partial<Record<GrahaId, Verse>>> = {
 /** Where to look, and when that changes. */
 function where(vector: Vector, heightAt: (instant: number) => number, now: number): string {
   const { altitude, azimuth } = direction(vector);
-  const point = t(POINTS[Math.round(azimuth / 45) % 8] ?? '');
+  const point = pointName(azimuth);
   const next = nextCrossing(heightAt, now);
   const change = next ? ` ${next.rising ? t('Rises at {0}.', clockNear(next.instant, now)) : t('Sets at {0}.', clockNear(next.instant, now))}` : '';
   if (altitude < 0) return `${t('Below the horizon now.')}${change}`;

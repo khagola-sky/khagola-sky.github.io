@@ -15,8 +15,8 @@ export class Look {
   fov = 70;
   /** How far the view is tipped clockwise. Only the phone's own motion tips it. */
   roll = 0;
-  /** Set while the phone's motion turns the view. It is told of sideways sliding, in degrees. */
-  nudged: ((degrees: number) => void) | undefined;
+  /** Set while the phone's motion turns the view. It is told of sliding, in degrees, and answers whether sliding up counts too. */
+  nudged: ((sideways: number, up: number) => boolean) | undefined;
   widest = MAX_FOV;
   private levelled = 0;
   private readonly pointers = new Map<number, { x: number; y: number }>();
@@ -77,10 +77,7 @@ export class Look {
   private turn(dx: number, dy: number): void {
     const sideways = (-dx * this.scale) / Math.max(0.25, Math.cos(this.altitude * RAD));
     this.azimuth = (this.azimuth + sideways + 720) % 360;
-    if (this.nudged) {
-      this.nudged(sideways);
-      return;
-    }
+    if (this.nudged && !this.nudged(sideways, dy * this.scale)) return;
     this.altitude = clamp(this.altitude + dy * this.scale, -89, 89);
   }
 
@@ -98,7 +95,8 @@ export class Look {
     const [dx, dy] = [after.x - before.x, after.y - before.y];
     if (other) {
       const distance = (p: { x: number; y: number }) => Math.max(20, Math.hypot(p.x - other.x, p.y - other.y));
-      this.turn(dx / 2, dy / 2);
+      // A pinch only zooms while the phone turns the view, or it would spoil what was lined up.
+      if (!this.nudged) this.turn(dx / 2, dy / 2);
       const wider = distance(before) / distance(after);
       this.zoom(wider);
       if (this.pull !== undefined) {

@@ -40,8 +40,8 @@ const faults = (page: Page) => page.evaluate(() => {
     if (across > 1 && down > 1) found.push(`${a} covers ${b}`);
   };
   for (const top of ['#place-button', '#about-button', '#system']) for (const low of ['#strip', '#bar', '#opening .big', ...(top === '#system' ? [] : ['#card'])]) apart(top, low);
-  for (const top of ['#place-button', '#about-button', '#system', '#card', '#card-close']) for (const low of ['#motion-button', '#camera-button', '#share-button', '#motion-note']) apart(top, low);
-  for (const [a, b] of [['#place-button', '#camera-close'], ['#camera-close', '#table-button'], ['#motion-note', '#motion-button'], ['#motion-note', '#camera-button'], ['#motion-button', '#camera-button'], ['#share-button', '#camera-button'], ['#card', '#bar'], ['#readings', '#menu'], ['#opening .kali', '#bar'], ['#opening .how', '#bar']] as const) apart(a, b);
+  for (const top of ['#place-button', '#about-button', '#system', '#card', '#card-close']) for (const low of ['#motion-button', '#camera-button', '#share-button', '#compass-button', '#motion-note']) apart(top, low);
+  for (const [a, b] of [['#place-button', '#camera-close'], ['#camera-close', '#table-button'], ['#motion-note', '#motion-button'], ['#motion-note', '#camera-button'], ['#motion-button', '#camera-button'], ['#share-button', '#camera-button'], ['#motion-note', '#compass-button'], ['#compass-button', '#motion-button'], ['#compass-button', '#camera-button'], ['#card', '#bar'], ['#readings', '#menu'], ['#opening .kali', '#bar'], ['#opening .how', '#bar']] as const) apart(a, b);
   for (const [a, b] of [['#cosmos-back', '#cosmos-measures'], ['#cosmos-back', '#cosmos-card'], ['#cosmos-what', '#cosmos-card'], ['#cosmos-what', '#cosmos-day'], ['#cosmos-back', '#cosmos-day'], ['#cosmos-words', '#cosmos-steps']] as const) apart(a, b);
   const words = one('#cosmos-words');
   if (words && words.height < 40) found.push('no room for the words of the cosmos');
@@ -113,6 +113,23 @@ for (const [path, width, height] of PAGES) {
       // If it is not there, the words say why.
       await expect.poll(async () => await page.locator('#motion-place').isVisible() || page.locator('#motion').innerText()).toBe(true);
       await check('locked to motion');
+      // As with the camera open, with the words and the accuracy side by side.
+      await page.evaluate(() => { document.body.classList.add('through'); });
+      await check('locked, with the camera');
+      await page.evaluate(() => { document.body.classList.remove('through'); });
+      await page.clock.runFor(9500);
+      await check('locked, with the accuracy');
+      if (await page.locator('#compass-button').isVisible()) {
+        await page.locator('#compass-button').click();
+        await check('the compass');
+        for (let step = 1; step <= 4; step++) {
+          await page.locator('#compass-steps button').nth(step - 1).click();
+          await check(`the compass, step ${String(step)}`);
+          await page.locator('#compass-dialog .close').click();
+          await page.locator('#compass-button').click();
+        }
+        await page.locator('#compass-dialog .close').click();
+      }
       await lock(page, false);
       await page.locator('#camera-button').click();
       await expect(page.locator('#camera-dialog')).toBeVisible();

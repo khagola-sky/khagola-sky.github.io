@@ -67,7 +67,9 @@ The owner asked on 2026-12-25 for the sky to lock to the phone's compass and mot
 2. Keep readings in memory only, and never send or store them. All listening is in `src/sky/motion.ts`.
 3. Locking never reads the location. It may offer "Use my location", which opens the usual panel.
 4. Phones without a compass, or that refuse, get a clear message, and dragging keeps working.
-5. `tests/ui/motion.spec.ts` proves these.
+5. While locked, a button tells how sure the compass is: an iPhone's own word, or what one slow turn found. Never give a figure that was not read or measured. Its guide (`src/ui/compass.ts`) sets the sky right by the real Moon, Venus or Jupiter, never the Sun (owner, 2027-01-01).
+6. What was set right, by the guide or by sliding, stays through the cosmos and unlocking, until the visitor undoes it or leaves the site. Keep it in memory only: the owner was asked whether to save it on the phone and has not chosen.
+7. `tests/ui/motion.spec.ts`, `tests/ui/compass.spec.ts` and `tests/sky/motion.test.ts` prove these.
 
 ## Camera
 
@@ -76,7 +78,7 @@ The owner asked on 2026-12-26 for the sky over the phone's camera, kept as smoot
 1. Open the camera only after a tap. The first tap on each visit shows our own panel: where the picture goes, and how far these places are from the real sky.
 2. Once open it stays, whatever is tapped or opened, until the visitor closes it or leaves the site (owner, 2026-12-26). Shut it while the page is hidden or the cosmos is open, and open it again when the sky is back. Leaving the page ends it for good.
 3. The picture goes from the browser straight to the screen. Never read, record, store or send it, and never ask for sound. All opening is in `src/sky/viewfinder.ts`.
-4. While it shows, the screen says that the places are the Surya Siddhanta's and the real ones can be some degrees away. By Drik Siddhanta it says that they are the real ones, and that the compass can be off.
+4. While it shows, the screen says that the places are the Surya Siddhanta's and the real ones can be some degrees away. By Drik Siddhanta it says that they are the real ones, and how to slide the sky to fit. While the guide's ring shows, no sky is drawn.
 5. Refusal, no back camera and a camera in use each get a clear message, and the sky keeps working.
 6. Keep it light: 1280x720 at 30 frames at most, no daylight, ground, Milky Way or faint stars drawn over it, and its code fetched on the first tap.
 7. `tests/ui/camera.spec.ts` and `tests/sky/viewfinder.test.ts` prove these.
