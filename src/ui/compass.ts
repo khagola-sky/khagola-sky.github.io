@@ -221,23 +221,32 @@ export function setUpCompass({ look, sensor, place, calm, through, camera, say, 
 
   /** The Sun is never faced. Its light, past the phone, points the way as well. */
   function shadow(): HTMLElement[] {
-    const picture = draw('svg', { id: 'shadow', viewBox: '0 0 200 104', 'aria-hidden': 'true' },
-      draw('path', { class: 'ray', d: 'M34 20L164 95' }),
-      draw('circle', { class: 'sun', cx: '20', cy: '12', r: '8' }),
-      draw('path', { class: 'ground', d: 'M6 96H194' }),
-      // Someone seen from the side, with their back to the Sun and the phone held out in front.
-      draw('path', { class: 'body', d: 'M76 96L79 72V58M84 96L79 72M79 61L97 58' }),
-      draw('circle', { class: 'head', cx: '79', cy: '52', r: '5' }),
-      draw('path', { class: 'phone', d: 'M96 62L100 52' }));
-    const holder = make('div', {});
-    holder.append(picture);
+    // Someone seen from the side, and then the floor as they see it: their own shadow, with that of the phone in its hand.
+    const side = draw('svg', { viewBox: '0 0 150 110', 'aria-hidden': 'true' },
+      draw('path', { class: 'ray', d: 'M24 18L136 101' }),
+      draw('circle', { class: 'sun', cx: '16', cy: '12', r: '8' }),
+      draw('path', { class: 'ground', d: 'M4 102H146' }),
+      draw('path', { class: 'body', d: 'M56 102L59 80V67M62 102L59 80M59 70L78 60' }),
+      draw('circle', { class: 'head', cx: '59', cy: '59', r: '5' }),
+      draw('path', { class: 'phone', d: 'M77 63L81 54' }),
+      draw('path', { class: 'dark', d: 'M64 104H124' }),
+      draw('path', { class: 'phone', d: 'M131 104H139' }));
+    const floor = draw('svg', { viewBox: '0 0 150 110', 'aria-hidden': 'true' },
+      draw('path', { class: 'ground', d: 'M4 40H146M4 78H146M48 4V106M104 4V106' }),
+      draw('path', { class: 'shade', d: 'M50 110L53 68Q54 58 63 57H72Q80 58 81 66L79 110H69L67 88L62 110Z' }),
+      draw('path', { class: 'dark', d: 'M78 62L100 44' }),
+      draw('circle', { class: 'shade', cx: '67', cy: '46', r: '9' }),
+      draw('rect', { class: 'shade', x: '93', y: '17', width: '15', height: '29', rx: '2' }),
+      draw('circle', { class: 'ring', cx: '100.5', cy: '21', r: '12' }));
+    const holder = make('div', { id: 'shadow' });
+    holder.append(side, floor);
     return [
       holder,
       make('p', { id: 'sun-warning', textContent: t('Never look at the Sun, and never point the phone at it, not even for a moment. It can harm your eyes for good.') }),
       make('ol', {}, ...[
-        t('Stand in the sunshine with your back to the Sun.'),
-        t('Hold the phone up in front of you, a little to one side, so that its shadow is clear of your own. A pale floor or a wall shows it best.'),
-        t('Point the camera at the phone’s shadow.'),
+        t('Stand in direct sunshine with your back to the Sun, so that your shadow falls in front of you. Soft light in a room is not enough.'),
+        t('Hold the phone up as if to take a photo, a little to one side. Your shadow now holds a small dark rectangle: that is the phone’s shadow.'),
+        t('Bring the top of that rectangle, where the camera is, into the ring on the screen. No photo is taken.'),
       ].map((words) => make('li', { textContent: words }))),
       row(button(t('My back is to the Sun'), () => { withCamera(aimAtShadow); }, true), button(t('Back'), () => { show('line'); })),
     ];
@@ -312,7 +321,7 @@ export function setUpCompass({ look, sensor, place, calm, through, camera, say, 
   }
 
   function aimAtShadow(): void {
-    begin('middle', t('Keep your back to the Sun. Bring the phone’s shadow into the ring, with the end where its camera is in the middle. Hold still, then tap.'), () => { void fitTo('sun', grahaName('sun')); });
+    begin('middle', t('Keep your back to the Sun. Put the camera end of the phone’s dark shadow in the ring, hold still and tap. No clear shadow? Go where the Sun shines directly.'), () => { void fitTo('sun', grahaName('sun')); });
   }
 
   async function fitTo(id: TargetId, name: string): Promise<void> {

@@ -17,13 +17,17 @@
 #turn .now { stroke: var(--ink); opacity: 1; }
 #compass-body ol:not(#compass-steps) { margin: 0; padding-left: 24px; display: grid; gap: 6px; }
 #compass-body ol:lang(bn) { list-style: bengali; }
-#shadow { width: min(300px, 90%); height: auto; fill: none; stroke-width: 2; stroke-linecap: round; }
+#shadow { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); justify-content: center; gap: 12px; }
+#shadow svg { width: 100%; height: auto; fill: none; stroke-width: 2; stroke-linecap: round; }
 #shadow .sun { fill: #e0a030; stroke: none; }
 #shadow .ray { stroke: #e0a030; stroke-dasharray: 3 4; stroke-width: 1.2; }
 #shadow .head { fill: var(--ink); stroke: none; }
-#shadow .body, #shadow .ground { stroke: var(--ink); }
-#shadow .ground { stroke-width: 1; }
+#shadow .body { stroke: var(--ink); }
+#shadow .ground { stroke: var(--edge); stroke-width: 1; }
 #shadow .phone { stroke-width: 4; }
+#shadow .shade { fill: var(--ink); stroke: none; opacity: .6; }
+#shadow .dark { stroke: var(--ink); stroke-width: 4; opacity: .6; }
+#shadow .ring { stroke-width: 2.5; }
 #sun-warning { padding: 10px 12px; border: 1px solid var(--red); border-radius: 8px; color: var(--head); font-weight: 600; }
 #compass-targets { display: grid; gap: 8px; }
 #compass-targets button { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 8px; padding: 9px 12px; line-height: 1.3; }

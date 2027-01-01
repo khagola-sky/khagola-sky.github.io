@@ -258,8 +258,7 @@ test('works with Chrome’s own camera and motion, under the page’s own policy
   await expect.poll(async () => {
     await hold();
     return page.locator('#camera').evaluateAll((all) => all.some((e) => e instanceof HTMLVideoElement && e.videoWidth > 0 && !e.paused));
-    // Chrome's own camera takes longer than 5 seconds to start when GitHub's machine is slow.
-  }, { timeout: 30_000 }).toBe(true);
+  }).toBe(true);
   await expect(page.locator('body')).toHaveClass(/through/);
   // The one thing that may still be fetched is the table of the compass's error.
   expect(requests.filter((path) => !/declination/.test(path))).toEqual([]);
