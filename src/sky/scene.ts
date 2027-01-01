@@ -1,10 +1,10 @@
 import milkyWayUrl from '../assets/milky-way.webp';
 import type { GrahaId, Place } from '../engine/index.ts';
-import { GRAHAS, TEXT_STARS, textStarPlace } from '../engine/index.ts';
+import { GRAHAS, TEXT_STARS } from '../engine/index.ts';
 import { grahaName, nakshatraName, starLabel } from '../ui/names.ts';
 import { t } from '../ui/text.ts';
 import type { Sky, Vector } from './frame.ts';
-import { STAR_NAMES, starVector, toVector } from './frame.ts';
+import { onSphere, STAR_NAMES, starLines, starVector, TEXT_PLACES, toVector } from './frame.ts';
 import type { Drawing, Shape, Turn, Uniform } from './gl.ts';
 import { aboutX, aboutZ, after, apply, Camera, inverse, Painter, scale, unit } from './gl.ts';
 import * as shaders from './shaders.ts';
@@ -31,12 +31,6 @@ const PLANETS: readonly (readonly [id: GrahaId, size: number, tint: Vector, band
 const VERMILION: Vector = [0.93, 0.36, 0.22];
 /** Where the bodies are drawn. Everything is so far off that only directions matter. */
 const FAR = 60;
-
-/** Unit vector on the sphere: longitude and latitude in degrees, z to the pole. */
-function onSphere(longitude: number, latitude: number): Vector {
-  const c = Math.cos(latitude * RAD);
-  return [c * Math.cos(longitude * RAD), c * Math.sin(longitude * RAD), Math.sin(latitude * RAD)];
-}
 
 const numbers = (size: number, values: Iterable<number>) => [size, new Float32Array(values)] as const;
 const placed = (vectors: readonly Vector[], radius: number) => numbers(3, vectors.flatMap((v) => scale(v, radius)));
@@ -142,11 +136,20 @@ export type Target =
   | { readonly kind: 'graha'; readonly id: GrahaId }
   | { readonly kind: 'star' | 'nakshatra'; readonly index: number };
 
-/** The text's stars, with where the circle that places each one meets the ecliptic. */
-const TEXT_PLACES = TEXT_STARS.map((star) => {
-  const { longitude, latitude } = textStarPlace(star);
-  return { at: onSphere(longitude, latitude), foot: onSphere(star.longitude, 0) };
-});
+/** Lines from the Sun's path to the stars, each in two halves so that a long one keeps to its circle. */
+const threads = (stars: readonly Place[]): Shape => {
+  const lines = starLines(stars);
+  return {
+    kind: 'lines',
+    corners: {
+      position: placed(lines.flatMap(({ at, foot }) => {
+        const middle = unit([at[0] + foot[0], at[1] + foot[1], at[2] + foot[2]]);
+        return [foot, middle, middle, at];
+      }), 69),
+      aStar: numbers(1, lines.flatMap((_, i) => [i, i, i, i])),
+    },
+  };
+};
 
 interface Label {
   readonly element: HTMLElement;
@@ -239,9 +242,11 @@ export class SkyScene {
     const { shared, uniforms } = this;
     const on = (axes: keyof SkyScene['turns']) => () => this.turns[axes];
 
-    const textStars = named(TEXT_PLACES.map(({ at }) => at));
+    /** The named stars and the lines to them, always from the same places, so that each line ends on its star. */
+    const figure = (stars: readonly Place[]) => ({ stars: named(stars.map((s) => onSphere(s.longitude, s.latitude))), lines: threads(stars) });
+    const byText = figure(TEXT_PLACES);
     const pole = named([[0, 0, 1]], TEXT_PLACES.length);
-    let realStars: Shape | undefined;
+    let byReal: typeof byText | undefined;
     let brightShape = NO_STARS;
 
     const map: Uniform = { value: null };
@@ -269,13 +274,19 @@ export class SkyScene {
       uTint: { value: tint }, uBands: { value: bands }, uRing: { value: ring }, uEmpty: { value: empty }, uSeen: uniforms.seen,
     }));
 
-    const namedStars = [starsOf('sidereal', textStars), starsOf('equatorial', pole)] as const;
+    const namedStars = [starsOf('sidereal', byText.stars), starsOf('equatorial', pole)] as const;
+    const lines: Drawing = {
+      shape: byText.lines, place: on('sidereal'), uniforms: { uStrength: uniforms.threads, uChosen: uniforms.star, uCurrent: uniforms.moonStar },
+      vertex: shaders.THREAD_VERTEX, fragment: shaders.THREAD_FRAGMENT,
+    };
     const bright: Drawing = { ...faint, shape: NO_STARS };
     this.showStars = (stars) => {
       const real = stars.length > TEXT_PLACES.length;
       this.real = real;
       // With its own place, the pole star is among the others.
-      namedStars[0].shape = real ? realStars ??= named(stars.map((s) => onSphere(s.longitude, s.latitude))) : textStars;
+      const shown = real ? byReal ??= figure(stars) : byText;
+      namedStars[0].shape = shown.stars;
+      lines.shape = shown.lines;
       namedStars[1].shape = real ? NO_NAMED : pole;
       bright.shape = real ? brightShape : NO_STARS;
       if (!real || brightShape !== NO_STARS) return;
@@ -296,21 +307,7 @@ export class SkyScene {
       faint, bright,
     ];
     const figures: Drawing[] = [
-      {
-        // A thread from each star of the text to its place on the ecliptic.
-        shape: {
-          kind: 'lines',
-          corners: {
-            position: placed(TEXT_PLACES.flatMap(({ at, foot }) => {
-              const middle = unit([at[0] + foot[0], at[1] + foot[1], at[2] + foot[2]]);
-              return [foot, middle, middle, at];
-            }), 69),
-            aStar: numbers(1, TEXT_PLACES.flatMap((_, i) => [i, i, i, i])),
-          },
-        },
-        place: on('sidereal'), uniforms: { uStrength: uniforms.threads, uChosen: uniforms.star, uCurrent: uniforms.moonStar },
-        vertex: shaders.THREAD_VERTEX, fragment: shaders.THREAD_FRAGMENT,
-      },
+      lines,
       {
         shape: ribbon(-1.7, 1.7, 70), place: on('sidereal'), uniforms: { uCurrent: uniforms.nakshatra, uInk: { value: IVORY }, uFade: uniforms.fade },
         vertex: shaders.RIBBON_VERTEX, fragment: shaders.NAKSHATRA_FRAGMENT,
@@ -464,8 +461,7 @@ export class SkyScene {
     for (const id of GRAHAS) this.discs[id].middle = scale(sky.bodies[id].vector, FAR);
     this.uniforms.seen.value = dark;
     this.uniforms.fade.value = 0.55 + 0.45 * dark;
-    // The threads belong to the way the text places its stars.
-    this.uniforms.threads.value = this.real ? 0 : dark;
+    this.uniforms.threads.value = dark;
     this.uniforms.moonStar.value = TEXT_STARS.findIndex((s) => s.nakshatra === nakshatra);
     this.uniforms.sunLow.value = Math.max(0, 1 - Math.abs(sun.vector[1]) / 0.25);
     this.uniforms.night.value = dark;

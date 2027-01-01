@@ -125,10 +125,32 @@ export function skyAt(instant: number, latitude: number, longitude: number, meth
   };
 }
 
-const TEXT_PLACES: readonly Place[] = TEXT_STARS.map(textStarPlace);
+/** Where the text puts its stars. */
+export const TEXT_PLACES: readonly Place[] = TEXT_STARS.map(textStarPlace);
 
 /** The stars of the text, and after them the pole star, Dhruva (xii. 43). */
 export const STAR_NAMES: readonly string[] = [...TEXT_STARS.map(({ name }) => name), 'Dhruva'];
+
+/** Unit vector on the sphere: longitude and latitude in degrees, z to the pole. */
+export function onSphere(longitude: number, latitude: number): Vector {
+  const c = Math.cos(latitude * RAD);
+  return [c * Math.cos(longitude * RAD), c * Math.sin(longitude * RAD), Math.sin(latitude * RAD)];
+}
+
+/** A named star on the sphere of the nakshatras, and where the line to it leaves the Sun's path. */
+export interface StarLine { readonly at: Vector; readonly foot: Vector }
+
+/**
+ * The stars of the text with their lines, from the places a sky has them at. The text measures
+ * along the circle from the pole of the equator, and modern longitudes square to the Sun's path.
+ */
+export function starLines(stars: readonly Place[]): StarLine[] {
+  const byText = stars === TEXT_PLACES;
+  return TEXT_STARS.flatMap((star, i) => {
+    const place = stars[i];
+    return place ? [{ at: onSphere(place.longitude, place.latitude), foot: onSphere(byText ? star.longitude : place.longitude, 0) }] : [];
+  });
+}
 
 /** Direction of a star, by its place in STAR_NAMES. */
 export function starVector(index: number, { ayanamsha: shift, stars }: Pick<Sky, 'ayanamsha' | 'stars'>, { equatorialToWorld, obliquity }: Frame): Vector {
